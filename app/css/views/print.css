@@ -70,7 +70,7 @@
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   padding-bottom: 8px; margin-bottom: 10px; border-bottom: 2px solid #111; font-size: .95em;
 }
-.p-brand { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-body); font-weight: 600; }
+.p-brand { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-brand); font-weight: 700; letter-spacing: var(--logo-track); }
 .p-brand .brand-mark { width: 18px; height: 18px; }
 /* The maker's credit on paper: one grey line at the end. The PDF stamps it
    on every page itself, so the drawn copy leaves it out. */

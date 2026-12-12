@@ -50,26 +50,35 @@ body.splashing .update-bar { display: none; }
 }
 .boot-content {
   position: relative; z-index: var(--z-base); display: flex; flex-direction: column;
-  align-items: center; gap: clamp(10px, 2.6cqmin, 20px); width: min(92cqw, 560px);
+  align-items: center; gap: clamp(14px, 3.2cqmin, 24px); width: min(92cqw, 560px);
+}
+/* The horizontal lockup: the kept mark, then the name written beside it. */
+.boot-lockup {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(12px, 2.6cqmin, 22px);
 }
 /* The inline critical style hides the copy until the real splash CSS is
    here (a slow network shows the tile alone, never unstyled text). */
 .boot-word, .boot-tagline, .boot-timeline, .boot-status { visibility: visible; }
-.boot-mark-wrap { position: relative; width: clamp(84px, 20cqmin, 132px); aspect-ratio: 1; }
-.boot-mark { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 60%; }
-.boot-ring {
-  position: absolute; inset: 0; border: 2px solid var(--logo-blue);
-  border-radius: var(--boot-ring-radius);
-  opacity: 0; pointer-events: none;
-}
+.boot-mark-wrap { position: relative; width: clamp(76px, 16.5cqmin, 116px); aspect-ratio: 1; }
+.boot-mark { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 55%; }
 .boot-word {
-  display: flex; justify-content: center; overflow: hidden; margin: 0;
-  margin-inline-end: -.12em; padding: .08em .02em .06em;
-  font-family: var(--font-body); font-weight: 700;
-  font-size: clamp(30px, 8cqmin, 54px); letter-spacing: .12em; line-height: 1;
-  color: var(--ink);
+  position: relative; margin: 0; padding-block: .06em;
+  font-family: var(--font-brand); font-weight: 700;
+  font-size: clamp(34px, 9.5cqmin, 58px); letter-spacing: var(--logo-track);
+  line-height: 1; color: var(--ink); white-space: nowrap;
 }
-.boot-word span { display: inline-block; transform: translateY(115%); }
+.boot-word-ink { display: inline-block; clip-path: inset(0 100% 0 0); }
+/* The pen tip is the leading edge of the reveal: a full-width invisible
+   track whose gold right edge travels with the clip, using transform only. */
+.boot-pen {
+  position: absolute; inset-block: .05em; left: 0; width: 100%;
+  transform: translateX(-100%); opacity: 0; pointer-events: none;
+}
+.boot-pen::after {
+  content: ""; position: absolute; right: 0; top: 0; bottom: 0;
+  width: 2px; border-radius: var(--r-pill); background: var(--logo-yellow);
+}
 .boot-tagline {
   max-width: 24ch; margin: 0; font-family: var(--font-body); font-weight: 600;
   font-size: clamp(15px, 3.3cqmin, 21px); line-height: 1.45; text-wrap: balance;
@@ -122,8 +131,6 @@ body.splashing .update-bar { display: none; }
   background: var(--logo-blue); transform: translate(-50%, -50%) scale(0);
   pointer-events: none;
 }
-.boot.is-ready .boot-ring,
-.boot.is-leaving .boot-ring,
 .boot.is-ready .boot-dots,
 .boot.is-leaving .boot-dots { display: none; }
 .boot.is-revealing { pointer-events: none; }
@@ -216,8 +223,8 @@ main#view { padding-inline-start: var(--rail-offset); }
 }
 .brand {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  font-family: var(--font-body); font-weight: 600; font-size: var(--text-md);
-  line-height: 1.1; letter-spacing: 0;
+  font-family: var(--font-brand); font-weight: 700; font-size: 1.125rem;
+  line-height: 1.1; letter-spacing: var(--logo-track);
   color: var(--ink); text-decoration: none; white-space: nowrap;
   padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2));
   border-radius: var(--r-md);
@@ -312,7 +319,7 @@ main#view { padding-inline-start: var(--rail-offset); }
   :root { --bar-h: 60px; }
   .app-bar { margin-inline-start: 0; }
   .app-bar-inner { gap: var(--s-2); padding-inline: var(--gutter); }
-  .brand { font-size: var(--text-md); gap: 8px; }
+  .brand { font-size: 1.125rem; gap: 8px; }
   .brand-mark { width: 30px; height: 30px; }
   .bar-actions { gap: 6px; }
   .bar-streak { display: none; }

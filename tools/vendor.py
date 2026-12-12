@@ -33,6 +33,7 @@ VENDOR = ROOT / "app" / "vendor"
 CSS = ROOT / "app" / "css" / "fonts.css"
 
 GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700"
+          "&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800"
           "&family=Noto+Serif:ital,wght@0,400;1,400"
           "&family=Aref+Ruqaa:wght@400"
           "&family=Caveat:wght@400;500;600"
@@ -49,6 +50,7 @@ QR_LIBS = {
 # Italic must not pull greek — θ never appears in English example sentences.
 SUBSETS_BY_FAMILY: dict[str, set[str]] = {
     "Atkinson Hyperlegible Next": {"latin", "latin-ext"},
+    "Bricolage Grotesque": {"latin", "latin-ext"},
     "Caveat": {"latin", "latin-ext"},
     "Newsreader": {"latin", "latin-ext"},
     "Instrument Serif": {"latin", "latin-ext"},

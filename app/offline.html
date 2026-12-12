@@ -66,6 +66,8 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --r-add: 16px;
   --font-word: "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-word);
+  --font-brand: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --logo-track: .02em;
   --font-arabic: "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
   --font-ipa: "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -146,6 +148,8 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --r-add: 16px;
   --font-word: "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-word);
+  --font-brand: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --logo-track: .02em;
   --font-arabic: "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
   --font-ipa: "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -257,10 +261,10 @@ body {
   flex: none;
 }
 .brand-name {
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-weight: 700;
+  letter-spacing: var(--logo-track);
   line-height: 1;
 }
 main {
@@ -470,7 +474,7 @@ h1 {
 <header class="site-header">
   <div class="header-inner">
     <a class="brand-link" href="/" aria-label="VOLISH — home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#2b48d6"/><path d="M6 21.5h20" stroke="#ffe066" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#2b48d6"/><path d="M6.4 21.6h19.2" stroke="#ffe066" stroke-width="4.8" stroke-linecap="round"/><path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-name">VOLISH</span>
     </a>
   </div>

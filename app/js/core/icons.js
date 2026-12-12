@@ -100,8 +100,8 @@
   VS.brandMark = VS.raw(
     '<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">' +
       '<rect width="32" height="32" rx="8" fill="var(--logo-blue)"/>' +
-      '<path class="brand-mark-bar" pathLength="1" d="M6 21.5h20" fill="none" stroke="var(--logo-yellow)" stroke-width="5" stroke-linecap="round"/>' +
-      '<path class="brand-mark-v" pathLength="1" d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--logo-white)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="brand-mark-bar" pathLength="1" d="M6.4 21.6h19.2" fill="none" stroke="var(--logo-yellow)" stroke-width="4.8" stroke-linecap="round"/>' +
+      '<path class="brand-mark-v" pathLength="1" d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--logo-white)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>"
   );
 

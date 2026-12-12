@@ -234,6 +234,74 @@ def check_fonts(errors: list[str]) -> None:
         errors.append(f"app/css/fonts.css: Noto Serif cmap missing {listing}")
 
 
+def check_brand(errors: list[str]) -> None:
+    """The mark and wordmark are duplicated for offline-first static pages.
+    Every copy must carry the canonical geometry, no retired geometry may
+    survive, and every lockup must bind its face and tracking to the brand
+    tokens. `docs/BRAND.md` is the contract."""
+    underline = 'd="M6.4 21.6h19.2"'
+    veed = 'd="M8.6 8.4 16 22.2 23.4 8.4"'
+    copies = (
+        "app/favicon.svg",
+        "app/js/core/icons.js",
+        "app/page.html",           # the splash mark + #appLoading mark
+        "app/404.html",
+        "app/offline.html",
+        "website/about.html",      # header + footer
+        "website/guide.html",
+        "tools/build_guides.py",   # every generated guide/footer
+    )
+    for rel in copies:
+        path = ROOT / rel
+        if not path.exists():
+            errors.append(f"{rel}: brand copy is missing — docs/BRAND.md §5")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for label, needle in (("underline", underline), ("V", veed)):
+            if needle not in text:
+                errors.append(
+                    f"{rel}: brand mark drifted — {label} is not the canonical "
+                    f"{needle} (docs/BRAND.md §1)")
+
+    retired = ("M6 21.5h20", "M9.5 8.5 16 23l6.5-14.5")
+    for base in ("app", "website", "tools"):
+        for path in (ROOT / base).rglob("*"):
+            if not path.is_file() or path.suffix not in {".html", ".js", ".py", ".svg", ".css"}:
+                continue
+            if path.resolve() == Path(__file__).resolve():
+                continue  # the gate necessarily names the retired geometry
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for old in retired:
+                if old in text:
+                    rel = path.relative_to(ROOT).as_posix()
+                    errors.append(
+                        f"{rel}: retired logo geometry {old!r} — replace it with "
+                        f"the canonical mark (docs/BRAND.md §1)")
+
+    tokens = (ROOT / "app" / "css" / "tokens.css").read_text(encoding="utf-8")
+    for token in ("--font-brand", "--logo-track"):
+        if not re.search(rf"{re.escape(token)}\s*:", tokens):
+            errors.append(f"app/css/tokens.css: missing {token} (docs/BRAND.md §2)")
+    lockups = (
+        ("app/css/shell.css", ".brand"),
+        ("app/css/shell.css", ".boot-word"),
+        ("website/css/about.css", ".brand"),
+        ("website/css/footer.css", ".foot-brand-link"),
+        ("app/css/views/print.css", ".p-brand"),
+    )
+    for rel, selector in lockups:
+        path = ROOT / rel
+        if not path.exists():
+            errors.append(f"{rel}: missing the {selector} wordmark rule")
+            continue
+        rule = re.search(rf"{re.escape(selector)}\s*\{{([^}}]*)\}}", path.read_text(encoding="utf-8"))
+        block = rule.group(1) if rule else ""
+        if "var(--font-brand)" not in block:
+            errors.append(f"{rel}: {selector} must use font-family: var(--font-brand)")
+        if "var(--logo-track)" not in block:
+            errors.append(f"{rel}: {selector} must use letter-spacing: var(--logo-track)")
+
+
 def check_traps(errors: list[str]) -> None:
     """Every usage trap must catch its own mistake and leave good English alone."""
     node = shutil.which("node")
@@ -995,6 +1063,7 @@ def main(argv: list[str]) -> int:
     check_pages(errors)
     check_system_pages(errors)
     check_fonts(errors)
+    check_brand(errors)
     check_storage(errors)
     check_db(errors)
     check_sessions(errors)

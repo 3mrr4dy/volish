@@ -53,6 +53,7 @@
   --logo-blue:      #2b48d6;
   --logo-yellow:    #ffe066;
   --logo-white:     #ffffff;
+  --logo-track: .02em;   /* the wordmark's tracking, every size (docs/BRAND.md) */
 
   /* The stage (home hero + first-run hero): PINNED logo blue in both
      themes — the founder identity. The stage never follows the learner's
@@ -119,6 +120,10 @@
                   shipped Charis subsets lacked ˈ ˌ ː and θ. */
   --font-word:    "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body:    var(--font-word);
+  /* The brand display face. Bricolage Grotesque sets the VOLISH wordmark
+     and the launch film's name only; it is never a reading face. Atkinson
+     stays the product's voice, Bricolage is its signature (docs/BRAND.md). */
+  --font-brand:   "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
   --font-arabic:  "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
   --font-ipa: "Noto Serif", Georgia, serif;
   --font-mono:    ui-monospace, "Cascadia Mono", Consolas, monospace; /* file types, reset counts, lost paths */
@@ -179,19 +184,18 @@
      The lifecycle (minimum, hard cap, exit budget) and the status copy
      live in the inline VS_BOOT config in page.html; keep the two in step.
      The dots and rings are status motion, never progress. */
-  --boot-ring-radius: 26%;  /* the status rings follow the tile's corners */
   --boot-node-edge: 22px;   /* room for the first/last review-day label */
   --boot-disc-scale: 40;    /* fallback; page.html narrows it to the farthest corner */
-  --boot-tile: 50ms;        /* the tile pops */
-  --boot-bar: 300ms;        /* the yellow bar draws */
-  --boot-v: 520ms;          /* the V draws */
-  --boot-word: 680ms;       /* the wordmark letters start */
-  --boot-tagline: 1000ms;   /* the tagline settles in */
-  --boot-timeline: 1250ms;  /* the review motif starts */
-  --boot-status: 1400ms;    /* the stage line appears */
-  --boot-letter-step: 40ms;
+  --boot-tile: 40ms;        /* the tile settles in */
+  --boot-v: 210ms;          /* the V draws */
+  --boot-bar: 430ms;        /* the highlighter draws under it */
+  --boot-word: 640ms;       /* the name starts writing */
+  --boot-write-dur: 620ms;  /* the name and its gold pen tip */
+  --boot-tagline: 1260ms;   /* the tagline settles in, as the name lands */
+  --boot-timeline: 1350ms;  /* the review motif starts */
+  --boot-status: 1450ms;    /* the stage line appears */
   --boot-node-step: 90ms;
-  --boot-draw-dur: 340ms;
+  --boot-draw-dur: 360ms;
   --boot-rise-dur: 450ms;
   --boot-sweep-dur: 450ms;
   --boot-disc-dur: 500ms;

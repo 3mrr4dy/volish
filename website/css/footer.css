@@ -43,10 +43,10 @@
   gap: 10px;
   min-height: var(--tap);
   color: var(--ink);
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: .005em;
+  font-weight: 700;
+  letter-spacing: var(--logo-track);
   line-height: 1.30;
   text-decoration: none;
 }

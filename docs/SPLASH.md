@@ -15,9 +15,9 @@ can reach a screen that is still being prepared.
 
 | Launch | What plays | Exit |
 | --- | --- | --- |
-| First open | Full film: tile pop, yellow bar, V, wordmark letters (40ms apart), tagline, review motif, status line | Sweep under "easy", 450ms hold, blue disc from the logo, 160ms fade |
-| Warm open (theme mirror exists) | Logo alone, no film | 160ms fade, 300–560ms total |
-| `prefers-reduced-motion` | Static logo and the real status line, no loops | One 160ms fade, 500–2500ms |
+| First open | Full film: tile settles, V draws, gold highlighter draws, **VOLISH is written** with a pen tip, tagline, review motif, status line | Sweep under "easy", 450ms hold, blue disc from the logo, 160ms fade |
+| Warm open (theme mirror exists) | The lockup with the name written once in 240ms, no tagline or motif | 160ms fade, 300–560ms total |
+| `prefers-reduced-motion` | Finished lockup and the real status line, no loops | One 160ms fade, 500–2500ms |
 | Slow store | The same splash; the status line names the real stage | At the cap, hands over to `#appLoading` |
 | Boot error | The splash fades; app.js renders the shared error screen | 180ms fade |
 
@@ -52,12 +52,12 @@ The cap is respected by construction:
 Changing the exit durations automatically moves the deadline; no second
 number to keep in sync.
 
-The beat sheet (`tokens.css`): `--boot-tile` 50ms, `--boot-bar` 300ms,
-`--boot-v` 520ms, `--boot-word` 680ms (+40ms per letter), `--boot-tagline`
-1000ms, `--boot-timeline` 1250ms (+90ms per node), `--boot-status`
-1400ms. The status line is in by ~1.75s; the last timeline node lands at
-~2.07s, before the content fades at the end of the exit hold, so the 1.8s
-floor never cuts the film.
+The beat sheet (`tokens.css`): `--boot-tile` 40ms, `--boot-v` 210ms,
+`--boot-bar` 430ms, `--boot-word` 640ms (+ `--boot-write-dur` 620ms),
+`--boot-tagline` 1260ms, `--boot-timeline` 1350ms (+90ms per node),
+`--boot-status` 1450ms. The status line is in by ~1.80s; the last timeline
+node lands at ~2.17s, before the content fades at the end of the exit
+hold, so the 1.8s floor never cuts the film.
 
 ## The timeline is a motif, not progress
 
@@ -96,26 +96,27 @@ it is a handover.
 - The splash status is `role="status" aria-live="polite" aria-atomic="true"`.
   Stage changes are announced; they do not interrupt.
 - The logo SVG is `role="img"` with `aria-label="VOLISH"`. The wordmark,
-  tagline, timeline, dots, rings and disc are `aria-hidden` or hidden —
+  tagline, timeline, dots and disc are `aria-hidden` or hidden —
   decorative.
 - No focusable control lives in the splash, so there is no trap and no
   focus target to lose. `#view` and the chrome are `inert` until release.
 - Focus moves to `#view` (`tabindex="-1"`) only if the document has focus.
-- Reduced motion removes the film, the loops and the disc; the logo and
-  the honest stage line remain. All splash text meets WCAG AA in both
-  themes (measured: status `--ink-2` 7.4:1 on paper, 9.6:1 at night;
-  timeline labels `--ink-3` 5.7:1 / 7.3:1, and they are decorative).
+- Reduced motion removes the film, the loops and the disc; the finished
+  lockup and the honest stage line remain. All splash text meets WCAG AA
+  in both themes (measured: status `--ink-2` 7.4:1 on paper, 9.6:1 at
+  night; timeline labels `--ink-3` 5.7:1 / 7.3:1, and they are decorative).
 - `noscript` hides the splash and shows the real no-JS fallback instead of
   an overlay nothing could dismiss.
 
 ## Performance
 
 The splash does not own a loader, a framework or a network request. It is
-inline controller + inline critical CSS (paper background, tile, centring)
-so a slow stylesheet shows the tile and never unstyled copy. Everything
-animated is `transform` or `opacity`, except the two one-shot SVG stroke
-draws and the static radial glow. The rings/dots loops stop when the
-overlay is done. Timers and the stage queue are cleared in `finish()`.
+inline controller + inline critical CSS (paper background, tile and
+lockup row, centring) so a slow stylesheet shows the tile and never
+unstyled copy. Everything animated is `transform` or `opacity`, except
+the two one-shot SVG stroke draws, the name's small clip reveal and the
+static radial glow. The status dots loop stops when the overlay is done.
+Timers and the stage queue are cleared in `finish()`.
 
 Measurements below are **Chrome DevTools CPU/network throttling on a
 Linux desktop**, not a physical low-end phone. No device was attached
@@ -153,9 +154,12 @@ boots that arrive with time to play it.
    the repo's canonical logo tokens. The prototype's `#2d4bd8`,
    `#ffe07a`, `#f4f5f9`, `#0c1129`, `#111a33` are close but would make
    the app logo differ from `favicon.svg` / the installed icon.
-2. **Atkinson Hyperlegible Next, self-hosted.** The prototype uses Work
-   Sans from Google Fonts. The repo already ships its own font (privacy,
-   no third-party font server, no extra connection); the splash uses it.
+2. **Self-hosted faces, brand and reading.** The prototype uses Work
+   Sans from Google Fonts. The repo ships its own fonts (privacy, no
+   third-party font server, no extra connection). The wordmark is
+   Bricolage Grotesque 700, a display face reserved for the name; the
+   tagline and status line stay in Atkinson Hyperlegible Next, the
+   product's reading voice (`docs/BRAND.md`).
 3. **No fake progress.** The brief itself forbids faking progress, so the
    prototype's filling timeline becomes a one-shot brand motif built from
    the real review days, and the status line reports real stages. The
@@ -175,10 +179,14 @@ boots that arrive with time to play it.
    late/early only because the app is late/early — that is the point.
 8. **Reduced motion is a different, shorter composition.** The prototype
    has no reduced-motion branch; WCAG 2.2 and the repo's motion rule
-   require one. Static logo + status + fade, no loops.
+   require one. Finished lockup + status + fade, no loops.
 9. **The timeline labels are generated from config.** `1d…60d` come from
    `cfg.days`; changing the scheduler's intervals means changing one
    array, not six labels in markup. Node positions are log-spaced.
+10. **The name is written, not stacked.** The prototype/splash v1 raised
+    one letter at a time; the film now sets the wordmark beside the mark
+    and reveals it left-to-right with a gold pen tip, so the identity and
+    the motion tell the same story: the word is written, then kept.
 
 ## How to tweak
 
@@ -186,9 +194,10 @@ boots that arrive with time to play it.
   `app/page.html`. Keep `firstMaxMs` larger than the exit budget; the
   controller computes the start deadline itself.
 - **The film's beat sheet**: `--boot-*` in `app/css/tokens.css`
-  (`--boot-tile`, `--boot-bar`, `--boot-v`, `--boot-word`,
-  `--boot-tagline`, `--boot-timeline`, `--boot-status`, steps and draw
-  durations). The keyframes are in `app/css/motion.css`.
+  (`--boot-tile`, `--boot-v`, `--boot-bar`, `--boot-word`,
+  `--boot-write-dur`, `--boot-tagline`, `--boot-timeline`,
+  `--boot-status`, steps and draw durations). The keyframes are in
+  `app/css/motion.css`.
 - **The logo size / timeline width**: `.boot-mark-wrap`, `.boot-timeline`
   in `app/css/shell.css`, all container-relative (`cqmin`, `cqw`), no
   fixed pixel layout. `--boot-node-edge` is the room reserved for the

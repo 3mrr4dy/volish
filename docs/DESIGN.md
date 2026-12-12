@@ -65,6 +65,7 @@ Everything serves long, focused sessions:
 | `--brand` | `#2b48d6` | actions as text/links/rings (night: a muted slate tint, `#a1aace`) |
 | `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3653de` / `#526be3`, white label); every accent defines its own pair at night |
 | `--logo-blue` / `--logo-yellow` / `--logo-white` | `#2b48d6` / `#ffe066` / `#ffffff` | logo primitives sampled from `favicon.svg` + `icon-192.png` — never accent/theme-overridden (in `:root` only); the stage, brand mark and boot mark pin to these so the in-app logo always matches the favicon |
+| `--logo-track` | `.02em` | the wordmark's tracking at every size; used only with `--font-brand` (`docs/BRAND.md`) |
 | `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: dark maroon on the salmon) |
 | accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
 | `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned, the count that is due, and New/Learning word-row bands |
@@ -86,6 +87,7 @@ Everything serves long, focused sessions:
 | `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
 | `--home-rail-w` / `--home-side-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `196px` / `380px` / `340px` (≥1024px: `300px` / `232px` / `320px` / `300px`) | right-rail widths on two-column screens, the Home hero's cream goal margin (600px up), and two shelf widths; the sidebar takes its 240px and these give back the rest. Home actually uses its stats rail from 1200px |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
+| `--font-brand` | Bricolage Grotesque 700, then Atkinson Hyperlegible Next | The VOLISH wordmark and the launch film's name only; never reading copy (`docs/BRAND.md`) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
 | `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
@@ -216,6 +218,7 @@ right-answer streak (combo) is green.
 | Role | Font | Why |
 | --- | --- | --- |
 | Words being learned, all body text, screen headings, labels and meta | Atkinson Hyperlegible Next only | Look-alike letters (l I 1, rn m, O 0) can't be confused; one Latin face for the whole UI |
+| The VOLISH wordmark (identity only) | Bricolage Grotesque 700, uppercase, tracking `--logo-track` | A contemporary display grotesque for the name only; never used for reading copy, labels or headings (`docs/BRAND.md`) |
 | Arabic | IBM Plex Sans Arabic (arabic-subset files only), set ×1.12, letter-spacing 0 always | Set a step larger than the English, which looks the same size. Positive tracking breaks joining, so Arabic is never tracked. Line-height: 1.7 in the app, 1.75 for guides body, 1.40–1.50 for headings |
 | IPA and example sentences | Noto Serif 400 — upright for IPA, italic for examples | The previous IPA subsets lacked ˈ U+02C8, ˌ U+02CC, ː U+02D0 and θ U+03B8 despite their unicode-range advertising (cmap-verified). The vendor now ships the greek subset for the Noto normal face, guarded by a cmap check in `tools/vendor.py` / `tools/check.py` |
 
@@ -223,7 +226,8 @@ right-answer streak (combo) is green.
 on one variable file — the vendor keeps the discrete descriptors for
 canvas/PDF raster safety, and the intermediate 650 tier is deleted (it left
 synthetic-weight ambiguity: the same nominal weight rendered differently by
-surface).
+surface). Bricolage Grotesque ships beside it as the brand face; only its
+700 is used, and only for the wordmark and the launch film's name.
 
 **Heading tiers (Atkinson only). No negative letter-spacing on
 learner-facing text — enforced by `check_design_tokens()` in
@@ -424,7 +428,7 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
   phone drops the art. The SVG is decorative (`aria-hidden`) — the stage
   line and the real card carry the meaning — and uses only paper geometry:
   no mascot, no gradients, no Arabic. The stage brand is the mark alone —
-  the V and its yellow bar directly on the field, no capsule and no
+  the V and its gold highlighter directly on the field, no capsule and no
   wordmark; the link keeps the accessible name "VOLISH — home".
 - **Country is a visible native select**, 23 English options grouped by
   `VS.REGIONS` with Clear Arabic first as a register, not a country. The
@@ -568,14 +572,15 @@ exception says so in its own comment where it happens.
   release. It never fakes progress — the 1·3·7·14·30·60 timeline is a
   one-shot brand motif built from the real review days, while the status
   line reports the actual boot stage (opening → words → plan → ready).
-  A first open plays the full film (status line in by ~1.75s, last
-  timeline node by ~2.07s), holds a 1.8s minimum, then reveals: the
-  highlighter sweeps under "easy", a blue disc
-  grows from the logo, and the first screen is already rendered and laid
-  out underneath. A warm open (the theme mirror says this browser has
-  opened VOLISH before) is the logo alone, 300ms minimum and gone by
-  560ms. `prefers-reduced-motion` keeps the logo and the real status line
-  and uses one 160ms fade, no film.
+  A first open plays the full film (the name is written with a gold pen
+  tip, status line in by ~1.80s, last timeline node by ~2.17s), holds a
+  1.8s minimum, then reveals: the highlighter sweeps under "easy", a blue
+  disc grows from the logo, and the first screen is already rendered and
+  laid out underneath. A warm open (the theme mirror says this browser
+  has opened VOLISH before) is the lockup with the name written once in
+  240ms, 300ms minimum and gone by 560ms. `prefers-reduced-motion` keeps
+  the finished lockup and the real status line and uses one 160ms fade,
+  no film.
   The controller's hard deadline is inside the 3.5s cap: if the store is
   not ready it reveals the app's own `#appLoading` state instead of
   trapping anyone; a boot that throws fades the splash and lands on the
@@ -1065,7 +1070,7 @@ veil).
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
 | The share sheet | the same bottom-edge arrival as every other sheet |
 | Charts and meters | bars rise from their base with a capped 40ms stagger (first eight); the week milestone track and every progress/goal bar grow by `scaleX` — never by `width` |
-| Boot splash | the tile pops, the yellow bar and the V draw, the wordmark letters rise 40ms apart, the tagline settles, then the log-spaced review motif (1·3·7·14·30·60 days) draws once with its nodes; the status line reports the real boot stage. On release the highlighter sweeps under "easy", holds 450ms, a blue disc grows from the logo and the overlay fades (160ms); the first screen is already underneath. A warm open is the logo alone (300–560ms); reduced motion is a static logo, the status line and one fade |
+| Boot splash | the tile settles, the V and the gold highlighter draw, then **VOLISH is written** left-to-right with a gold pen tip, the tagline settles, and the log-spaced review motif (1·3·7·14·30·60 days) draws once with its nodes; the status line reports the real boot stage. On release the highlighter sweeps under "easy", holds 450ms, a blue disc grows from the logo and the overlay fades (160ms); the first screen is already underneath. A warm open is the lockup with the name written in 240ms (300–560ms); reduced motion is the finished lockup, the status line and one fade |
 | A tab switch | the new current-tab block settles once (140ms, 0.84 → 1); a due or wallet count that changed pops once; no sliding indicator |
 | Presses | options and tiles sink 1.5% while held, nav icons 6%, the current tab 8%; the hero arrow leans on hover |
 | Speak | the mic pulses only while it is listening — the app's one loop once the splash is gone |

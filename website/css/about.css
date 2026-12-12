@@ -78,7 +78,7 @@ main, .top-inner {
 }
 .brand {
   display: inline-flex; align-items: center; gap: 9px; flex: none;
-  font-family: var(--font-body); font-weight: 600; letter-spacing: 0; font-size: 1.15rem;
+  font-family: var(--font-brand); font-weight: 700; letter-spacing: var(--logo-track); font-size: 1.15rem;
   color: var(--ink); text-decoration: none; white-space: nowrap;
 }
 .brand:hover { color: var(--brand); }

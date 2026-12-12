@@ -595,9 +595,9 @@ def footer_html(page: dict) -> str:
     brand_mark = (
         '<svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true">'
         '<rect width="32" height="32" rx="8" fill="var(--brand-fill)"/>'
-        '<path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/>'
-        '<path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" '
-        'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        '<path d="M6.4 21.6h19.2" stroke="var(--mark)" stroke-width="4.8" stroke-linecap="round"/>'
+        '<path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--on-brand)" '
+        'stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     )
     lock = (
         '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" '

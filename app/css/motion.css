@@ -172,30 +172,37 @@
 @keyframes rise { from { transform: scaleY(0); } }
 
 /* 8b. The boot splash (shell.css / page.html). The sequence is the
-   reference film at the reference beats: tile pop .05, bar draw .30,
-   V draw .52, wordmark letters .68 + 40ms each, tagline settles 1.00,
-   timeline 1.25, status 1.40. The status line is in by ~1.75s and the
-   last timeline node lands at ~2.07s, before the content fades at the
-   end of the exit hold, so the 1.8s minimum never cuts the film. The timeline
-   is a brand motif, not a progress meter; the status line is the only
-   loading indicator, and it is driven by real store stages.
+   signature: tile settles .04, V draws .21, the highlighter draws .43,
+   the name writes .64 across .62s with a gold pen tip, tagline settles
+   1.26, timeline 1.35, status 1.45. The status line is in by ~1.80s and
+   the last timeline node lands at ~2.17s, before the content fades at the
+   end of the exit hold, so the 1.8s minimum never cuts the film. The
+   timeline is a brand motif, not a progress meter; the status line is the
+   only loading indicator, and it is driven by real store stages.
    All of it is one-shot transform/opacity (the logo draw is a tiny
-   one-shot SVG paint). The rings and dots are status loops and stop
-   the moment the splash is ready. */
+   one-shot SVG paint; the name's clip reveal is one small paint too).
+   The status dots are the one loop, and they stop the moment the splash
+   is ready. */
 @keyframes boot-glow-in { to { opacity: 1; } }
 @keyframes boot-pop {
-  from { transform: scale(0) rotate(-14deg); }
-  to { transform: scale(1) rotate(0); }
-}
-@keyframes boot-settle {
-  0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.07, .94); }
-  70% { transform: scale(.98, 1.03); }
+  from { opacity: 0; transform: scale(.86); }
+  65% { opacity: 1; transform: scale(1.015); }
+  to { opacity: 1; transform: scale(1); }
 }
 @keyframes boot-draw {
   0% { opacity: 0; stroke-dashoffset: 1; }
   1% { opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes boot-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes boot-pen {
+  0% { transform: translateX(-100%); opacity: 0; }
+  5% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
 }
 @keyframes boot-rise { to { transform: translateY(0); } }
 @keyframes boot-soft-in {
@@ -205,10 +212,6 @@
 @keyframes boot-node-in {
   from { opacity: 0; transform: translateX(-50%) scale(.4); }
   to { opacity: 1; transform: translateX(-50%) scale(1); }
-}
-@keyframes boot-ring-out {
-  0% { transform: scale(1); opacity: .5; }
-  100% { transform: scale(1.8); opacity: 0; }
 }
 @keyframes boot-dot {
   0%, 80%, 100% { transform: translateY(0); opacity: .35; }
@@ -224,20 +227,22 @@
 
 .boot-glow { animation: boot-glow-in 1200ms ease 200ms both; }
 .boot-mark {
-  animation: boot-pop 400ms cubic-bezier(.34, 1.6, .64, 1) var(--boot-tile) both,
-             boot-settle 500ms ease-in-out calc(var(--boot-tagline) + 50ms);
+  animation: boot-pop 380ms cubic-bezier(.2, .8, .2, 1) var(--boot-tile) both;
 }
 .boot-mark-bar {
   stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
-  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.6, .1, .2, 1) var(--boot-bar) both;
+  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.5, .05, .25, 1) var(--boot-bar) both;
 }
 .boot-mark-v {
   stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
-  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.6, .1, .2, 1) var(--boot-v) both;
+  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.5, .05, .25, 1) var(--boot-v) both;
 }
-.boot-word span {
-  animation: boot-rise var(--boot-rise-dur) cubic-bezier(.2, .9, .2, 1) both;
-  animation-delay: calc(var(--boot-word) + var(--i, 0) * var(--boot-letter-step));
+.boot-word-ink {
+  clip-path: inset(0 100% 0 0);
+  animation: boot-write var(--boot-write-dur) cubic-bezier(.45, .05, .25, 1) var(--boot-word) both;
+}
+.boot-pen {
+  animation: boot-pen var(--boot-write-dur) cubic-bezier(.45, .05, .25, 1) var(--boot-word) both;
 }
 .boot-tagline { animation: boot-soft-in 450ms ease var(--boot-tagline) both; }
 .boot-timeline { animation: boot-soft-in 400ms ease var(--boot-timeline) both; }
@@ -250,8 +255,6 @@
   animation-delay: calc(var(--boot-timeline) + 50ms + var(--i, 0) * var(--boot-node-step));
 }
 .boot-status { animation: boot-soft-in 350ms ease var(--boot-status) both; }
-.boot-ring { animation: boot-ring-out 1600ms ease-out 1200ms infinite; }
-.boot-ring + .boot-ring { animation-delay: 1900ms; }
 .boot-dots i {
   animation: boot-dot 1000ms ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * 150ms);
@@ -272,16 +275,15 @@
 .boot.is-failed { opacity: 0; transition: opacity var(--boot-fade-dur) linear; }
 .boot.is-done { transition: opacity var(--boot-fade-dur) linear; }
 
-/* Warm launch: the logo alone. The full film is for the first open; a
-   learner who already opened the app gets this short mark instead. */
+/* Warm launch: the lockup, the name written once in 240ms. The full film
+   is for the first open; a learner who already opened the app gets this
+   short signature instead. */
 html[data-boot="warm"] .boot-disc { display: none; }
 html[data-boot="warm"] .boot.is-leaving {
   opacity: 0;
   transition: opacity var(--boot-fade-dur) linear;
 }
 html[data-boot="warm"] .boot-glow,
-html[data-boot="warm"] .boot-ring,
-html[data-boot="warm"] .boot-word,
 html[data-boot="warm"] .boot-tagline,
 html[data-boot="warm"] .boot-timeline { display: none; }
 html[data-boot="warm"] .boot-mark { animation: boot-warm-in 220ms var(--ease) both; }
@@ -289,19 +291,27 @@ html[data-boot="warm"] .boot-mark-bar,
 html[data-boot="warm"] .boot-mark-v {
   animation: none !important; stroke-dashoffset: 0; opacity: 1;
 }
+html[data-boot="warm"] .boot-word-ink {
+  animation: boot-write 240ms cubic-bezier(.45, .05, .25, 1) 40ms both;
+}
+html[data-boot="warm"] .boot-pen {
+  animation: boot-pen 240ms cubic-bezier(.45, .05, .25, 1) 40ms both;
+}
 html[data-boot="warm"] .boot-status {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap; opacity: 1; animation: none !important;
 }
 
-/* Reduced motion: the logo, the honest stage line, and one fade. */
+/* Reduced motion: the finished lockup, the honest stage line, one fade. */
 @media (prefers-reduced-motion: reduce) {
-  .boot-glow, .boot-ring, .boot-disc,
-  .boot-word, .boot-tagline, .boot-timeline, .boot-dots { display: none; }
+  .boot-glow, .boot-disc,
+  .boot-tagline, .boot-timeline, .boot-dots { display: none; }
   .boot-mark { animation: none !important; }
   .boot-mark-bar, .boot-mark-v {
     animation: none !important; stroke-dashoffset: 0; opacity: 1;
   }
+  .boot-word-ink { animation: none !important; clip-path: none; }
+  .boot-pen { display: none; }
   .boot-status { animation: none !important; opacity: 1; }
   .boot.is-ready .boot-easy-hi { animation: none !important; transform: scaleX(1); }
   .boot.is-ready .boot-easy { color: var(--on-mark); }
@@ -312,6 +322,7 @@ html[data-boot="warm"] .boot-status {
   }
   .boot.is-failed { transition-duration: var(--boot-fade-dur) !important; }
   html[data-boot="warm"] .boot-mark { animation: none !important; }
+  html[data-boot="warm"] .boot-word-ink { animation: none !important; clip-path: none; }
 }
 
 /* Reusable brand entrance: wrap any VS.brandMark in .logo-anim to get the
@@ -319,12 +330,12 @@ html[data-boot="warm"] .boot-status {
    refresh). The splash's own .boot-mark uses the same keyframes. */
 .logo-anim { display: inline-flex; }
 .logo-anim .brand-mark {
-  animation: boot-pop 400ms cubic-bezier(.34, 1.6, .64, 1) var(--boot-tile) both;
+  animation: boot-pop 380ms cubic-bezier(.2, .8, .2, 1) var(--boot-tile) both;
 }
 .logo-anim .brand-mark-bar,
 .logo-anim .brand-mark-v {
   stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
-  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.6, .1, .2, 1) both;
+  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.5, .05, .25, 1) both;
 }
 .logo-anim .brand-mark-bar { animation-delay: var(--boot-bar); }
 .logo-anim .brand-mark-v { animation-delay: var(--boot-v); }
