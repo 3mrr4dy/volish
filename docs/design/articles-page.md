@@ -79,6 +79,11 @@ rail holding the learner's saved titles and the topic index.
   the three controls as before). A one-line note under the count says the
   pages are written in simple words and that the level is an estimate.
   The Topics sheet and the desktop rail list "Easier reads" under All.
+  **Decision needed (2026-12-13):** every Simple English page sits on
+  the Easier shelf, including some the Flesch estimate rates B2 (the
+  Nile page misses B1 by one point). Question for the owner: keep every
+  Simple English page on the shelf (written for learners), or show only
+  pages rated A1-B1 there?
 - **Level fit.** When the learner's level (profile popup) is A1-B1 and
   the Easier shelf has articles, a quiet line under the page head says
   most articles are harder and offers "start with n easier reads"

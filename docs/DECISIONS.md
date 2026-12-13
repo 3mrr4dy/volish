@@ -73,6 +73,20 @@ transfer happens.
   greeting script, country flags / combobox, onboarding celebration
   exception, word-of-the-day / notes index / tag management) are likewise
   open; no outcome is recorded here yet.
+- Decisions needed from the screen rebuilds (2026-12-13); each is also
+  marked "Decision needed" in its own doc, and the current build keeps
+  the behaviour described there until decided:
+  - Backup: should the "backup is old" line appear at 14 days, or
+    another number? ([design/backup-page.md](design/backup-page.md))
+  - Pairs: keep the "Words you mix up" row in the rail, though the
+    earlier spec kept it off? ([design/pairs-page.md](design/pairs-page.md))
+  - Articles: should the Easier shelf hold every Simple English page, or
+    only pages rated A1-B1? ([design/articles-page.md](design/articles-page.md))
+  - Navigation: which rail/dock item is current on `#/word` and
+    `#/lookup`, Library or You? (found in the Gate 1 audit)
+  - Code: remove `VS._printOpts`, `VS._shareDrafts` and
+    `VS._validateTypeDraft`? Nothing in the repo reads them; they were
+    kept in the dead-JS sweep in case they are console hooks.
 - D-005, D-009 and D-018 need their date, alternatives and why from the
   management source before this log is complete.
 - The next numbered ID (for decisions after D-019) is TBD until the

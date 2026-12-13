@@ -18,6 +18,9 @@ was rebuilt (screen rebuild item 11, 2026-12-13).
   teacher's-note surface (`--note-*`, never the memory yellow) says so
   and why. From 1200px this card is the sticky right rail at Home's rail
   width, so Save stays in reach; below that it leads the page.
+  **Decision needed (2026-12-13):** the "backup is old" line appears at
+  14 days. Question for the owner: is 14 days right, or should it be
+  shorter (7) or longer (30)?
 - **Restore a backup** has one way in, Choose a backup file. The file is
   read first (`VS.backup.describe`, core/backup.js) and shown in a card:
   its name, the day it was saved, its words, studied words and notes.

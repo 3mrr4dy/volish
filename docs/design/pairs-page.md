@@ -16,6 +16,11 @@ every word:
   `aria-current` on `#/pairs`, `#/pairs/new` and `#/pairs/<id>`, and
   the rail's profile card stands down there (as on Settings), so only
   one thing is filled. No count: the group stays calm.
+  **Decision needed (2026-12-13):** the earlier spec kept this page off
+  the rail and the You page; the rail row and You row were added because
+  rebuild item 10 asks to make the page easy to find. Question for the
+  owner: keep the rail row, or remove it and keep only the You row,
+  Practice row and word-page door?
 - **You page** (every width, the dock's way in): a Your words group,
   first on the page, with the one "Words you mix up" row. The dock's
   You stop stays current on every pairs page.
