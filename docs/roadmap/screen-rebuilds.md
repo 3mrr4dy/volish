@@ -21,7 +21,7 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 
 1. **Home** [1]. The most important page: attractive and clear on every
    screen size, one next step, today's plan obvious at a glance.
-2. **Word Library** [2]. Easy, organized and easy to use on every screen:
+2. **Word Library** [2] (done 2026-12-13). Easy, organized and easy to use on every screen:
    find, filter and open words without friction at phone to desktop widths.
 3. **Practice page** [3]. Restyle and rebuild its layout and design for
    every screen, keeping the one-next-step chain.

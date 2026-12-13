@@ -77,13 +77,26 @@ one action.
   the stage, progress first. From 600–1199px the progress card splits the
   week and mastery into two columns inside the full-width card. The stage's
   action clones into a sticky key at ≤1023px once it leaves the screen.
-- **The Library** (#/library) is the word list: title, counts, Practise,
-  Add words and the quiet More-actions menu, status tabs, Filters and Sort
-  (the rail search from 1024px), then one table. Desktop rows read word ·
-  meaning and example · level · type · frequency · status · hear; at
-  1024–1199px Type and Frequency step out, and a page narrower than 680px
-  turns each row into a card. Old `#/words` links and `#/?…` filter links
-  land here with their query intact.
+- **The Library** (#/library) is the word list, laid out for finding
+  (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title, one
+  line of description, Practise, the quiet More-actions menu, Add words),
+  then the finding tools in the order a learner reaches for them — search
+  with Filters beside it, then the status tabs (below 1024px search leads
+  the page; from 1024px the rail's search is the field and filters the
+  list live on this page, and the tabs + Filters bar stays pinned at the
+  top while the list scrolls). Then one results line — how many match
+  ("12 of 120 words") and Sort — and every active filter (the search and
+  each advanced filter; status has its tabs) as a chip whose × removes
+  it, with Clear all once two or more narrow the list. Clear all keeps
+  the sort. The words sit on the page, not in a boxed sheet: column names
+  over a rule, hairlines between rows, a row lifting to the card white
+  under the pointer or keyboard. Desktop rows read word · meaning and
+  example · level · type · frequency · status · hear; at 1024–1199px Type
+  and Frequency step out, and a page narrower than 680px turns each word
+  into its own small card. A footer button shows the next 60. An empty
+  result names the search or the empty status tab and offers the way
+  back (Clear the search / Show all words) and Add words. Old `#/words`
+  links and `#/?…` filter links land here with their query intact.
 - Activities ≤1023px hide the dock and show their own header: exit, title,
   scope, count, 4px progress. At ≤1023px the 4px progress becomes a segmented
   strip (one segment per item, binned to ≤20; current segment taller in
