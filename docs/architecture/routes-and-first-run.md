@@ -33,7 +33,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
-| `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, capture, shortcuts, one progress card (week and mastery), recently added, backup |
+| `views/home.js` | `VS.views.home` — today's page (`#/`): the stage (next step, today's plan, daily goal), Keep going doors, recently added, one progress card (week and mastery), roadmap, backup |
 | `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
 | `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
 | `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
@@ -48,7 +48,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | Hash | Screen | Words |
 | --- | --- | --- |
 | `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
-| `#/` | Home dashboard: today's plan, capture, shortcuts, progress, recently added | every word, newest first in Recently added |
+| `#/` | Home: the next step and today's plan, Keep going doors, recently added, progress | every word, newest first in Recently added |
 | `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
 | `#/paths` | Paths browse: level/exam/work filter chips, a featured roadmap for the learner's level, one card per roadmap | the static catalog in `core/paths.js` (read-only) |
 | `#/paths/<id>` | one roadmap: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
@@ -67,7 +67,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Wallet | the learner's articles |
 | `#/share[?filters]` | choose words, say what they are, send by link, QR, message or CSV | the filtered library list |
 | `#/shared?d=<payload>` | open a received list, preview it, add or save for later | the words inside the link |
-| `#/votube[?list=<list id>]` | Votube feed: latest videos from the channels you added, one section per channel | saved channels and videos |
+| `#/votube[?list=<list id>]` | Votube feed: the channel strip, then new videos from the channels you added (newest first), then watched | saved channels and videos |
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
 | `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
 | `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |

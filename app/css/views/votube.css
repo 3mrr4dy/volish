@@ -1,46 +1,29 @@
-/* views/votube.css — Votube: the feed, one channel, and one video.
+/* views/votube.css — Votube: the feed, every channel, one channel, one video.
    ------------------------------------------------------------------
    An Explore satellite, quiet by design: no tab, no badge counts, never
-   the highlighter, never a hero stage. The masthead and chips follow
-   Articles (a printed index head, one filled filter state); videos are
-   links, not a player grid — nothing plays until its facade is tapped
-   on the watch page. Watched is only ever quiet ink text and a muted
-   thumbnail. */
+   the highlighter, never a hero stage. It should feel like a real video
+   site made calm: thumbnails carry the frame and the words sit on the
+   paper under them (pages, not boxes), the channel strip opens each
+   channel, and the watch page puts the video first. Nothing plays until
+   its facade is pressed. Watched is quiet ink text and a muted
+   thumbnail, never a colour alone. */
 
-/* ── Feed masthead and status ─────────────────────────────────── */
+/* ── Page frame ───────────────────────────────────────────────── */
 .votube-page { padding-bottom: var(--s-7); }
-
-.votube-masthead {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  flex-wrap: wrap; gap: var(--s-4);
-  padding-bottom: var(--s-4); border-bottom: 2px solid var(--ink);
-}
-.votube-masthead-copy { min-width: 0; }
-.votube-masthead h1 {
-  margin: 0; font-family: var(--font-body);
-  font-size: clamp(var(--text-2xl), calc(var(--text-xl) + 2.2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
-  overflow-wrap: break-word;
-}
-.votube-deck {
-  max-width: 54ch; margin: var(--s-3) 0 0;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-  text-wrap: pretty;
-}
 .votube-masthead-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
 
-.votube-chips { margin: var(--s-4) 0 var(--s-3); }
+.votube-chips { margin-block: var(--s-4) var(--s-2); }   /* block only: phones keep .chip-row's gutter bleed */
 .votube-chip-manage { flex: none; margin-inline-start: var(--s-1); }
 
 .votube-status {
-  margin: 0 0 var(--s-4); color: var(--ink-3);
+  margin: var(--s-3) 0 0; color: var(--ink-3);
   font-size: var(--text-xs); line-height: 1.55;
   font-variant-numeric: tabular-nums;
 }
 .votube-status .votube-status-lists { color: var(--ink-2); font-weight: 600; }
 
 /* The ask gate, in context: the app asking, so the note palette — never
-   the highlighter, never a modal interrupting the feed. */
+   the highlighter, never a modal interrupting the page. */
 .votube-ask {
   display: grid; gap: var(--s-3);
   margin: 0 0 var(--s-5); padding: var(--s-4);
@@ -49,14 +32,12 @@
 }
 .votube-ask-text { margin: 0; max-width: 62ch; font-size: var(--text-sm); line-height: 1.6; }
 .votube-ask-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-/* Feed only: the ask sits inside the masthead flow as a note strip
-   under the actions (full row, tighter than the boxed panel other
-   surfaces keep) — same note tokens, one decision, both buttons
-   ≥44px, reached right after the masthead actions in tab order. */
+/* Feed: one note strip right under the page head — text and both
+   buttons on one row where they fit. */
 .votube-ask-feed {
   display: flex; align-items: center; flex-wrap: wrap;
   gap: var(--s-2) var(--s-4);
-  flex-basis: 100%; margin: 0; padding: var(--s-3) var(--s-4);
+  margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4);
   border-radius: var(--r-md);
 }
 .votube-ask-feed .votube-ask-text { flex: 1 1 300px; }
@@ -66,106 +47,140 @@
 .votube-empty.system-state { text-align: center; }
 .votube-empty p { max-width: 52ch; }
 
-/* ── One channel on the feed ──────────────────────────────────── */
-.votube-section {
-  padding: var(--s-6) 0;
-  border-top: 1px solid var(--line);
-  scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4));
+.votube-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--tap); margin-bottom: var(--s-2);
+  color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
+  text-decoration: none;
 }
-.votube-channel-head {
-  display: flex; align-items: center; gap: var(--s-3);
-  min-width: 0; margin-bottom: var(--s-3);
-}
+.votube-back:hover { color: var(--brand); }
+
+/* ── Channel tiles: the picture over its initial ──────────────── */
 .votube-tile {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   flex: none; overflow: hidden;
   border: 1px solid var(--line); border-radius: var(--r-sm);
-  background: var(--surface-2);
+  background: var(--surface-2); color: var(--ink-2);
 }
+.votube-tile-sm { width: 36px; height: 36px; }
 .votube-initials { width: 40px; height: 40px; }
+.votube-tile-md { width: 44px; height: 44px; }
+.votube-tile-lg { width: 64px; height: 64px; border-radius: var(--r-md); }
+.votube-tile-xl { width: 72px; height: 72px; border-radius: var(--r-lg); }
 .votube-tile-initial {
   color: var(--ink-2);
   font-size: var(--text-md); font-weight: 700; line-height: 1.25; letter-spacing: 0;
 }
+.votube-tile-sm .votube-tile-initial { font-size: var(--text-sm); }
+.votube-tile-lg .votube-tile-initial { font-size: var(--text-xl); }
+.votube-tile-xl .votube-tile-initial { font-size: var(--text-2xl); }
+.votube-tile-door .icon { width: 24px; height: 24px; }
 .votube-avatar {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover;
 }
-.votube-channel-name {
-  flex: 1 1 auto; min-width: 0; margin: 0;
-  font-family: var(--font-body); font-size: var(--text-lg);
-  font-weight: 600; line-height: 1.30; letter-spacing: .005em;
-  overflow-wrap: anywhere;
-}
-.votube-channel-name:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.votube-channel-name a { color: inherit; text-decoration: none; }
-.votube-channel-name a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.votube-more {
-  flex: none; display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap);
-  color: var(--ink-2); font-size: var(--text-xs); font-weight: 600;
-  text-decoration: none; white-space: nowrap;
-}
-.votube-more:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-/* Quiet freshness meta at the header's right edge, beside More from:
-   ink-3 13px tabular, never a badge — the card's dot does that job. */
-.votube-channel-latest {
-  flex: none; white-space: nowrap; color: var(--ink-3);
-  font-size: var(--text-xs); line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-}
 
-.votube-fail {
-  margin: 0 0 var(--s-3); color: var(--ink-2);
-  font-size: var(--text-xs); line-height: 1.55;
+/* ── The feed: channel strip, then shelves of videos ──────────── */
+/* One row of channel doors at every width (it scrolls when long, with
+   the chip row's edge fade and phone gutter bleed). Each door is a
+   ≥44px target: tile, name on one line, its state in words. */
+.votube-strip { margin-top: var(--s-5); }
+.votube-strip-list { gap: var(--s-1); margin: 0; list-style: none; align-items: stretch; }
+.votube-strip-list > li { flex: none; display: flex; }
+.votube-strip-item {
+  display: grid; justify-items: center; align-content: start; gap: 6px;
+  width: 104px; padding: var(--s-2) var(--s-1);
+  border-radius: var(--r-lg); color: inherit; text-decoration: none; text-align: center;
+  transition: background var(--fast);
 }
+.votube-strip-item:hover { background: var(--surface-hover); }
+.votube-strip-item:hover .votube-strip-name { color: var(--brand); }
+/* The row scrolls (overflow clips), so the ring sits inside the door. */
+.votube-strip-item:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.votube-strip-name {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink); font-size: var(--text-xs); font-weight: 600; line-height: 1.4;
+}
+.votube-strip-state {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.4;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.votube-strip-state.is-new { color: var(--ink-2); font-weight: 600; }
+.votube-strip-state.is-failed { color: var(--ink-2); }
+.votube-strip-state.is-quiet,
+.votube-strip-state.is-busy { color: var(--ink-3); }
+
+/* A shelf is a page section: a section title with its count, then the
+   grid, then "Show more" when it runs long. */
+.votube-shelf { min-width: 0; }
+.votube-shelf-title { margin-top: var(--s-6); }
+.votube-shelf-count {
+  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.votube-shelf-title h2:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-shelf-more {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3);
+  margin-top: var(--s-5);
+}
+.votube-shelf-left { color: var(--ink-3); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .votube-section-note {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2);
   margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.55;
 }
-/* Per-channel check state: quiet ink-3, with its Retry sitting in the
-   same line so the fix is always beside the report. */
+/* Per-channel check state: quiet ink-3, with its Retry in the same
+   line so the fix is always beside the report. */
 .votube-section-state {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2);
-  margin: 0 0 var(--s-3); color: var(--ink-3);
+  margin: var(--s-3) 0 0; color: var(--ink-3);
   font-size: var(--text-xs); line-height: 1.55;
 }
-.votube-channels-list-wrap .votube-section-state { margin-bottom: 0; }
+.votube-channels-list-wrap .votube-section-state { margin: 0; }
 
-/* ── Video cards: the title link covers the card ──────────────── */
-/* The card itself never clips (overflow stays visible) so its focus
-   ring is never cut; only the thumb box clips its image. The thumb
-   sits flush to the card's top corners (its own radius carries the
-   card's --r-lg there) and the card carries the one border. */
+/* The video grid: one column on a phone (big thumbnails, as a video
+   app reads), two from 600, three from 1024 beside the rail. */
+.votube-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--s-5);
+}
+@media (min-width: 600px) {
+  .votube-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .votube-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── Video cards: the thumbnail is the frame ──────────────────── */
+/* The title link stretches over the whole card (::after inset 0), so
+   the card is one tap target; the card never clips, so its one focus
+   ring (via :focus-within) is never cut. Only the thumb clips. */
 .votube-card {
-  position: relative; min-width: 0;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
-  transition: border-color var(--fast), box-shadow var(--fast), transform var(--fast) var(--ease);
+  position: relative; display: grid; gap: var(--s-3); align-content: start; min-width: 0;
+  border-radius: var(--r-lg);
   scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4));
 }
-@media (hover: hover) {
-  .votube-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
-}
-.votube-card:active { transform: translateY(1px); }
-/* One ring, on the card: the stretched link's own outline would sit
-   around the title lines, so the card carries it via :focus-within
-   (the card never clips, so the 2px offset ring is never cut). */
-.votube-card:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-card:focus-within { outline: 3px solid var(--brand); outline-offset: 4px; }
 .votube-card-link:focus-visible { outline: none; }
 .votube-thumb {
   position: relative; overflow: hidden;
-  aspect-ratio: 16 / 9; border-radius: var(--r-lg) var(--r-lg) 0 0;
-  background: var(--surface-2);
+  aspect-ratio: 16 / 9; border-radius: var(--r-lg);
+  border: 1px solid var(--line); background: var(--surface-2);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow var(--fast) var(--ease), border-color var(--fast);
 }
 .votube-thumb-img {
   display: block; width: 100%; height: 100%;
   object-fit: cover;
   transition: transform var(--fast) var(--ease);
 }
-.votube-card:focus-within .votube-thumb-img { transform: scale(1.02); }
 @media (hover: hover) {
+  .votube-card:hover .votube-thumb { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
   .votube-card:hover .votube-thumb-img { transform: scale(1.02); }
 }
-.votube-card.is-watched .votube-thumb-img { filter: saturate(.45); opacity: .72; }
+.votube-card:focus-within .votube-thumb-img { transform: scale(1.02); }
+.votube-card:active .votube-thumb { transform: translateY(1px); }
+.votube-card.is-watched .votube-thumb-img,
+.votube-mini.is-watched .votube-thumb-img { filter: saturate(.45); opacity: .72; }
 .votube-thumb-placeholder {
   display: grid; place-items: center; width: 100%; height: 100%;
   color: var(--ink-3); background: var(--surface-2);
@@ -177,7 +192,7 @@
 .votube-play-hint {
   position: absolute; inset-inline-start: var(--s-2); bottom: var(--s-2);
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 28px; min-height: 28px; padding: 0 var(--s-1);
+  min-width: 32px; min-height: 32px; padding: 0 var(--s-1);
   border-radius: var(--r-sm); background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-1);
   opacity: 0; pointer-events: none;
@@ -186,10 +201,10 @@
 .votube-play-hint .icon { width: 14px; height: 14px; margin-inline-start: 2px; }
 .votube-card:hover .votube-play-hint,
 .votube-card:focus-within .votube-play-hint { opacity: 1; }
-/* Duration sits bottom-end, opposite the play hint at bottom-start.
-   Surface + ink (the play tile's pairing) rather than white on the
-   scrim token: that contrast would depend on the thumbnail beneath
-   it, while the token pair is AA in both themes by construction. */
+@media (hover: none) { .votube-play-hint { display: none; } }
+/* Duration sits bottom-end. Surface + ink (the play tile's pairing)
+   rather than white on a scrim: that contrast would depend on the
+   thumbnail beneath it; the token pair is AA in both themes. */
 .votube-duration {
   position: absolute; inset-inline-end: var(--s-2); bottom: var(--s-2);
   padding: 1px var(--s-2); border-radius: var(--r-sm);
@@ -198,13 +213,16 @@
   font-size: var(--text-xs); font-weight: 600; line-height: 1.4;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.votube-card-body { display: grid; gap: var(--s-1); padding: var(--s-3); min-width: 0; }
+.votube-mini-thumb .votube-duration { inset-inline-end: 4px; bottom: 4px; padding: 0 var(--s-1); }
+
+.votube-card-body { display: flex; align-items: flex-start; gap: var(--s-3); min-width: 0; }
+.votube-card-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .votube-card-title {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   overflow: hidden;
   margin: 0; font-family: var(--font-body);
-  font-size: var(--text-md); font-weight: 600; line-height: 1.30; letter-spacing: 0;
-  overflow-wrap: anywhere; text-wrap: balance;
+  font-size: var(--text-md); font-weight: 600; line-height: 1.35; letter-spacing: 0;
+  overflow-wrap: anywhere; text-wrap: pretty;
 }
 .votube-card-link { color: inherit; text-decoration: none; }
 .votube-card-link::after { content: ""; position: absolute; inset: 0; }
@@ -212,6 +230,10 @@
 .votube-card-link:focus-visible {
   color: var(--brand); text-decoration: underline;
   text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.votube-card-channel {
+  margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45;
 }
 .votube-meta {
   display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
@@ -237,97 +259,87 @@
   color: var(--ink-3); font-weight: 600; white-space: nowrap;
 }
 .votube-watched .icon { width: 14px; height: 14px; }
-@media (prefers-reduced-motion: reduce) {
-  .votube-card, .votube-thumb-img, .votube-play-hint, .votube-mini { transition: none; }
-  .votube-card:hover .votube-thumb-img,
-  .votube-card:focus-within .votube-thumb-img,
-  .votube-mini:hover .votube-thumb-img { transform: none; }
-  .votube-card:active, .votube-mini:active { transform: none; }
-}
-
-/* The feed's lead: a wide thumb beside its title from tablet up, stacked
-   on a phone. One card per channel — the section is the unit, not a grid. */
-@media (min-width: 600px) {
-  .votube-card.is-lead {
-    display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-    align-items: stretch; max-width: 760px;
-  }
-  .votube-card.is-lead .votube-thumb {
-    height: 100%; aspect-ratio: auto;
-    border-radius: var(--r-lg) 0 0 var(--r-lg);
-  }
-  .votube-card.is-lead .votube-card-body { padding: var(--s-4); align-content: center; }
-}
-
-/* ── Channel page ─────────────────────────────────────────────── */
-.votube-back {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: var(--tap); margin-bottom: var(--s-2);
+.votube-more {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap);
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
-  text-decoration: none;
+  text-decoration: none; white-space: nowrap;
 }
-.votube-back:hover { color: var(--brand); }
-.votube-channel-top { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
-.votube-channel-titles { min-width: 0; }
+.votube-more:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── One channel: a channel head, then its videos ─────────────── */
+.votube-chan-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: var(--s-3) var(--s-4); min-width: 0;
+  padding-bottom: var(--s-5); border-bottom: 1px solid var(--line);
+}
+.votube-chan-head-copy { display: grid; gap: 2px; min-width: 0; }
 .votube-channel-title {
   margin: 0; font-family: var(--font-body);
-  font-size: clamp(var(--text-xl), calc(var(--text-lg) + 1.6vw), var(--text-2xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
+  font-size: var(--text-3xl); font-weight: 700; line-height: 1.15; letter-spacing: 0;
   overflow-wrap: anywhere; text-wrap: balance;
 }
 .votube-handle {
   display: block;
-  margin: var(--s-1) 0 0; color: var(--ink-3);
+  margin: 0; color: var(--ink-2);
   font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere;
 }
-/* The same @handle beside a title/link (feed header, watch meta):
-   13px ink-3, quieter than the channel head's sub-line. */
-.votube-handle-inline {
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500;
-  line-height: 1.5; white-space: nowrap;
+.votube-chan-facts {
+  display: flex; flex-wrap: wrap; gap: 0 2px;
+  margin: 2px 0 0; color: var(--ink-3);
+  font-size: var(--text-xs); line-height: 1.55; font-variant-numeric: tabular-nums;
 }
 .votube-channel-actions {
+  grid-column: 1 / -1;
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
-  margin-top: var(--s-4);
 }
 .votube-channel-actions .votube-remove { margin-inline-start: auto; }
+.votube-chan-head + .votube-status { margin-top: var(--s-3); }
+.votube-chan-videos .votube-chips { margin-block: 0 var(--s-5); }
+.votube-chan-videos .votube-shelf-title { margin-bottom: var(--s-3); }
 
-.votube-grid {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5);
-}
-@media (min-width: 600px) {
-  .votube-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .votube-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* ── Watch page ───────────────────────────────────────────────── */
-.votube-watch { display: grid; gap: var(--s-5); min-width: 0; }
+/* ── One video: the player first, then what it is ─────────────── */
+.votube-watch { display: grid; gap: var(--s-6); min-width: 0; }
 .votube-watch-main { display: grid; gap: var(--s-4); min-width: 0; align-content: start; }
+.votube-stage { min-width: 0; }
 .votube-watch-title {
   margin: 0; font-family: var(--font-body);
-  font-size: clamp(var(--text-xl), calc(var(--text-lg) + 1.8vw), var(--text-2xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
-  overflow-wrap: anywhere; text-wrap: balance;
+  font-size: clamp(var(--text-lg), calc(var(--text-md) + 1.2vw), var(--text-xl));
+  font-weight: 700; line-height: 1.3; letter-spacing: 0;
+  overflow-wrap: anywhere; text-wrap: pretty;
 }
-.votube-watch-meta {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); line-height: 1.55;
+/* The channel row: who made it (a door to the channel) on the left,
+   this video's own actions on the far side; they wrap under on a
+   phone. */
+.votube-watch-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--s-3) var(--s-4); min-width: 0;
+}
+.votube-watch-channel {
+  display: flex; align-items: center; gap: var(--s-3); min-width: 0; min-height: var(--tap);
+  padding-inline-end: var(--s-2); border-radius: var(--r-md);
+  color: inherit; text-decoration: none;
+}
+.votube-watch-channel-copy { display: grid; min-width: 0; }
+.votube-watch-channel-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-md); font-weight: 600; line-height: 1.35;
+}
+.votube-watch-channel-sub {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
-.votube-watch-meta a {
-  display: inline-flex; align-items: center; min-height: var(--tap);
-  color: var(--ink-2); font-weight: 600; text-decoration: none;
-}
-.votube-watch-meta a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.votube-watch-channel:hover .votube-watch-channel-name { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.votube-watch-channel:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-watch-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.votube-watch-toggle[aria-pressed="true"] { color: var(--ink); background: var(--surface-2); border-color: var(--line); }
 
 .votube-player {
   position: relative; display: block; width: 100%; padding: 0;
   aspect-ratio: 16 / 9; overflow: hidden;
   border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface-2); color: var(--ink); cursor: pointer;
+  box-shadow: var(--shadow-1);
   font: inherit;
 }
 .votube-player-img {
@@ -343,11 +355,12 @@
   position: absolute; inset-inline-start: 50%; top: 50%;
   transform: translate(-50%, -50%);
   display: inline-grid; place-items: center;
-  width: 64px; height: 64px; border-radius: var(--r-lg);
+  width: 72px; height: 72px; border-radius: var(--r-lg);
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2);
+  transition: color var(--fast), border-color var(--fast);
 }
-.votube-play-tile .icon { width: 28px; height: 28px; margin-inline-start: 3px; }
+.votube-play-tile .icon { width: 30px; height: 30px; margin-inline-start: 3px; }
 .votube-player:hover .votube-play-tile { color: var(--brand); border-color: var(--brand); }
 .votube-player:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
@@ -357,55 +370,89 @@
 }
 .votube-embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+/* The way out when the video cannot play here (or Votube is off):
+   the same 16:9 stage, so the page does not jump when it appears. */
 .votube-player-off {
-  display: grid; gap: var(--s-3); justify-items: start;
-  padding: var(--s-5) var(--s-4);
+  display: grid; gap: var(--s-3); justify-items: start; align-content: center;
+  min-height: 0; aspect-ratio: 16 / 9; padding: var(--s-5) var(--s-4);
   border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface-2); color: var(--ink-2);
 }
 .votube-player-off p { margin: 0; max-width: 56ch; font-size: var(--text-sm); line-height: 1.6; }
 .votube-player-off .votube-ask { margin: 0; width: 100%; }
 
-.votube-watch-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.votube-watch-toggle[aria-pressed="true"] { color: var(--ink); background: var(--surface-2); border-color: var(--line); }
+/* The description box: a soft panel under the channel row — when it
+   was posted on top, then the text, folded to a few lines when long. */
+.votube-desc-section {
+  display: grid; gap: var(--s-2); min-width: 0;
+  padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface-2);
+}
+.votube-desc-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
+  margin: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.votube-desc-body { display: grid; gap: var(--s-3); min-width: 0; }
+.votube-desc-body.is-folded {
+  max-height: calc(var(--text-sm) * 1.6 * 5); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+          mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.votube-desc {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  margin: 0; color: var(--ink-2);
+  font-size: var(--text-sm); line-height: 1.6;
+}
+.votube-desc-none { color: var(--ink-3); }
+.votube-desc a {
+  color: var(--brand); text-decoration: underline; text-underline-offset: 2px;
+}
+.votube-desc a:hover { color: var(--brand-hover); }
+.votube-desc-toggle { justify-self: start; margin-inline-start: calc(var(--s-3) * -1); }
 
-/* Up next sits in the right rail on wide screens — the votube rail width
-   follows the other rails (320px, retuned to 272px in the rail band). */
-.votube-upnext { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
-.votube-upnext-group { display: grid; gap: var(--s-2); }
+/* Up next: beside the video from 1024px (--votube-rail-w), under it
+   below. Each item is a row: thumbnail, then title, channel, date. */
+.votube-upnext { display: grid; gap: var(--s-5); align-content: start; min-width: 0; }
+.votube-upnext-group { display: grid; gap: var(--s-1); min-width: 0; }
 .votube-upnext-title {
-  margin: 0; font-family: var(--font-body);
+  margin: 0 0 var(--s-2); font-family: var(--font-body);
   font-size: var(--text-md); font-weight: 600; line-height: 1.30; letter-spacing: .005em;
   overflow-wrap: anywhere;
 }
+.votube-upnext .votube-more { justify-self: start; }
 .votube-mini {
-  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-3);
-  align-items: start; min-height: var(--tap); padding: var(--s-2);
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: var(--s-3);
+  align-items: start; min-height: var(--tap); padding: var(--s-1);
+  margin-inline: calc(var(--s-1) * -1);
+  border-radius: var(--r-lg);
   color: inherit; text-decoration: none;
-  transition: border-color var(--fast), box-shadow var(--fast), transform var(--fast) var(--ease);
+  transition: background var(--fast);
   scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4));
 }
 @media (hover: hover) {
-  .votube-mini:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
+  .votube-mini:hover { background: var(--surface-hover); }
   .votube-mini:hover .votube-thumb-img { transform: scale(1.02); }
 }
 .votube-mini:active { transform: translateY(1px); }
+.votube-mini:focus-visible { outline: 3px solid var(--brand); outline-offset: 0; }
 .votube-mini:focus-visible .votube-thumb-img { transform: scale(1.02); }
 .votube-mini-thumb {
   position: relative; overflow: hidden;
-  width: 112px; aspect-ratio: 16 / 9;
+  width: 100%; aspect-ratio: 16 / 9;
   border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface-2);
 }
-.votube-mini-thumb .votube-thumb-img { position: absolute; inset: 0; }
-.votube-mini.is-watched .votube-thumb-img { filter: saturate(.45); opacity: .72; }
-.votube-mini-body { display: grid; gap: 2px; min-width: 0; padding-top: 2px; }
+.votube-mini-thumb .votube-thumb-img,
+.votube-mini-thumb .votube-thumb-placeholder { position: absolute; inset: 0; }
+.votube-mini-body { display: grid; gap: 2px; min-width: 0; }
 .votube-mini-title {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
-  overflow: hidden; font-size: var(--text-sm); font-weight: 600; line-height: 1.45;
+  overflow: hidden; font-size: var(--text-sm); font-weight: 600; line-height: 1.4;
   overflow-wrap: anywhere;
+}
+.votube-mini-channel {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink-2); font-size: var(--text-xs); line-height: 1.5;
 }
 .votube-mini-meta {
   display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
@@ -413,11 +460,27 @@
   font-variant-numeric: tabular-nums;
 }
 .votube-mini:hover .votube-mini-title { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.votube-mini:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: var(--r-lg); }
-@media (hover: none) { .votube-play-hint { display: none; } }
 
+@media (min-width: 600px) and (max-width: 1023px) {
+  /* Tablet: Up next as two columns of rows under the video. */
+  .votube-upnext-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); }
+  .votube-upnext-title, .votube-upnext .votube-more { grid-column: 1 / -1; }
+}
 @media (min-width: 1024px) {
   .votube-watch:has(> .votube-upnext) { grid-template-columns: minmax(0, 1fr) var(--votube-rail-w); align-items: start; }
+  .votube-mini { grid-template-columns: 136px minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .votube-mini { grid-template-columns: 152px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .votube-thumb, .votube-thumb-img, .votube-play-hint, .votube-mini, .votube-strip-item, .votube-play-tile { transition: none; }
+  .votube-card:hover .votube-thumb-img,
+  .votube-card:focus-within .votube-thumb-img,
+  .votube-mini:hover .votube-thumb-img,
+  .votube-mini:focus-visible .votube-thumb-img { transform: none; }
+  .votube-card:active .votube-thumb, .votube-mini:active { transform: none; }
 }
 
 /* ── Every channel ────────────────────────────────────────────── */
@@ -461,24 +524,6 @@
   position: relative; z-index: var(--z-base);
   display: flex; align-items: center; gap: var(--s-1);
 }
-/* Description: one <p dir="auto"> per blank-line paragraph, single
-   newlines kept as breaks inside it (chapters stay one per line).
-   15px at 1.6 in ink-2 sits under the player as secondary text at
-   the watch meta's rhythm without competing with the title. */
-.votube-desc-section { margin-top: var(--s-5); }
-.votube-desc-title {
-  margin: 0 0 var(--s-3); font-family: var(--font-body);
-  font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em;
-}
-.votube-desc {
-  white-space: pre-wrap; overflow-wrap: anywhere;
-  margin: 0 0 var(--s-3); color: var(--ink-2);
-  font-size: var(--text-sm); line-height: 1.6;
-}
-.votube-desc a {
-  color: var(--brand); text-decoration: underline; text-underline-offset: 2px;
-}
-.votube-desc a:hover { color: var(--brand-hover); }
 /* Timestamps are inline text buttons: the WCAG inline-link exception
    applies, so they take link language and a little inline padding
    rather than a blown-up line-height. Underline is state-only. */
@@ -545,18 +590,32 @@
 
 /* ── Phones ───────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .votube-masthead h1 { font-size: var(--text-2xl); }
-  .votube-deck { font-size: var(--text-sm); line-height: 1.6; }
-  .votube-masthead-actions .btn { flex: 1 1 auto; }
-  .votube-channel-name { font-size: var(--text-md); flex: 1 1 60%; }
-  /* Latest + More from wrap under the title row (More keeps its
-     right-edge auto margin) — the title keeps a readable measure. */
-  .votube-channel-head { flex-wrap: wrap; }
-  .votube-more { margin-inline-start: auto; }
+  .votube-masthead-actions > .btn { flex: 1 1 auto; }
+  .votube-masthead-actions > .icon-btn { flex: none; }
+  .votube-strip-item { width: 88px; }
+  .votube-tile-lg { width: 56px; height: 56px; }
+  .votube-shelf-title { margin-top: var(--s-5); }
+  .votube-grid { gap: var(--s-5); }
+  /* Channel head: tile beside the name, the actions on their own row. */
+  .votube-tile-xl { width: 56px; height: 56px; border-radius: var(--r-md); }
+  .votube-tile-xl .votube-tile-initial { font-size: var(--text-xl); }
+  .votube-channel-title { font-size: var(--text-2xl); }
   .votube-channel-actions .votube-remove { margin-inline-start: 0; }
+  /* The watch page: the video runs edge to edge, as a video app's
+     does; everything under it keeps the page gutter. */
+  .votube-watch-page .votube-stage {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .votube-watch-page .votube-stage > .votube-player,
+  .votube-watch-page .votube-stage > .votube-player-box,
+  .votube-watch-page .votube-stage > .votube-player-off {
+    border-inline: 0; border-radius: 0; box-shadow: none;
+  }
+  .votube-watch-page .votube-stage > .votube-player-off { padding-inline: var(--gutter); }
+  .votube-watch-bar { align-items: flex-start; }
+  .votube-mini { grid-template-columns: 136px minmax(0, 1fr); }
 }
 @media (max-width: 374px) {
-  .votube-mini { grid-template-columns: 96px minmax(0, 1fr); }
-  .votube-mini-thumb { width: 96px; }
+  .votube-mini { grid-template-columns: 112px minmax(0, 1fr); }
   .votube-ask-actions .btn { flex: 1 1 auto; }
 }

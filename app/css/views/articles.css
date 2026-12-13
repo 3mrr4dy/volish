@@ -16,19 +16,6 @@
 /* ── The index ──────────────────────────────────────────────────── */
 .articles-page { padding-bottom: var(--s-7); }
 
-.articles-head { padding-bottom: var(--s-4); }
-.articles-head h1 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(var(--text-2xl), calc(var(--text-xl) + 2.2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
-  overflow-wrap: break-word;
-}
-.articles-deck {
-  max-width: 54ch; margin: var(--s-3) 0 0;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-  text-wrap: pretty;
-}
 
 .articles-controls {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
@@ -379,7 +366,7 @@
 /* Body and margin share one row on wide screens; the margin stacks
    below the text on narrower ones (it is still the same section). */
 .reading-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .reading-layout {
     grid-template-columns: minmax(0, 1fr) var(--home-side-w);
     gap: var(--s-7); align-items: start;
@@ -456,7 +443,15 @@
   min-width: 0; padding-top: var(--s-5);
   border-top: 1px solid var(--line-strong);
 }
-@media (min-width: 1024px) {
+/* Every grid inside the margin gets a constrained column: an implicit
+   auto column sizes to the longest line (a kept sentence) and spills
+   past the margin track. */
+.reading-margin, .reading-margin-head, .reading-kept-list,
+.reading-kept-item, .reading-contents, .reading-contents-list,
+.reading-lookup {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1200px) {
   .reading-margin { padding-top: 0; border-top: 0; padding-left: var(--s-5); border-left: 1px solid var(--hairline); }
 }
 .reading-margin-head { display: grid; gap: var(--s-2); }
@@ -470,7 +465,7 @@
 }
 .reading-kept-item {
   display: grid; gap: 2px;
-  width: 100%; min-height: var(--tap); padding: var(--s-2) var(--s-3);
+  width: 100%; min-width: 0; min-height: var(--tap); padding: var(--s-2) var(--s-3);
   border: 1px solid transparent; border-radius: var(--r-md);
   background: transparent; color: var(--ink);
   font: inherit; text-align: left; cursor: pointer;
@@ -604,8 +599,6 @@
    Size choices below are the reader's own settings; the Normal setting
    gets a small lift on a phone, larger choices stay untouched. */
 @media (max-width: 599px) {
-  .articles-head h1 { font-size: var(--text-2xl); }
-  .articles-deck { font-size: var(--text-sm); line-height: 1.6; }
   .article-slip { padding: var(--s-4) 0; }
   .article-slip-title { font-size: var(--text-lg); line-height: 1.30; }
   .article-slip-deck { font-size: var(--text-sm); line-height: 1.55; }

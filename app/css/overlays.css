@@ -230,10 +230,16 @@ kbd {
 .settings-head { display: grid; gap: var(--s-1); }
 .settings-head h1 { font-size: var(--text-3xl); }
 .settings-head-note { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.4; }
+/* Title and note share a line only when both fit; in the narrow main
+   column beside the summary rail (1024-1199px) the note drops under the
+   title instead of running into it. */
 @media (min-width: 600px) {
-  .settings-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .settings-back { grid-column: 1 / -1; }
-  .settings-head-note { text-align: end; padding-bottom: var(--s-1); }
+  .settings-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end;
+    justify-content: space-between; column-gap: var(--s-4); row-gap: var(--s-1);
+  }
+  .settings-back { flex: 1 0 100%; }
+  .settings-head-note { padding-bottom: var(--s-1); }
 }
 .settings-back {
   display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start;

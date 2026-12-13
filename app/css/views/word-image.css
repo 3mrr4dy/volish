@@ -51,6 +51,7 @@ html.studio-busy { overflow: hidden; }
 .studio-stage {
   position: relative; min-width: 0;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);   /* the footer's one-line summary must not widen the stage past its column (clipped at 1024) */
   gap: var(--s-3);
   padding: var(--s-4);
   border: 1px solid color-mix(in srgb, var(--line-strong) 60%, #0b0f17);

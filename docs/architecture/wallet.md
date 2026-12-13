@@ -37,8 +37,8 @@ refuses words already in the library or the wallet (with a toast that names
 the folder), plays the pop, offers Undo, and for a typed English word looks
 up its English definition afterwards via auto-fill `senses()` (Auto-fill on
 and online only) — storing the definition for the slip and the sense's
-Arabic silently for the later word card. The wallet searches past six entries and offers
-two doors per word through `VS.walletDraft`: `{ ai: true, items, tag }` opens
+Arabic silently for the later word card. The wallet's search appears from
+two entries, and its doors hand a word to Add through `VS.walletDraft`: `{ ai: true, items, tag }` opens
 Add → With AI with the words typed and their sentences and Arabic in
 `st.ai.ctx`, so `VS.aiPrompt` / `VS.aiPromptMany` carry them ("use THAT
 meaning") and each added row keeps its `context`, `source` and (when missing)
@@ -49,37 +49,53 @@ Add form. There is no sixth tab.
 The page keeps the selected folder in the address (`#/wallet?folder=film`).
 `views/wallet.js` validates it on `start()` and again in `render()`; an unknown
 id falls back to All and the address is cleaned. Chips are links; the header,
-pocket destination, search, no-results line, bulk AI, empty state and Clear
-all read from `snapshot()`, which returns the whole wallet, the selected
+keep-line destination, search, no-results line, bulk AI, first-time page and
+Clear all read from `snapshot()`, which returns the whole wallet, the selected
 folder's list and per-folder counts from one read. The folder sheet and move
 sheet are body-level native dialogs so a re-render behind them does not close
 them; the folder sheet stays open while `VS.confirm` deletes a folder.
 
-**The slip (v20).** `slip(e, i)` renders one `<article class="wallet-slip">`:
-a plain tabular index number (`wallet-slip-n`, no chip), a head with
-the word itself and a square speaker, `.wallet-meaning` — a small
-uppercase **Meaning** label above the English definition when one is known —
-then the kept sentence as a
-serif margin quote (`wallet-sentence`) with the word marked, and one meta line
-where the folder is a quiet text button (`wallet-folder-tag`, opens the move
-sheet) followed by source and day. There is no footer hairline:
-`.wallet-actions` sits on spacing alone, with Make with AI, Add now and a quiet
-remove. The English definition can arrive after the slip is painted
-(auto-fill); `paintDefinition()` replaces the text and, when the slip had
-none, inserts the whole `.wallet-meaning` block, so the label never appears
-without its definition. The move sheet title and the remove confirm use `VS.cap(e.word)`,
-matching the headword on the slip. A word kept from a definition, a memory
-hook or a mistake reason stores that `kind` and the source word; `sourceLead`
-turns it into the slip's one line (`From the memory hook for …`, `From a
-mistake to avoid for …`) and the same lead travels into the Add form.
+**The page (rebuilt 2026-12-13, screen rebuild item 6).** `render()` draws
+the shared page head, the keep line (`.wallet-keep`, no card), the folder
+`.chip-row`, then `.wallet-slips`: the tools (`.wallet-tools`: search, the
+`data-wallet-qf` Show select, the `data-wallet-sort` Sort select and the
+Select toggle) only when the folder holds two words or more, the ruled
+`ol.wallet-slip-list`, the no-match line, the bulk bar in select mode, and
+`.wallet-end` with Clear. With fewer than two words the Show filter resets
+to All and select mode closes, so no hidden filter can hide the only word.
+Native controls (Show, Sort, Saves to, ticks) go through one delegated
+`change` listener that re-renders and puts focus back.
 
-**Clear (v20).** `Clear wallet` / `Clear folder` is a `btn-danger-quiet` with
-a trash icon in `.wallet-end` below the list — not a text link inside the page
-head. The quiet line beside it says the wallet is saved on this device and in
-the backup; the button opens `VS.confirm` (whose title names the whole wallet
-or the folder) and the toast offers Undo through `walletRestore`. The folder
-sheet's rows are unruled: spacing, a 6px hover fill and an 8px radius carry the
-grouping, and the create form has no rule above it either.
+**The slip.** `slip(e)` renders one `<li class="wallet-slip">`: in select
+mode a tick label first; then `.wallet-slip-body` — `.wallet-slip-head`
+(the word as an `h3`, the shared speaker for English), `.wallet-def` (the
+English definition, no label) or, for an Arabic word, `.wallet-next`; the
+kept sentence as a serif margin quote (`wallet-sentence`) with the word
+marked; one `.wallet-meta` line with the folder as a quiet text button
+(`wallet-folder-tag`, opens the move sheet), the source lead and the day.
+Outside select mode `.wallet-actions` follows: Add to words and Make with AI
+for English, one Find the English door for Arabic (both doors opened From
+Arabic), and a quiet remove. The English definition can arrive after the
+slip is painted (auto-fill); `paintDefinition()` replaces the text or
+inserts `.wallet-def` after the head. The move sheet title and the remove
+confirm use `VS.cap(e.word)`, matching the headword. A word kept from a
+definition, a memory hook or a mistake reason stores that `kind` and the
+source word; `sourceLead` turns it into the meta line's lead (`From the
+memory hook for …`, `From a mistake to avoid for …`) and the same lead
+travels into the Add form.
+
+**Select mode.** `st.selecting` (in memory, reset on leave and on a folder
+change) shows the ticks and the bulk bar; the bar's actions are disabled
+until something is ticked, and every bulk action ends the mode. Bulk Add
+is one `VS.saveWords` batch with one Undo; bulk AI caps the batch at 30
+before the Arabic/English split.
+
+**Clear.** `Clear wallet` / `Clear this folder` is a `btn-danger-quiet` with
+a trash icon in `.wallet-end` below the list, beside the line that says the
+wallet is saved on this device and in the backup; it opens `VS.confirm`
+(whose title names the whole wallet or the folder) and the toast offers
+Undo through `walletRestore`. The folder sheet's rows are unruled: spacing,
+a hover fill and an 8px radius carry the grouping.
 
 Home's compact add box (`data-capture="wallet"`) routes its submit to
 `VS.walletCapture` and names the current General folder; a pasted English

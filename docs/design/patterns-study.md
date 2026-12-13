@@ -78,8 +78,29 @@ exception says so in its own comment where it happens.
   every explanation and, when the sentence is keepable, Keep it anyway
   inside it. The fail bar is Try again + Next — Next there advances as a
   skip — and a pass bar is Next only.
-- Every activity ends through one factory (`VS.ui.summary` /
-  `emptyActivity`): results and empty states share one anatomy.
+- **Recall is a page, not a box** (screen rebuild 4, 2026-12-13): the
+  Use it column, top-flow in every state (showing the answer never
+  re-centres the stage), sheet page-flat (hairline, `--r-lg`, no shadow);
+  below 600px it runs edge to edge under the sticky head. Sheet order:
+  meta run, question label, the cue as headline, the meaning clue under
+  a hairline (gap cues), the answer line; the round's first card adds
+  "Typing is optional". Each answer button names what it does under its
+  label ("back tomorrow", "back in 7 days", from `VS.store.dueAfter`,
+  read without grading). The desk rail keeps the clue ladder and ruler.
+  Nothing to recall (and the empty 5-minute review) is a page too: the
+  results anatomy with the contract's wording, then "How words come
+  back" with the ruler's six days — never a dashed `.empty` box.
+- **Round finished** (screen rebuild 5, 2026-12-13): every activity ends
+  through one factory (`VS.ui.summary` / `emptyActivity`); results and
+  empty states share one anatomy. Two parts: the main column (blocks,
+  kicker, highlighter title, lead, teacher's line, score, actions) and
+  the lists (Moving forward, Words to look at again). One column below
+  1200px; from 1200px the page widens to `--content-max`, the lists sit
+  beside it behind a hairline and the main column stays in view. Tally
+  numbers step to `--text-2xl` from 600px. A one-answer-per-word round
+  passes `score` ({ right, total }) for a split line under the tally
+  (numbers carry the meaning). One exit: "Done" is added only when the
+  round offers no "Stop for now" or "Go back".
 ### Phones first
 
 - Nothing scrolls sideways; an input never widens its page; textareas grow
@@ -91,8 +112,8 @@ exception says so in its own comment where it happens.
 ### System states: loading, offline, not found
 
 - Boot is a true splash, not a blank page and not a screen you must get
-  through (`app/page.html` + `.boot` in shell.css; full contract and
-  constants in [SPLASH.md](../SPLASH.md)). It is a fixed, opaque overlay
+  through (`app/page.html` + `.boot` in shell.css; full contract in
+  [SPLASH.md](../SPLASH.md), constants in [splash/timing.md](../splash/timing.md)). It is a fixed, opaque overlay
   above the app: no CTA, no skip, and the app underneath is inert until
   release. It never fakes progress — the 1·3·7·14·30·60 timeline is a
   one-shot brand motif built from the real review days, while the status

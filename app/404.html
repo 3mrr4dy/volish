@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15171c">
 <script>
 /* Theme before first paint: app.js mirrors the learner's Theme/Accent
    choice to localStorage (the setting itself lives in IndexedDB), so a
@@ -18,7 +18,7 @@ var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
 if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
-document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#15171c":"#f3f5f9";});
 }catch(e){}})();
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -54,6 +54,8 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --note-ink: #22344f;
   --on-mark: #4a3900;
   --on-mark-soft: #4a3900;
+  --mark-band: var(--mark);
+  --on-mark-band: var(--on-mark);
   --good: #0f744f;
   --good-soft: #dcf4e9;
   --bad: #b3302f;
@@ -77,35 +79,37 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #0a0c11;
-    --surface: #141821;
-    --surface-2: #1e242f;
-    --surface-3: #2a3140;
-    --line: #2b3344;
-    --line-strong: #525f76;
-    --ink: #e0e4ea;
-    --ink-2: #acb6c6;
-    --ink-3: #939fb2;
-    --brand: #a1aace;
+    --paper: #15171c;
+    --surface: #1c1f25;
+    --surface-2: #24272e;
+    --surface-3: #2d3038;
+    --line: #2e323a;
+    --line-strong: #4c525d;
+    --ink: #e6e3dc;
+    --ink-2: #b8b4ac;
+    --ink-3: #a3a097;
+    --brand: #aab6dd;
     --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
     --brand-soft: color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
     --on-brand: #ffffff;
-    --on-bad: #33161a;
-    --brand-fill-hover: #526be3;
-    --brand-fill: #3653de;
-    --mark: #e0b84f;
-    --mark-soft: color-mix(in srgb, var(--mark) 20%, var(--surface));
-    --note: #a2b0c6;
-    --note-soft: #212b3e;
-    --note-line: #42567a;
-    --note-ink: #cddcf4;
-    --on-mark: #241a00;
-    --on-mark-soft: #fbe9a7;
-    --good: #6fbf92;
-    --good-soft: #17362a;
-    --bad: #e89a8a;
-    --bad-soft: #3a2428;
-    --shadow-2: 0 12px 32px -12px rgb(10 13 20 / .55), 0 2px 6px rgb(10 13 20 / .28);
+    --on-bad: #2e1512;
+    --brand-fill-hover: #4a63d6;
+    --brand-fill: #3a54cf;
+    --mark: #dcb562;
+    --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
+    --note: #a9b4c6;
+    --note-soft: #20262f;
+    --note-line: #3e4a5c;
+    --note-ink: #d5dce8;
+    --on-mark: #231900;
+    --on-mark-soft: #efdba4;
+    --mark-band: rgb(242 189 76 / .36);
+    --on-mark-band: #fff3d6;
+    --good: #7cc59d;
+    --good-soft: #19302a;
+    --bad: #eaa293;
+    --bad-soft: #38231f;
+    --shadow-2: 0 12px 32px -12px rgb(6 7 10 / .5), 0 2px 6px rgb(6 7 10 / .24);
   }
 }
 /* The learner's own choice (localStorage mirror, script above) beats
@@ -136,6 +140,8 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --note-ink: #22344f;
   --on-mark: #4a3900;
   --on-mark-soft: #4a3900;
+  --mark-band: var(--mark);
+  --on-mark-band: var(--on-mark);
   --good: #0f744f;
   --good-soft: #dcf4e9;
   --bad: #b3302f;
@@ -158,35 +164,37 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 }
 :root[data-theme="night"] {
     color-scheme: dark;
-    --paper: #0a0c11;
-    --surface: #141821;
-    --surface-2: #1e242f;
-    --surface-3: #2a3140;
-    --line: #2b3344;
-    --line-strong: #525f76;
-    --ink: #e0e4ea;
-    --ink-2: #acb6c6;
-    --ink-3: #939fb2;
-    --brand: #a1aace;
+    --paper: #15171c;
+    --surface: #1c1f25;
+    --surface-2: #24272e;
+    --surface-3: #2d3038;
+    --line: #2e323a;
+    --line-strong: #4c525d;
+    --ink: #e6e3dc;
+    --ink-2: #b8b4ac;
+    --ink-3: #a3a097;
+    --brand: #aab6dd;
     --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
     --brand-soft: color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
     --on-brand: #ffffff;
-    --on-bad: #33161a;
-    --brand-fill-hover: #526be3;
-    --brand-fill: #3653de;
-    --mark: #e0b84f;
-    --mark-soft: color-mix(in srgb, var(--mark) 20%, var(--surface));
-    --note: #a2b0c6;
-    --note-soft: #212b3e;
-    --note-line: #42567a;
-    --note-ink: #cddcf4;
-    --on-mark: #241a00;
-    --on-mark-soft: #fbe9a7;
-    --good: #6fbf92;
-    --good-soft: #17362a;
-    --bad: #e89a8a;
-    --bad-soft: #3a2428;
-    --shadow-2: 0 12px 32px -12px rgb(10 13 20 / .55), 0 2px 6px rgb(10 13 20 / .28);
+    --on-bad: #2e1512;
+    --brand-fill-hover: #4a63d6;
+    --brand-fill: #3a54cf;
+    --mark: #dcb562;
+    --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
+    --note: #a9b4c6;
+    --note-soft: #20262f;
+    --note-line: #3e4a5c;
+    --note-ink: #d5dce8;
+    --on-mark: #231900;
+    --on-mark-soft: #efdba4;
+    --mark-band: rgb(242 189 76 / .36);
+    --on-mark-band: #fff3d6;
+    --good: #7cc59d;
+    --good-soft: #19302a;
+    --bad: #eaa293;
+    --bad-soft: #38231f;
+    --shadow-2: 0 12px 32px -12px rgb(6 7 10 / .5), 0 2px 6px rgb(6 7 10 / .24);
   }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -331,13 +339,20 @@ h1 {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* Night: the highlighter is a lamplit glow behind the words with cream
+   ink, as in the app (tokens.css → Night). */
 @media (prefers-color-scheme: dark) {
   .mark,
   .lost-path {
-    background-image: linear-gradient(var(--mark), var(--mark));
-    color: var(--on-mark);
+    background-image: linear-gradient(var(--mark-band), var(--mark-band));
+    color: var(--on-mark-band);
   }
   .mark { border-radius: 3px; }
+}
+:root[data-theme="night"] .mark,
+:root[data-theme="night"] .lost-path {
+  background-image: linear-gradient(var(--mark-band), var(--mark-band));
+  color: var(--on-mark-band);
 }
 .actions {
   display: flex;
