@@ -9,10 +9,13 @@
 
    Content, top to bottom (built from practiceData() below on every
    render):
-     header (title + due/new-left subline) · the one next step ·
-     Quick 5 + Learn new words · today's five modes with honest
-     statuses · Focus on (Tricky / Words you mix up / Your whole
-     library). An empty library folds to one compact starter card.
+     header (title + due/new-left line) · Today: the plan's three
+     stages (Recall → Learn → Practise) and the one next step · the
+     ways to practise (today's words when any were studied today,
+     otherwise the whole library), one tile per mode with an honest
+     status · Focus on (Quick 5, Learn new words, Tricky words, Words
+     you mix up, Your whole library). An empty library folds to one
+     compact starter card.
    No done-marking happens here: finishing an activity marks its own
    step (VS.finishStep); this page only reads it back.
    ------------------------------------------------------------------ */
@@ -51,7 +54,7 @@
 
     /* Today's tiles, with one honest status each. "Up next" is the
        first unfinished step in Quiz → Spell → Match order (never two,
-       whatever a mockup shows); "Done today ✓" only counts once words
+       whatever a mockup shows); "Done today" only counts once words
        were studied today (home.js's guard, so a stale mark from a
        since-deleted word never claims a step). Match hides below two
        words; Speak hides where Speak is off or cannot be heard. */
@@ -62,12 +65,18 @@
       (id !== "match" || todayCount > 1) && !VS.store.doneToday(id)) : null;
     const todayModes = practiceModes("today", todayCount).map((m) => {
       const done = todayCount > 0 && VS.store.doneToday(m.id);
-      // The tick never orphans onto its own line at Larger text.
-      const status = !done && m.id === upNext ? "Up next" : done ? "Done today ✓" : m.hint;
-      // The boolean travels with the tile: never compare the display
-      // string (its tick is joined by a non-breaking space).
-      return { ...m, status, done };
+      const now = !done && m.id === upNext;
+      const status = now ? "Up next" : done ? "Done today" : m.hint;
+      // The booleans travel with the tile: never compare the display
+      // string.
+      return { ...m, status, done, now };
     });
+    // With no words studied today the grid opens the whole library
+    // instead, so the five modes are always one tap away and never
+    // hidden behind a drawer (the old page only showed them as today's
+    // tiles, which vanished on a fresh day).
+    const libraryModes = practiceModes("all", t.words)
+      .map((m) => ({ ...m, status: m.hint, done: false, now: false }));
 
     /* The one primary action — exactly one, and the chain falls
        through honestly: recall what's due, then learn today's new
@@ -91,10 +100,11 @@
       };
     } else if (todayCount > 0 && todayModes.some((m) => !m.done)) {
       // A step still stands open today; the primary opens the first
-      // unfinished one (Spell when Quiz is already done today).
-      const open = todayModes.find((m) => !m.done) || todayModes[0];
+      // unfinished one (Spell when Quiz is already done today) and says
+      // which, so a first-time learner knows what the button starts.
+      const open = todayModes.find((m) => m.now) || todayModes.find((m) => !m.done) || todayModes[0];
       next = {
-        kind: "today", count: todayCount, href: open.href, label: "Practise today's words",
+        kind: "today", count: todayCount, href: open.href, label: `Practise with ${open.label}`,
         ariaLabel: `Practise today's words with ${open.label}, ${VS.plural(todayCount, "word")} studied today`,
         quiet: "",
       };
@@ -108,6 +118,33 @@
       };
     }
 
+    /* Today's plan as three stages, the chain the next step walks.
+       Each stage says where it stands in words (never colour alone):
+       the stage the primary opens is "now"; a stage with nothing left
+       reads as clear with a tick; the rest wait their turn. */
+    const allPractised = todayCount > 0 && todayModes.every((m) => m.done);
+    const stages = [
+      {
+        key: "recall", label: "Recall",
+        state: next.kind === "recall" ? "now" : "done",
+        meta: next.kind === "recall" ? `${t.due} due` : "Nothing due",
+      },
+      {
+        key: "learn", label: "Learn",
+        state: next.kind === "learn" ? "now" : learnToday > 0 ? "later" : "done",
+        meta: learnToday > 0 ? `${learnToday} new`
+          : t.newToday > 0 ? `${t.newToday} learned` : "Nothing new",
+      },
+      {
+        key: "practise", label: "Practise",
+        state: next.kind === "today" ? "now"
+          : next.kind === "done" ? "done" : "later",
+        meta: allPractised ? "All done"
+          : todayCount > 0 ? VS.plural(todayCount, "word")
+          : learnToday > 0 ? "After learning" : "Nothing yet",
+      },
+    ];
+
     const trickyCount = VS.store.trickyWords().length;
     return {
       words: t.words,
@@ -116,7 +153,9 @@
       todayCount,
       trickyCount,
       pairsCount: VS.store.pairs().length,
-      todayModes,
+      modes: todayCount ? todayModes : libraryModes,
+      modeScope: todayCount ? "today" : "all",
+      stages,
       next,
       allModes: practiceModes("all", t.words),
       trickyModes: practiceModes("tricky", trickyCount),
@@ -130,10 +169,29 @@
     return html`You're done for today.`;
   };
 
-  const todayTile = (m) => html`
-    <a class="practice-tile" href="${m.href}" aria-label="${m.label}, ${m.status}">
+  const STAGE_STATE = { now: "now", done: "clear", later: "later" };
+
+  /* Today's plan: the chain the next step walks, drawn as three
+     numbered stages on one line (a tick for a clear stage). */
+  const plan = (stages) => html`
+    <ol class="practice-plan" aria-label="Today's plan">
+      ${stages.map((s, i) => html`
+        <li class="practice-stage is-${s.state}" ${s.state === "now" ? VS.raw('aria-current="step"') : ""}>
+          <span class="practice-stage-node" aria-hidden="true">${s.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
+          <span class="practice-stage-copy">
+            <span class="practice-stage-label">${s.label}<span class="sr-only">, ${STAGE_STATE[s.state]}</span></span>
+            <span class="practice-stage-meta">${s.meta}</span>
+          </span>
+        </li>`)}
+    </ol>`;
+
+  const modeTile = (m) => html`
+    <a class="practice-tile${m.now ? " is-next" : ""}" href="${m.href}" aria-label="${m.label}, ${m.status}">
       <span class="practice-ico" aria-hidden="true">${icon(m.icon)}</span>
-      <span class="practice-copy"><span class="practice-title">${m.label}</span><span class="practice-detail">${m.status}</span></span>
+      <span class="practice-copy">
+        <span class="practice-title">${m.label}</span>
+        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${m.status}</span>` : m.status}</span>
+      </span>
     </a>`;
 
   // Mode links recur by name across scopes (today's grid, the Tricky
@@ -141,23 +199,30 @@
   const modeLink = (m, scopeLabel) => html`
     <a class="practice-mode" href="${m.href}" aria-label="${m.label}, ${scopeLabel}">${icon(m.icon, "icon-sm")}<span>${m.label}</span></a>`;
 
-  /* A Focus row: Tricky words and Your whole library name a scope, not
-     one activity, so the row opens the mode choice in place (the same
-     five modes, filtered for that scope) and each mode links onward.
-     Words you mix up is a place of its own (Pairs), so its row links
-     straight there. Counts stay neutral ink — yellow is memory only,
-     and the only yellow here is the due count in the next step. */
-  function focusRow(title, detail, count, scope, modes) {
-    const id = `practice-modes-${scope}`;
+  const rowInner = (ico, title, detail, count, go) => html`
+    <span class="practice-ico" aria-hidden="true">${icon(ico)}</span>
+    <span class="practice-copy"><span class="practice-title">${title}</span><span class="practice-detail">${detail}</span></span>
+    ${count === null ? "" : html`<span class="practice-count" aria-hidden="true">${count}</span>`}
+    ${go ? html`<span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>` : ""}`;
+
+  /* A Focus row that names a scope (Tricky words, Your whole library)
+     opens the mode choice in place — the same five modes, filtered
+     for that scope — and each mode links onward. A scope with no
+     words is a plain line that says why, never a drawer of activities
+     that would open empty. Counts stay neutral ink: yellow is memory
+     only, and the only yellow here is the due count in the next step. */
+  function scopeRow(title, detail, emptyDetail, count, scope, modes) {
     const scopeLabel = scope === "tricky" ? "tricky words" : "your whole library";
+    const ico = scope === "tricky" ? "alert" : "book";
+    if (!count) {
+      return html`<div class="practice-row is-empty">${rowInner(ico, title, emptyDetail, null, false)}</div>`;
+    }
+    const id = `practice-modes-${scope}`;
     return html`
       <button class="practice-row" type="button" data-action="practice-toggle"
         aria-expanded="false" aria-controls="${id}"
         aria-label="${title}, ${detail}, ${VS.plural(count, "word")}">
-        <span class="practice-ico" aria-hidden="true">${icon(scope === "tricky" ? "alert" : "book")}</span>
-        <span class="practice-copy"><span class="practice-title">${title}</span><span class="practice-detail">${detail}</span></span>
-        <span class="practice-count" aria-hidden="true">${count}</span>
-        <span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>
+        ${rowInner(ico, title, detail, count, true)}
       </button>
       <div class="practice-modes" id="${id}" hidden>${modes.map((m) => modeLink(m, scopeLabel))}</div>`;
   }
@@ -166,7 +231,9 @@
     <header class="page-head practice-head">
       <div class="page-head-copy">
         <h1 id="practiceTitle" tabindex="-1">Practice</h1>
-        ${d.words ? html`<p class="page-desc">${d.due} due · ${VS.plural(d.learnToday, "new word")} left today</p>` : ""}
+        <p class="page-desc">${d.words
+          ? html`<b>${d.due}</b> due · <b>${d.learnToday}</b> new ${d.learnToday === 1 ? "word" : "words"} left today`
+          : "Recall, learn and practise your words, one step at a time."}</p>
       </div>
     </header>`;
 
@@ -178,6 +245,65 @@
       <div class="practice-empty-actions">
         <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
         <button class="btn" type="button" data-action="practice-starters">${icon("sparkles")} Get 5 starter words</button>
+      </div>
+    </section>`;
+
+  /* The page, top to bottom: today's card (plan + the one next step),
+     the five ways to practise, then Focus on. From 1200px Focus on is
+     the sticky rail beside the first two. */
+  const today = (d) => {
+    const next = d.next;
+    return html`
+      <section class="practice-next" aria-labelledby="practiceNextLabel">
+        <h2 class="practice-kicker" id="practiceNextLabel">Today</h2>
+        ${plan(d.stages)}
+        <div class="practice-next-body">
+          <div class="practice-next-copy">
+            <p class="practice-sentence">${sentence(next)}</p>
+            ${next.quiet ? html`<p class="practice-quiet">${next.quiet}</p>` : ""}
+          </div>
+          ${next.href ? html`<a class="btn btn-primary practice-next-btn" href="${next.href}" aria-label="${next.ariaLabel || next.label}"><span>${next.label}</span>${icon("chevron-right", "icon-sm")}</a>` : ""}
+        </div>
+      </section>`;
+  };
+
+  const ways = (d) => {
+    const isToday = d.modeScope === "today";
+    return html`
+      <section class="practice-ways" aria-labelledby="practiceWaysLabel">
+        <div class="section-title practice-sec-title">
+          <h2 id="practiceWaysLabel">${isToday ? "Practise today's words" : "Practise your library"}</h2>
+          <span class="practice-sec-count">${VS.plural(isToday ? d.todayCount : d.words, "word")}</span>
+        </div>
+        <p class="hint practice-sec-hint">${isToday
+          ? "The words you recalled or learned today. Pick any activity."
+          : "Every word you have. Pick any activity."}</p>
+        <div class="practice-grid">${d.modes.map(modeTile)}</div>
+      </section>`;
+  };
+
+  const focus = (d) => html`
+    <section class="practice-focus-section" aria-labelledby="practiceFocusLabel">
+      <div class="section-title practice-sec-title">
+        <h2 id="practiceFocusLabel">Focus on</h2>
+      </div>
+      <div class="practice-focus">
+        <a class="practice-row" href="#/quick" aria-label="Quick 5, the words that matter most">
+          ${rowInner("bolt", "Quick 5", "The words that matter most", null, true)}
+        </a>
+        ${/* Learn new words shows only while there is something to
+             learn and the next step is not already that same door. */
+          d.next.kind === "learn" || !d.learnToday ? "" : html`
+        <a class="practice-row" href="#/new/cards" aria-label="Learn new words, ${d.learnToday} left today">
+          ${rowInner("cards-new", "Learn new words", `${d.learnToday} left today`, null, true)}
+        </a>`}
+        ${scopeRow("Tricky words", "Words you keep missing", "None yet. Words you miss land here.", d.trickyCount, "tricky", d.trickyModes)}
+        <a class="practice-row" href="#/pairs" aria-label="Words you mix up, Pairs, ${VS.plural(d.pairsCount, "pair")}">
+          ${rowInner("swap", "Words you mix up", "Pairs", d.pairsCount, true)}
+        </a>
+        ${d.modeScope === "today"
+          ? scopeRow("Your whole library", "Any activity", "", d.words, "all", d.allModes)
+          : ""}
       </div>
     </section>`;
 
@@ -193,49 +319,13 @@
             ${emptyCard()}
           </div>`;
       }
-      const next = d.next;
       return html`
         <div class="page view-enter">
           ${head(d)}
           <div class="practice-sections">
-            <section class="practice-next" aria-labelledby="practiceNextLabel">
-              <h2 class="practice-label" id="practiceNextLabel">Next step</h2>
-              <p class="practice-sentence">${sentence(next)}</p>
-              ${next.href ? html`<a class="btn btn-primary practice-next-btn" href="${next.href}" aria-label="${next.ariaLabel || next.label}"><span>${next.label}</span>${icon("chevron-right", "icon-sm")}</a>` : ""}
-              ${next.quiet ? html`<p class="practice-quiet">${next.quiet}</p>` : ""}
-            </section>
-            <div class="practice-main">
-              <div class="practice-pair">
-                <a class="practice-tile" href="#/quick" aria-label="Quick 5, the words that matter most">
-                  <span class="practice-ico" aria-hidden="true">${icon("bolt")}</span>
-                  <span class="practice-copy"><span class="practice-title">Quick 5</span><span class="practice-detail">The words that matter most</span></span>
-                  <span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>
-                </a>
-                <a class="practice-tile" href="#/new/cards" aria-label="Learn new words, ${d.learnToday ? `${d.learnToday} left today` : "nothing new today"}">
-                  <span class="practice-ico" aria-hidden="true">${icon("cards-new")}</span>
-                  <span class="practice-copy"><span class="practice-title">Learn new words</span><span class="practice-detail">${d.learnToday ? `${d.learnToday} left today` : "Nothing new today"}</span></span>
-                  <span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>
-                </a>
-              </div>
-              ${d.todayCount ? html`
-              <section aria-labelledby="practiceTodayLabel">
-                <h2 class="practice-label" id="practiceTodayLabel"><span>Practise today's words</span><span>${VS.plural(d.todayCount, "word")}</span></h2>
-                <div class="practice-today-grid">${d.todayModes.map(todayTile)}</div>
-              </section>` : ""}
-            </div>
-            <section class="practice-focus-section" aria-labelledby="practiceFocusLabel">
-              <h2 class="practice-label" id="practiceFocusLabel">Focus on</h2>
-              <div class="practice-focus">
-                ${focusRow("Tricky words", "Words you keep missing", d.trickyCount, "tricky", d.trickyModes)}
-                <a class="practice-row" href="#/pairs" aria-label="Words you mix up, Pairs, ${VS.plural(d.pairsCount, "pair")}">
-                  <span class="practice-ico" aria-hidden="true">${icon("swap")}</span>
-                  <span class="practice-copy"><span class="practice-title">Words you mix up</span><span class="practice-detail">Pairs</span></span>
-                  <span class="practice-count" aria-hidden="true">${d.pairsCount}</span>
-                  <span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>
-                </a>
-                ${focusRow("Your whole library", "Any activity", d.words, "all", d.allModes)}
-              </div>
-            </section>
+            ${today(d)}
+            ${ways(d)}
+            ${focus(d)}
           </div>
         </div>`;
     },

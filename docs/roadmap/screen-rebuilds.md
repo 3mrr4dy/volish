@@ -25,6 +25,11 @@ the remaining Gate 1 work: screen by screen, in this priority order.
    find, filter and open words without friction at phone to desktop widths.
 3. **Practice page** [3]. Restyle and rebuild its layout and design for
    every screen, keeping the one-next-step chain.
+   *Done 2026-12-13:* rebuilt as three sections (Today with the plan's
+   stages and the one next step, the ways to practise, Focus on); see
+   [design/practice-page.md](../design/practice-page.md).
+   Checked by code only; the screenshot baseline at the four widths in
+   Light and Night is still owed.
 4. **Recall page** [4]. Design it as a full page, not a box, built
    professionally for phone, tablet and desktop.
 5. **Round-complete page** [5]. Rebuild professionally for every screen:
