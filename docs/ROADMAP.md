@@ -22,6 +22,13 @@ error and offline states, and the Arab-identity test from
 and device class, blockers fixed, remaining defects logged with an owner
 file. No new features start before this gate passes.
 
+Error hunting is continuous, not a phase: in every audit and improvement
+round, look for logic errors, broken flows, design defects, overflow or
+clipping, dead ends and accessibility faults; fix the small ones in the
+same round, and log the rest with file/line or screenshot evidence until
+fixed. A round is not done while a known error it touched stays unfixed
+and unlogged.
+
 ## Gate 2 - Rebuild Night from scratch
 
 The current Night theme is functional but not good enough visually (see
