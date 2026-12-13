@@ -379,7 +379,7 @@
 /* Body and margin share one row on wide screens; the margin stacks
    below the text on narrower ones (it is still the same section). */
 .reading-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .reading-layout {
     grid-template-columns: minmax(0, 1fr) var(--home-side-w);
     gap: var(--s-7); align-items: start;
@@ -456,7 +456,7 @@
   min-width: 0; padding-top: var(--s-5);
   border-top: 1px solid var(--line-strong);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .reading-margin { padding-top: 0; border-top: 0; padding-left: var(--s-5); border-left: 1px solid var(--hairline); }
 }
 .reading-margin-head { display: grid; gap: var(--s-2); }
