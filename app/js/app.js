@@ -876,12 +876,6 @@
   /* ── Boot ─────────────────────────────────────────────────────────
      Every lookup is optional: a page built from an older template (or a
      stale browser cache) must still start, just without the new button. */
-  const fill = (id, markup, href) => {
-    const el = VS.$("#" + id);
-    if (!el) return;
-    if (markup) el.innerHTML = String(markup);
-    if (href) el.href = href;
-  };
   const brandMarkup = html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`;
   const railBrand = VS.$("#railBrand");
   if (railBrand) railBrand.innerHTML = String(html`<a class="brand" href="${VS.homeHref}" aria-label="VOLISH — home">${brandMarkup}</a>`);
