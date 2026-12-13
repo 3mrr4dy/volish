@@ -44,7 +44,7 @@ Night tokens only.
   Arab base, with native-speaker review improving the standard each
   round (see [CONTENT.md](CONTENT.md)).
 
-## Opportunistic - dead-code cleanup and remaining large-file splits
+## Opportunistic - dead-code cleanup and open audit items
 
 Clean as we go, and in a dedicated sweep before new features: audit for
 old code nothing uses any more — dead files, functions, CSS classes and
@@ -54,12 +54,11 @@ store, settings, IndexedDB and backup contracts stay, `build.py` plus
 `check.py` must pass after every sweep, and the Gate 1 screen audit
 removes the dead code of each screen it touches.
 
-In spare time: review and split the documentation still over ~150 lines
-([SPLASH.md](SPLASH.md), [BRAND.md](BRAND.md), [SEO-STRATEGY.md](SEO-STRATEGY.md),
-[SEO-SETUP.md](SEO-SETUP.md), `README.md`, `website/features.md`), each as
-an index pointing at subfiles or a recorded exception for published
-surfaces. The open owner decisions and code checks in
-[DOCS-AUDIT.md](DOCS-AUDIT.md) are worked through during these reviews.
+The long-doc split is done (2026-12-13, see [DECISIONS.md](DECISIONS.md)):
+four docs became indexes over subfiles, and `README.md` and
+`website/features.md` are recorded exceptions as published surfaces. In
+spare time, the open owner decisions and code checks in
+[DOCS-AUDIT.md](DOCS-AUDIT.md) are worked through.
 
 ## Last - new features
 
