@@ -6,20 +6,18 @@
    as published; only photographs are left out, because their licences are
    separate.
 
-   Two screens share one file:
+   The reader's own copy, with a margin:
 
-     #/articles?cat=science   every article, filtered by topic
-     #/articles/<id>          the reader: tap any word for its meaning,
-                              keep it in the wallet, and one tap adds it
-                              to the words you study
+     #/articles?cat=science   a daftar index: pick by interest, no folios,
+                              no feature plate, three controls only
+     #/articles/<id>          clean page text on the desk; tap any word to
+                              hear it first, then look it up and keep it.
+                              Kept words stay highlighted in the text and
+                              gather in the margin beside it.
 
-   Reading progress is one small fact per article (store.articleMarkRead):
-   the list can say "Read" without turning reading into a lesson. A bookmark
-   is a second, separate fact (store.articleToggleSave): "Saved" is a shelf
-   the learner built themselves, not a topic the site decided for them.
-
-   The index is a printed contents page, not a dashboard: folios, rules and
-   type. The reader is one sheet of paper with its tools pinned above it.
+   Reading progress is one small fact per article (store.articleMarkRead).
+   A bookmark is a second, separate fact (store.articleToggleSave): "Saved"
+   is a shelf the learner built themselves, not a topic the site chose.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -30,8 +28,6 @@
   let onScroll = null;
   let mountedTimer = null;
   let onPrint = null, onAfterPrint = null;
-  let chipScroll = null;
-  let chipRO = null;
   /* The index is a place, not a fresh page every time. Remember where the
      learner was when they opened an article, so Back puts them there. */
   let listScroll = 0, restoreScroll = 0;
@@ -41,9 +37,7 @@
      adds dy to the anchor's document top. */
   let listBrowseScroll = null, listRestoreBusy = false, listPendingRestore = false;
   let readerId = "", readerPendingRestore = false, readerRestoreBusy = false;
-  /* The lead is an invitation, not a live ranking. Pin it for the visit so
-     finishing it does not reshuffle the list under the learner's thumb. */
-  let leadId = null;
+  let endObserver = null;
   let prefScroll = null;
   let prevHash = location.hash;
 
@@ -193,7 +187,7 @@
           ${prefGroup("Typeface", "face", [["sans", "Sans"], ["serif", "Serif"]], p)}
           ${prefGroup("Line spacing", "lead", [["snug", "Snug"], ["normal", "Normal"], ["airy", "Airy"]], p)}
           ${prefGroup("Word marks", "marks", [["on", "Show"], ["off", "Hide"]], p)}
-          <p class="reading-pref-note">Word marks are the faint line under a word. Hide them for a cleaner page; every word still opens when tapped.</p>
+          <p class="reading-pref-note">Word marks are the faint line under a word. Hide them for a cleaner page; every word still opens when tapped, and words you kept stay highlighted.</p>
           <button class="link-btn reading-pref-reset" type="button" data-action="reading-prefs-reset">Reset to default</button>
         </div>
         <div class="sheet-foot">
@@ -211,11 +205,28 @@
   /** The first name only: a card is a signpost, not the article's byline. */
   const author = (a) => String(a.author || "").split(",")[0].trim();
 
-  /** The folio is a figure, not a badge: stable for the build, so filtering
-      never renumbers the room. */
-  function folio(a) {
-    const n = all().findIndex((x) => String(x.id) === String(a.id)) + 1;
-    return String(n).padStart(2, "0");
+  const normSource = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ");
+  const headOf = (a) => normSource(a.title).slice(0, 48);
+
+  /** Wallet slips kept from this article, with the sentence each word was
+      met in. Matching follows keptMap: the wallet stores the full title,
+      so the opening words are the stable key. */
+  function keptEntries(a) {
+    const head = headOf(a);
+    if (!head) return [];
+    return VS.store.wallet().filter((e) => normSource(e.source).startsWith(head));
+  }
+
+  /** Every word this learner kept from the article, wallet or library,
+      lower-cased — the set that wears the highlighter in the text. */
+  function keptWordSet(a) {
+    const set = new Set(keptEntries(a).map((e) => String(e.word || "").toLowerCase()));
+    const head = headOf(a);
+    if (head) VS.allWords().forEach((w) => {
+      if (normSource(w.source).startsWith(head)) set.add(String(w.word || "").toLowerCase());
+    });
+    set.delete("");
+    return set;
   }
 
   /** How many words this learner kept from each article, wallet and library.
@@ -275,6 +286,55 @@
     });
   }
 
+  function topicCounts() {
+    const counts = {};
+    all().forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
+    return counts;
+  }
+
+  /* Topics live behind one button, not eleven chips: the sheet lists each
+     topic with its count, like a contents page's index. */
+  function topicsSheet(counts) {
+    const tally = topicCounts();
+    return html`
+      <dialog class="sheet articles-topics" id="topicsSheet" closedby="any" aria-labelledby="topicsSheetTitle">
+        <div class="sheet-head">
+          <h2 id="topicsSheetTitle">Topics</h2>
+          <button class="icon-btn" type="button" data-action="articles-topics-close" aria-label="Close topics">${icon("x")}</button>
+        </div>
+        <div class="sheet-body articles-topics-list">
+          <button class="articles-topic-option" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">
+            <span>All articles</span><span class="articles-topic-count">${all().length}</span>
+          </button>
+          ${counts.map((c) => html`
+            <button class="articles-topic-option" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">
+              <span>${c.label}</span><span class="articles-topic-count">${tally[c.key] || 0}</span>
+            </button>`)}
+        </div>
+      </dialog>`;
+  }
+
+  /* Desktop rail: the learner's own shelf first, then the topic index.
+     Hidden below 1200px, where the controls row carries the same doors. */
+  function articlesRail(saved, counts) {
+    const tally = topicCounts();
+    return html`
+      <aside class="articles-rail" aria-label="Saved articles and topics">
+        <section class="articles-rail-sec">
+          <h2 class="articles-rail-title">${icon("bookmark", "icon-sm")} Saved by you</h2>
+          ${saved.length ? html`<div class="articles-rail-list">${saved.map((a) => html`<a class="articles-rail-link" href="${articleHref(a)}">${a.title}</a>`)}</div>`
+            : html`<p class="articles-rail-empty">Nothing saved yet. The bookmark on any article keeps it here.</p>`}
+        </section>
+        <section class="articles-rail-sec">
+          <h2 class="articles-rail-title">Topics</h2>
+          <div class="articles-rail-list">
+            <button class="articles-topic-row" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}"><span>All articles</span><span class="articles-topic-count">${all().length}</span></button>
+            ${counts.map((c) => html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}"><span>${c.label}</span><span class="articles-topic-count">${tally[c.key] || 0}</span></button>`)}
+          </div>
+        </section>
+      </aside>`;
+  }
+
   /* Every door into the reader carries the shelf it was opened from
      (decision 11), so Back — and a refresh mid-article — keeps it. "All"
      stays bare, the listHref convention. */
@@ -307,7 +367,7 @@
     if (!sig) return;
     let anchor = null;
     if (window.scrollY > 0) {
-      for (const el of VS.$$(".article-card, .article-feature")) {
+      for (const el of VS.$$(".article-slip")) {
         const r = el.getBoundingClientRect();
         if (!r || r.bottom <= 90 || r.top >= window.innerHeight) continue;
         const id = articleIdOf(el);
@@ -324,7 +384,7 @@
   function listFinder(anchor) {
     if (!anchor || anchor.sel !== "article" || anchor.key == null) return null;
     const key = String(anchor.key);
-    return VS.$$(".article-card, .article-feature").find((el) => articleIdOf(el) === key) || null;
+    return VS.$$(".article-slip").find((el) => articleIdOf(el) === key) || null;
   }
 
   function meta(a) {
@@ -337,60 +397,25 @@
       </p>`;
   }
 
-  /* An entry is a line in a contents page: folio, topic, headline, deck,
-     then the facts. The title is the one link and its invisible overlay
-     makes the whole entry open; Save sits above that overlay. */
-  function card(a) {
+  /* One contents slip: topic tab, title, deck, facts, and the learner's
+     own traces (Read, words kept). The title link's invisible overlay
+     makes the whole slip open; Save sits above the overlay. */
+  function slip(a, keptCount) {
     const read = VS.store.articleIsRead(a.id);
     return html`
-      <article class="article-card">
-        <span class="article-folio" aria-hidden="true">${folio(a)}</span>
-        <div class="article-card-main">
-          <p class="article-kicker">
-            <span class="article-topic">${a.categoryName}</span>
-            ${read ? html`<span class="article-read">${icon("check", "icon-sm")} Read</span>` : ""}
-          </p>
-          <h2 class="article-card-title">
-            <a class="article-card-link" href="${articleHref(a)}">${a.title}</a>
-          </h2>
-          <p class="article-card-deck">${a.summary}</p>
-          ${meta(a)}
-          <footer class="article-card-foot">
-            <span class="article-card-cue" aria-hidden="true">Read article ${icon("arrow-right", "icon-sm")}</span>
-            ${saveButton(a)}
-          </footer>
+      <article class="article-slip">
+        <div class="article-slip-top">
+          <span class="article-slip-topic">${a.categoryName}</span>
+          ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} Read</span>` : ""}
+          ${saveButton(a)}
         </div>
-      </article>`;
-  }
-
-  /* One lead story, set entirely in type: no picture, no margin diagram,
-     no empty column. The single filled action is the way in; the bookmark
-     stays a quiet, secondary control beside it. */
-  function feature(a) {
-    const read = VS.store.articleIsRead(a.id);
-    return html`
-      <article class="article-feature">
-        <p class="article-feature-kicker">
-          <span>Start here</span>
-          ${read ? html`<span class="article-feature-state">Read</span>` : ""}
-        </p>
-        <div class="article-feature-body">
-          <div class="article-feature-copy">
-            <h2 class="article-feature-title">${a.title}</h2>
-            <p class="article-feature-deck">${a.summary}</p>
-          </div>
-          <div class="article-feature-side">
-            <span class="article-feature-folio" aria-hidden="true">${folio(a)}</span>
-            <div class="article-feature-facts">
-              ${meta(a)}
-              <footer class="article-feature-foot">
-                <a class="btn btn-primary article-feature-open" href="${articleHref(a)}" aria-label="Start reading: ${a.title}">
-                  Start reading ${icon("arrow-right", "icon-sm")}
-                </a>
-                ${saveButton(a, "feature")}
-              </footer>
-            </div>
-          </div>
+        <h2 class="article-slip-title">
+          <a class="article-card-link article-slip-link" href="${articleHref(a)}">${a.title}</a>
+        </h2>
+        <p class="article-slip-deck">${a.summary}</p>
+        <div class="article-slip-foot">
+          ${meta(a)}
+          ${keptCount ? html`<span class="article-kept-chip">${icon("bookmark", "icon-sm")} ${VS.plural(keptCount, "word")} kept</span>` : ""}
         </div>
       </article>`;
   }
@@ -456,7 +481,6 @@
     start(params) {
       const wanted = new URLSearchParams(params.query || "").get("cat") || "all";
       const nextTopic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
-      if (nextTopic !== topic) leadId = null;
       topic = nextTopic;
       listPendingRestore = !!browseRecord(listSig());
       restoreScroll = returningFromArticle ? listScroll : 0;
@@ -465,7 +489,7 @@
 
     render() {
       if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
-      if (topic !== "saved" && topic !== "all" && !all().some((a) => a.category === topic)) { topic = "all"; leadId = null; }
+      if (topic !== "saved" && topic !== "all" && !all().some((a) => a.category === topic)) topic = "all";
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
@@ -473,91 +497,52 @@
       const saved = savedList();
       const filtered = topic === "saved" ? saved : topic === "all" ? list : list.filter((a) => a.category === topic);
       const label = topic === "saved" ? "" : (counts.find((c) => c.key === topic) || { label: "" }).label;
-      // The newest unread piece is the one invitation: read something new,
-      // not the same headline again. A chosen topic or the saved shelf
-      // speaks for itself, so neither gets a lead story.
-      let lead = null;
-      if (topic === "all" && filtered.length) {
-        if (!leadId || !filtered.some((a) => a.id === leadId)) {
-          const pick = filtered.find((a) => !VS.store.articleIsRead(a.id)) || filtered[0];
-          leadId = pick ? pick.id : null;
-        }
-        lead = filtered.find((a) => a.id === leadId) || null;
-      } else {
-        leadId = null;
-      }
-      const rest = lead ? filtered.filter((a) => a !== lead) : filtered;
+      const kept = keptMap();
       const count = filtered.length;
       const countLine = topic === "saved"
         ? `${count} saved ${count === 1 ? "article" : "articles"}`
-        : `${count} ${count === 1 ? "article" : "articles"}${label ? " · " + label : ""}`;
+        : label ? `${label} — ${count} ${count === 1 ? "article" : "articles"}`
+        : `${count} ${count === 1 ? "article" : "articles"}`;
 
       return html`
         <div class="page articles-page view-enter">
-          <header class="articles-masthead">
+          <header class="articles-head">
             <h1>Articles</h1>
-            <p class="articles-deck">Real articles, word for word. Read at your pace, and keep the words you meet.</p>
+            <p class="articles-deck">Choose by what you love. While you read, tap any word to hear it first, then look it up and keep it.</p>
           </header>
 
-          <div class="chip-row articles-chips" role="group" aria-label="Filter articles">
-            <button class="chip" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All</button>
-            <button class="chip chip-saved" type="button" data-action="article-topic" data-value="saved" aria-pressed="${topic === "saved"}">
-              ${icon("bookmark", "icon-sm")} Saved
+          <div class="articles-controls" role="group" aria-label="Filter articles">
+            <button class="articles-control" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All</button>
+            <button class="articles-control chip-saved" type="button" data-action="article-topic" data-value="saved" aria-pressed="${topic === "saved"}">
+              ${icon("bookmark", "icon-sm")} Saved${saved.length ? ` (${saved.length})` : ""}
             </button>
-            ${counts.map((c) => html`
-              <button class="chip" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">
-                ${c.label}
-              </button>`)}
+            <button class="articles-control articles-topics-btn" type="button" data-action="articles-topics-open" aria-haspopup="dialog" aria-controls="topicsSheet">
+              ${icon("text", "icon-sm")} ${label || "Topics"} ${icon("chevron-down", "icon-sm")}
+            </button>
           </div>
 
-          ${lead ? feature(lead) : ""}
+          <p class="articles-countline">${countLine}</p>
 
-          ${rest.length || lead ? html`
-            <div class="articles-bar">
-              <p class="articles-count"><b>${countLine}</b></p>
-            </div>` : ""}
-
-          ${rest.length
-            ? html`<div class="article-list">${rest.map((a) => card(a))}</div>`
-            : topic === "saved" ? savedEmpty()
-              : (lead ? "" : html`<p class="articles-none">No articles in this topic yet. Choose another one.</p>`)}
+          <div class="articles-layout">
+            <div class="articles-entries">
+              ${filtered.length
+                ? filtered.map((a) => slip(a, kept[a.id] || 0))
+                : topic === "saved" ? savedEmpty()
+                  : html`<p class="articles-none">No articles in this topic yet. Choose another one.</p>`}
+            </div>
+            ${articlesRail(saved, counts)}
+          </div>
 
           ${sourceLine()}
+          ${topicsSheet(counts)}
         </div>`;
     },
 
     mount() {
-      const chips = VS.$(".articles-chips");
-      if (!chips) return;
       if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
       if (listCapture) listCapture.reset();
       listBrowseScroll = listThrottled;
       window.addEventListener("scroll", listBrowseScroll, { passive: true });
-      // The strip inherits .chip-row's edge fade from components.css. That fade
-      // is only honest while something is actually off-screen, so follow the
-      // scroll and the width instead of setting it once and forgetting it.
-      const update = () => {
-        const over = chips.scrollWidth > chips.clientWidth + 1;
-        chips.classList.toggle("is-overflow", over);
-        chips.classList.toggle("is-end", !over || chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
-      };
-      chipScroll = update;
-      update();
-      chips.addEventListener("scroll", update, { passive: true });
-      if (window.ResizeObserver) {
-        chipRO = new ResizeObserver(update);
-        chipRO.observe(chips);
-      }
-      // A saved or topic filter may sit past the fold. Bring the chosen one
-      // back into view so the filled chip is never hidden behind the fade.
-      const active = chips.querySelector('[aria-pressed="true"]');
-      if (active && chips.scrollWidth > chips.clientWidth + 1) {
-        const box = chips.getBoundingClientRect(), item = active.getBoundingClientRect();
-        if (item.left < box.left || item.right > box.right) {
-          chips.scrollLeft += item.left - box.left - 16;
-          update();
-        }
-      }
       /* A saved place for this exact shelf wins (anchor first, pixels as
          its fallback, decided at save time); the in-memory pixel place
          below remains the fallback when there is no saved record — most
@@ -593,27 +578,27 @@
       if (listCapture) listCapture.cancel();
       listScroll = window.scrollY;
       if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
-      if (chipScroll) {
-        const chips = VS.$(".articles-chips");
-        if (chips) chips.removeEventListener("scroll", chipScroll);
-        chipScroll = null;
-      }
-      if (chipRO) {
-        chipRO.disconnect();
-        chipRO = null;
-      }
     },
 
     actions: {
       "article-topic"(el) {
+        const sheet = document.getElementById("topicsSheet");
+        if (sheet && sheet.open) sheet.close();
         topic = el.dataset.value || "all";
-        leadId = null;
         const q = topic === "all" ? "" : "?cat=" + encodeURIComponent(topic);
         VS.replaceAddress("#/articles" + q);
         VS.app.render();
         // A new shelf starts at its top; scrollY alone would leave the reader
         // stranded in the middle of a shorter list.
         window.scrollTo(0, 0);
+      },
+      "articles-topics-open"() {
+        const d = document.getElementById("topicsSheet");
+        if (d && !d.open) d.showModal();
+      },
+      "articles-topics-close"() {
+        const d = document.getElementById("topicsSheet");
+        if (d && d.open) d.close();
       },
       "article-save": saveAction,
     },
@@ -699,6 +684,48 @@
       </details>`;
   }
 
+  /* The margin: everything the learner gathered from this one article,
+     kept beside the text instead of only at its end. Kept words wear the
+     highlighter in the body (mount adds it) and list here with the
+     sentence they were met in; tapping one returns to that sentence.
+     The lookup field is the keyboard path into the same tap-word flow. */
+  function margin(a) {
+    const entries = keptEntries(a);
+    const heads = (a.body || []).map((b, i) => ({ b, i })).filter((x) => x.b.t === "h2" || x.b.t === "h3");
+    return html`
+      <aside class="reading-margin" aria-labelledby="readingMarginTitle">
+        <div class="reading-margin-head">
+          <h2 id="readingMarginTitle">In your margin</h2>
+          <p class="reading-margin-note">Words you keep while reading stay highlighted in the text and gather here, with the sentence you met them in.</p>
+        </div>
+        ${entries.length ? html`
+          <ul class="reading-kept-list">
+            ${entries.map((e) => html`
+              <li><button class="reading-kept-item" type="button" data-action="reading-kept-jump" data-word="${String(e.word || "").toLowerCase()}">
+                <span class="reading-kept-word">${e.word}</span>
+                <span class="reading-kept-sent">${e.sentence || ""}</span>
+              </button></li>`)}
+          </ul>`
+          : html`<p class="reading-margin-empty">Nothing kept yet. Tap a word to hear it, then keep it from its lookup page.</p>`}
+        ${heads.length > 1 ? html`
+          <nav class="reading-contents" aria-label="In this article">
+            <h3 class="reading-contents-title">In this article</h3>
+            <ul class="reading-contents-list">
+              ${heads.map((x) => html`<li><button class="reading-contents-item" type="button" data-action="reading-jump" data-block="${x.i}">${x.b.text}</button></li>`)}
+            </ul>
+          </nav>` : ""}
+        <div class="reading-lookup">
+          <label class="reading-lookup-label" for="readingLookupInput">Look up a word</label>
+          <div class="reading-lookup-row">
+            <input class="reading-lookup-input" id="readingLookupInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word">
+            <button class="btn btn-tonal" type="button" data-action="reading-lookup">Look up</button>
+          </div>
+          <p class="reading-lookup-note">For keyboard readers: type a word from the text to hear it and open its meaning.</p>
+        </div>
+        <div class="reading-margin-foot">${credit(a)}</div>
+      </aside>`;
+  }
+
   VS.views.article = {
     title: (p) => (find(p.id) || {}).title || "Article",
 
@@ -729,48 +756,66 @@
       }
       const read = VS.store.articleIsRead(a.id);
       const kept = keptMap()[a.id] || 0;
+      const entries = keptEntries(a);
       const next = nextIn(a);
       const prefs = readPrefs();
+      const shelfLabel = topic === "saved" ? "Saved articles"
+        : topic === "all" ? "Articles"
+        : ((topics().find((c) => c.key === topic) || {}).label || "Articles");
       return html`
         <div class="reading view-enter" ${VS.raw(readAttrs(prefs))}>
-          <div class="reading-toolbar">
-            <a class="reading-back" href="${listHref()}">${icon("arrow-left", "icon-sm")} Articles</a>
+          <div class="reading-minihead">
+            <a class="reading-back" href="${listHref()}">${icon("arrow-left", "icon-sm")} ${shelfLabel}</a>
+            <span class="reading-mini-title">${a.title}</span>
             <div class="reading-tools-right">
-              ${saveButton(a, "reader")}
+              <span class="reading-progress-wrap">
+                <span class="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
+                <span class="reading-progress-text" aria-hidden="true">0%</span>
+              </span>
               <button class="reading-aa" type="button" data-action="reading-prefs-open" aria-label="Reading settings" aria-haspopup="dialog" aria-controls="readingPrefs" title="Reading settings">
                 <span class="reading-aa-mark" aria-hidden="true">Aa</span>
                 <span class="reading-aa-label">Text</span>
               </button>
             </div>
-            <div class="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           </div>
 
-          <article class="reading-sheet">
+          <article class="reading-article">
             <header class="reading-head">
-              <p class="reading-kicker">
-                <span class="reading-folio" aria-hidden="true">${folio(a)}</span>
-                <span>${a.categoryName}</span>
-                <span class="reading-kicker-item">${day(a.published)}</span>
-                <span class="reading-kicker-item">${a.minutes} min read</span>
+              <div class="reading-head-top">
+                <span class="reading-topic-tab">${a.categoryName}</span>
                 ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
-              </p>
+                ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} Read</span>` : ""}
+              </div>
               <h1 class="reading-title">${a.title}</h1>
               <p class="reading-deck">${a.summary}</p>
               ${byline(a)}
-              <p class="reading-hint">${icon("translate", "icon-sm")} Tap any word for its meaning; keep the ones you want.</p>
+              <p class="reading-hint">${icon("volume", "icon-sm")} Tap any word to hear it first, then see its meaning and keep it.</p>
+              <div class="reading-head-actions">
+                ${saveButton(a, "reader")}
+                ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.plural(kept, "word")} kept</span>` : ""}
+                <span class="reading-head-meta">${day(a.published)} · ${a.minutes} min read</span>
+              </div>
             </header>
-            <div class="reading-body">${a.body.map((b, i) => paragraph(b, a, i === 0))}</div>
-            <div class="reading-colophon">${credit(a)}</div>
+            <div class="reading-layout">
+              <div class="reading-body">${a.body.map((b, i) => paragraph(b, a, i === 0))}</div>
+              ${margin(a)}
+            </div>
           </article>
 
           <footer class="reading-foot">
             <section class="reading-end" aria-labelledby="readingEndTitle">
               <h2 id="readingEndTitle">${read ? "Finished. Keep what you want to remember." : "Keep what you want to remember."}</h2>
+              ${entries.length ? html`
+                <div class="reading-kept-chips">
+                  ${entries.map((e) => html`<button class="reading-kept-chip-btn" type="button" data-action="reading-kept-jump" data-word="${String(e.word || "").toLowerCase()}">${e.word}</button>`)}
+                </div>` : ""}
               <p class="hint">${kept
                 ? `${VS.plural(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your wallet. Add one when you are ready to study it.`
-                : "Tap a word while you read, and it waits in your wallet with the sentence you met it in."}</p>
+                : "Tap a word while you read, hear it, then keep it — it waits in your wallet with the sentence you met it in."}</p>
               <div class="reading-actions">
-                <a class="btn btn-tonal" href="#/wallet">${icon("wallet", "icon-sm")} Open your wallet${kept ? ` (${kept})` : ""}</a>
+                ${kept
+                  ? html`<a class="btn btn-primary" href="#/wallet">${icon("wallet", "icon-sm")} Open your wallet (${kept})</a>`
+                  : html`<a class="btn btn-primary" href="${listHref()}">${icon("arrow-left", "icon-sm")} Back to ${shelfLabel}</a>`}
                 ${saveButton(a, "end")}
                 ${read ? "" : html`<button class="link-btn reading-mark" type="button" data-action="reading-mark" data-id="${a.id}">Mark as read</button>`}
               </div>
@@ -778,7 +823,6 @@
 
             ${next ? html`
               <a class="reading-next" href="${articleHref(next)}">
-                <span class="reading-next-kicker">Read next</span>
                 <span class="reading-next-title">${next.title}</span>
                 <span class="reading-next-meta">${next.categoryName} · ${next.minutes} min${next.level ? ` · ${next.level}` : ""}</span>
                 ${icon("arrow-right", "icon-sm")}
@@ -794,6 +838,15 @@
       readerId = String(p.id);
       const bar = root.querySelector(".reading-progress");
       const fill = bar ? bar.querySelector("i") : null;
+      const pct = root.querySelector(".reading-progress-text");
+      const markReadUi = () => {
+        const title = root.querySelector("#readingEndTitle");
+        if (title && !title.textContent.startsWith("Finished.")) {
+          title.textContent = "Finished. Keep what you want to remember.";
+        }
+        const btn = root.querySelector(".reading-mark");
+        if (btn) btn.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} Read</span>`);
+      };
       // On browsers with scroll-driven animation the CSS line does the
       // drawing; this listener still measures progress for "Read" and the
       // accessible value. Others get the same line from the JS fallback.
@@ -816,6 +869,7 @@
           bar.setAttribute("aria-valuenow", String(percent));
           bar.setAttribute("aria-valuetext", percent + "% read");
         }
+        if (pct) pct.textContent = percent + "%";
         // The reading place, saved as the learner moves (throttled here,
         // in the one scroll handler the reader already keeps). Suppressed
         // while a restore is in flight, so it cannot overwrite the place
@@ -826,6 +880,7 @@
         if (!done && ratio >= 0.82 && performance.now() - opened > 6000) {
           done = true;
           VS.store.articleMarkRead(a.id);
+          markReadUi();
         }
       };
       onScroll = tick;
@@ -845,6 +900,43 @@
         }
       }
       tick();
+
+      /* Your highlighter stays: words kept from this article wear the mark
+         in the text, the same band Home draws on a kept word. */
+      const keptSet = keptWordSet(a);
+      root.querySelectorAll(".reading-body .tap-word").forEach((b) => {
+        const w = String(b.dataset.word || b.textContent || "").trim().toLowerCase();
+        if (keptSet.has(w)) b.classList.add("is-kept");
+      });
+      /* Hear it first: a tap speaks the word at once, then the normal
+         lookup navigation follows (capture phase, before the global
+         word-pop dispatch). Guarded: mount re-runs on the same root
+         element for re-renders, and the word must be spoken once. */
+      if (!root.dataset.hearBound) {
+        root.dataset.hearBound = "true";
+        root.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest(".tap-word") : null;
+          if (!btn) return;
+          const w = btn.dataset.word || btn.textContent.trim();
+          if (w && VS.speech && VS.speech.say) VS.speech.say(w, btn);
+        }, true);
+      }
+      /* Reaching the end is the visible finish: mark the article read
+         when its closing block enters the screen, and say so there. */
+      const endEl = root.querySelector(".reading-end");
+      if (endEl && !done && "IntersectionObserver" in window) {
+        endObserver = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting && !done) {
+              done = true;
+              VS.store.articleMarkRead(a.id);
+              markReadUi();
+              if (endObserver) endObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.35 });
+        endObserver.observe(endEl);
+      }
 
       // A printed copy must carry its attribution: the source line lives
       // inside a closed disclosure on screen, so open it for the printer
@@ -904,6 +996,7 @@
         onPrint = null;
         onAfterPrint = null;
       }
+      if (endObserver) { endObserver.disconnect(); endObserver = null; }
       if (mountedTimer) {
         window.clearTimeout(mountedTimer);
         mountedTimer = null;
@@ -912,6 +1005,34 @@
 
     actions: {
       "article-save": saveAction,
+      "reading-kept-jump"(el) {
+        const wanted = String(el.dataset.word || "").toLowerCase();
+        const firstToken = wanted.split(/\s+/)[0] || wanted;
+        const btns = Array.prototype.slice.call(document.querySelectorAll(".reading-body .tap-word"));
+        const btn = btns.find((b) => String(b.dataset.word || "").toLowerCase() === wanted)
+          || btns.find((b) => String(b.dataset.word || "").toLowerCase() === firstToken);
+        if (!btn) return;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        btn.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+        btn.classList.add("is-jump");
+        window.setTimeout(() => btn.classList.remove("is-jump"), 1400);
+        btn.focus({ preventScroll: true });
+      },
+      "reading-jump"(el) {
+        const body = document.querySelector(".reading-body");
+        const kid = body && body.children[Number(el.dataset.block)];
+        if (!kid) return;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        kid.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      },
+      "reading-lookup"() {
+        const inp = document.getElementById("readingLookupInput");
+        const phrase = inp ? inp.value.trim() : "";
+        if (!phrase) return;
+        const a = find(readerId);
+        if (VS.speech && VS.speech.say) VS.speech.say(phrase, null);
+        if (VS.openWordPop) VS.openWordPop({ phrase, rawText: phrase, sentence: "", source: a ? a.title : "", kind: "article", mode: "tap" });
+      },
       "reading-mark"(el) {
         if (!VS.store.articleMarkRead(el.dataset.id)) return;
         el.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} Read</span>`);
