@@ -1,15 +1,56 @@
-# AGENTS.md — app
+# AGENTS.md — VOLISH
 
-Render English everywhere in the app; the Arabic meaning of a word is
-displayed in exactly two places: the Library word card's 'In Arabic'
-field, and the word/selection lookup page when the learner opens it
-(Arabic primary there, English definition secondary below)
-(docs/PRODUCT.md Principle 4; management decisions D-018, D-019).
-`python3 tools/build.py` (which
-runs tools/check.py) enforces this — a new Arabic display fails the build
-on purpose.
+VOLISH is a free, open-source, local-first learning workspace for Arabic
+speakers learning English vocabulary: the learner adds words, the app fills
+in definitions, examples and pronunciation, teaches each word, and brings it
+back on spaced days (1, 3, 7, 14, 30, 60) until it stays. No account, no
+ads, no analytics; words and progress stay on the learner's device in
+IndexedDB, and the app works offline as an installable PWA. Plain HTML, CSS
+and JavaScript — no framework, no bundler, no npm.
 
-- Build/check: `python3 tools/build.py`; `python3 tools/check.py`.
-- Edit sources under app/ and website/, never generated files (_site/).
-- Ground rules: [CONTRIBUTING.md](CONTRIBUTING.md); product principles:
-  [docs/PRODUCT.md](docs/PRODUCT.md).
+## Non-negotiable rules
+
+- Render English everywhere in the app; the Arabic meaning of a word is
+  displayed in exactly two places: the Library word card's 'In Arabic'
+  field, and the word/selection lookup page when the learner opens it
+  (Arabic primary there, English definition secondary below)
+  (docs/PRODUCT.md Principle 4; management decisions D-018, D-019).
+  `python3 tools/build.py` (which runs tools/check.py) enforces this — a new
+  Arabic display fails the build on purpose.
+- Edit sources under `app/` and `website/`, never generated files (`_site/`;
+  generated guides come from `website/content/` fragments).
+- Design tokens only (`app/css/tokens.css`); reuse existing components —
+  see [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md). Never invent a new look.
+  Design on Arab identity for all Arabs (identity test in AGENT-DESIGN.md).
+- Local first: no accounts, no CDN, no server of its own. Any network call
+  is optional, sends only what the feature needs, and has a Settings switch.
+  Free forever: no ads, tracking, subscriptions or paid features.
+- One helper, one home: shared logic lives in `app/js/core/`.
+- Mark anything not agreed or not in the repository as `TBD` in docs.
+  Do not invent it.
+
+## Build and check
+
+```bash
+python3 tools/build.py     # rebuild _site/, then run the checks
+python3 tools/check.py     # rules gate + unit tests in tools/tests/
+python3 tools/seo_check.py # only when guides/metadata changed
+node tools/tests/test_traps.js  # only when usage traps changed
+python3 tools/screenshots.py   # required for visual changes (see AGENT-DESIGN.md)
+```
+
+## Read before each kind of task
+
+| Task | Read first |
+| --- | --- |
+| Any UI work (page, component, style) | [docs/DESIGN.md](docs/DESIGN.md) + [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md) |
+| Copy, labels, messages, tone | [docs/CONTENT.md](docs/CONTENT.md) (+ the glossary in DESIGN.md) |
+| Product scope, principles, out-of-scope | [docs/PRODUCT.md](docs/PRODUCT.md) |
+| Structure, data, routes, tools, boot | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (+ [docs/SPLASH.md](docs/SPLASH.md) for boot, [docs/SHARE.md](docs/SHARE.md) for sharing, [docs/BRAND.md](docs/BRAND.md) for the logo) |
+| Writing or changing code, tests, commits | [docs/CONVENTIONS.md](docs/CONVENTIONS.md) + [CONTRIBUTING.md](CONTRIBUTING.md) |
+| A new or changed decision | [docs/DECISIONS.md](docs/DECISIONS.md); unshipped proposals go in [docs/ROADMAP.md](docs/ROADMAP.md) |
+| SEO, discovery, launch | [docs/SEO-STRATEGY.md](docs/SEO-STRATEGY.md) + [docs/SEO-SETUP.md](docs/SEO-SETUP.md) |
+| Learning the codebase | [docs/LEARN.md](docs/LEARN.md) |
+
+Ground rules: [CONTRIBUTING.md](CONTRIBUTING.md). Product principles:
+[docs/PRODUCT.md](docs/PRODUCT.md). `CLAUDE.md` points here.

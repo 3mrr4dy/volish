@@ -36,7 +36,7 @@ Why these numbers:
   appears on paper without its blue tile (the first-run stage is a blue
   field, so its tile disappears into the field but the field is blue).
 - The 8px tile radius is the same ¼-step as the app's icon tiles
-  (`docs/DESIGN.md`, Shape). The mark never gets a shadow, gradient,
+  (`docs/design/system.md`, Shape). The mark never gets a shadow, gradient,
   outline, rotation or second colour.
 
 The mark alone is the app icon and the favicon. The horizontal lockup is

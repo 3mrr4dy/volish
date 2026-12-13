@@ -1,6 +1,6 @@
 # Share with — send words to a friend, learn them together
 
-> Status: shipped (`core/share.js`, `views/share.js`; code notes in [ARCHITECTURE.md](ARCHITECTURE.md) → Sharing words). This file is the product spec and its acceptance criteria.
+> Status: shipped (`core/share.js`, `views/share.js`; code notes in [architecture/sharing-and-ai.md](architecture/sharing-and-ai.md) → Sharing words). This file is the product spec and its acceptance criteria.
 >
 > Goal: a learner picks any of their words and sends them — as a link, a QR
 > code, a message or a file — and the friend opens them, sees exactly what

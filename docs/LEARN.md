@@ -97,7 +97,7 @@ user's service.
    `data-action`. Compare that with `onclick` on every button.
 3. `views/quiz.js` — a complete screen. Every view has the same contract:
    `start`, `render`, `mount`, `leave`, `actions`, `keys`
-   (see [ARCHITECTURE.md](ARCHITECTURE.md) → A view).
+   (see [architecture/learning-engine.md](architecture/learning-engine.md) → A view).
 4. `views/cards.js` — find `swipe()`: Pointer Events for mobile.
 5. `views/more.js` — the You page (`#/more`): how one page adds identity
    and numbers to the groups it reads from `VS.NAV` (compare `views/practice.js`).

@@ -1,0 +1,90 @@
+# Design - Tokens, type and sound traps
+
+Part of [DESIGN.md](../DESIGN.md) - start there.
+
+## Tokens (`app/css/tokens.css`)
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--paper` | `#f3f5f9` | page background |
+| `--surface` | `#ffffff` | cards |
+| `--ink` / `--ink-2` / `--ink-3` | `#141b2d` / `#465066` / `#56617a` | text, secondary, hints |
+| `--brand` | `#2b48d6` | actions as text/links/rings (night: a muted slate tint, `#a1aace`) |
+| `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3653de` / `#526be3`, white label); every accent defines its own pair at night |
+| `--logo-blue` / `--logo-yellow` / `--logo-white` | `#2b48d6` / `#ffe066` / `#ffffff` | logo primitives sampled from `favicon.svg` + `icon-192.png` — never accent/theme-overridden (in `:root` only); the stage, brand mark and boot mark pin to these so the in-app logo always matches the favicon |
+| `--logo-track` | `.02em` | the wordmark's tracking at every size; used only with `--font-brand` (`docs/BRAND.md`) |
+| `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: dark maroon on the salmon) |
+| accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
+| `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned, the count that is due, and New/Learning word-row bands |
+| `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
+| `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
+| `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
+| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
+| `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
+| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
+| `--activity-wide` / `--reading-max` / `--narrow-max` / `--start-panel-max` | `860px` / `900px` / `700px` / `560px` | Match + Pairs / Articles / reset + first-run tablet page / the first-run panel's measure beside the stage |
+| `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
+| `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
+| `--word-page-max` / `--word-pad` / `--word-ar-w` | `1120px` / `40px` (20px ≤599px) / `240px` | the word page canvas, the phone's side padding (the page is full-bleed there), and the hero's Arabic column from 1200px |
+| `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
+| `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
+| `--rail-w` / `--rail-offset` | `15rem` / `0px` (→ `15rem` from 1024px) | the rail's width and the layout shift it causes on `#view`; splash/start force the offset back to 0 |
+| `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field in both themes; current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
+| `--dock-h` / `--dock-clear` / `--dock-label` | `60px` (`64px` from 600px) / dock + 18px + safe area (0 from 1024px) / `var(--text-2xs)` | the dock's height, the offset pages and messages keep above it, and the stop label's size; an activity or the studio can zero the clearance |
+| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current card): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
+| `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
+| `--home-rail-w` / `--home-side-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `196px` / `380px` / `340px` (≥1024px: `300px` / `232px` / `320px` / `300px`) | right-rail widths on two-column screens, the Home hero's cream goal margin (600px up), and two shelf widths; the rail takes its 240px and these give back the rest. Home actually uses its stats rail from 1200px |
+| `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
+| `--font-brand` | Bricolage Grotesque 700, then Atkinson Hyperlegible Next | The VOLISH wordmark and the launch film's name only; never reading copy (`docs/BRAND.md`) |
+| `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
+| `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
+| `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
+| `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
+## Type
+
+| Role | Font | Why |
+| --- | --- | --- |
+| Words being learned, all body text, screen headings, labels and meta | Atkinson Hyperlegible Next only | Look-alike letters (l I 1, rn m, O 0) can't be confused; one Latin face for the whole UI |
+| The VOLISH wordmark (identity only) | Bricolage Grotesque 700, uppercase, tracking `--logo-track` | A contemporary display grotesque for the name only; never used for reading copy, labels or headings (`docs/BRAND.md`) |
+| Arabic | IBM Plex Sans Arabic (arabic-subset files only), set ×1.12, letter-spacing 0 always | Set a step larger than the English, which looks the same size. Positive tracking breaks joining, so Arabic is never tracked. Line-height: 1.7 in the app, 1.75 for guides body, 1.40–1.50 for headings |
+| IPA and example sentences | Noto Serif 400 — upright for IPA, italic for examples | The previous IPA subsets lacked ˈ U+02C8, ˌ U+02CC, ː U+02D0 and θ U+03B8 despite their unicode-range advertising (cmap-verified). The vendor now ships the greek subset for the Noto normal face, guarded by a cmap check in `tools/vendor.py` / `tools/check.py` |
+
+**Faces:** Atkinson ships as discrete `{400, 500, 600, 700}` weights declared
+on one variable file — the vendor keeps the discrete descriptors for
+canvas/PDF raster safety, and the intermediate 650 tier is deleted (it left
+synthetic-weight ambiguity: the same nominal weight rendered differently by
+surface). Bricolage Grotesque ships beside it as the brand face; only its
+700 is used, and only for the wordmark and the launch film's name.
+
+**Heading tiers (Atkinson only). No negative letter-spacing on
+learner-facing text — enforced by `check_design_tokens()` in
+`tools/check.py` (core STYLES scope; breakpoints from query text, no px
+radius literals, token-only z-index, no hex outside `tokens.css`):**
+
+| Size | Weight / line-height / letter-spacing |
+| --- | --- |
+| 40–56px, first-run welcome (`--text-display`) | 700 / 1.12 / 0 |
+| 30–40px, first-run step title (`--text-title`) | 700 / 1.20 / 0 |
+| ≥32px, the word | 700 / 1.25 / +.01em |
+| ≥30px, hero / h1 | 700 / 1.25 / 0 |
+| 24px | 600 / 1.30 / +.005em |
+| 20px | 600 / 1.30 / +.005em |
+| Labels ≤17px | 600 max |
+| 13px meta | 500 |
+
+Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–56px (12px only for numbers in badges). The first run has two named tokens beyond the scale, `--text-display` (its welcome line) and `--text-title` (its step questions), so its opening voice is not an invented clamp; no other screen uses them.
+Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
+Larger 1.25).
+
+**The word being learned has one size everywhere:** `--text-word`, in
+`tokens.css`, on every study face — Learn, Recall, Quiz, Spell, Speak,
+Use it, and the word page's title. No activity invents its own clamp;
+before this rule the same word measured 2.6rem in Use it, 2.8rem in Recall
+and 3.3rem in Learn. Headings
+are the same Atkinson face at the tiers above; labels and tags at 13–15px
+never exceed 600 (13px meta is 500), and nothing learner-facing carries
+negative letter-spacing.
+## Sound traps and the keyboard note
+
+Advice, not errors: `.traps` is quiet ink on a soft fill (never red/green);
+`.kb-warn` ("Your keyboard is in Arabic") uses `--note-soft` (the app's quiet slate).

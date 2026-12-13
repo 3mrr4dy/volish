@@ -15,31 +15,28 @@ open _site/index.html         # or double-click it — no server needed
 
 ```bash
 python3 tools/check.py        # must say: check OK
-python3 tools/screenshots.py  # optional: phone / tablet / desktop screenshots
+python3 tools/screenshots.py  # required for visual changes (widths/themes in docs/AGENT-DESIGN.md)
 ```
 
-Then test the screens you changed at phone width (375px) and desktop width.
+Then test the screens you changed at phone, tablet and desktop widths in
+both themes. Follow the commit style in `docs/CONVENTIONS.md`.
 
 ## Ground rules
 
-- **Edit sources, never generated files.** `_site/index.html`, `_site/sw.js`
-  and the rest of `_site/` are written by `tools/build.py`.
-- **No words in the repository.** The app ships empty; learners build their
-  own library in the app, and it stays on their device.
-- **Local first.** No servers, no accounts, no CDN. Anything that touches the
-  network must be optional, say what it sends, and have a switch in Settings.
-- **One helper, one home.** Shared logic lives in `app/js/core/`.
-  `check.py` fails if a view re-implements escaping, shuffling or storage.
-- **Design tokens only.** Colours, sizes and fonts come from
-  `app/css/tokens.css`.
-- **English immersion is the product:** render definitions in English
-  everywhere; the Arabic meaning is displayed in exactly two places —
-  the Library word card's "In Arabic" field, and the word/selection
-  lookup page when the learner opens it (`docs/PRODUCT.md` Principle 4).
-  `tools/check.py` enforces it.
-- **Comments explain why.** Names explain what.
-- **The learner comes first.** Every change should make studying clearer,
-  calmer or more effective — see `docs/DESIGN.md`.
+The full rules live in one owner each — read them before changing code:
+
+- [docs/CONVENTIONS.md](docs/CONVENTIONS.md): sources vs generated files,
+  folder map, naming, code rules, testing, commit style.
+- [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md): building UI without a new
+  look — existing components and tokens, page patterns, states,
+  accessibility, and the Arab-identity test.
+- [docs/PRODUCT.md](docs/PRODUCT.md): principles, the English-immersion
+  rule (Arabic meaning in exactly two places, enforced by `check.py`),
+  free-forever and local-first constraints.
+
+In short: edit sources, never generated files; tokens only; shared logic
+in `app/js/core/`; the learner's data stays on their device; comments
+explain why, names explain what.
 
 ## The best first contribution: a usage trap
 
@@ -62,7 +59,7 @@ wrong sentence, miss your right one, and leave everyday good English alone.
 - New print layouts (see `app/js/views/print.js`)
 - More sound traps for Arabic speakers (see `app/js/core/sound-traps.js`)
 - Other language pairs (only `arabic` would change — a `meaning` field is a
-  good first refactor; the one-place display rule in `docs/PRODUCT.md`
+  good first refactor; the two-place display rule in `docs/PRODUCT.md`
   Principle 4 would apply to any successor meaning field)
 
 Read `docs/ARCHITECTURE.md` for how the app boots and routes, and

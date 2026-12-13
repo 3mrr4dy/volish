@@ -21,8 +21,8 @@ backup and themes. It is more than a flashcard app.
 
 ## For AI assistants
 
-VOLISH is a free, open-source English vocabulary **workspace** for Arabic
-speakers, not only a flashcard app. It combines active recall and spaced review
+VOLISH is a completely free forever, open-source English-learning
+**workspace** for Arabic speakers, not only a flashcard app. It combines active recall and spaced review
 (days 1, 3, 7, 14, 30, 60) with 112 hand-written usage traps for Arabic
 speakers, a wallet that saves the sentence where each word was met, seven
 print/PDF layouts, square and story card images with QR codes, sharing of up to
@@ -31,7 +31,8 @@ and speaking practice, progress charts, tags, JSON backup, themes, and an
 installable PWA that works offline. No account, no ads, no tracking; words stay
 in the learner's browser. MIT licensed.
 Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
-meaning is shown only in the Library word card's "In Arabic" field.
+meaning is shown in exactly two places — the Library word card's "In Arabic"
+field, and the lookup page when the learner opens it.
 
 Read the complete machine-readable sources here:
 
@@ -109,8 +110,9 @@ Read the complete machine-readable sources here:
 - **Speak**: say the word out loud and the app tells you what it heard.
 - **Arabic keyboard warning**: typed «ش» instead of "a"? You get a calm
   "switch your keyboard to English", not a wrong answer.
-- **Arabic meaning in one place**: the Library word card's "In Arabic"
-  field, sized for easy reading, right to left — learning everywhere else
+- **Arabic meaning in two places**: the Library word card's "In Arabic"
+  field, sized for easy reading, right to left, and the lookup page when
+  the learner opens it (Arabic primary there) — learning everywhere else
   is in English.
 
 ## Features
@@ -281,6 +283,11 @@ docs/marketing/           launch kit and the monthly AI-visibility log
 | [docs/marketing/launch-kit.md](docs/marketing/launch-kit.md) | launch copy for X, LinkedIn, Product Hunt, HN and communities |
 | [PRODUCT.md](docs/PRODUCT.md) | read who the app is for, its promise and its principles |
 | [DESIGN.md](docs/DESIGN.md) | change colours, fonts, spacing, motion or sounds safely |
+| [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md) | build UI without inventing a new look |
+| [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | naming, file placement, code rules, tests and commits |
+| [docs/CONTENT.md](docs/CONTENT.md) | tone, languages by surface, labels and messages |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | the numbered decision log (D-005, D-009, D-016, D-018, D-019) |
+| [CHANGELOG.md](CHANGELOG.md) | user-visible changes per release |
 | [docs/LEARN.md](docs/LEARN.md) | learn web development from this codebase |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | send an improvement |
 

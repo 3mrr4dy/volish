@@ -1,0 +1,124 @@
+# Design - System and glossary
+
+Part of [DESIGN.md](../DESIGN.md) - start there.
+
+## The system (`app/css/system.css`, v10 V3)
+
+One rule per concern, written once. Screens use them; they never restate them.
+
+**Breakpoints — four canonical; new code uses only these:**
+
+| Name | Width | Queries |
+| --- | --- | --- |
+| phone | < 600px | `max-width: 599px` (narrow phones: `max-width: 374px`) |
+| tablet | 600–1023px | `min-width: 600px` / `max-width: 1023px` (the wider dock) |
+| desktop | ≥ 1024px | `min-width: 1024px` (the rail and its search) |
+| desktop-wide | ≥ 1200px | `min-width: 1200px` (Home's progress rail; the Library's full table columns) |
+
+`about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the four.
+
+**Documented breakpoint exceptions** (gated in `tools/check.py`):
+
+- Height queries, not widths: Home's tall-viewport rule (`home.css`:
+  `min-width: 1200px` + `min-height: 821px`) — the shelf has more room on
+  a tall screen.
+- Week strips: `max-width: 360px` shortens "Today" to "Now" (see Phones first).
+- Container queries, content-driven by definition: the word entry
+  (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
+  steps aside on a narrow card), the goal margin (`home.css`:
+  `@container (max-width: 420px)` on `.home-goal` — the ring becomes a label
+  and a track) and the page containers (`home.css`, `library.css`:
+  `@container (max-width: 680px)` on `.home-page` / `.lib-page` — a portrait
+  tablet stacks the dashboard and turns the library table into cards). No
+  other container widths without a row here. (The first-run
+  narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
+  corrected to the canonical `max-width: 374px` — no exception needed.)
+
+**Layers (`--z-*`):** base 1 · sticky 10 · scrim 15 (the dimmer behind a
+menu) · bar 20 (the rail and the dock — they stack under sheets) · float 30 · sheet 40 ·
+toast 50 · dialog 60. No raw z-index numbers anywhere (the gate's one
+confetti allowlist aside). The toast, update bar
+and install card float above the action bar, never over a primary button.
+
+**Type floor:** nothing you read is under 13px (`--text-2xs` = .8125rem).
+The one exception is a number inside a badge (`--text-badge` = .75rem).
+Reading text is 15–17px; a definition longer than a line is left-aligned.
+
+**Shape (v20):** one rectangular family — **2px** (`--r-xs`) hairlines only:
+tracks and the highlighter's own corners; **6px** (`--r-sm`) for
+tags, counts, badges and chips; **8px** (`--r-md`) for controls: buttons,
+fields, segmented controls, speaker squares, tab highlights, the toast;
+**12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet capture bar.
+`--r-hero` **20px** is the stage panels' alone (home + first-run heroes) —
+it never leaks to cards or tiles inside them. Tiles echo the logo (square,
+corner ⅙–⅓ of size: icon tiles, the Add tile);
+`--r-pill` is only for true circles — the microphone, accent swatches and
+rings. Nothing that carries text is a pill; the Add action is a 16px rounded
+square (`--r-add`, the one documented exception). The desk is paper and
+index cards, not bubbles. No literal radius values in view CSS — the token
+is the value.
+
+**Touch:** every control is ≥ 44×44 (`--tap`, min-width *and* min-height
+in the `system.css` floor) on every screen, phone or desktop. Small inline
+links (#tags, rail links) keep their look and get an invisible `::after`
+hit ring. **Documented sub-44px exceptions** (each ≥24px, the WCAG AA
+floor): the `.tok` word-picker tokens in a passage (`views/import.css` —
+dense inline text; 44px boxes would shred the paragraph), the guide
+contents links (`.toc a`, `guide.css`, 36px), and the lazy card-studio
+header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
+under the gate ratchet). Footer links take the full 44px floor at every
+width.
+
+**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The one exception: on the logo-blue first-run stage the ring is `--hero-focus` (stage white) — the `--brand` ring on the blue panel measures 1.00:1 in the light theme, invisible; on-stage controls use the stage-white ring. Home's hero and the capture strip under it are on paper, so their controls take the normal brand ring. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
+
+**Buttons — four kinds and one icon button:**
+
+| Kind | Class | Use |
+| --- | --- | --- |
+| Primary | `.btn.btn-primary` | the one main action on a screen |
+| Secondary | `.btn.btn-tonal` (or plain `.btn`) | every other real action |
+| Quiet | `.btn-quiet`, `.link-btn`, `.word-manage-btn` | small actions inside content |
+| Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
+| Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
+
+`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `forms.css`, `word-bits.css`, `ai-bits.css`) — a component another screen uses (`.page-head`, `.chip`, `.switch`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout. The settings page, confirm and sheet styling formerly in `menu.css` now lives in `overlays.css`.
+**Choice cards** (`.choice`, `.sense-opt`, `.ar-pick-opt`) are rows you pick
+one of — one border, brand on hover, paper fill with the brand border when chosen.
+**Switch** (`.switch`, `components.css`) is the binary on/off control:
+`role="switch"` with `aria-checked`, a 52×44 hit area, a 52×28 track
+(`--r-md`; `--ink-3` off, `--brand-fill` on) and a 20px thumb (`--r-sm`)
+that slides 26px; forced-colors takes system colours. Settings → Grammar
+check stays a segmented control because the saved preference is
+tri-state (ask/on/off) — a switch is binary once that question is
+answered, as Use it's point-of-use row is.
+
+**Status:** one treatment at every width — a dot beside the word and
+"New / Learning / Mastered" leading its meta line. No status pill.
+
+**Yellow means memory.** The highlighter marks the word being learned, the
+due count, and what belongs to the learner's own memory: "Where you met it",
+their note's bulb, the ruler's reached days, New/Learning word-row bands and their status words, words
+they keep from a text, and the sentence kept in the wallet. Everything the
+*app* says — questions, warnings (the
+Arabic-keyboard line), hints, flags, the week's note, "saved but not checked"
+— uses `--note`. Counts that are not due (Learn, streak) are neutral; a
+right-answer streak (combo) is green.
+## Words we use (glossary)
+
+| Say | Means | Never |
+| --- | --- | --- |
+| Learn | the study sheets: Meet, then Check | Cards, Flashcards |
+| Recall | remember the English — your sentence, gap and English-definition cues | Review, Test |
+| Quiz / Spell / Match / Speak / Use it | the other activities | — |
+| Due | a word whose day on the ruler has come | Overdue, Late |
+| New / Learning / Mastered | a word's status | Box 3, Level 2 |
+| Your words | the library | Deck, Collection |
+| Wallet | words kept from examples, waiting to be learned | Saved, Inbox, Queue |
+| Rail groups | Home, then Study (Practice, Recall, Learn new words), Your words (Library, Wallet) and Explore (Articles, Votube), with Settings pinned at the foot | Menu groups, Keep |
+| You | the dock's fifth stop and its page (`#/more`) — identity, today's numbers and the Plan, Explore, App and VOLISH groups | Profile, Menu |
+| Backup & move | the one page (`#/backup`) holding Backup & export and Move to another device | Data, Transfer (as place names) |
+| Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
+| Votube | the local watch place (`#/votube`) | YouTube feed, Subscriptions |
+| Where you met it | the learner's own sentence | Context, Source |
+| Checked by hand | a meaning from `overrides.js` | Verified, Official |
+| Backup file | the exported `.json` | Export, Dump |

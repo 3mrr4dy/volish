@@ -1,0 +1,119 @@
+# Architecture - Load order, routes and first run
+
+Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
+
+## Load order (`tools/build.py → SCRIPTS`)
+
+| File | Defines |
+| --- | --- |
+| `core/vs.js` | `VS`, `VS.addWords`, `VS.wordKey`, `VS.arKey`, `VS.wordId`, `VS.findWord`, `VS.findSameWord`, `VS.parseTags`, `VS.allTags`, `VS.html`, `VS.shuffle`, dates, toast |
+| `core/word-forms.js` | `VS.IRREGULAR`, `VS.STAND_INS` (brought ← bring, my ← your) |
+| `core/icons.js` | `VS.icon(name)`, `VS.brandMark` |
+| `core/nav.js` | `VS.NAV` — the one navigation list (id, label, icon, route, live count, rail group, You-page group, external, dock stop) drawn by the rail, the dock and the You page |
+| `core/db.js` | `VS.db` — the IndexedDB engine (`volish`, schema v1; the legacy `vocabstudy` database is fingerprint-verified copy-migrated into an empty target and deleted only if still unchanged): stores `kv`, `meta`, `library`, `progress`, `notes`, `wallet`, `walletFolders`, `pairs`, `history`; state↔record mapping, the fingerprint diff a flush writes through, and the migration from the old localStorage blob (read, written/merged, verified, deleted) |
+| `core/store.js` | `VS.store` — library, progress, spaced repetition, settings, wallet, backup; `ready` (the boot load), `flush()` (database caught up), `loaded()`, `storageMode()` |
+| `core/speech.js` | `VS.speech.say()` — browser voices |
+| `core/listen.js` | `VS.listen.hear()` — speech recognition for Speak |
+| `core/sfx.js` | `VS.sfx.play()` — synthesised sound effects (Web Audio) |
+| `core/practice.js` | `VS.scope`, `VS.finishStep`, `VS.sessionWords`, `VS.distractors`, `VS.findInExample`, `VS.wordForms` / `VS.isWordForm` (strict forms for judging a typed answer: "took off" for "take off", never "user" for "use") |
+| `core/filters.js` | `VS.filters` — the library's filters and sorts, shared by every screen |
+| `core/sound-traps.js` | `VS.soundTraps(word)` — P/B, V/F, silent letters, -ed, th…; `VS.stress(ipa)` — syllables and the stressed one |
+| `core/usage-traps.js` | `VS.usageTraps(word)`, `VS.findUsageMistakes(text)` — 112 hand-written Arab-learner mistakes, each with a pattern (tested by `tools/tests/test_traps.js`); the `tense` ones (yesterday + a present verb, "didn't went") are soft |
+| `core/frequency.js` | `VS.frequency` — loads `assets/data/frequency.js` after start-up; `rank(word)` (best rank of the word's forms), `band(word)` → Top 1,000 … Rare |
+| `core/week.js` | `VS.week` — the Saturday–Friday week, its numbers and when the report is due; `VS.milestones` |
+| `core/study-time.js` | active study time + break reminder |
+| `core/importer.js` | `VS.importer` — parse pasted tables and word files |
+| `core/autofill.js` | `VS.google` — every call to Google's free translate endpoint (auto-fill, spelling, Arabic → English, From text) goes through `VS.google.json()`: a 429/403/5xx pauses Google for 10, then 30 minutes, callers fall back, and `status()` tells Settings. `VS.autofill` — fills a new word's details in the background (incl. `goes`: collocations from Datamuse); `senses(word)` for Other meanings. Each meaning gets its own Arabic (matched through Google's back-translations), and a word is flagged `check: { kind: "spelling" \| "meaning" }` when it is a likely typo or its meanings translate differently; `review()` flags typos saved before the check existed. A word filled while Google was down is `partial` (with `tries`): it is filled again from scratch when Google is back (if not studied yet), at most three times |
+| `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en); the heading echoes the learner's typed Arabic and the choices are English words, with no app-added Arabic hint |
+| `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
+| `core/votube.js` | `VS.votube` — the `votubeOnline` gate (`ask`/`on`/`off`) and public-feed fetching through the owned reader worker (`workers/votube/`, sole transport once `CONFIG.workerUrl` is set; public reader proxies + a Piped rescue remain the unconfigured fallback), classified by one proxy table so reader failures read apart from real YouTube 404s; a best-effort background fetch extracts the channel picture from the channel page (RSS carries none) for the avatar; channels and watched videos live in `core/store-votube.js`, beside `store-articles.js` as a split store file (the table does not list the split store files one by one) |
+| `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
+| `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
+| `core/paths.js` | `VS.paths` — the guided-roadmap catalog (7 roadmaps) and pure progress math: local date keys, study days from estimated hours, deterministic daily tasks, streaks, one rest day a week and the Sunday check-in; stores nothing (see Paths below) |
+| `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
+| `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
+| `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
+| `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, capture, shortcuts, one progress card (week and mastery), recently added, backup |
+| `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
+| `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
+| `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
+| `views/more.js` | `VS.views.more` — the You page (`#/more`) at every width, rendered from `VS.NAV` |
+| `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
+| `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level beside a live first-word preview, save five starter cards |
+| `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
+| `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet, more |
+| `app.js` | router, the navigation margin (rail and dock), settings, click + keyboard handling, focus keeping, boot |
+## Routes
+
+| Hash | Screen | Words |
+| --- | --- | --- |
+| `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
+| `#/` | Home dashboard: today's plan, capture, shortcuts, progress, recently added | every word, newest first in Recently added |
+| `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
+| `#/paths` | Paths browse: level/exam/work filter chips, a featured roadmap for the learner's level, one card per roadmap | the static catalog in `core/paths.js` (read-only) |
+| `#/paths/<id>` | one roadmap: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
+| `#/today` | Today: streak/day/week stats, this week's strip, today's four tasks or the Sunday check-in; rest day and explicit finish | the active roadmap's generated day (vocabulary opens `#/recall`) |
+| `#/recall` | recall | words due today |
+| `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
+| `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |
+| `#/today/quiz\|spell\|match\|write\|speak` | practise today's words | words first studied today |
+| `#/word/<mode>?id=borrow` | an activity over one word (Use it from a word's details) | that word |
+| `#/all/<mode>` | activity | the whole library |
+| `#/tricky/<mode>` | activity | words missed 3+ times |
+| `#/pick/<mode>?filters` | activity | a filtered list from the library |
+| `#/library[?filters]` (old `#/words?…` and `#/?…` links land here) | the library: every word with status tabs, filters and sort | filtered and sorted |
+| `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
+| `#/more` | You: identity, today's numbers, Add words primary, then the Plan, Explore, App and VOLISH groups | live counts from `VS.NAV` |
+| `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Wallet | the learner's articles |
+| `#/share[?filters]` | choose words, say what they are, send by link, QR, message or CSV | the filtered library list |
+| `#/shared?d=<payload>` | open a received list, preview it, add or save for later | the words inside the link |
+| `#/votube[?list=<list id>]` | Votube feed: latest videos from the channels you added, one section per channel | saved channels and videos |
+| `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
+| `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
+| `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
+| `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
+| `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
+| `#/backup[?section=move]` | Backup & move: backup, restore and export, with the Move-to-another-device QR section embedded (the `views/data.js` view; QR component from `views/transfer.js`) | — |
+| `#/data` | redirect → `#/backup` (the old address keeps working) | — |
+| `#/progress[?start=YYYY-MM-DD]` (old `#/stats`, `#/week` land here) | your week, Saturday to Friday, then charts and memory boxes | history |
+| `#/transfer` | redirect → `#/backup?section=move` (the old address keeps working) | everything |
+| `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
+| `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
+| `#/word?id=<wordId>` | one word as a two-register study page (`VS.ui.wordCard` in `views/shared.js`: hero masthead, sticky running head with chapter scrollspy, dictionary register and cream memory register — side by side from 1200px, one full-bleed column below; Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
+| `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
+| `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |
+## First run (`#/start`)
+
+A visitor with no profile, no words and no wallet has not started yet:
+`firstRun()` in `app.js` is true only while `!VS.profileSet() &&
+!VS.allWords().length && !VS.store.wallet().length`. Opening `#/`, `#/library`
+(or a bare word/profile route) then replaces the history entry with `#/start`,
+so an empty Home is never a place to go back to. The gate is deliberately narrow: someone with words keeps
+their library even if they never chose a level, and explicit routes such as
+`#/add`, `#/shared`, `#/wallet` and share links still open.
+
+`views/start.js` asks two things — country first, then CEFR level — and shows a live preview beside them: the first starter word at the chosen level on the cream study surface, swapped in place when the level changes (see [design/first-run-and-about.md](../design/first-run-and-about.md) → First run). The country is chosen with one native `<select>` with English names; its ISO stamp, the dialect and the level code (`EG / A2`) appear in English only (D-019). The five starter cards come from
+`app/data/starters.js` (`VS_STARTERS`), five complete entries for each of
+A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
+collocations. Nothing is fetched: the first lesson works offline.
+`VS.seedStarters(level)` deep-copies the starters and passes them
+to `VS.store.saveUserWords`. The defaults are Egypt and A2, so the primary
+button is ready immediately. Country and level stay in the view until the
+final "Add 5 words and start", which writes both settings and seeds the
+library, then goes to `#/`. Closing the tab mid-setup therefore leaves the
+learner here, not in an empty library.
+
+`body[data-mode="start"]` hides the rail, the dock and the site footer on
+this screen. The starter Arabic is clear Arabic for every learner. The chosen
+dialect shapes every AI prompt (`core/learner-profile.js` + `core/ai-prompt.js`); dictionary auto-fill
+(`core/autofill.js`) deliberately stays in generic Arabic — it is Google
+Translate and a dictionary, and neither knows the learner's spoken variety.
+An existing
+learner who opens `#/start` sees a "Back to Library" link, the promise becomes
+"Your level and dialect are saved when you start", the final action reads
+"Save and go to Library", and their library is never seeded again.
+
+If a library is emptied later, Home does not return to the marketing lesson:
+`views/library.js` draws one compact `.empty-home` card with Add a word and
+"Get 5 starter words" for the current level (`seed-starters`; it sends a
+learner with no profile to `#/start` instead).

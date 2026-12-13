@@ -1,0 +1,146 @@
+# Agent design rules
+
+How an AI agent must behave when designing anything new in VOLISH.
+[DESIGN.md](DESIGN.md) is the visual contract (tokens, patterns, motion);
+this file is the agent-facing summary of it. Where this file and a generic
+design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
+
+## Core rule
+
+> No new look. Before building any page, inspect existing pages and reuse
+> existing components and tokens. Never create a separate stylesheet or
+> invent new colors, fonts, spacing, or component styles. If no component
+> fits, extend an existing one using the same tokens and tell the user why.
+> Mobile-first, single-column by default.
+
+## Before building
+
+1. Inspect the existing pages for the same job: `app/js/views/` for screens,
+   `app/css/views/` for their styles, and the shared component files
+   (`shell.css`, `components.css`, `overlays.css`, `forms.css`,
+   `word-bits.css`, `ai-bits.css`).
+2. Reuse the existing component, token and pattern. Components live in the
+   component files — a component another screen uses is defined there,
+   never in a view stylesheet. View CSS styles only that view's own layout.
+3. If no component fits, extend an existing one using the same tokens and
+   tell the user why. If a screen needs an exception to a pattern in
+   [DESIGN.md](DESIGN.md), document it in a comment where it happens.
+4. For a redesign, audit first: screenshot the current screen and its
+   states (`python3 tools/screenshots.py`), inventory the components,
+   tokens and patterns it already uses, and note any drift from DESIGN.md.
+   Rebuild bottom-up (tokens → components → screens), then retake the same
+   screenshots and compare.
+5. Brand elements follow [BRAND.md](BRAND.md): the marked-V geometry is
+   checked by `tools/check.py`, and Bricolage Grotesque is only for the
+   wordmark and the launch film's name — never reading copy.
+6. Arab identity test: the whole design and app are built on Arab identity,
+   for all Arabs. Every new screen, image or generated asset must strengthen
+   it — Arab life in full (language and dialects, countries and cities,
+   family, school, work, travel, everyday situations), expressed through
+   our paper, books, margins and teacher's marks, not schooling alone —
+   and never pass as a generic app. Judge it for Arabs
+   collectively, not one country or dialect, and avoid clichéd motifs. If
+   an element fails, cut it or tell the user why it stays.
+
+## Tokens and system rules (enforced by `tools/check.py`)
+
+- Colours, fonts, sizes, spacing, radii and shadows come only from
+  `app/css/tokens.css`, named by purpose (`--paper`, `--brand-fill`,
+  `--r-lg`, `--s-3`). No hex, px radius, raw z-index or literal width
+  outside tokens.
+- Breakpoints: only the four canonical widths (the <600, 600–1023, ≥1024 and
+  ≥1200 bands in [design/system.md](design/system.md)). New widths are bugs; documented
+  exceptions live in DESIGN.md, nowhere else.
+- One action accent at a time; yellow means memory only; green/red mean
+  right/wrong only. Never use colour alone to carry state.
+- Touch targets ≥44px everywhere (documented sub-44 exceptions aside);
+  type floor 13px; one 3px focus ring. See the touch-floor and focus rules
+  in [design/system.md](design/system.md) → The system.
+- Improvements land token first, round by round, in the owning DESIGN.md
+  subfile — never as screen-local values. Until the planned Night rebuild
+  ships, use the existing Night tokens only and test both themes.
+
+## Layout and page patterns
+
+- Mobile-first, single-column base; desktop built on top. Most Arab
+  learners start on a phone, so mobile is the priority — never an excuse to
+  neglect tablet or desktop: every screen must be equally usable and
+  finished there too. Nothing scrolls sideways; an input never widens
+  its page.
+- No global top app bar at any width. Navigation is the margin: the labelled
+  rail from 1024px, the five-stop dock below it, and the You page
+  ([design/margin-and-practice.md](design/margin-and-practice.md) → The margin). Exactly one Main landmark and one
+  `aria-current="page"`, only on the visible projection.
+- Activities are one task per screen: activity header, one card, one answer
+  bar, ending through the shared summary/empty factory. One primary action
+  per screen; the next step is always clear.
+- New practice views join the practice desk contract (`.activity.pd-desk`)
+  or document their exception — never a second top bar or a floating rail
+  ([design/patterns-study.md](design/patterns-study.md) → Study card and activities).
+- Widths are named tokens (`--content-max`, `--card-max`, `--activity-max`,
+  …). Screens combine components; they never restyle them.
+
+## States
+
+- Loading: the boot splash is the contract ([SPLASH.md](SPLASH.md)); screens
+  never fake progress. Real stages only (`opening → words → plan → ready`),
+  1.8s floor and 3.5s ceiling, warm open 300–560ms, reduced motion one
+  160ms fade; the controller runs inline in `page.html` before `app.js`.
+  A boot failure, a failed lazy screen and an unknown route share the
+  `.empty.system-state` anatomy.
+- Empty, error and offline: say what happened, reassure that words are safe,
+  offer a way home — never a dead end. Bars return on empty/results states
+  so no screen is a dead end.
+- Confirmations use the shared `.confirm` sheet (title names the exact
+  scope; red only at the final button). Never `confirm()`/`alert()`.
+- Toasts, the update bar and the install invitation float above navigation,
+  never over a primary button, and never inside an activity or on Add.
+
+## Accessibility and motion
+
+- Preserve focus across re-renders by `data-nav-id`; move focus deliberately
+  on view changes (to the view root or the new heading). Activities keep
+  Practice current; hidden navigation never carries `aria-current`.
+- Text size in Settings multiplies everything; layouts must hold at 1.25×
+  text with no horizontal scroll (verified at 320px for first run).
+- `prefers-reduced-motion` collapses animation; forced colours keep status
+  and the highlighter meaningful. Full keyboard control stays (`n`, `/`,
+  `Space`, `1`–`4`, `Enter`).
+- Motion: opacity and transform only, under a second — except the boot
+  splash and celebration rain. Nothing loops except the listening mic.
+  ([design/motion-and-celebrations.md](design/motion-and-celebrations.md) → Motion.)
+- Durations come from tokens (`--fast`, `--base`, `--slow`, `--draw`) on one
+  easing; text about to be read never fades in piece by piece, and nothing
+  animates layout or blur.
+- View Transitions, where used, are opacity-only root crossfades: never
+  between primary places, never around lazy loads, dialogs or re-renders,
+  and suppressed under reduced motion ([design/motion-and-celebrations.md](design/motion-and-celebrations.md) → Motion).
+
+## Language and data
+
+- English everywhere in the app; app-supplied Arabic only in its two homes
+  (D-019 — see [PRODUCT.md](PRODUCT.md)). The build enforces this.
+- Local first: no new server, account, CDN or analytics. Any network call
+  is optional, sends only what the feature needs, and gets a Settings switch
+  that says what it sends.
+- Edit sources (`app/`, `website/content/`), never generated files (`_site/`).
+
+## Definition of done for a new or changed screen
+
+- [ ] Reuses existing components/tokens, or the extension and its reason
+      were told to the user before building.
+- [ ] `python3 tools/build.py` passes (includes `tools/check.py`).
+- [ ] Checked at 375, 768, 1024 and 1280px in Light and Night; no
+      sideways scroll on any of them.
+- [ ] Arab identity test passed, for the screen and any generated image.
+- [ ] One primary action; empty/loading/error states covered, no dead end.
+- [ ] Focus, keyboard and `aria-current` verified; reduced motion respected.
+- [ ] Screenshots taken when the change is visual
+      (`python3 tools/screenshots.py`).
+
+## Superseded generic tips file
+
+`docs/ui-ux-claude-tips-tricks.md` was removed on 2026-12-13 after its
+project-relevant rules were consolidated here and in the DESIGN.md
+subfiles; git history retains it. This file plus [DESIGN.md](DESIGN.md)
+are the VOLISH contract.

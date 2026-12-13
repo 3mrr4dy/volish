@@ -884,7 +884,8 @@ def check_arabic_display(errors: list[str]) -> None:
                     f"{rel}:{n}: arabic-display R3 — 'cardFront' (Arabic-first study cards are abolished)")
     # R4 — banned docs claims, app docs only.
     for rel in ("docs/PRODUCT.md", "docs/DESIGN.md", "website/features.md",
-                "website/facts.md", "README.md", "CONTRIBUTING.md"):
+                "website/facts.md", "README.md", "CONTRIBUTING.md",
+                *(f"docs/design/{p.name}" for p in sorted((ROOT / "docs" / "design").glob("*.md")))):
         f = ROOT / rel
         if not f.exists():
             continue
