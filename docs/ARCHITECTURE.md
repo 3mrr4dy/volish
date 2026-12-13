@@ -164,7 +164,7 @@ instead of defaulting over the database.
 | `#/transfer` | redirect → `#/backup?section=move` (the old address keeps working) | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
 | `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
-| `#/word?id=<wordId>` | one word's dictionary sheet (`VS.ui.wordCard` in `views/shared.js`: hero, hairline rows, memory band; sticky "On this page" aside from 1200px, mini header, Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
+| `#/word?id=<wordId>` | one word as a two-register study page (`VS.ui.wordCard` in `views/shared.js`: hero masthead, sticky running head with chapter scrollspy, dictionary register and cream memory register — side by side from 1200px, one full-bleed column below; Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
 | `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
 | `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |
 

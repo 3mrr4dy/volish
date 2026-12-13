@@ -72,13 +72,13 @@ Everything serves long, focused sessions:
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards and Articles — defined once in tokens.css (the word page sheet is `--surface`, see The word page) |
+| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--reading-max` / `--narrow-max` / `--start-panel-max` | `860px` / `900px` / `700px` / `560px` | Match + Pairs / Articles / reset + first-run tablet page / the first-run panel's measure beside the stage |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
-| `--word-page-max` / `--word-label-w` / `--word-aside-w` / `--word-pad` / `--word-ar-w` | `760px` / `136px` / `200px` / `40px` (20px ≤599px) / `176px` | the word page sheet's measure and side padding, its row label column, the ≥1200px "On this page" aside, and the hero's Arabic column |
+| `--word-page-max` / `--word-pad` / `--word-ar-w` | `1120px` / `40px` (20px ≤599px) / `240px` | the word page canvas, the phone's side padding (the page is full-bleed there), and the hero's Arabic column from 1200px |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--rail-w` / `--rail-offset` | `15rem` / `0px` (→ `15rem` from 1024px) | the rail's width and the layout shift it causes on `#view`; splash/start force the offset back to 0 |
@@ -604,7 +604,7 @@ exception says so in its own comment where it happens.
   aims the primary action at the learner's place: first run → Start,
   otherwise → Library.
 
-### The word page (`#/word?id=…`, a dictionary entry on one sheet)
+### The word page (`#/word?id=…`, a two-register study page)
 
 - A full page route, not a dialog: Back returns through history
   (`VS.backOr`), and the learner keeps their place anyway — browse scroll
@@ -613,44 +613,72 @@ exception says so in its own comment where it happens.
   the top included — is never dropped; a reload restores the true last
   place. Focus returns to the triggering row through a one-shot token
   (`VS._wordReturnFocusId`) consumed by the library/pairs mount.
-- One sheet, not a dashboard: hero, then one hairline row per learning
-  note, then the memory band. The sheet is `--surface` with a 1px `--line`
-  edge, `--r-lg` corners and no shadow; rows are a `136px` label beside
-  the text on one shared baseline (`align-items: baseline`, no manual
-  margins), 32px above and below and `--word-pad` at the sides, with a
-  shorter 22px foot where a row ends in a 44px text button. Typography
-  and the grid carry the hierarchy — no card per section, no chips as
-  decoration, no tinted tiles or coloured section backgrounds. From
-  1200px a sticky "On this page" aside (200px, one `aria-current`) stands
-  beside the sheet in the same centred group, and the sheet track shrinks
-  rather than ever overflowing the frame; below it the sheet centres at
-  `--word-page-max`, and on a phone the rows go single-column. Below the
-  sheet, Previous/Next word follow the list the learner came from
-  (captured at open), with a quiet H/P/E/←/→ shortcut line on fine
-  pointers only.
+- The page is the canvas, not a sheet: no `--surface` frame, no radius,
+  no shadow, no separate panel around the hero. The page centres at
+  `--word-page-max` (1120px) in the shell; below 600px it goes full-bleed
+  and keeps `--word-pad` (20px) at the sides. One Back row opens it.
+- Editorial order: the hero masthead, then a sticky running head, then the
+  two registers. The hero is the word's front page: `.mark` headword at
+  `--text-word` × 1.35 with the spelling face, a 44px hear button and a
+  quiet Slow, the sense, then one plain fact line — status dot + state,
+  IPA with stress dots, type · level (bold, in its `--lvl-*` colour) ·
+  frequency, and "Tricky" as plain text when it applies. "In Arabic" is
+  the hero's other masthead fact: a 240px right column from 1200px, a
+  hairline row under the meta line below it. Actions follow: one primary
+  "Practise this word" (the word-scoped menu), tonal Edit, "Fill in with
+  AI" only while fields are missing, and a 44px More actions menu at the
+  page's far edge (Card image, Share, Delete last). The spelling flag
+  (`VS.ui.checkLine`) sits under the actions.
+- The running head is the page's spine: a 52px sticky bar with the word,
+  the chapter links (one `aria-current="location"`, scroll-spied at a line
+  45% down the viewport) and, only after the hero has scrolled away, the
+  hear button and a compact Practise menu. Until then the tools are
+  `display:none`, `aria-hidden` and `inert`, so two primaries are never on
+  screen and nothing hidden can take focus. "Your memory" is the last
+  chapter link below 1200px; at 1200px it is hidden because the cream
+  register is already beside the dictionary. On a phone the bar becomes
+  two rows: the word with hear/Practise, then a horizontally scrolling
+  chapter list that keeps the active link in reach without moving the
+  page. Chapter links scroll the page, never the address (the router would
+  read the hash as a route).
+- From 1200px the spread is a 1.35 : 1 two-register page: the dictionary
+  register reads down the left (with a 48–64px gutter between the
+  registers); the cream memory register (`--paper-card`, one inline
+  `--line` edge, 24px inner padding) starts on the same top line and holds
+  what the learner has made of the word. Its head is quiet — "Your memory"
+  and the added date, level with "Meaning" — and its colophon pins the one
+  forward fact, "Next recall", at the foot so the cream field never ends
+  in dead space. Below 1200px the spread is one column and the memory
+  register becomes a full-bleed page section after the dictionary
+  chapters.
+- Chapters carry the hierarchy, not cards: Meaning, Example, Mistakes to
+  avoid, Remember, Words around it, Sounds, each with a 20px title, one
+  hairline between chapters, and a comfortable reading measure. Every trap
+  source merges into one Mistakes to avoid chapter in the AVOID/SAY
+  pattern (struck AVOID, SAY in ink); the example keeps the dictionary
+  italic voice. The cream register's sections are Where you met it, Your
+  sentences, Recall, and Note and tags. Its note is a ruled field on the
+  cream (no white card); tags are slips in the margin (the `#` is the
+  shape), with the inline add-tag form; Recall keeps the shared 26px ruler
+  with its 1 · 3 · 7 · 14 · 30 · 60 path, score and reset. Empty chapters
+  keep one order: `No definition yet. Add a definition`, `Find a meaning`,
+  `No example yet. Add an example`, then `More examples`.
 - Order is importance: Meaning and Example come before anything about the
   learner's memory, and Recall/progress never sits above Meaning, Example
-  or Mistakes. Every trap source merges into one Mistakes to avoid chapter
-  in the AVOID/SAY pattern. Languages are separated by whitespace, not
-  rules. Empty chapters keep one order: `No definition yet. Add a
-  definition`, `Find a meaning`, `No example yet. Add an example`, then
-  `More examples`.
-- The hero is `--surface`, not `--paper-card`: a status line (dot +
-  word), the word at `--text-word` scaled up with `.mark`, a 44px hear
-  button and a quiet Slow, the sense, then one plain meta line —
-  IPA with stress dots, type · level (bold, in its `--lvl-*` colour) ·
-  frequency, and "Tricky" as plain text when it applies; "In Arabic" at
-  the right on large screens, under the meta line behind a hairline on a
-  phone. Its actions: one primary "Practise this word" (the word-scoped
-  menu), tonal Edit, "Fill in with AI" only while fields are missing, and
-  a 44px More actions menu (Card image, Share, Delete last) — no close X,
-  one quiet Back above the sheet. When the hero scrolls away, a compact
-  sticky mini header (word, hear, Practise) sits at the top of the sheet;
-  hidden and `aria-hidden` while the hero is in view, it never takes
-  focus.
-- Delete sits last in More actions and turns red only at the final
-  confirm. The page arrives with the shared `.view-enter` lift; reduced
-  motion removes it.
+  or Mistakes. Languages are separated by whitespace, not rules.
+- Below the page, Previous/Next word follow the list the learner came from
+  (captured at open) as page-style links with the neighbour's word, then a
+  quiet H/P/E/←/→ shortcut line on fine pointers only.
+- Edit and the quick AI panel replace the study page's body in place: the
+  running head and the Previous/Next footers go away (they describe a page
+  that is no longer there), Back stays, and the page returns with the
+  keyboard on the control that opened it. Delete sits last in More
+  actions and turns red only at the final confirm. The page arrives with
+  the shared `.view-enter` lift; reduced motion removes it.
+- Print drops the running head, the actions, the toast, the footers and
+  the cream, keeps the two registers in one reading column, and avoids
+  breaking a chapter across pages. Forced colours keep the highlighter,
+  the ruler and the status dot meaningful.
 
 ### The word lookup page (`word-pop.js` / `selection-pop.js`, D-019)
 

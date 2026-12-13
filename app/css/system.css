@@ -69,7 +69,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .mark { forced-color-adjust: none; background: Mark; color: MarkText; }
   .ruler-mini li.is-past, .ruler-mini li.is-now { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .ruler-mini li.is-past { opacity: .6; }
-  .word-row-dot, .word-card-dot { forced-color-adjust: none; background: CanvasText !important; }
+  .word-row-dot, .word-status-dot { forced-color-adjust: none; background: CanvasText !important; }
   .pen-wrong, .usage-wrong > span, .spell-typed { text-decoration-color: CanvasText; }
   .tap-word { text-decoration-color: CanvasText; }
   .tap-word:hover, .tap-word:focus-visible { text-decoration-color: Highlight; }

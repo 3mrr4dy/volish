@@ -1,24 +1,23 @@
-/* word-card.css — one word, its own page (#/word?id=…, views/shared.js).
-   A dictionary page: a white sheet on the paper, margin-label rows inside
-   it, and — from 1200px — a quiet “On this page” rail beside the sheet.
-   The window scrolls; the sheet never does. */
+/* word-card.css — one word as a page (#/word?id=…, views/shared.js).
+   Not a card and not a dashboard: an editorial study spread. The hero
+   opens the page; a sticky running head carries the word and its chapters;
+   the dictionary register reads down the left and the cream memory register
+   holds what the learner has made of the word. The window scrolls. */
 
-/* The page frame never caps the sheet: the ≥1200px grid (sheet + rail)
-    needs the shell .page's --content-max lifted. */
+/* The page frame never caps the spread: the word page asks for its own
+   measure (--word-page-max) and centres it in the shell's page. */
 .page.word-page { max-width: none; }
 
 .word-card {
-  display: grid;
-  gap: var(--s-4);
+  --word-reading-gutter: clamp(48px, 4vw, 64px);
+  --word-rail-h: 52px;
+  width: 100%; max-width: var(--word-page-max);
+  margin-inline: auto;
   color: var(--ink);
 }
 
-/* Back to wherever the word was opened from (history, else the Library).
-   The row takes the sheet's measure so the button sits on its left edge. */
-.word-back-row {
-  display: flex; align-items: center;
-  width: min(100%, var(--word-page-max)); margin-inline: auto;
-}
+/* Back to wherever the word was opened from (history, else the Library). */
+.word-back-row { display: flex; align-items: center; min-height: var(--tap); margin-bottom: var(--s-2); }
 .word-back {
   display: inline-flex; align-items: center; gap: var(--s-2);
   min-height: var(--tap); padding: 0;
@@ -27,76 +26,53 @@
 }
 .word-back:hover { color: var(--brand); }
 
-/* ── Layout: one column until the rail earns its place ──────────── */
-.word-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.word-main {
-  width: 100%; max-width: var(--word-page-max); margin-inline: auto;
-  min-width: 0;
-}
-.word-aside { display: none; }
+/* ── The page itself ────────────────────────────────────────────── */
+.word-card-body { min-width: 0; }
+.word-hero { padding: var(--s-5) 0 var(--s-7); }
 
-/* ── Mini header: the word, kept in reach after the hero scrolls by ── */
-/* Sticky with no height: the bar overflows it visually, so scrolling
-   reserves no space for a bar that is hidden half the time. The word
-   page's JS observer toggles .is-on (with aria-hidden + inert). */
-.word-mini {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + var(--s-3));
-  height: 0; z-index: var(--z-sticky);
-  visibility: hidden;
-}
-.word-mini.is-on { visibility: visible; }
-.word-mini-bar {
-  display: flex; align-items: center; gap: var(--s-3);
-  width: min(100%, var(--word-page-max)); margin-inline: auto;
-  padding: var(--s-2) var(--s-3);
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-}
-.word-mini-word {
-  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-size: var(--text-md); font-weight: 700;
-}
-.word-mini-practise { margin-left: auto; flex: none; }
-.word-practise-mini .word-practise-btn { font-size: var(--text-2xs); padding-inline: var(--s-3); }
-
-/* ── The sheet ───────────────────────────────────────────────────── */
-.word-sheet {
-  background: var(--surface); color: var(--ink);
-  border: 1px solid var(--line); border-radius: var(--r-lg);
-  overflow: hidden;
-}
-.word-card-body { min-height: 0; }
-.word-card-body:focus { outline: none; }
-/* The sheet's own spacing lives on the hero and the chapters; the shared
-   .word-entry gap would double it. */
-.word-sheet .word-entry { gap: 0; }
-/* Rings inside the sheet sit inside their element's box, so the sheet's
-   clipped edge never eats one. Fields keep their own ring pattern. */
-.word-sheet :focus-visible { outline-offset: -3px; }
-.word-sheet .word-tag-input:focus-visible { outline-offset: 2px; }
-/* A primary's fill IS the brand colour: an inset ring would vanish into
-   it (1:1), so primary rings step outside the box onto the sheet. */
-.word-sheet .btn-primary:focus-visible { outline-offset: 2px; }
-
-/* ── Hero: the word, its Arabic, and the three doors ─────────────── */
-.word-hero {
-  padding: var(--word-pad) var(--word-pad) var(--s-6);
-  border-bottom: 1px solid var(--line);
-}
 .word-hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--word-ar-w);
-  column-gap: var(--s-5); align-items: flex-start;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: start;
 }
 .word-hero-main { min-width: 0; }
-/* Where the word stands: a dot and a word, never a pill. */
-.word-status {
-  display: flex; align-items: center; gap: var(--s-2);
-  margin: 0 0 var(--s-3);
-  font-size: var(--text-2xs); font-weight: 700;
-  letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2);
+
+.word-title-row {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--s-3) var(--s-4);
 }
+/* The word being learned wears the spelling face, never the display face:
+   the learner is reading it letter by letter. The mark is memory. */
+.word-card-title.word-hero-word {
+  margin: 0; min-width: 0;
+  font-family: var(--font-word); font-weight: 700;
+  font-size: calc(var(--text-word) * 1.35);
+  line-height: 1.02; letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+.word-title-tools { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; }
+.word-slow {
+  min-height: var(--tap); color: var(--ink-2); text-decoration: none;
+  font-size: var(--text-sm); font-weight: 600;
+}
+.word-slow:hover { color: var(--brand); }
+
+.word-sense {
+  margin: var(--s-3) 0 0; max-width: 46ch;
+  font-size: var(--text-lg); line-height: 1.4; color: var(--ink-2);
+  text-wrap: pretty;
+}
+/* Status, IPA, type, level and frequency are one quiet fact line — not an
+   eyebrow, not a row of chips. */
+.word-meta {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--s-1) var(--s-2); margin: var(--s-4) 0 0;
+  font-size: var(--text-sm); color: var(--ink-2);
+}
+.word-meta .ipa { font-family: var(--font-ipa); font-size: var(--text-md); }
+.word-meta-level { font-weight: 700; color: var(--lvl-b); }
+.word-meta-level.lvl-a { color: var(--lvl-a); }
+.word-meta-level.lvl-c { color: var(--lvl-c); }
+.word-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); }
 .word-status-dot {
   flex: none; width: 8px; height: 8px; border-radius: 50%;
   background: var(--line-strong);
@@ -107,59 +83,43 @@
 .word-status[data-s="mastered"] { color: var(--good); }
 .word-status[data-s="mastered"] .word-status-dot { background: var(--good); }
 
-.word-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
-/* The word being learned wears the spelling face, never the display face:
-   the learner is reading it letter by letter. */
-.word-card-title.word-hero-word {
-  margin: 0; min-width: 0;
-  font-family: var(--font-word); font-weight: 700;
-  font-size: calc(var(--text-word) * 1.21);
-  line-height: 1.2; letter-spacing: .01em;
-  overflow-wrap: anywhere;
+/* "In Arabic": the one other place the Arabic meaning is shown. Below the
+   folded width it is a full-width row behind a hairline; at wide it stands
+   beside the word as the page's other masthead fact. */
+.word-hero-ar {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--s-4); min-width: 0;
+  margin-top: var(--s-5); padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
 }
-.word-slow { color: var(--ink-2); min-width: var(--tap); }
-.word-slow:hover { color: var(--brand); }
-.word-sense {
-  margin: var(--s-2) 0 0;
-  font-size: var(--text-lg); line-height: 1.4; color: var(--ink-2);
-}
-/* IPA, then type · level · band as plain text — facts, not chips. */
-.word-meta {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: var(--s-1) var(--s-2); margin: var(--s-4) 0 0;
-  font-size: var(--text-sm); color: var(--ink-2);
-}
-.word-meta .ipa { font-family: var(--font-ipa); font-size: var(--text-md); }
-.word-meta-level { font-weight: 700; color: var(--lvl-b); }
-.word-meta-level.lvl-a { color: var(--lvl-a); }
-.word-meta-level.lvl-c { color: var(--lvl-c); }
-
-/* "In Arabic": the one other place the Arabic meaning is shown. */
-.word-hero-ar { text-align: right; min-width: 0; }
 .word-ar-label {
-  margin: 0;
+  flex: none; margin: 0;
   font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3);
 }
+.word-hero-ar {
+  flex-wrap: wrap;
+}
 .word-hero-ar [lang="ar"] {
-  margin: var(--s-1) 0 0;
+  flex: 1 1 12rem; min-width: 0; margin: 0; max-width: 100%; text-align: right;
   font-family: var(--font-arabic);
-  font-size: calc(2.875rem * var(--arabic-scale));
+  font-size: calc(2.25rem * var(--arabic-scale));
   font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ink);
   overflow-wrap: anywhere;
 }
 .word-ar-empty {
-  margin: var(--s-1) 0 0; text-align: right;
+  margin: 0; max-width: 30ch; text-align: right;
   font-size: var(--text-sm); line-height: 1.5; color: var(--ink-3);
 }
 
 .word-hero-actions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3);
-  margin-top: var(--s-6);
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--s-3); margin-top: var(--s-6);
 }
+.word-hero-actions .word-more { margin-inline-start: auto; }
 .word-ai-btn .icon { width: 15px; height: 15px; }
 .word-hero .word-check { margin: var(--s-4) 0 0; }
 
-/* ── Menus: Practise and More, native details ────────────────────── */
+/* ── Menus: Practise and More, native details ───────────────────── */
 .word-menu, .word-practise { position: relative; }
 .word-practise-hero { flex: none; }
 .word-menu > summary { list-style: none; cursor: pointer; }
@@ -181,10 +141,6 @@
 .word-practise-panel, .word-more-panel { overscroll-behavior: contain; }
 .word-menu[open] > .word-menu-panel { animation: fade-in var(--fast) var(--ease) both; }
 .word-more .word-menu-panel { inset-inline-start: auto; inset-inline-end: 0; }
-/* The mini bar's Practise sits at the right edge: its panel opens leftward
-   so it never runs past the screen. */
-.word-mini-practise .word-menu-panel { inset-inline-start: auto; inset-inline-end: 0; }
-.word-more { margin-left: auto; }
 .word-more-btn { flex: none; }
 .word-menu-item {
   display: grid; grid-template-columns: 32px minmax(0, 1fr);
@@ -214,51 +170,95 @@
 .word-menu-danger:hover,
 .word-menu-danger:focus-visible { background: var(--surface-2); color: var(--ink); }
 
-/* ── Rows: a margin label, then the chapter ──────────────────────── */
-.word-row {
-  display: grid;
-  grid-template-columns: var(--word-label-w) minmax(0, 1fr);
-  column-gap: var(--s-5); align-items: baseline;
-  padding: var(--s-6) var(--word-pad);
+/* ── The running head: word, chapters, and the wheel tools ──────── */
+.word-rail {
+  position: sticky; top: env(safe-area-inset-top);
+  z-index: var(--z-sticky);
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0 var(--s-4);
+  min-height: var(--word-rail-h);
+  background: var(--paper);
   border-top: 1px solid var(--line);
-  scroll-margin-top: calc(env(safe-area-inset-top) + var(--tap) + var(--s-3));
+  border-bottom: 1px solid var(--line);
 }
-.word-hero + .word-row { border-top: 0; }
-.word-row-tight { padding-bottom: calc(var(--s-6) - 10px); }
-.word-row-label {
-  margin: 0;
-  font-size: calc(var(--text-2xs) + 1px); font-weight: 600;
-  line-height: 1.4; color: var(--ink-3);
+.word-rail-word {
+  display: flex; align-items: center; flex: 0 1 auto;
+  max-width: 12rem; min-width: 0; min-height: 48px; margin: 0;
+  font-family: var(--font-word); font-size: var(--text-sm); font-weight: 700;
+  line-height: 1.2; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.word-row-body { min-width: 0; }
+.word-chapter-nav { flex: 1 1 0; min-width: 0; }
+.word-chapter-links {
+  display: flex; align-items: stretch;
+  min-width: 0; overflow-x: auto; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.word-chapter-links::-webkit-scrollbar { display: none; }
+.word-chapter-link {
+  position: relative;
+  display: inline-flex; align-items: center; flex: none;
+  min-height: 50px; padding: 0 var(--s-4);
+  font-size: var(--text-xs); font-weight: 600; color: var(--ink-2);
+  text-decoration: none; white-space: nowrap;
+}
+.word-chapter-link:hover { color: var(--ink); }
+.word-chapter-link.is-active {
+  color: var(--ink); font-weight: 700;
+  text-decoration: underline; text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+.word-chapter-link:focus-visible { outline-offset: -3px; }
+/* The tools stay out of the tab order while the hero's own primary is on
+   screen; the rail's observer reveals them at the handoff. */
+.word-rail-tools { display: none; align-items: center; gap: var(--s-1); flex: none; }
+.word-rail.is-stuck .word-rail-tools { display: flex; animation: fade-in var(--fast) var(--ease) both; }
+.word-rail-hear { display: inline-flex; flex: none; }
+.word-practise-rail .word-practise-btn {
+  min-height: var(--tap); padding-inline: var(--s-3);
+  font-size: var(--text-xs);
+}
+.word-practise-rail .word-practise-panel { inset-inline-start: auto; inset-inline-end: 0; }
 
-/* The memory band: the learner's own chapters under one tinted strip. */
-.word-band {
-  margin: 0; padding: var(--s-3) var(--word-pad);
-  background: var(--paper); border-top: 1px solid var(--line);
-  font-size: var(--text-2xs); font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
-  scroll-margin-top: calc(env(safe-area-inset-top) + var(--tap) + var(--s-3));
-}
-.word-band + .word-row { border-top: 0; }
-.word-band-note {
-  margin: 0 0 var(--s-3);
-  font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2);
+/* ── The spread: dictionary register, then memory register ──────── */
+.word-spread { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.word-reading { min-width: 0; padding: var(--s-7) 0 var(--s-8); }
+.word-memory-register {
+  min-width: 0;
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--word-rail-h) + var(--s-4));
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--s-7) var(--gutter) var(--s-7);
+  background: var(--paper-card);
+  border-block: 1px solid var(--line);
 }
 
-/* ── Meaning ─────────────────────────────────────────────────────── */
+/* Chapters read as a book: a title, then the text, one hairline between. */
+.word-chapter {
+  padding-block: var(--s-7);
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--word-rail-h) + var(--s-4));
+}
+.word-chapter:first-child { padding-top: 0; }
+.word-chapter + .word-chapter {
+  border-top: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
+}
+.word-chapter-title {
+  margin: 0 0 var(--s-4);
+  font-size: var(--text-lg); font-weight: 700; line-height: 1.25;
+  color: var(--ink); text-wrap: balance;
+}
+.word-chapter-body { min-width: 0; }
+
+/* ── Meaning and example ────────────────────────────────────────── */
 .word-definition {
-  margin: 0;
-  font-size: calc(var(--text-lg) + 2px); line-height: 1.5;
-  font-weight: 500; color: var(--ink); text-wrap: pretty;
+  margin: 0; max-width: 64ch;
+  font-size: var(--text-lg); line-height: 1.55; font-weight: 500;
+  color: var(--ink); text-wrap: pretty;
 }
-.word-other { margin-top: var(--s-1); min-height: var(--tap); font-size: var(--text-sm); }
-
-/* ── Example: a pull quote from a dictionary ─────────────────────── */
+.word-other { margin-top: var(--s-2); min-height: var(--tap); font-size: var(--text-sm); }
 .word-example { display: block; margin: 0; }
 .word-example blockquote {
-  margin: 0; padding: 0; border: 0; flex: none;
-  font-family: var(--font-ipa); font-style: italic;
+  margin: 0; max-width: 62ch; padding: 0; border: 0;
+  font-family: var(--font-ipa); font-style: italic; font-weight: 400;
   font-size: calc(var(--text-lg) + 1px); line-height: 1.55; color: var(--ink);
 }
 .word-ex-tools {
@@ -268,27 +268,26 @@
 }
 .word-hear {
   display: inline-flex; align-items: center; gap: 6px;
-  /* Wherever a 36px icon-button sizing for .word-hear still lives, this
-     hear control sizes to its label. */
-  width: auto; height: auto;
-  min-height: var(--tap); padding: 0;
+  width: auto; height: auto; min-height: var(--tap); padding: 0;
   border: 0; background: none; color: var(--ink-2);
   font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer;
 }
 .word-hear .icon { width: 15px; height: 15px; }
 .word-hear:hover { background: none; color: var(--brand); }
 .word-hear.is-speaking { background: var(--brand-fill); color: var(--on-brand); border-radius: var(--r-sm); }
-.word-sheet .more-ex .link-btn { min-height: var(--tap); color: var(--ink-2); }
-.word-sheet .more-ex .link-btn:hover { color: var(--brand); }
-.word-sheet .more-ex-items { margin-top: var(--s-3); padding-inline-start: 0; border-inline-start: 0; }
-.word-sheet .more-ex-items li + li { border-top: 1px solid var(--line); padding-top: var(--s-3); }
+.word-ex-tools .more-ex { display: contents; }
+.word-ex-tools .more-ex-list { flex: 1 1 100%; min-width: 0; }
+.word-ex-tools .more-ex-list:empty { display: none; }
+.word-ex-tools .more-ex .link-btn { min-height: var(--tap); color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.word-ex-tools .more-ex .link-btn:hover { color: var(--brand); }
+.word-ex-tools .more-ex-items { margin-top: var(--s-3); padding-inline-start: 0; border-inline-start: 0; }
+.word-ex-tools .more-ex-items li + li { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-no-ex { margin: 0; }
 
-/* ── Mistakes to avoid: AVOID struck, SAY in ink ─────────────────── */
-.word-mistakes { display: grid; gap: var(--s-5); }
+/* ── Mistakes: AVOID struck, SAY in ink ─────────────────────────── */
+.word-mistakes { display: grid; gap: var(--s-5); max-width: 66ch; }
 .word-mistake {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
+  display: grid; grid-template-columns: 3.5rem minmax(0, 1fr);
   column-gap: var(--s-3); row-gap: var(--s-1); align-items: baseline;
   font-size: var(--text-md); line-height: 1.5;
 }
@@ -298,111 +297,110 @@
 .word-mistake-right { font-weight: 600; color: var(--ink); }
 .word-mistake-why {
   grid-column: 2; margin: 0;
-  font-size: var(--text-sm); color: var(--ink-2); line-height: 1.5;
+  font-size: var(--text-sm); color: var(--ink-2); line-height: 1.55;
 }
 
-/* ── Remember: the learner's hook, in their own words ────────────── */
+/* ── Remember: the learner's hook, in their own words ───────────── */
 .word-remember-text {
-  margin: 0;
-  font-size: calc(var(--text-lg) - 1px); line-height: 1.55; color: var(--ink);
+  margin: 0; max-width: 62ch;
+  font-size: calc(var(--text-lg) - 1px); line-height: 1.6; color: var(--ink);
 }
 
-/* ── Words around it: one quiet line per relation ────────────────── */
-.word-around { margin: 0; display: grid; gap: var(--s-3); }
+/* ── Words around it ─────────────────────────────────────────────── */
+.word-around { margin: 0; display: grid; gap: var(--s-3); max-width: 66ch; }
 .word-around-row {
-  display: grid;
-  grid-template-columns: 5.75rem minmax(0, 1fr);
+  display: grid; grid-template-columns: 6rem minmax(0, 1fr);
   column-gap: var(--s-3); align-items: baseline;
 }
-.word-around-row dt {
-  margin: 0;
-  font-size: calc(var(--text-2xs) + 1px); font-weight: 600; color: var(--ink-3);
-}
-.word-around-row dd { margin: 0; font-size: var(--text-md); line-height: 1.5; color: var(--ink); }
+.word-around-row dt { margin: 0; font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3); }
+.word-around-row dd { margin: 0; font-size: var(--text-md); line-height: 1.55; color: var(--ink); }
 
-/* ── Sounds: Arabic-speaker pronunciation notes ──────────────────── */
-.word-sound-line { margin: 0 0 var(--s-2); font-size: var(--text-md); line-height: 1.6; color: var(--ink-2); }
+/* ── Sounds ──────────────────────────────────────────────────────── */
+.word-sound-line {
+  margin: 0 0 var(--s-2); max-width: 66ch;
+  font-size: var(--text-md); line-height: 1.65; color: var(--ink-2);
+}
 .word-sound-line b { color: var(--ink); font-weight: 600; }
 .word-sound-line:last-child { margin-bottom: 0; }
 
-/* ── Where you met it ────────────────────────────────────────────── */
+/* ── The memory register: cream paper, the learner's own record ─── */
+.word-memory-register { display: block; }
+.word-memory-head { margin: 0 0 var(--s-6); }
+/* No mark and no oversized title: the cream page itself is the signature,
+   and this heading sits level with "Meaning" across the spread. */
+.word-memory-title {
+  margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: 1.25;
+  color: var(--ink); text-wrap: balance;
+}
+.word-memory-fact {
+  margin: var(--s-2) 0 0;
+  font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3);
+}
+.word-mem-sec {
+  padding-block: var(--s-5);
+  border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--word-rail-h) + var(--s-4));
+}
+.word-mem-title { margin: 0 0 var(--s-3); font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
+.word-mem-body { min-width: 0; }
+
+.word-band-note {
+  margin: 0 0 var(--s-3);
+  font-size: var(--text-sm); line-height: 1.55; color: var(--ink-2);
+}
 .word-met-quote {
   margin: 0;
   font-family: var(--font-ipa); font-style: italic;
-  font-size: var(--text-md); line-height: 1.6; color: var(--ink);
+  font-size: var(--text-md); line-height: 1.65; color: var(--ink);
 }
 .word-met-source { margin: var(--s-2) 0 0; font-size: var(--text-2xs); color: var(--ink-3); }
-
-/* ── Your sentences: the learner's own page ──────────────────────── */
-.word-sheet .mine li { line-height: 1.55; }
-.word-sheet .mine li + li { border-top: 1px solid var(--line); padding-top: var(--s-2); }
 .word-write { margin-top: var(--s-3); }
 
-/* ── Recall: the journey, retold ─────────────────────────────────── */
+/* Where you met it and your sentences are the learner's own writing: no
+   extra card around them, just their words and a quiet action. */
+.word-memory-register .mine li { line-height: 1.55; }
+.word-memory-register .mine li + li { border-top: 1px solid color-mix(in srgb, var(--line) 64%, transparent); padding-top: var(--s-2); }
+
+/* Recall: the path and its six stops. The shared .ruler-mini keeps its
+   26px cells and its accessible label; this page only places it. */
 .word-recall-head {
   display: flex; justify-content: space-between; align-items: baseline;
-  gap: var(--s-3); margin-bottom: var(--s-4);
+  gap: var(--s-3); margin-bottom: var(--s-3);
 }
 .word-recall-head span { font-size: var(--text-sm); color: var(--ink-2); }
-.word-recall-head b { font-size: calc(var(--text-md) + 1px); font-weight: 700; color: var(--ink); }
-/* The ruler becomes a journey: six stops on one line, the day reached lit,
-   the day ahead quiet. */
-.word-sheet .ruler-mini { position: relative; width: 100%; max-width: none; gap: 0; }
-.word-sheet .ruler-mini::before {
-  content: ""; position: absolute; z-index: var(--z-base);
-  inset-inline: calc(100% / 12); top: 17.5px; height: 1px;
-  background: var(--line-strong);
-}
-.word-sheet .ruler-mini li {
-  position: relative; z-index: var(--z-base); justify-self: center;
-  width: 36px; height: 36px; min-height: 36px;
-  border-radius: 50%; border: 1px solid var(--line-strong);
-  background: var(--surface); color: var(--ink-3);
-}
-.word-sheet .ruler-mini li.is-past {
-  background: var(--mark-soft); border-color: var(--mark); color: var(--on-mark-soft);
-}
-.word-sheet .ruler-mini li.is-now {
-  background: var(--mark); border-color: var(--mark); color: var(--on-mark);
-}
-.word-recall-note { margin-top: var(--s-4); }
+.word-recall-head b { font-size: var(--text-md); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.word-memory-register .ruler-mini { max-width: 15rem; margin-top: var(--s-1); }
+.word-recall-note { margin-top: var(--s-3); margin-bottom: 0; }
 .word-recall-foot {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: var(--s-3); margin-top: var(--s-3);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: var(--s-2) var(--s-3); margin-top: var(--s-3);
 }
 .word-recall-score { font-size: var(--text-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.word-reset-btn { color: var(--ink-2); }
+.word-reset-btn { color: var(--ink-2); font-size: var(--text-sm); }
 .word-reset-btn:hover { color: var(--ink); }
 
-/* ── Note and tags ───────────────────────────────────────────────── */
-/* The field carries its own ring: the label is the border, focus lights it. */
-.word-sheet .note {
-  gap: var(--s-2); padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--line-strong); border-radius: var(--r-md);
-  background: var(--surface);
+/* Note and tags: a ruled field on the cream page, never a white card. */
+.word-memory-register .note {
+  gap: var(--s-2); padding: 0 0 var(--s-2);
+  border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0;
+  background: transparent;
 }
-.word-sheet .note:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
-.word-sheet .note textarea {
+.word-memory-register .note textarea {
   border: 0; background: transparent; box-shadow: none;
-  resize: none; min-height: 48px;
+  resize: none; min-height: 48px; padding: 0;
 }
-.word-sheet .note textarea:hover { border-color: transparent; }
-.word-sheet .note textarea:focus-visible { outline: none; }
-/* The note head is shared with every screen that shows a note; the icon's
-   untiled look belongs to this sheet alone (components.css tiles it). */
-.note-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
-.word-sheet .note-label .icon {
+.word-memory-register .note textarea:hover { border-color: transparent; }
+.word-memory-register .note textarea:focus-visible { outline-offset: 3px; }
+.word-memory-register .note-label .icon {
   width: 16px; height: 16px; padding: 0; border-radius: 0;
   background: none; color: var(--ink-3);
 }
-
 .word-tags-line {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--s-2) var(--s-3); margin-top: var(--s-3);
 }
 .word-tags-label { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
-/* Tags are slips in the margin, not pills: the # is the shape, and the
-   invisible tap ring comes from system.css. */
+/* Tags are slips in the margin, not pills: the # is the shape. */
 .word-tags-list .tag {
   min-height: 0; padding: 0; border: 0; border-radius: 0;
   background: none; color: var(--ink-3);
@@ -411,7 +409,7 @@
   text-underline-offset: 4px;
 }
 .word-tags-list .tag:hover { background: none; color: var(--brand); text-decoration-color: var(--brand); }
-.word-tag-add-btn { color: var(--ink-2); }
+.word-tag-add-btn { color: var(--ink-2); font-size: var(--text-sm); }
 .word-tag-add-btn:hover { color: var(--brand); }
 .word-tag-form {
   display: flex; flex-wrap: wrap; align-items: center;
@@ -426,9 +424,18 @@
   font: inherit; font-size: var(--text-md); color: var(--ink);
 }
 
-/* ── The word page's own toast ───────────────────────────────────── */
-/* Fixed above the dock (≤1023px below), so speech errors and AI
-   updates are seen exactly where they happen. */
+/* The colophon: the one fact that keeps the cream page a page rather than
+   a half-empty sidebar. Pinned to the foot of the register at wide. */
+.word-memory-foot {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: var(--s-3); margin-top: var(--s-6); padding-top: var(--s-4);
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--text-2xs); color: var(--ink-3);
+}
+.word-memory-foot-label { font-weight: 600; }
+.word-memory-foot-value { font-weight: 700; color: var(--ink-2); }
+
+/* ── The word page's own toast ─────────────────────────────────── */
 .word-card-toast {
   position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: var(--s-2);
@@ -448,142 +455,181 @@
 }
 .word-card-toast-action:hover { background: color-mix(in srgb, var(--paper) 8%, transparent); }
 .word-card-toast-action[hidden] { display: none; }
-/* At night the message is a raised dark panel, not a bright block (same as
-   the global toast); the yellow action keeps its contrast on the dark fill. */
 :root[data-theme="night"] .word-card-toast {
   background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong);
 }
-/* Above the phone/tablet dock, like the global toast (overlays.css). */
 @media (max-width: 1023px) {
   .word-card-toast { bottom: calc(var(--dock-clear) + var(--s-2)); }
 }
 
-/* ── Below the sheet: the next word, and the keys that find it ───── */
+/* ── Below the page: next word, and the keys that find it ──────── */
 .word-prevnext {
-  display: flex; justify-content: space-between; gap: var(--s-3);
-  margin-top: var(--s-4);
+  display: flex; align-items: start; justify-content: space-between;
+  gap: var(--s-6); margin-top: var(--s-7); padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.word-prevnext a {
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 0; max-width: 48%; min-height: var(--tap);
+  color: var(--ink); text-decoration: none;
+}
+.word-prevnext a:hover .word-prevnext-word { color: var(--brand); }
+.word-prevnext-label {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+}
+.word-prevnext-word {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-lg); font-weight: 600;
 }
 .word-prev { margin-inline-end: auto; }
-.word-next { margin-left: auto; }
-.word-chev-prev { transform: scaleX(-1); }
+.word-next { margin-inline-start: auto; text-align: right; align-items: flex-end; }
 .word-shortcuts {
   display: none;
   margin: var(--s-5) 0 0; text-align: center;
   font-size: var(--text-2xs); color: var(--ink-3);
 }
-@media (pointer: fine) {
-  .word-shortcuts { display: block; }
-}
+@media (pointer: fine) { .word-shortcuts { display: block; } }
 
-/* ── Edit and AI, in the same frame as the card ──────────────────── */
-.word-edit-wrap, .word-ai-wrap { display: grid; gap: var(--s-4); padding: var(--s-6) var(--word-pad); }
+/* ── Edit and AI, on the same page ──────────────────────────────── */
+.word-edit-wrap, .word-ai-wrap { display: grid; gap: var(--s-4); padding: var(--s-6) 0 var(--s-8); }
 .word-edit-head h1, .word-edit-head h2 { font-size: var(--text-xl); }
 .word-edit-head h1 span, .word-edit-head h2 span { color: var(--ink-2); font-weight: 600; }
 .word-edit-head .hint { margin-top: 2px; }
-/* The panel is one narrow column: never let a nowrap chip or a two-button
-   row widen it past the card (320px phones, or 1.25× text). */
 .word-ai-wrap { grid-template-columns: minmax(0, 1fr); }
 .word-ai-wrap > * { min-width: 0; }
 .word-ai { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
 .word-ai > * { min-width: 0; }
 .word-ai .row { margin-top: var(--s-1); }
-/* Editing or filling swaps the sheet's contents: the rail and the mini
-   header have nothing to point at, so both leave the stage. */
-.word-layout-root:has(.word-edit-wrap) .word-mini,
-.word-layout-root:has(.word-ai-wrap) .word-mini { display: none; }
+/* Edit and the AI panel replace the study page: its running head and its
+   way to the next word describe a page that is no longer there. Back stays,
+   because leaving the form is always allowed. */
+.word-page.is-editing .word-rail,
+.word-page.is-editing .word-prevnext,
+.word-page.is-editing .word-shortcuts { display: none; }
 
-/* ── Wide: the sheet and its rail ────────────────────────────────── */
-/* The one canonical two-column breakpoint. At 1200px the labelled rail
-   and the page gutters leave ~896px, so the sheet's track is allowed to
-   shrink (minmax(0, …)) rather than push the page sideways. */
+/* ── Wide: the two registers, side by side ──────────────────────── */
 @media (min-width: 1200px) {
-  .word-back-row {
-    width: min(100%, calc(var(--word-page-max) + var(--s-6) + var(--s-2) + var(--word-aside-w)));
+  .word-hero { padding-top: var(--s-6); }
+  .word-hero-grid {
+    grid-template-columns: minmax(0, 1fr) var(--word-ar-w);
+    column-gap: var(--s-8);
   }
-  .word-mini-bar {
-    width: min(100%, calc(var(--word-page-max) + var(--s-6) + var(--s-2) + var(--word-aside-w)));
+  .word-hero-ar {
+    display: block; margin: 0; padding: 0; border: 0; text-align: right;
   }
-  .word-grid {
-    grid-template-columns: minmax(0, var(--word-page-max)) var(--word-aside-w);
-    column-gap: calc(var(--s-6) + var(--s-2));
-    justify-content: center; align-items: start;
+  .word-hero-ar .word-ar-label { margin: 0; }
+  .word-hero-ar [lang="ar"] {
+    margin-top: var(--s-1);
+    font-size: calc(2.75rem * var(--arabic-scale));
+    line-height: 1.4;
   }
-  .word-layout-root:has(.word-edit-wrap) .word-grid,
-  .word-layout-root:has(.word-ai-wrap) .word-grid {
-    grid-template-columns: minmax(0, var(--word-page-max));
+  .word-hero-ar .word-ar-empty { margin-top: var(--s-1); text-align: right; }
+
+  .word-rail { flex-wrap: nowrap; gap: 0 var(--s-5); }
+  .word-rail-word {
+    min-height: var(--word-rail-h);
+    padding-inline-end: var(--s-5);
+    border-inline-end: 1px solid var(--line);
   }
-  .word-main { margin-inline: 0; }
-  .word-aside {
-    display: block;
-    position: sticky;
-    top: calc(env(safe-area-inset-top) + var(--s-4));
-    max-height: calc(100dvh - env(safe-area-inset-top) - var(--s-6));
-    overflow-y: auto;
+  .word-chapter-link { min-height: var(--word-rail-h); text-underline-offset: 7px; }
+  /* Both registers are visible: the memory link has nowhere new to go. */
+  .word-chapter-link[data-spy="word-memory"] { display: none; }
+
+  /* The tools float over the chapter scroller on a paper fade, so revealing
+     them never reflows the links that are already on screen. */
+  .word-rail-tools {
+    position: absolute; inset-block: 0; inset-inline-end: 0;
+    padding-inline: var(--s-6) 0;
+    background: linear-gradient(to right, transparent, var(--paper) var(--s-5));
   }
-  .word-layout-root:has(.word-edit-wrap) .word-aside,
-  .word-layout-root:has(.word-ai-wrap) .word-aside { display: none; }
-  .word-aside-label {
-    margin: 0 0 var(--s-2);
-    font-size: var(--text-2xs); font-weight: 700;
-    letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+  .word-rail.is-stuck .word-rail-tools { display: flex; }
+
+  .word-spread {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
   }
-  .word-aside-link {
-    display: grid;
-    grid-template-columns: 6px minmax(0, 1fr);
-    column-gap: var(--s-2); align-items: center;
-    min-height: var(--tap); padding-inline: var(--s-2);
-    border-radius: var(--r-sm);
-    font-size: var(--text-sm); font-weight: 500; color: var(--ink-2);
-    text-decoration: none;
+  .word-reading {
+    padding: var(--s-7) var(--word-reading-gutter) var(--s-8) 0;
   }
-  .word-aside-link:hover { color: var(--ink); }
-  .word-aside-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--brand); opacity: 0;
+  .word-memory-register {
+    display: flex; flex-direction: column;
+    margin-inline: 0;
+    padding: var(--s-7) var(--s-6);
+    border-block: 0;
+    border-inline-start: 1px solid var(--line);
   }
-  .word-aside-link.is-active { color: var(--ink); font-weight: 700; }
-  .word-aside-link.is-active .word-aside-dot { opacity: 1; }
+  .word-memory-foot { margin-top: var(--s-6); }
 }
 
-/* ── Phone: the same page, one column ────────────────────────────── */
-@media (max-width: 599px) {
-  .page.word-page { padding-inline: var(--s-3); }
-  .word-hero { padding: var(--s-5) var(--word-pad) var(--s-5); }
-  .word-hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .word-hero-ar {
-    margin-top: var(--s-4); padding-top: var(--s-4);
-    border-top: 1px solid var(--line);
+/* ── Tablet: the running head stays one row ─────────────────────── */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .word-rail-word {
+    padding-inline-end: var(--s-4);
+    border-inline-end: 1px solid var(--line);
   }
-  .word-card-title.word-hero-word { font-size: calc(var(--text-word) * 1.45); }
-  /* One line for the three doors: at phone widths the row needs 335px in
-     a 324px hero, so the gaps and the primary's padding step down. */
+  .word-chapter-link { padding-inline: var(--s-2); }
+  .word-chapter-link:first-child { padding-inline-start: 0; }
+}
+
+/* ── Phone: one page, full-bleed cream, a two-row running head ─── */
+@media (max-width: 599px) {
+  .page.word-page { padding-inline: 0; }
+  .word-card { --word-rail-h: 92px; max-width: none; }
+  .word-back-row { padding-inline: var(--word-pad); }
+  .word-hero { padding: var(--s-4) var(--word-pad) var(--s-6); }
+  .word-card-title.word-hero-word { font-size: calc(var(--text-word) * 1.32); }
+  .word-sense { font-size: var(--text-md); }
+  .word-hero-ar { margin-top: var(--s-4); padding-top: var(--s-3); }
+  .word-hero-ar [lang="ar"] { font-size: calc(2.125rem * var(--arabic-scale)); line-height: 1.55; }
   .word-hero-actions { gap: var(--s-2); }
   .word-practise-hero .word-practise-btn { padding-inline: var(--s-3); }
-  .word-row {
-    grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3);
-    padding: var(--s-5) var(--word-pad);
+
+  .word-rail { padding: 0 var(--word-pad); }
+  .word-rail-word { order: 1; min-height: 48px; max-width: 55%; font-size: var(--text-sm); }
+  .word-rail-tools { order: 2; position: static; margin-inline-start: auto; padding: 0; background: none; }
+  .word-chapter-nav { order: 3; flex-basis: 100%; border-top: 1px solid var(--line); }
+  .word-chapter-link { min-height: 43px; padding-inline: var(--s-3); }
+  .word-chapter-link:first-child { padding-inline-start: 0; }
+
+  .word-reading { padding: var(--s-6) var(--word-pad) var(--s-7); }
+  .word-chapter { padding-block: var(--s-6); }
+  .word-chapter-title { font-size: var(--text-md); margin-bottom: var(--s-3); }
+  .word-definition { font-size: var(--text-md); }
+  .word-example blockquote { font-size: var(--text-lg); }
+  .word-memory-register {
+    margin-inline: 0;
+    padding: var(--s-6) var(--word-pad) var(--s-7);
   }
-  .word-row-tight { padding-bottom: calc(var(--s-5) - 2px); }
-  .word-around-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .word-memory-head { margin-bottom: var(--s-5); }
+  .word-mem-sec { padding-block: var(--s-5); }
   .word-mistake { grid-template-columns: 3rem minmax(0, 1fr); }
-  .word-edit-wrap, .word-ai-wrap { padding: var(--s-5) var(--word-pad); }
-  .word-sheet .ruler-mini li { width: 34px; height: 34px; min-height: 34px; }
-  .word-sheet .ruler-mini::before { top: 16.5px; }
-}
-@media (max-width: 374px) {
-  .word-title-row { gap: var(--s-2); }
-  /* The three doors must stay on one line even at 320–374px: tighter gaps
-     and the primary's padding step down one notch (measured fit). */
-  .word-hero-actions { gap: var(--s-1); }
-  .word-practise-hero .word-practise-btn { padding-inline: var(--s-2); }
+  .word-around-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .word-prevnext { padding-inline: var(--word-pad); }
+  .word-shortcuts { padding-inline: var(--word-pad); }
+  .word-edit-wrap, .word-ai-wrap { padding: var(--s-5) var(--word-pad) var(--s-7); }
 }
 
-/* ── Print: the word, on paper ───────────────────────────────────── */
+@media (max-width: 374px) {
+  .word-title-row { gap: var(--s-2); }
+  .word-hero-actions { gap: var(--s-1); }
+  .word-practise-hero .word-practise-btn { padding-inline: var(--s-2); }
+  .word-chapter-link { padding-inline: var(--s-2); }
+}
+
+/* ── Print: the word, on paper ──────────────────────────────────── */
 @media print {
-  .word-mini, .word-aside, .word-back-row, .word-prevnext,
-  .word-shortcuts, .word-card-toast, .word-hero-actions { display: none; }
-  .word-grid { display: block; }
-  .word-main { max-width: none; }
-  .word-sheet { border: 0; border-radius: 0; overflow: visible; box-shadow: none; }
-  .word-mini, .word-aside { position: static; }
+  .word-rail, .word-back-row, .word-prevnext, .word-shortcuts,
+  .word-card-toast, .word-hero-actions, .word-title-tools { display: none; }
+  .word-card { max-width: none; }
+  .word-hero { padding-top: 0; }
+  .word-spread { display: block; }
+  .word-reading { padding: 0 0 var(--s-6); }
+  .word-memory-register {
+    margin: 0; padding: var(--s-5) 0 0;
+    background: none; border: 0; border-top: 1px solid var(--line);
+  }
+  .word-chapter, .word-mem-sec { break-inside: avoid; }
+  .word-memory-register, .word-card-title.word-hero-word .mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

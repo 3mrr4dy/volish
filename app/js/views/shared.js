@@ -162,6 +162,9 @@
     const body = el.closest(".word-card-body");
     if (!w || !body) return;
     clearCardNote();
+    // The running head and the footers describe the page that is being
+    // replaced, not the form: take them away until the page is back.
+    el.closest(".word-page").classList.add("is-editing");
     // The draft baseline is the word as it stands now, before any typing.
     editWordId = String(w.id);
     editBase = editFingerprint(w);
@@ -203,7 +206,9 @@
           </div>
         </form>
       </div>`);
-    // The Edit button just vanished: keep the keyboard at the form's heading, not on <body>.
+    // The page is now one form: start it at the top, then put the keyboard
+    // on its heading (the Edit button itself has just vanished).
+    window.scrollTo({ top: 0, behavior: "auto" });
     const head = body.querySelector(".word-edit-head h1, .word-edit-head h2");
     if (head) head.focus({ preventScroll: true });
     loadEditDraft(w.id);
@@ -777,7 +782,9 @@
     const body = el.closest(".word-card-body");
     if (!w || !body) return;
     clearCardNote();
+    el.closest(".word-page").classList.add("is-editing");
     body.innerHTML = String(VS.aiQuick(w));
+    window.scrollTo({ top: 0, behavior: "auto" });
     const head = body.querySelector(".word-edit-head h1, .word-edit-head h2");
     if (head) head.focus({ preventScroll: true });
     loadWordAiDraft(w.id);
@@ -958,7 +965,7 @@
      (VS.store.applySense). */
   const meaningLists = {};
   const meaningBox = (el) => {
-    const host = el.closest(".word-entry");
+    const host = el.closest(".word-reading");
     return host && host.querySelector(".meanings");
   };
   const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
@@ -1034,8 +1041,10 @@
   let wordEntered = false;        // the word view has landed focus on its title
   const cardEl = () => document.querySelector("#view .word-page");
   let wordNavIds = null;          // the list the learner came from (Previous/Next), captured at open
-  let wordSpyObs = null;          // the aside's scrollspy observer
-  let wordMiniObs = null;         // the sticky mini header's observer
+  let wordSpyObs = null;          // the running head's scrollspy observer
+  let wordRailObs = null;         // the hero observer that hands Practise to the rail
+  let wordSpyUpdate = null;       // re-measures the active chapter (also on resize)
+  let wordScrollRaf = 0;          // one rAF per scroll burst for the chapter spy
   let wordChromeDoc = false;      // the word menus' document listeners are bound
 
   /* Are we standing on the word page? Router state first (app.js); the
@@ -1107,13 +1116,7 @@
   /* The word page's inner markup: the Back row, then the card itself.
      Shared by the view's render and by refreshWordCard's redraws. */
   function wordPageInner(w) {
-    return html`
-      <div class="word-card">
-        <div class="word-back-row">
-          <button class="word-back" type="button" data-action="word-close">${icon("arrow-left", "icon-sm")} Back</button>
-        </div>
-        ${VS.ui.wordCard(w)}
-      </div>`;
+    return VS.ui.wordCard(w);
   }
 
   function focusView() {
@@ -1194,11 +1197,11 @@
   };
 
   /* The focused control's twin after a redraw (same action, same word).
-     The mini header clones the speak/Practise controls, so the twin also
-     carries its zone (.word-mini or .word-sheet) — otherwise the first
-     match in DOM order wins, and the mini's copy is inert while the hero
-     is showing. The note textarea twins by its data-note id. */
-  const CARD_FOCUS_KEYS = ["action", "id", "index", "fix", "note"];
+     The running head clones the speak/Practise controls and the chapter
+     links, so the twin carries its zone (.word-rail or .word-card-body):
+     otherwise the first match in DOM order wins. The note textarea twins
+     by its data-note id, a chapter link by its data-spy. */
+  const CARD_FOCUS_KEYS = ["action", "id", "index", "fix", "note", "spy"];
   function cardFocusKey(root) {
     const el = document.activeElement;
     if (!el || !root.contains(el)) return null;
@@ -1211,7 +1214,7 @@
     const parts = CARD_FOCUS_KEYS.filter((k) => el.dataset[k] !== undefined)
       .map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
     if (!parts.length) return null;
-    const zone = el.closest(".word-mini") ? ".word-mini " : el.closest(".word-sheet") ? ".word-sheet " : "";
+    const zone = el.closest(".word-rail") ? ".word-rail " : el.closest(".word-card-body") ? ".word-card-body " : "";
     return zone + el.tagName.toLowerCase() + parts.join("");
   }
 
@@ -1224,7 +1227,11 @@
     const w = VS.byId[id];
     if (!w) { VS.closeWordCard(); return true; }
     clearCardNote();
-    const y = window.scrollY;
+    // Leaving Edit or the AI panel returns to the study page at its top:
+    // the form's own scroll place means nothing on the page it replaced.
+    const wasEditing = root.classList.contains("is-editing");
+    root.classList.remove("is-editing");
+    const y = wasEditing ? 0 : window.scrollY;
     const key = cardFocusKey(root);
     root.innerHTML = String(wordPageInner(w));
     window.scrollTo(0, y);
@@ -1233,7 +1240,7 @@
     if (!target.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
     // The redraw replaced every observer's element: re-arm the page chrome
-    // (scrollspy, mini header, menus) on the fresh DOM, in place.
+    // (scrollspy, running head, menus) on the fresh DOM, in place.
     armWordChrome();
     return true;
   }
@@ -1251,27 +1258,34 @@
     else if (!row) VS.app.render();
   }
 
-  /* ── Word-page chrome: the aside scrollspy, the sticky mini header and
-     the two hero menus. (Re)armed after every in-place redraw (mount's
-     once-guard cannot see those — refreshWordCard swaps innerHTML without
-     calling mount), and torn down in the view's leave(). The document
-     listeners are bound once and read the live DOM, so redraws never stack
-     them; the per-menu toggle listeners bind per node in armWordChrome. ── */
-  function setWordMini(mini, on) {
-    mini.classList.toggle("is-on", on);
-    if (on) { mini.removeAttribute("aria-hidden"); mini.removeAttribute("inert"); }
-    else {
-      // Focus inside the bar must not be dropped to <body> by inert:
+  /* ── Word-page chrome: the running head, its chapter scrollspy and the
+     hero menus. The rail arrives with the wheel tools hidden; once the
+     hero has scrolled away it becomes the page's running head and takes
+     over hear/Practise, so two primaries are never on screen at once.
+     (Re)armed after every in-place redraw (mount's once-guard cannot see
+     those — refreshWordCard swaps innerHTML without calling mount), and
+     torn down in the view's leave(). The document listeners are bound once
+     and read the live DOM, so redraws never stack them. ── */
+  function setRailStuck(rail, on) {
+    if (!rail || rail.classList.contains("is-stuck") === on) return;
+    rail.classList.toggle("is-stuck", on);
+    const tools = rail.querySelector(".word-rail-tools");
+    if (!tools) return;
+    if (on) {
+      tools.removeAttribute("aria-hidden");
+      tools.removeAttribute("inert");
+    } else {
+      // Focus inside the tools must not be dropped to <body> by inert:
       // hand it to the hero's own hear button first.
       const ae = document.activeElement;
-      if (ae && mini.contains(ae)) {
+      if (ae && tools.contains(ae)) {
         const heroBtn = document.querySelector(".word-hero .speak-btn");
         if (heroBtn) heroBtn.focus({ preventScroll: true });
       }
-      const open = mini.querySelector("details.word-menu[open]");
+      const open = tools.querySelector("details.word-menu[open]");
       if (open) open.open = false;
-      mini.setAttribute("aria-hidden", "true");
-      mini.setAttribute("inert", "");
+      tools.setAttribute("aria-hidden", "true");
+      tools.setAttribute("inert", "");
     }
   }
   function closeWordMenus(root, except) {
@@ -1292,13 +1306,14 @@
     const summary = open.querySelector(":scope > summary");
     if (summary) summary.focus();
   }
-  function onWordAsideClick(e) {
+  /* A chapter link scrolls the page itself — never the hash, because the
+     router would read it as a route. The sections' scroll-margin-top keeps
+     the heading clear of the sticky rail. */
+  function onWordRailClick(e) {
     const a = e.target.closest && e.target.closest("a[data-spy]");
-    if (!a) return;
+    if (!a || !a.closest(".word-rail")) return;
     const t = document.getElementById(a.dataset.spy);
     if (!t) return;
-    // Never set the hash: the router would read it as a route. The scroll
-    // is ours, smooth only while motion is allowed.
     e.preventDefault();
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     t.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
@@ -1308,6 +1323,20 @@
     const form = e.target.closest(".word-tag-form");
     const btn = form && form.querySelector('[data-action="word-tag-add-confirm"]');
     if (btn) { e.preventDefault(); btn.click(); }
+  }
+  function onWordResize() {
+    if (wordSpyUpdate) wordSpyUpdate();
+  }
+  /* A jump — a chapter link, End, a scrollbar drag — can carry the page past
+     the observer's band with no section left inside it. Reading the active
+     chapter on the next frame after any scroll keeps the running head true
+     even then; one rAF per burst, never per event. */
+  function onWordScroll() {
+    if (wordScrollRaf) return;
+    wordScrollRaf = requestAnimationFrame(() => {
+      wordScrollRaf = 0;
+      if (wordSpyUpdate) wordSpyUpdate();
+    });
   }
   function toggleTagForm() {
     const form = document.getElementById("wordTagForm");
@@ -1328,11 +1357,14 @@
     const root = cardEl();
     if (!root) return;
     if (wordSpyObs) { wordSpyObs.disconnect(); wordSpyObs = null; }
-    if (wordMiniObs) { wordMiniObs.disconnect(); wordMiniObs = null; }
+    if (wordRailObs) { wordRailObs.disconnect(); wordRailObs = null; }
+    wordSpyUpdate = null;
     if (!wordChromeDoc) {
       wordChromeDoc = true;
       document.addEventListener("click", onWordChromeClick);
       document.addEventListener("keydown", onWordChromeKey);
+      window.addEventListener("resize", onWordResize);
+      window.addEventListener("scroll", onWordScroll, { passive: true });
       root.addEventListener("keydown", onWordTagKey);
     }
     root.querySelectorAll("details.word-menu").forEach((d) => {
@@ -1344,56 +1376,76 @@
         if (d.open) closeWordMenus(document, d);
       });
     });
-    const aside = root.querySelector(".word-aside");
-    if (aside && !aside._spyBound) { aside._spyBound = true; aside.addEventListener("click", onWordAsideClick); }
+    const rail = root.querySelector(".word-rail");
+    if (rail && !rail._spyBound) { rail._spyBound = true; rail.addEventListener("click", onWordRailClick); }
     if (!("IntersectionObserver" in window)) return;
-    const mini = root.querySelector(".word-mini");
+
+    // The running head's tools arrive when the hero leaves the top edge.
     const hero = root.querySelector(".word-hero");
-    if (mini && hero) {
-      wordMiniObs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          // The mini bar is the only fixed thing above the sheet, so the
-          // reveal line is its own height plus its offset from the top.
-          const bar = mini.querySelector(".word-mini-bar");
-          const line = (bar ? bar.offsetHeight : 48) + 20;
-          setWordMini(mini, en.boundingClientRect.bottom <= line);
-        });
+    if (rail && hero) {
+      wordRailObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => setRailStuck(rail, !en.isIntersecting && en.boundingClientRect.bottom <= 0));
       }, { threshold: 0 });
-      wordMiniObs.observe(hero);
+      wordRailObs.observe(hero);
     }
-    if (aside) {
-      const byKey = {};
-      aside.querySelectorAll("a[data-spy]").forEach((a) => { byKey[a.dataset.spy] = a; });
-      const spySections = [...root.querySelectorAll(".word-sheet [data-spy]")];
-      // The observer only wakes the page up; the choice itself reads the
-      // sections' places against a line 45% down the viewport (the first
-      // section stands until another crosses it), so the top of the page —
-      // where the hero pushes Meaning below the observer's band — still
-      // lights Meaning instead of leaving the last section lit.
-      const updateSpy = () => {
-        if (!spySections.length || !root.isConnected) return;
-        const line = window.innerHeight * 0.45;
-        let current = spySections[0];
-        spySections.forEach((el) => { if (el.getBoundingClientRect().top <= line) current = el; });
-        aside.querySelectorAll("a[data-spy].is-active").forEach((a) => { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
-        const link = byKey[current.dataset.spy];
-        if (link) { link.classList.add("is-active"); link.setAttribute("aria-current", "location"); }
-      };
-      wordSpyObs = new IntersectionObserver(updateSpy, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
-      spySections.forEach((el) => wordSpyObs.observe(el));
-      // First paint already carries the rendered active link; measuring
-      // the sections synchronously here would force a full layout inside
-      // mount (the click's critical path). One frame later is free.
-      requestAnimationFrame(updateSpy);
-    }
+
+    if (!rail) return;
+    const links = [...rail.querySelectorAll("a[data-spy]")];
+    if (!links.length) return;
+    const byKey = {};
+    links.forEach((a) => { byKey[a.dataset.spy] = a; });
+    const spySections = [...root.querySelectorAll(".word-reading [data-spy], .word-memory-register [data-spy]")];
+    if (!spySections.length) return;
+    // The observer only wakes the page up; the choice reads the sections'
+    // places against a line 45% down the viewport, so the top of the page —
+    // where the hero pushes Meaning below the band — still lights Meaning.
+    // At ≥1200 both registers are visible and the memory link is hidden:
+    // its sections then never win the active state.
+    const updateSpy = () => {
+      if (!root.isConnected) return;
+      const wide = window.matchMedia("(min-width: 1200px)").matches;
+      const line = window.innerHeight * 0.45;
+      const usable = spySections.filter((el) => !(wide && el.dataset.spy === "word-memory"));
+      if (!usable.length) return;
+      let current = usable[0];
+      usable.forEach((el) => { if (el.getBoundingClientRect().top <= line) current = el; });
+      rail.querySelectorAll("a[data-spy].is-active").forEach((a) => { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
+      const link = byKey[current.dataset.spy];
+      if (!link || link.offsetParent === null) return;
+      link.classList.add("is-active");
+      link.setAttribute("aria-current", "location");
+      // Keep the active chapter in reach on a phone, without moving the page.
+      const box = link.closest(".word-chapter-links");
+      if (!box) return;
+      const lr = link.getBoundingClientRect();
+      const br = box.getBoundingClientRect();
+      if (lr.left < br.left + 8 || lr.right > br.right - 8) {
+        // The active chapter takes the scroller's leading edge: centring it
+        // leaves a clipped half-link ("…le") on a tablet, which reads as
+        // broken text. Leading-edge placement always starts on a full link.
+        const left = box.scrollLeft + lr.left - br.left - 8;
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        box.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+      }
+    };
+    wordSpyUpdate = updateSpy;
+    wordSpyObs = new IntersectionObserver(updateSpy, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+    spySections.forEach((el) => wordSpyObs.observe(el));
+    // First paint already carries the rendered active link; one frame later
+    // measures the real places without forcing layout inside mount.
+    requestAnimationFrame(updateSpy);
   }
   function disarmWordChrome() {
     if (wordSpyObs) { wordSpyObs.disconnect(); wordSpyObs = null; }
-    if (wordMiniObs) { wordMiniObs.disconnect(); wordMiniObs = null; }
+    if (wordRailObs) { wordRailObs.disconnect(); wordRailObs = null; }
+    wordSpyUpdate = null;
     if (wordChromeDoc) {
       wordChromeDoc = false;
       document.removeEventListener("click", onWordChromeClick);
       document.removeEventListener("keydown", onWordChromeKey);
+      window.removeEventListener("resize", onWordResize);
+      window.removeEventListener("scroll", onWordScroll);
+      if (wordScrollRaf) { cancelAnimationFrame(wordScrollRaf); wordScrollRaf = 0; }
       const root = cardEl();
       if (root) root.removeEventListener("keydown", onWordTagKey);
     }
@@ -1986,12 +2038,13 @@
     },
 
     /**
-     * The word page (#/word?id=…): one word as a dictionary entry on a single
-     * sheet (docs/DESIGN.md → The word page). Built only for this page, so a
-     * list of 1,000 rows stays light; VS.openWordCard navigates there.
-     * The sheet keeps its two old hooks (.word-card-body inside .word-entry):
-     * Edit, Fill in with AI and the meanings list all find the word through
-     * them, and the title keeps its class for mount's landing focus.
+     * The word page (#/word?id=…): one word as a two-register study spread
+     * (docs/DESIGN.md → The word page). A running head carries the word and
+     * the chapters; the dictionary register holds meaning and usage, the
+     * cream memory register holds what the learner has made of it. The page
+     * is the canvas: no sheet, no card frame, no aside. Only the behaviour
+     * hooks survive (.word-card-body for Edit/AI, .word-reading for the
+     * meanings list, .word-card-toast for page-local notes).
      */
     wordCard(w) {
       const s = VS.store.status(w.id);
@@ -2006,6 +2059,8 @@
       // than half the right ones, not yet mastered.
       const tricky = e.wrong >= 3 && e.wrong > e.right / 2 && e.box < 4;
       const missing = !(w.definition && w.example && w.arabic && w.ipa);
+      const answers = e.right + e.wrong;
+      const nextRecall = s === "new" ? "not yet" : whenText(e.due);
       // The word's forms by type — mirrors formsHint in core/practice.js
       // (private there): verbs inflect, a single noun takes its plural,
       // anything else has nothing honest to list.
@@ -2048,7 +2103,7 @@
       if (band) metaParts.push(html`<span>${band.label}</span>`);
       if (tricky) metaParts.push(html`<span>Tricky</span>`);
       const dot = () => html`<span aria-hidden="true"> · </span>`;
-      // Every trap source on one part of the sheet: AVOID struck through,
+      // Every trap source on one part of the page: AVOID struck through,
       // SAY in ink, the why aligned with the sentences. No icons, no tiles.
       const mistakesBody = html`<div class="word-mistakes">${traps.map((t) => html`
         <div class="word-mistake">
@@ -2078,13 +2133,13 @@
         <a class="btn btn-tonal word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${mine.length ? "Write another sentence" : "Write a sentence"}</a>`;
       const recallBody = html`
         <div class="word-recall-head">
-          <span>${s === "new" ? "First recall" : "Next recall"}</span>
-          <b>${s === "new" ? "not yet" : whenText(e.due)}</b>
+          <span>Recall path</span>
+          <b>${s === "new" ? "Not started" : `Day ${e.box} of 6`}</b>
         </div>
         ${VS.ui.ruler(e.box)}
         ${s === "new" ? html`<p class="word-band-note word-recall-note">One right answer starts this word's 1 · 3 · 7 · 14 · 30 · 60 path.</p>` : ""}
         <div class="word-recall-foot">
-          <span class="word-recall-score">${s === "new" ? `added ${VS.ui.dateText(w.added)}` : `${e.right} right · ${e.wrong} wrong`}</span>
+          <span class="word-recall-score">${answers ? `${e.right} right · ${e.wrong} wrong` : "No answers yet"}</span>
           ${s === "new" ? "" : html`<button class="link-btn word-reset-btn" type="button" data-action="forget" data-id="${w.id}">Reset progress</button>`}
         </div>`;
       const noteBody = html`
@@ -2120,12 +2175,13 @@
       // The Practise menu, word-scoped: the same five doors as the Library's
       // menu over this one word. Match needs two words, so it stays out;
       // Recall rides the cards door (there is no word-scoped recall route).
+      // The rail gets the same menu with a short visible label.
       const modes = [["write", "Use it", "In a sentence", "pen"], ["spell", "Spell", "Hear it, type it", "spell"]]
         .concat(VS.listen && VS.listen.supported ? [["speak", "Speak", "Say it aloud", "mic"]] : [])
         .concat([["quiz", "Quiz", "Pick the answer", "quiz"], ["cards", "Recall", "Flip and recall", "cards"]]);
-      const practiseMenu = (cls) => html`
+      const practiseMenu = (cls, label) => html`
         <details class="word-menu word-practise ${cls}">
-          <summary class="btn btn-primary word-practise-btn" aria-expanded="false">${icon("play", "icon-sm")} Practise this word ${icon("chevron-down", "icon-sm word-chev")}</summary>
+          <summary class="btn btn-primary word-practise-btn" aria-expanded="false" aria-label="Practise this word">${icon("play", "icon-sm")} ${label || "Practise this word"} ${icon("chevron-down", "icon-sm word-chev")}</summary>
           <div class="word-menu-panel word-practise-panel">
             ${modes.map(([m, l, hint, ico]) => html`<a class="word-menu-item" href="#/word/${m}?id=${encodeURIComponent(w.id)}">
               <span class="word-menu-ico">${icon(ico, "icon-sm")}</span><span class="word-menu-text"><b>${l}</b><small>${hint}</small></span></a>`)}
@@ -2144,14 +2200,19 @@
         <header class="word-hero">
           <div class="word-hero-grid">
             <div class="word-hero-main">
-              <p class="word-status" data-s="${s}"><i class="word-status-dot" aria-hidden="true"></i>${state}</p>
               <div class="word-title-row">
                 <h1 class="word-card-title word-hero-word" id="wordCardTitle" tabindex="-1"><mark class="mark" lang="en">${VS.cap(w.word)}</mark></h1>
-                ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-                <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="Hear “${w.word}” slowly">Slow</button>
+                <div class="word-title-tools">
+                  ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
+                  <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="Hear “${w.word}” slowly">Slow</button>
+                </div>
               </div>
               ${sense ? html`<p class="word-sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</p>` : ""}
-              ${(w.ipa || metaParts.length) ? html`<p class="word-meta">${w.ipa ? VS.ui.ipa(w) : ""}${w.ipa && metaParts.length ? dot() : ""}${metaParts.map((p, i) => html`${i ? dot() : ""}${p}`)}</p>` : ""}
+              <p class="word-meta">
+                <span class="word-status" data-s="${s}"><i class="word-status-dot" aria-hidden="true"></i>${state}</span>
+                ${w.ipa ? html`${dot()}${VS.ui.ipa(w)}` : ""}
+                ${metaParts.map((p) => html`${dot()}${p}`)}
+              </p>
             </div>
             <div class="word-hero-ar">
               <p class="word-ar-label">In Arabic</p>
@@ -2166,71 +2227,83 @@
           </div>
           ${VS.ui.checkLine(w)}
         </header>`;
-      const row = (key, title, body, opts) => html`
-        <section class="word-row${opts && opts.tight ? " word-row-tight" : ""}" id="word-${key}" data-spy="${(opts && opts.spy) || "word-" + key}">
-          <h2 class="word-row-label">${title}</h2>
-          <div class="word-row-body">${body}</div>
+      const chapter = (key, title, body) => html`
+        <section class="word-chapter" id="word-${key}" data-spy="word-${key}">
+          <h2 class="word-chapter-title">${title}</h2>
+          <div class="word-chapter-body">${body}</div>
         </section>`;
-      const navIds = wordNavFor(w);
-      const at = navIds.indexOf(w.id);
-      const prevW = at > 0 ? VS.byId[navIds[at - 1]] : null;
-      const nextW = at >= 0 && at < navIds.length - 1 ? VS.byId[navIds[at + 1]] : null;
-      const asideItems = [
+      const memSec = (key, title, body) => html`
+        <section class="word-mem-sec" id="word-${key}" data-spy="word-memory">
+          <h3 class="word-mem-title">${title}</h3>
+          <div class="word-mem-body">${body}</div>
+        </section>`;
+      const chapters = [
         ["word-meaning", "Meaning"],
         ["word-example", "Example"],
-        traps.length ? ["word-mistakes", "Mistakes to avoid"] : null,
+        traps.length ? ["word-mistakes", "Mistakes"] : null,
         w.memory ? ["word-remember", "Remember"] : null,
         around.length ? ["word-around", "Words around it"] : null,
         tips.length ? ["word-sounds", "Sounds"] : null,
         ["word-memory", "Your memory"],
       ].filter(Boolean);
+      const navIds = wordNavFor(w);
+      const at = navIds.indexOf(w.id);
+      const prevW = at > 0 ? VS.byId[navIds[at - 1]] : null;
+      const nextW = at >= 0 && at < navIds.length - 1 ? VS.byId[navIds[at + 1]] : null;
       return html`
-        <div class="word-layout-root">
-          <div class="word-mini" aria-hidden="true" inert>
-            <div class="word-mini-bar">
-              <span class="word-mini-word" lang="en">${VS.cap(w.word)}</span>
-              ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-              <span class="word-mini-practise">${practiseMenu("word-practise-mini")}</span>
-            </div>
+        <div class="word-card">
+          <div class="word-back-row">
+            <button class="word-back" type="button" data-action="word-close">${icon("arrow-left", "icon-sm")} Back</button>
           </div>
-          <div class="word-grid">
-            <div class="word-main">
-              <div class="word-sheet">
-                <div class="word-card-toast" role="status" aria-live="polite" hidden>
-                  ${icon("info", "icon-sm")}
-                  <span class="word-card-toast-text"></span>
-                  <button class="word-card-toast-action" type="button" data-action="card-toast-action" hidden></button>
+          <div class="word-card-toast" role="status" aria-live="polite" hidden>
+            ${icon("info", "icon-sm")}
+            <span class="word-card-toast-text"></span>
+            <button class="word-card-toast-action" type="button" data-action="card-toast-action" hidden></button>
+          </div>
+          <div class="word-card-body">
+            ${hero}
+            <div class="word-rail">
+              <p class="word-rail-word" lang="en">${VS.cap(w.word)}</p>
+              <nav class="word-chapter-nav" aria-label="On this page">
+                <div class="word-chapter-links">
+                  ${chapters.map(([id, label], i) => html`<a class="word-chapter-link${i === 0 ? " is-active" : ""}" href="#${id}" data-spy="${id}"${i === 0 ? VS.raw(' aria-current="location"') : ""}>${label}</a>`)}
                 </div>
-                <div class="word-card-body">
-                  <div class="word-entry">
-                    ${hero}
-                    ${row("meaning", "Meaning", meaningBody, { tight: true })}
-                    ${row("example", "Example", example, { tight: true })}
-                    ${traps.length ? row("mistakes", "Mistakes to avoid", mistakesBody) : ""}
-                    ${w.memory ? row("remember", "Remember", memoryBody) : ""}
-                    ${around.length ? row("around", "Words around it", aroundBody) : ""}
-                    ${tips.length ? row("sounds", "Sounds", soundsBody) : ""}
-                    <div class="word-band" id="word-memory" data-spy="word-memory">Your memory of this word</div>
-                    ${row("where", "Where you met it", whereBody, { spy: "word-memory" })}
-                    ${row("mine", "Your sentences", mineBody, { spy: "word-memory" })}
-                    ${row("recall", "Recall", recallBody, { spy: "word-memory" })}
-                    ${row("note", "Note and tags", noteBody, { spy: "word-memory" })}
-                  </div>
-                </div>
-              </div>
-              ${prevW || nextW ? html`<nav class="word-prevnext" aria-label="More words">
-                ${prevW ? html`<a class="btn btn-tonal word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="Previous word: ${prevW.word}">${icon("chevron-right", "icon-sm word-chev-prev")} Previous word</a>` : ""}
-                ${nextW ? html`<a class="btn btn-tonal word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="Next word: ${nextW.word}">Next word ${icon("chevron-right", "icon-sm")}</a>` : ""}
-              </nav>` : ""}
-              <p class="word-shortcuts">H hear · P practise · E edit · ← → previous or next word</p>
-            </div>
-            <aside class="word-aside">
-              <nav aria-label="On this page">
-                <p class="word-aside-label">On this page</p>
-                ${asideItems.map(([id, label], i) => html`<a class="word-aside-link${i === 0 ? " is-active" : ""}" href="#${id}" data-spy="${id}"${i === 0 ? VS.raw(' aria-current="location"') : ""}><span class="word-aside-dot" aria-hidden="true"></span><span>${label}</span></a>`)}
               </nav>
-            </aside>
+              <div class="word-rail-tools" aria-hidden="true" inert>
+                <span class="word-rail-hear">${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}</span>
+                ${practiseMenu("word-practise-rail", "Practise")}
+              </div>
+            </div>
+            <div class="word-spread">
+              <div class="word-reading">
+                ${chapter("meaning", "Meaning", meaningBody)}
+                ${chapter("example", "Example", example)}
+                ${traps.length ? chapter("mistakes", "Mistakes to avoid", mistakesBody) : ""}
+                ${w.memory ? chapter("remember", "Remember", memoryBody) : ""}
+                ${around.length ? chapter("around", "Words around it", aroundBody) : ""}
+                ${tips.length ? chapter("sounds", "Sounds", soundsBody) : ""}
+              </div>
+              <aside class="word-memory-register" id="word-memory" data-spy="word-memory" aria-labelledby="wordMemoryTitle">
+                <header class="word-memory-head">
+                  <h2 class="word-memory-title" id="wordMemoryTitle">Your memory</h2>
+                  <p class="word-memory-fact">Added ${VS.ui.dateText(w.added)}</p>
+                </header>
+                ${memSec("where", "Where you met it", whereBody)}
+                ${memSec("mine", "Your sentences", mineBody)}
+                ${memSec("recall", "Recall", recallBody)}
+                ${memSec("note", "Note and tags", noteBody)}
+                <footer class="word-memory-foot">
+                  <span class="word-memory-foot-label">Next recall</span>
+                  <b class="word-memory-foot-value">${nextRecall}</b>
+                </footer>
+              </aside>
+            </div>
           </div>
+          ${prevW || nextW ? html`<nav class="word-prevnext" aria-label="More words">
+            ${prevW ? html`<a class="word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="Previous word: ${prevW.word}"><span class="word-prevnext-label">${icon("arrow-left", "icon-sm")} Previous</span><span class="word-prevnext-word" lang="en">${VS.cap(prevW.word)}</span></a>` : ""}
+            ${nextW ? html`<a class="word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="Next word: ${nextW.word}"><span class="word-prevnext-label">Next ${icon("chevron-right", "icon-sm")}</span><span class="word-prevnext-word" lang="en">${VS.cap(nextW.word)}</span></a>` : ""}
+          </nav>` : ""}
+          <p class="word-shortcuts">H hear · P practise · E edit · ← → previous or next word</p>
         </div>`;
     },
 
@@ -2574,10 +2647,12 @@
       if (document.querySelector("dialog[open]")) return;
       const k = e.key;
       if (k === "h" || k === "H") {
-        const b = root.querySelector(".word-mini.is-on .speak-btn") || root.querySelector(".word-hero .speak-btn");
+        const rail = root.querySelector(".word-rail.is-stuck .word-rail-hear .speak-btn");
+        const b = rail || root.querySelector(".word-hero .speak-btn");
         if (b) b.click();
       } else if (k === "p" || k === "P") {
-        const s = root.querySelector(".word-practise-hero > summary");
+        const s = root.querySelector(".word-rail.is-stuck .word-practise-rail > summary") ||
+          root.querySelector(".word-practise-hero > summary");
         if (s) s.click();
       } else if (k === "e" || k === "E") {
         const b = root.querySelector('[data-action="word-edit"]');

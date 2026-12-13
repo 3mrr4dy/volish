@@ -137,6 +137,7 @@
 
 /* Your note on a word (VS.ui.noteBox) */
 .note { display: grid; gap: var(--s-2); }
+.note-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
 .note-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
 .note-label .icon { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: var(--r-sm); padding: 2px; width: 22px; height: 22px; }
 .note textarea {
