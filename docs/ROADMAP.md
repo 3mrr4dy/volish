@@ -49,12 +49,14 @@ and unlogged.
 
 ## Gate 2 - Rebuild Night from scratch
 
-The current Night theme is functional but not good enough visually (see
-the planned-rebuild note in [DESIGN.md](DESIGN.md)). Recreate it as a
-lamplit night desk with its own hierarchy, then open the app by the
-learner's saved preference (Light / Night / Auto) from the first paint.
-Paper and PDFs stay light. Until this ships, screens use the existing
-Night tokens only.
+Rebuilt on 2026-12-13 as a lamplit night desk with its own hierarchy
+(soft charcoal surfaces, lamplit ink, a warm study card, the highlighter
+as a glow); the app opens by the learner's saved preference (Light /
+Night / Auto) from the first paint. Paper and PDFs stay light. The rules
+now live in [DESIGN.md](DESIGN.md) (Direction) and
+[design/tokens-and-type.md](design/tokens-and-type.md). Exit still owed:
+the Night screenshot baseline at the four widths, with any defects it
+finds logged or fixed in the token layer.
 
 **Status 2026-12-13: not started.** The current Night theme is unchanged;
 the rebuild is next after Gate 1 completes.
@@ -88,17 +90,13 @@ removes the dead code of each screen it touches.
 
 **Status 2026-12-13: partially done.** Merged: dead-CSS and dead-JS
 removals (the chore PRs) and the generic tips file deletion. Still
-pending: a full unused-code sweep. Large-file splits are done for
-ARCHITECTURE, DESIGN and this roadmap; still over ~150 lines: SPLASH
-(223), BRAND (168), SEO-STRATEGY (265), SEO-SETUP (346), README (319),
-website/features (283).
+pending: a full unused-code sweep.
 
-In spare time: review and split the documentation still over ~150 lines
-([SPLASH.md](SPLASH.md), [BRAND.md](BRAND.md), [SEO-STRATEGY.md](SEO-STRATEGY.md),
-[SEO-SETUP.md](SEO-SETUP.md), `README.md`, `website/features.md`), each as
-an index pointing at subfiles or a recorded exception for published
-surfaces. The open owner decisions and code checks in
-[DOCS-AUDIT.md](DOCS-AUDIT.md) are worked through during these reviews.
+The long-doc split is done (2026-12-13, see [DECISIONS.md](DECISIONS.md)):
+SPLASH, BRAND, SEO-STRATEGY and SEO-SETUP became indexes over subfiles,
+and `README.md` and `website/features.md` are recorded exceptions as
+published surfaces. In spare time, the open owner decisions and code
+checks in [DOCS-AUDIT.md](DOCS-AUDIT.md) are worked through.
 
 ## Cross-cutting - consistency, fonts and a mobile experience people love
 
