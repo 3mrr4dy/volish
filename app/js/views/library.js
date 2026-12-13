@@ -301,9 +301,9 @@
         // one compact way back in, not a marketing page.
         return html`
           <div class="page lib-page view-enter">
-            <header class="lib-page-head">
-              <div class="lib-page-title"><h1 id="libTitle">Library</h1><p class="lib-subtitle">Your library is empty</p></div>
-              <div class="lib-page-actions"><a class="btn btn-primary lib-add" href="#/add">${icon("plus", "icon-sm")} Add words</a></div>
+            <header class="page-head">
+              <div class="page-head-copy"><h1 id="libTitle">Library</h1><p class="page-desc">Your library is empty</p></div>
+              <div class="page-head-actions lib-page-actions"><a class="btn btn-primary lib-add" href="#/add">${icon("plus", "icon-sm")} Add words</a></div>
             </header>
             <section class="empty empty-home" aria-labelledby="emptyHomeTitle">
               <span class="empty-home-ico" aria-hidden="true">${icon("cards")}</span>
@@ -319,12 +319,12 @@
       }
       return html`
         <div class="page lib-page view-enter">
-          <header class="lib-page-head">
-            <div class="lib-page-title">
+          <header class="page-head">
+            <div class="page-head-copy">
               <h1 id="libTitle">Library</h1>
-              <p class="lib-subtitle"><b>${s.total}</b> ${s.total === 1 ? "word" : "words"}<span aria-hidden="true"> · </span><b>${s.learning}</b> learning${s.mastered ? html`<span aria-hidden="true"> · </span><b>${s.mastered}</b> mastered` : ""}</p>
+              <p class="page-desc"><b>${s.total}</b> ${s.total === 1 ? "word" : "words"}<span aria-hidden="true"> · </span><b>${s.learning}</b> learning${s.mastered ? html`<span aria-hidden="true"> · </span><b>${s.mastered}</b> mastered` : ""}</p>
             </div>
-            <div class="lib-page-actions">
+            <div class="page-head-actions lib-page-actions">
               <div id="libActions">${actions(words())}</div>
               <a class="btn btn-primary lib-add" href="#/add">${icon("plus", "icon-sm")} Add words</a>
             </div>
