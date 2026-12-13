@@ -65,6 +65,12 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 8. **VoTube** [8]. Redesign the channel/video cards and every linked
    page so a video page feels like a real video page — a pleasure to
    browse and watch, on every screen.
+   **Done 2026-12-13 (in review):** channel strip and a newest-first
+   video grid on the feed, frameless thumbnail cards, a channel head with
+   filter chips, and a watch page with the player first, the channel row,
+   a folding description box and Up next; spec in
+   [design/votube.md](../design/votube.md). Checked by code and the build
+   only; the screenshot baseline is owed.
 9. **Settings** [9]. Fully usable and aligned with the app's current
    identity everywhere. **Done 2026-12-13 (in review):** rebuilt on the
    shared page head and section titles, sticky section chips below 1200px

@@ -40,6 +40,15 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   pair reads as a page with the two words large, the difference first,
   each word's use side by side and your other pairs beside it on a wide
   screen; the compare form is three steps on the page instead of a box.
+- Votube rebuilt to browse and watch like a real video site: the feed
+  opens with a strip of your channels (new ones first, each saying what
+  is new) and then every new video newest first in a grid, with watched
+  ones after; cards show the channel, title, when and length under a
+  bare thumbnail. A channel page has a proper head (picture, name, how
+  many videos, a link to the channel on YouTube) and All / New /
+  Watched / Shorts filters. The watch page puts the video first (edge to
+  edge on a phone), then the title, the channel row with Mark watched,
+  a description box that folds long text, and Up next beside it.
 - Recall is now a full page rather than a box: the sheet stays at the top
   (showing the answer no longer makes the page jump on a phone), runs edge
   to edge on phones, and each answer button says what it does to the word

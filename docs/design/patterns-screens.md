@@ -29,31 +29,8 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
 
 ### Votube (`#/votube`)
 
-- The Library stays the one word list. Votube is an Explore satellite like
-  Articles — in the Explore group (rail and You page), never a dock
-  stop, no chrome count, never the hero stage or yellow.
-- Feed: one section per channel — newest unwatched lead, watched quiet
-  in ink-3; yellow stays memory-only.
-- One channel page (`#/votube/channel/<id>`), then a full-page watch
-  (`#/votube/watch/<id>`) in read mode: façade player, no autoplay;
-  "Watch on YouTube" stays beside the player — the way out for videos
-  YouTube will not play inside Votube. The video's description sits
-  under the player; only safe https links are kept.
-- Add a channel by pasting a handle or link: it saves instantly on
-  this device — with Votube off or undecided too — and is checked in
-  the background afterwards; a pending handle migrates to its UC id
-  once resolved. Subscriptions and watched stay on-device.
-- Every channel sits on the channels page (`#/votube/channels`):
-  search, each channel's state, retry and remove. Channel tiles show
-  the channel's picture when it was fetched, with the initial as
-  fallback.
-- `votubeOnline` gates the feed check: `ask` (neither On nor Off
-  pressed), `on`, `off` — the owned reader worker
-  (`workers/votube/`, free plan) fetches the channel's public feed;
-  Settings says what it can see. Off shows only what is already saved.
-- Layout: lead card stacked below 600, horizontal from 600; channel
-  grid 1 → 2 → 3 columns at 1024; the watch rail (`--votube-rail-w`)
-  stacks below 1024.
+- The feed, every channel, one channel and the watch page are specified
+  in [votube.md](votube.md) (screen rebuild item 8, 2026-12-13).
 ### The card studio (`#/image`)
 
 - Reached only from a word's card ("Card image"); it is in no nav or tab.
