@@ -511,8 +511,9 @@
   }
 
   /* The You place in the rail: its profile card stands down where a rail
-     row already owns the screen (Settings) or the Add row does (Add). */
-  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "import"].includes(current.name);
+     row already owns the screen (Settings, Words you mix up) or the Add
+     row does (Add). */
+  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import"].includes(current.name);
 
   function profileMarkup(ownCurrent) {
     const level = (VS.myLevel && VS.myLevel()) || "";
@@ -711,7 +712,7 @@
   function applyTheme() {
     const night = nightNow(VS.store.settings().theme || "light");
     document.documentElement.dataset.theme = night ? "night" : "light";
-    const chrome = night ? "#0a0c11" : "#f3f5f9";
+    const chrome = night ? "#15171c" : "#f3f5f9";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = chrome; });
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);
@@ -742,7 +743,6 @@
     "open-settings"() {
       if (location.hash !== "#/settings") location.hash = "#/settings";
     },
-    "close-settings"() { VS.backOr("#/more"); },
     setting(el) {
       const raw = el.dataset.value;
       const value = raw === "true" ? true : raw === "false" ? false : isNaN(raw) ? raw : Number(raw);
@@ -876,12 +876,6 @@
   /* ── Boot ─────────────────────────────────────────────────────────
      Every lookup is optional: a page built from an older template (or a
      stale browser cache) must still start, just without the new button. */
-  const fill = (id, markup, href) => {
-    const el = VS.$("#" + id);
-    if (!el) return;
-    if (markup) el.innerHTML = String(markup);
-    if (href) el.href = href;
-  };
   const brandMarkup = html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`;
   const railBrand = VS.$("#railBrand");
   if (railBrand) railBrand.innerHTML = String(html`<a class="brand" href="${VS.homeHref}" aria-label="VOLISH — home">${brandMarkup}</a>`);

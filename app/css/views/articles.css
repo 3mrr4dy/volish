@@ -16,19 +16,6 @@
 /* ── The index ──────────────────────────────────────────────────── */
 .articles-page { padding-bottom: var(--s-7); }
 
-.articles-head { padding-bottom: var(--s-4); }
-.articles-head h1 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(var(--text-2xl), calc(var(--text-xl) + 2.2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
-  overflow-wrap: break-word;
-}
-.articles-deck {
-  max-width: 54ch; margin: var(--s-3) 0 0;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-  text-wrap: pretty;
-}
 
 .articles-controls {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
@@ -50,6 +37,31 @@
 .articles-control .icon { flex: none; }
 .articles-topics-btn { margin-inline-start: auto; }
 .chip-saved .icon { flex: none; }
+
+/* Level fit (rebuild 7): one quiet line, the same shape as the Paths
+   note, with the Easier shelf as a link-styled button. */
+.articles-fit {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin: var(--s-3) 0 0; max-width: 60ch;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5;
+}
+.articles-fit .icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--ink-2); }
+.articles-fit-link {
+  position: relative;
+  padding: 0; border: 0; background: none;
+  color: var(--brand); font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.articles-fit-link::after {
+  content: ""; position: absolute; inset: 50% auto auto 50%;
+  width: max(100%, var(--tap)); height: max(100%, var(--tap));
+  transform: translate(-50%, -50%);
+}
+.chip-easy .icon { flex: none; }
+.articles-shelf-note {
+  margin: var(--s-1) 0 0; max-width: 60ch;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5;
+}
 
 .articles-countline {
   margin: var(--s-4) 0 0; color: var(--ink-3);
@@ -229,6 +241,7 @@
   color: var(--ink-3); font-size: var(--text-xs); line-height: 1.6;
 }
 .articles-source .icon { flex: none; margin-top: 2px; color: var(--ink-2); }
+.articles-source-list { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
 .articles-source a { color: var(--ink-2); text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
 .articles-source a:hover { color: var(--brand); }
 .articles-source a, .reading-credit a, .reading-byline summary { position: relative; }
@@ -379,7 +392,7 @@
 /* Body and margin share one row on wide screens; the margin stacks
    below the text on narrower ones (it is still the same section). */
 .reading-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .reading-layout {
     grid-template-columns: minmax(0, 1fr) var(--home-side-w);
     gap: var(--s-7); align-items: start;
@@ -456,7 +469,15 @@
   min-width: 0; padding-top: var(--s-5);
   border-top: 1px solid var(--line-strong);
 }
-@media (min-width: 1024px) {
+/* Every grid inside the margin gets a constrained column: an implicit
+   auto column sizes to the longest line (a kept sentence) and spills
+   past the margin track. */
+.reading-margin, .reading-margin-head, .reading-kept-list,
+.reading-kept-item, .reading-contents, .reading-contents-list,
+.reading-lookup {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1200px) {
   .reading-margin { padding-top: 0; border-top: 0; padding-left: var(--s-5); border-left: 1px solid var(--hairline); }
 }
 .reading-margin-head { display: grid; gap: var(--s-2); }
@@ -470,7 +491,7 @@
 }
 .reading-kept-item {
   display: grid; gap: 2px;
-  width: 100%; min-height: var(--tap); padding: var(--s-2) var(--s-3);
+  width: 100%; min-width: 0; min-height: var(--tap); padding: var(--s-2) var(--s-3);
   border: 1px solid transparent; border-radius: var(--r-md);
   background: transparent; color: var(--ink);
   font: inherit; text-align: left; cursor: pointer;
@@ -604,8 +625,9 @@
    Size choices below are the reader's own settings; the Normal setting
    gets a small lift on a phone, larger choices stay untouched. */
 @media (max-width: 599px) {
-  .articles-head h1 { font-size: var(--text-2xl); }
-  .articles-deck { font-size: var(--text-sm); line-height: 1.6; }
+  /* Four controls (All, Easier, Saved, Topics) fit one row at 375px. */
+  .articles-controls { gap: 6px; }
+  .articles-control { padding: 0 var(--s-3); }
   .article-slip { padding: var(--s-4) 0; }
   .article-slip-title { font-size: var(--text-lg); line-height: 1.30; }
   .article-slip-deck { font-size: var(--text-sm); line-height: 1.55; }
@@ -629,6 +651,7 @@
   .reading-next-title { font-size: var(--text-md); }
 }
 @media (max-width: 374px) {
+  .chip-easy .icon, .chip-saved .icon { display: none; }
   .reading-aa-label { display: none; }
   .reading-aa { width: var(--tap); padding: 0; }
   .reading-pref .seg button { padding-inline: 6px; font-size: var(--text-xs); }

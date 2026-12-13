@@ -10,7 +10,65 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Easier reads in Articles: pages from Simple English Wikipedia, written
+  in simple words for people learning English, on everyday topics (the
+  Nile, camels, the water cycle, trains, money and more). An Easier
+  button opens them, and learners at A1-B1 see a line that points there
+  first. Each page names its source, its volunteer writers and its
+  licence (CC BY-SA 4.0), and says what was left out.
+
 ### Changed
+
+- Settings rebuilt to match the rest of the app: the same page title and
+  one-line description as every page, section titles like Practice's, the
+  Learning section's daily rhythm in one line under its title instead of a
+  box inside the card, and shorter Grammar check and Votube feed notes. The
+  section chips stay pinned at the top while you scroll, and the chips (or,
+  from 1200px, the side index) follow the section you are reading. The
+  side index no longer squeezes the page at 1024-1199px, and Start again
+  sits in a card edged in red.
+- Backup & move rebuilt so it always says where your words are: an "On
+  this device" card with your words, studied words, notes and last
+  backup, and Save backup file right with them. Restoring now shows what a
+  backup file holds (when it was saved, its words and notes) before you
+  choose Merge or Replace. Moving and spreadsheets each have their own
+  section.
+- Words you mix up is easier to find and rebuilt as pages: it now has a
+  row in the computer's side menu (under Library and Wallet), a row on
+  the You page, and a "Compare with a word you mix up" door in every
+  word's More actions. The list gains a find field from six pairs; one
+  pair reads as a page with the two words large, the difference first,
+  each word's use side by side and your other pairs beside it on a wide
+  screen; the compare form is three steps on the page instead of a box.
+- Votube rebuilt to browse and watch like a real video site: the feed
+  opens with a strip of your channels (new ones first, each saying what
+  is new) and then every new video newest first in a grid, with watched
+  ones after; cards show the channel, title, when and length under a
+  bare thumbnail. A channel page has a proper head (picture, name, how
+  many videos, a link to the channel on YouTube) and All / New /
+  Watched / Shorts filters. The watch page puts the video first (edge to
+  edge on a phone), then the title, the channel row with Mark watched,
+  a description box that folds long text, and Up next beside it.
+- Recall is now a full page rather than a box: the sheet stays at the top
+  (showing the answer no longer makes the page jump on a phone), runs edge
+  to edge on phones, and each answer button says what it does to the word
+  ("back tomorrow", "back in 7 days"). The empty Recall and 5-minute review
+  pages explain how words come back.
+- The round-finished page is rebuilt: the score sits under a split line
+  for Recall, the numbers are larger from tablet up, and from 1200px the
+  word lists sit beside the score. A round that offers "Stop for now" no
+  longer shows a second "Done" button.
+- Library rebuilt for finding words at every width: search first, every active filter shown as a removable chip, a results line with the count and Sort, the rail search filtering live on the Library, the tabs and Filters pinned while the list scrolls on a computer, the words set on the page (one card per word on a phone), and empty results that name the search or tab and offer the way back.
+- Wallet rebuilt as one page: the keep line sits on the page, words are a
+  ruled list with Add to words as the main door, search and filters show
+  only from two words, ticks appear only in Select mode, and a new wallet
+  explains the three ways a word lands there.
+- Home rebuilt around one next step: the stage is one index card with the
+  next action and, on its cream margin, today's plan (each stage with what
+  it holds and Now / Done) with the daily goal as a bar at its foot. The
+  big goal dial is gone, Keep going shows only doors that lead somewhere
+  (Add words always), and from 1200px the week, roadmap and backup sit in a
+  side column the width of the plan.
 
 ### Fixed
 

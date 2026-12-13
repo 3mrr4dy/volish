@@ -5,6 +5,10 @@
    the file name, the contents and the moment we call it saved can
    never drift apart.
 
+   describe() reads a chosen file before a restore, so Backup & move
+   can show what it holds (words, studied, notes, the day it was saved)
+   before the learner picks Merge or Replace. It changes nothing.
+
    Chrome and Edge open the system save dialog. Browsers without it get
    a normal download. Cancelling the dialog rejects with AbortError and
    is deliberately not treated as a save. */
@@ -72,11 +76,34 @@
     return "saved";
   }
 
+  /**
+   * What a backup file holds, read before anything is restored, so the
+   * learner can see it is the right file. Same test as the restore
+   * itself (core/store-library.js mergeJSON/importJSON): the "volish"
+   * marker, or the former "vocabstudy" one, and a words object. Returns
+   * null when the text is not a VOLISH backup; changes nothing.
+   *   { words, studied, notes, exported }   exported is "" on old files
+   */
+  function describe(text) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return null; }
+    if (!data || (data.app !== "volish" && data.app !== "vocabstudy") || !data.words || typeof data.words !== "object") return null;
+    const box = (p) => (Array.isArray(p) ? p[0] : (p && p.box)) || 0;
+    const library = Array.isArray(data.library) ? data.library.filter((w) => w && w.word) : [];
+    const notes = data.notes && typeof data.notes === "object" ? Object.values(data.notes).filter(Boolean).length : 0;
+    return {
+      words: library.length,
+      studied: Object.values(data.words).filter((p) => box(p) > 0).length,
+      notes,
+      exported: /^\d{4}-\d{2}-\d{2}$/.test(data.exported || "") ? data.exported : "",
+    };
+  }
+
   function errorText(err) {
     if (err && err.name === "NotAllowedError") return "Couldn't save the backup. Saving was blocked. Try again, or choose a different folder.";
     if (err && err.name === "QuotaExceededError") return "Couldn't save the backup. There isn't enough space to save the backup.";
     return "Couldn't save the backup. Try again.";
   }
 
-  VS.backup = { save, errorText, fileName };
+  VS.backup = { save, errorText, fileName, describe };
 })();

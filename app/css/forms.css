@@ -62,7 +62,6 @@
   .ai-row-fields textarea:not([lang="ar"]),
   .ai-fill-input:not([lang="ar"]),
   .wallet-keep-sentence textarea:not([lang="ar"]),
-  .ai-add-words textarea:not([lang="ar"]),
   .ai-in input:not([lang="ar"]),
   .ai-in select:not([lang="ar"]) { font-size: var(--text-md); }
 }

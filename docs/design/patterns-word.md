@@ -25,7 +25,9 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   hairline row under the meta line below it. Actions follow: one primary
   "Practise this word" (the word-scoped menu), tonal Edit, "Fill in with
   AI" only while fields are missing, and a 44px More actions menu at the
-  page's far edge (Card image, Share, Delete last). The spelling flag
+  page's far edge (Card image, Share, "Compare with a word you mix up" —
+  or "Compare with "<word>"" when a saved pair holds the word — and
+  Delete last). The spelling flag
   (`VS.ui.checkLine`) sits under the actions.
 - The running head is the page's spine: a 52px sticky bar with the word,
   the chapter links (one `aria-current="location"`, scroll-spied at a line

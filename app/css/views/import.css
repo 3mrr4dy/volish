@@ -28,12 +28,6 @@
 .add-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-width: 0; align-content: start; }
 
 /* ── Page head ─────────────────────────────────────────────────── */
-.add-head { display: grid; gap: var(--s-1); min-width: 0; }
-.add-title { font-size: var(--text-2xl); line-height: 1.1; }
-.add-lede {
-  margin: 0; color: var(--ink-2);
-  font-size: var(--text-md); font-weight: 400; line-height: 1.5;
-}
 
 /* ── The three doors: the app's segmented control ───────────────── */
 .add-tabs { width: 100%; max-width: var(--form-narrow); }
@@ -61,7 +55,6 @@
 .add-card { padding: var(--s-4); }
 @media (min-width: 600px) {
   .add-page { gap: var(--s-6); }
-  .add-title { font-size: var(--text-3xl); }
   .add-h2 { font-size: var(--text-xl); }
   .add-grid { gap: var(--s-6); }
   .add-main { gap: var(--s-5); }
@@ -349,10 +342,6 @@
 /* ── 03 With AI ────────────────────────────────────────────────── */
 .ai-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-width: 0; }
 .ai-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-width: 0; }
-.ai-start-label {
-  margin: 0; color: var(--ink-2);
-  font-size: var(--text-xs); font-weight: 600;
-}
 .ai-source-list { width: 100%; max-width: var(--form-narrow); min-width: 0; }
 .ai-source-list button {
   flex: 1 1 0; min-width: 0; min-height: var(--tap);
@@ -397,8 +386,6 @@
   margin: 0; color: var(--ink-2);
   font-size: var(--text-sm); line-height: 1.55;
 }
-.ai-input { min-width: 0; }
-.ai-input textarea { min-height: 112px; }
 .ai-in-row {
   display: grid; grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3); min-width: 0;
@@ -534,7 +521,6 @@
   display: grid; grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
-.ai-review-foot { display: flex; align-items: center; gap: var(--s-2); }
 @media (min-width: 600px) {
   .ai-row-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ai-row-fields .is-wide { grid-column: 1 / -1; }
@@ -573,7 +559,6 @@
 
 /* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .add-title { font-size: var(--text-2xl); }
   .write-field .write-input { font-size: var(--text-lg); }
   .add-sec-head h2 { font-size: var(--text-md); }
   .ai-row-status { white-space: normal; text-align: end; }

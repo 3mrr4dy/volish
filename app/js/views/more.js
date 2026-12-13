@@ -1,7 +1,8 @@
 /* views/more.js — You (#/more): the fifth dock stop's real page, at every
    width. It is the learner's own drawer: who they are (level, country,
    streak), the numbers that matter today, and every place the margin does
-   not hold — Plan, Explore, App and VOLISH. The rail projects the same
+   not hold — Your words (the pairs you mix up), Plan, Explore, App and
+   VOLISH. The rail projects the same
    list (core/nav.js VS.NAV); this page adds the identity and the stats.
    English only; the two Arabic homes are the Library word card and the
    lookup page (D-019). */
@@ -11,7 +12,7 @@
 
   /* The page adds identity and numbers; the places themselves come from
      the one ledger (core/nav.js), grouped by each item's youGroup. */
-  const GROUPS = ["Plan", "Explore", "App", "VOLISH"]
+  const GROUPS = ["Your words", "Plan", "Explore", "App", "VOLISH"]
     .map((title) => [title, VS.NAV.filter((n) => n.youGroup === title).map((n) => n.id)])
     .filter(([, ids]) => ids.length);
 
@@ -44,18 +45,14 @@
       const meta = [level ? "Level " + level : "", country].filter(Boolean).join(" · ") || "Your profile";
       return html`
         <div class="page you-page view-enter">
-          <header class="you-head">
-            <div class="you-id">
-              <span class="you-avatar" aria-hidden="true">${level || icon("user")}</span>
-              <div class="you-id-copy">
-                <h1>You</h1>
-                <div class="you-meta-row">
-                  <p class="you-meta">${meta}</p>
-                  <button type="button" class="you-edit" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">Change</button>
-                </div>
-              </div>
+          <header class="page-head">
+            <div class="page-head-copy">
+              <h1>You</h1>
+              <p class="page-desc">${meta} <button type="button" class="you-edit" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">Change</button></p>
             </div>
-            <a class="btn btn-primary you-add" href="${VS.navHref(add)}">${icon(add.icon, "icon-sm")}<span>${add.label}</span></a>
+            <div class="page-head-actions">
+              <a class="btn btn-primary" href="${VS.navHref(add)}">${icon(add.icon, "icon-sm")}<span>${add.label}</span></a>
+            </div>
           </header>
 
           <section class="you-summary" aria-label="Your study at a glance">
@@ -66,7 +63,7 @@
 
           <div class="you-groups">
             ${GROUPS.map(([title, ids]) => {
-              const gid = "you-g-" + title.toLowerCase();
+              const gid = "you-g-" + title.toLowerCase().replace(/\s+/g, "-");
               return html`
                 <section class="you-group" aria-labelledby="${gid}">
                   <h2 class="you-group-title" id="${gid}">${title}</h2>

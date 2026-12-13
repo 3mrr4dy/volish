@@ -33,27 +33,47 @@ study for **six hours a day**.
 Everything serves long, focused sessions:
 
 - **Light by default, Night for the dark room** (V6, Settings → Look → Theme:
-  Light / Night / Auto). The app always opens Light; Night only when the
-  learner chooses it (or chooses Auto on a dark device). Night is a calm
-  dark desk, rebuilt so it carries its own hierarchy instead of a navy wash:
-  near-neutral layered surfaces (`#0a0c11` → `#141821` → `#1e242f` →
-  `#2a3140`) with borders doing the elevation work, soft ink text
-  (`#e0e4ea` / `#acb6c6` / `#939fb2`, ≥ 5:1 on every surface and soft),
-  and a clean gold highlighter band behind the whole word with dark text.
-  The action blue is split by job: `--brand-fill` is the logo blue lifted one step for dark surfaces (`#3653de`, white label) for buttons and fills,
-  while `--brand` is a muted slate-blue tint of the same blue for links, icons and
-  focus rings; each of the nine accents carries its own tint/fill pair,
-  mixes its soft from the saturated fill at 20% — a deep tinted panel, never a pale lavender wash — (hint ink stays ≥ 5:1 on it), and green / red
-  stay right and wrong at ≥ 4.5:1. The study card keeps its warm paper
-  at night (`--paper-card`: lamplit, its own surface — never the
-  quiet-fill grey).
+  Light / Night / Auto). The app opens in the learner's saved theme: Light
+  until they choose otherwise, Night when they chose Night, and the
+  device's light or dark when they chose Auto. Night is **a lamplit night
+  desk** (rebuilt from scratch for Gate 2, 2026-12-13), calm and low-glare
+  for hours of study in a dark room:
+  - **The room is soft charcoal, never black.** Four near-neutral steps
+    carry the hierarchy (`--paper` `#15171c` → `--surface` `#1c1f25` →
+    `--surface-2` `#24272e` → `--surface-3` `#2d3038`), with hairline
+    borders (`#2e323a` / `#4c525d`) doing the elevation work. Black behind
+    bright text was the old Night's glare.
+  - **Ink is lamplit paper, not screen white:** `#e6e3dc` / `#b8b4ac` /
+    `#a3a097` (13.3 / 8.1 / 6.2:1 on the surface, every soft ≥ 4.5:1).
+  - **The study card is the pool of lamplight:** `--paper-card` is a warm
+    charcoal of its own (`#24211c`), never a gold wash (gold mixed into
+    cool grey read as olive) and never the quiet-fill grey.
+  - **The highlighter glows instead of blazing.** Behind words
+    (`.mark`, the New/Learning rows, the typed word, the summary number)
+    it is a translucent lamp-gold band with cream ink (`--mark-band`
+    `rgb(242 189 76 / .36)`, `--on-mark-band` `#fff3d6`, ≥ 5.5:1 on every
+    surface), drawn at once; solid `--mark` (`#dcb562`, dark ink) is kept
+    for small marks only — due counts, the goal fill, dots.
+  - **The action blue is split by job:** `--brand-fill` is the logo blue's
+    family one step deeper than the old night fill (`#3a54cf`, hover
+    `#4a63d6`, white label ≥ 5:1) for buttons and fills; `--brand` is a
+    quiet slate-blue tint (`#aab6dd`) for links, icons and focus rings.
+    Each of the nine accents carries its own tint/fill pair and mixes its
+    soft from the fill at 20% into the surface; hint ink stays ≥ 4.5:1 on
+    every soft. Green / red stay right and wrong (`#7cc59d` / `#eaa293`,
+    ≥ 4.5:1 on surfaces and their softs). An off switch rests on a mid
+    slate (`--switch-off` `#6b727e`), not a pale pill.
+  - The current place and the first-run stage keep the pinned logo blue
+    with white ink in both themes (identity).
   Paper and PDFs are always light. The theme choice is mirrored to
   `localStorage` (`volish-theme` / `volish-accent`, written by
   `applySettings`) so a tiny script in `<head>` (`app/page.html`,
   the guides generator, `about.html`, and inline in `404.html` /
   `offline.html`) applies it before the first paint — no white flash,
   and the static pages follow the learner's own choice, not just the
-  device.
+  device. The inline first-paint colours (`#15171c` / `#e6e3dc`) and the
+  system pages' inline tokens must stay in step with `tokens.css`
+  (`tools/check.py` checks the system pages).
 - **One action accent at a time** — ink blue by default, plus eight alternates in
   Settings → Look (teal, sky, violet, plum, rose, cocoa, amber, graphite) —
   and **one for memory** (highlighter yellow). All nine flat colours pass AA on
@@ -67,7 +87,7 @@ Everything serves long, focused sessions:
   by the chosen accent or theme. Home's hero is its paper counterpart: an
   index card on `--surface`, not a blue panel (see "The signature").
   Personalization lives in content actions. **VOLISH blue is `#2b48d6`
-  solid or it is not blue at all — the action blue is never used as a tint: blue is a solid field, a line, or text, and light blue is simply not our colour. The cool neutrals (`--paper`, `--note-soft`) are slate greys, not blue tints, and the night `--brand-fill` (`#3653de`) is the same blue lifted for dark surfaces, not a second brand blue.** Selected/current is that same solid
+  solid or it is not blue at all — the action blue is never used as a tint: blue is a solid field, a line, or text, and light blue is simply not our colour. The cool neutrals (`--paper`, `--note-soft`) are slate greys, not blue tints, and the night `--brand-fill` (`#3a54cf`) is the same blue in its dark-room form, not a second brand blue.** Selected/current is that same solid
   reversal everywhere (the rail's current card, the dock's active tile,
   chips, segmented controls — logo blue with white text); large form cards
   (Start levels) and choice cards (see Buttons) are the documented
@@ -82,12 +102,12 @@ Everything serves long, focused sessions:
   no font server, no CDN.
 - **Breaks are built in** (Settings → Break reminder, default every 50 minutes).
 
-**Planned Night rebuild (founder decision, 2026-12-13).** The current Night
-theme exists (Light / Night / Auto) but is not good enough visually; it will
-be recreated from scratch in a future polish round. Until then the app
-opens in Light by default. After the rebuild, the app will open according
-to the learner's saved preference (Light / Night / Auto), applied before
-first paint through the existing theme mirror.
+**Night rebuild (Gate 2, 2026-12-13).** The founder judged the first
+Night not good enough; it was recreated from scratch as the lamplit desk
+above, and the app now opens by the learner's saved preference. The
+contrast ratios are recorded in the Gate 2 pull request; the rebuilt
+Night still owes its screenshot baseline (four widths) before Gate 2 is
+called passed.
 
 ## How this document is organized
 
@@ -101,8 +121,14 @@ first paint through the existing theme mirror.
 | [design/patterns-study.md](design/patterns-study.md) | Patterns intro, Study card and activities, Phones first, System states |
 | [design/patterns-word.md](design/patterns-word.md) | The word page, The word lookup page |
 | [design/patterns-add-wallet-paths.md](design/patterns-add-wallet-paths.md) | Add words, The wallet, Paths |
-| [design/margin-and-practice.md](design/margin-and-practice.md) | The margin, The Practice page |
-| [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Articles, Votube, The card studio, Confirmations, Settings, Mixed direction |
+| [design/margin-and-practice.md](design/margin-and-practice.md) | The margin |
+| [design/practice-page.md](design/practice-page.md) | The Practice page |
+| [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, The card studio, Confirmations, Mixed direction |
+| [design/settings-page.md](design/settings-page.md) | The Settings page |
+| [design/backup-page.md](design/backup-page.md) | The Backup & move page |
+| [design/pairs-page.md](design/pairs-page.md) | Words you mix up (Pairs): how it is found, the list, one pair, the compare form |
+| [design/votube.md](design/votube.md) | Votube: the feed, channel strip, video cards, one channel, the watch page |
+| [design/articles-page.md](design/articles-page.md) | Articles, the reader, reading sources and the Easier shelf |
 | [design/motion-and-celebrations.md](design/motion-and-celebrations.md) | Motion, Celebrations |
 
 Brand artwork rules live in [BRAND.md](BRAND.md) and boot timing in

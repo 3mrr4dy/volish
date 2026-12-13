@@ -23,7 +23,7 @@ Arabic. See decision 1.
 | F4 | Boot stages: `opening → words → plan → ready` vs `… → today → …` | SPLASH, DESIGN | SPLASH is the contract; DESIGN corrected to `plan`. |
 | F5 | Menu groups: ARCHITECTURE "Study, Practice, Library, Progress, The app" vs DESIGN glossary "Keep" (and "never Library" as a group) with Progress inside Study | ARCHITECTURE, DESIGN | DESIGN wins: Study (ending with Progress), Practice, Keep, The app. **Superseded 2026-12-12:** the Menu overlay was deleted in the sidebar + More navigation change — there is no Menu and no Keep group. **Superseded again 2026-12-13:** the sidebar, bottom bar and More page were replaced by the margin — a rail from 1024px, a five-stop dock below it and the You page (`#/more`) — and groups now live in `VS.NAV` (rail Study / Your words / Explore with Settings pinned; You Plan / Explore / App / VOLISH). See DESIGN → The margin and ARCHITECTURE → Navigation. |
 | F6 | Start screen: ARCHITECTURE shows a learner card with **Arabic country names** and "cards are never previewed"; DESIGN shows an English-only screen with a live first-word preview | ARCHITECTURE, DESIGN | DESIGN wins (it also satisfies D-019, which allows Arabic in two places only). **Confirm against `views/start.js` (V1).** |
-| F7 | Home section order differed in three places | PRODUCT, ARCHITECTURE, DESIGN | Stage → capture strip → three shortcuts → recently added → utility group. **Confirm in `views/home.js` (V2).** |
+| F7 | Home section order differed in three places | PRODUCT, ARCHITECTURE, DESIGN | Stage → capture strip → three shortcuts → recently added → utility group. **Superseded 2026-12-13 by the Home rebuild:** stage (next step + today's plan + goal) → Keep going doors → recently added → week, roadmap, backup (side column from 1200px); no capture strip. See DESIGN → design/home-and-layout.md. |
 | F8 | Daily goal: "answers" (ARCHITECTURE) vs "answers plus new words met" (DESIGN, store) | ARCHITECTURE | Answers plus new words met today. |
 | F9 | Routes table missing `#/articles`, `#/share`, `#/shared` (all used elsewhere) | ARCHITECTURE | Rows added. |
 | F10 | Web-storage rule "exactly two touches … plus the theme mirror" vs SPLASH "count stays 4" vs DESIGN's sanctioned `volish-start-draft` | ARCHITECTURE | One wording: allow-list pinned by count; learner data never in web storage. **List the four touches (V3).** |
@@ -97,7 +97,7 @@ Recommendation first; nothing below is applied to the docs until you agree.
 | # | Check | Why |
 | --- | --- | --- |
 | V1 | `views/start.js`: does it show a live word preview (DESIGN) or a learner card (ARCHITECTURE)? Any Arabic text left? | F6 assumed DESIGN |
-| V2 | `views/home.js`: order of capture strip and shortcuts | F7 |
+| V2 | `views/home.js`: order of capture strip and shortcuts (closed 2026-12-13: Home rebuilt, no capture strip) | F7 |
 | V3 | `tools/check.py`: name the four storage touches | F10 |
 | V4 | Routes and views not in the docs: `#/explore`, `#/pairs`, the bookmarks-bar button, `core/share.js`, `views/pairs.js` missing from the load-order table, `views/*.js` list still names `stats` and `week` though both land on `#/progress` | completeness |
 | V5 | Is "More examples" (Tatoeba) switchable? PRODUCT says every network call is optional | F3 |

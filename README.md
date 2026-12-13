@@ -265,7 +265,7 @@ app/css/                  tokens → base → shell → components → overlays 
 app/js/core/              database (IndexedDB), library, progress (spaced repetition), filters, auto-fill, speech, importer
 app/fonts, app/vendor     self-hosted fonts, PDF maker and QR libraries (tools/vendor.py; published as assets/)
 app/data/frequency.js     the 30,000 most used English words (tools/frequency.py, wordfreq, CC BY-SA 4.0)
-app/data/articles.js      real articles from The Conversation (tools/articles.py), lazy-loaded after the first screen and precached offline
+app/data/articles.js      real articles from The Conversation and Simple English Wikipedia (tools/articles.py), lazy-loaded after the first screen and precached offline
 app/page.html             the app shell the build fills in
 website/about.html        the Arabic introduction page (the app itself stays English; published at /about.html)
 website/facts.md, website/features.md, website/pricing.md   published at the site root for search/AI crawlers
@@ -276,7 +276,7 @@ website/content/ar, website/content/en  the source fragments for the twelve read
 app/js/views/             one file per screen
 app/js/app.js             routing, navigation, settings, keyboard
 tools/                    build · check · seo_check · build_guides · indexnow · screenshots · tests/
-docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHITECTURE (+architecture/), DESIGN (+design/), AGENT-DESIGN, CONVENTIONS, CONTENT, DECISIONS, learning guide, sharing, SEO strategy and setup
+docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHITECTURE (+architecture/), DESIGN (+design/), AGENT-DESIGN, CONVENTIONS, CONTENT, DECISIONS, learning guide, sharing, splash (+splash/), brand (+brand/), SEO strategy (+seo-strategy/) and setup (+seo-setup/)
 ```
 
 | Read | to… |
