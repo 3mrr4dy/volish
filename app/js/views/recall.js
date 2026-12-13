@@ -284,8 +284,9 @@
             <form class="recall-form" data-form="reveal" autocomplete="off">
               <label class="field">
                 <span class="sr-only">Type the English word (optional)</span>
-                <input dir="auto" id="recallInput" type="text" value="${s.draft || ""}" placeholder="Type the word, or just show it" spellcheck="false" autocapitalize="off" autocorrect="off"/>
+                <input dir="auto" id="recallInput" type="text" value="${s.draft || ""}" placeholder="Type the word, or just show it" spellcheck="false" autocapitalize="off" autocorrect="off" ${s.index === 0 ? VS.raw('aria-describedby="recallHowTo"') : ""}/>
               </label>
+              ${s.index === 0 ? html`<p class="hint recall-how-to" id="recallHowTo">Say the word in your head or type it, then show it. Typing is optional.</p>` : ""}
             </form>`}
       </article>`;
     s.enterDir = "";   // consumed once, after building the markup
@@ -297,18 +298,55 @@
 
   /* The same two answers on every card: Forgot · Got it ("Easy" stays on the 3 key
      for people who know it — one less choice for everyone else). A word typed right
-     needs no second decision: one Continue, and a quiet way to say it was luck. */
+     needs no second decision: one Continue, and a quiet way to say it was luck.
+     Each answer says what it does to the word ("back tomorrow", "back in 7 days"),
+     read from the store without grading, so a first-time learner never has to
+     guess what Forgot costs. */
   function gradeBar() {
+    const w = s.queue[s.index];
+    const when = (grade) => {
+      const date = VS.store.dueAfter ? VS.store.dueAfter(w.id, grade) : "";
+      return date ? html`<span class="grade-when">back ${VS.ui.whenText(date)}</span>` : "";
+    };
+    const label = (text, key) => html`<span class="grade-main">${text} <kbd>${key}</kbd></span>`;
     if (s.verdict === "right" || s.verdict === "form") return html`
-      <button class="btn btn-lg btn-quiet" type="button" data-action="grade" data-grade="again">Actually, I forgot <kbd>1</kbd></button>
-      <button class="btn btn-lg btn-primary is-suggested" type="button" data-action="grade" data-grade="good" id="suggestedGrade">${icon("check", "icon-sm")} Continue <kbd>Enter</kbd></button>`;
+      <button class="btn btn-lg btn-quiet btn-grade" type="button" data-action="grade" data-grade="again">${label("Actually, I forgot", "1")}${when("again")}</button>
+      <button class="btn btn-lg btn-primary btn-grade is-suggested" type="button" data-action="grade" data-grade="good" id="suggestedGrade"><span class="grade-main">${icon("check", "icon-sm")} Continue <kbd>Enter</kbd></span>${when("good")}</button>`;
     const pick = suggested();
-    const btn = (grade, tone, label, key) => html`
-      <button class="${["btn btn-lg", tone, pick === grade ? "is-suggested" : ""].join(" ")}" type="button" data-action="grade" data-grade="${grade}"
-        ${pick === grade ? VS.raw('id="suggestedGrade"') : ""}>${label} <kbd>${key}</kbd></button>`;
+    const btn = (grade, tone, text, key) => html`
+      <button class="${["btn btn-lg btn-grade", tone, pick === grade ? "is-suggested" : ""].join(" ")}" type="button" data-action="grade" data-grade="${grade}"
+        ${pick === grade ? VS.raw('id="suggestedGrade"') : ""}>${label(text, key)}${when(grade)}</button>`;
     return html`
       ${btn("again", "btn-bad", "Forgot", "1")}
       ${btn("good", "btn-good", "Got it", "2")}`;
+  }
+
+  /* Nothing to recall: a page, not a dashed box (screen rebuild 4). The
+     results anatomy (kicker, highlighter title, lead, ruled tally, actions)
+     with the spaced days under it, so a first-time learner sees why the
+     page is empty and when words come back. Wording is the contract's own. */
+  function restPage({ title, lead, tally, note, actions }) {
+    const rows = (tally || []).filter(Boolean);
+    return html`
+      <div class="activity view-enter recall-activity">
+        <section class="summary">
+          <header class="summary-head">
+            <p class="summary-kicker">${s.scope && s.scope.kind === "quick" ? "5-minute review" : "Recall"}</p>
+            <h1 class="summary-title"><span class="mark">${title}</span></h1>
+            <p class="summary-lead">${lead}</p>
+          </header>
+          ${rows.length ? html`<div class="summary-tally">${rows.map((r) => html`<div class="summary-stat"><b>${r.value}</b><span>${r.label}</span></div>`)}</div>` : ""}
+          ${note ? html`<p class="summary-note">${note}</p>` : ""}
+          <div class="summary-actions">
+            ${actions.filter(Boolean).map((a) => html`<a class="btn btn-lg ${a.primary ? "btn-primary" : a.quiet ? "btn-quiet" : ""}" href="${a.href}">${a.icon ? icon(a.icon, "icon-sm") : ""} ${a.label}</a>`)}
+          </div>
+          <div class="recall-days">
+            <h2 class="summary-sub">How words come back</h2>
+            <div aria-hidden="true">${VS.ui.ruler(0)}</div>
+            <p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>
+          </div>
+        </section>
+      </div>`;
   }
 
   function finish() {
@@ -340,6 +378,7 @@
       words: forgot,
       moved,
       teacher,
+      score: { right: counts.good + counts.easy, total: s.results.size },
       actions: [due ? { href: "#/recall", label: "Recall the rest", primary: true } : { href: s.scope.back, label: "Done", primary: true },
                 { action: "restart", label: "Recall again" },
                 due ? { href: s.scope.back, label: "Stop for now" } : null],
@@ -357,6 +396,7 @@
       words: forgot,
       moved,
       teacher,
+      score: { right: counts.good + counts.easy, total: s.results.size },
       actions: s.more
         ? [{ action: "restart", label: "Next " + Math.min(s.more, RECALL_BATCH) + " words", primary: true }, { href: s.scope.back, label: "Stop for now" }]
         : [{ href: s.scope.back, label: "Done", primary: true }, { action: "restart", label: "New round" }],
@@ -412,50 +452,53 @@
 
     render() {
       if (!s.scope) return VS.ui.emptyActivity("#/", "This list was not found.");
+      const learn = (primary) => ({ href: "#/new/cards", icon: "cards", label: "Learn new words", primary });
       if (!s.queue.length && s.scope.kind === "quick") {
-        return html`<div class="activity view-enter"><div class="empty">
-          <h1>Nothing for a 5-minute review yet</h1>
-          <p>The 5-minute review brings back words you've started learning. Meet a few new words first — it takes about five minutes too.</p>
-          <div class="row empty-actions">
-            <a class="btn btn-primary" href="#/new/cards">${icon("cards", "icon-sm")} Learn new words</a>
-            <a class="btn btn-quiet" href="#/">Go back</a>
-          </div></div></div>`;
+        return restPage({
+          title: "Nothing for a 5-minute review yet",
+          lead: "The 5-minute review brings back words you've started learning. Meet a few new words first — it takes about five minutes too.",
+          actions: [learn(true), { href: s.scope.back || "#/", label: "Go back", quiet: true }],
+        });
       }
       if (!s.queue.length) {
         const next = VS.store.nextReview();
         // Nothing studied yet: the useful next step is learning, not practising.
         if (!next && VS.store.newWords().length) {
-          return html`<div class="activity view-enter"><div class="empty">
-            <h1>Nothing to recall yet</h1>
-            <p>Words come back here after you learn them. Start with today's new words.</p>
-            <div class="row empty-actions">
-              <a class="btn btn-primary" href="#/new/cards">${icon("cards", "icon-sm")} Learn new words</a>
-              <a class="btn btn-quiet" href="${s.scope.back}">Go back</a>
-            </div></div></div>`;
+          return restPage({
+            title: "Nothing to recall yet",
+            lead: "Words come back here after you learn them. Start with today's new words.",
+            actions: [learn(true), { href: s.scope.back, label: "Go back", quiet: true }],
+          });
         }
         // An empty library: Quiz and Spell would only say "needs two words".
         if (!VS.allWords().length) {
-          return html`<div class="activity view-enter"><div class="empty">
-            <h1>Nothing to recall yet</h1>
-            <p>Words you add and learn come back here on the days you're about to forget them.</p>
-            <div class="row empty-actions">
-              <a class="btn btn-primary" href="#/add">${icon("plus", "icon-sm")} Add your first word</a>
-            </div></div></div>`;
+          return restPage({
+            title: "Nothing to recall yet",
+            lead: "Words you add and learn come back here on the days you're about to forget them.",
+            actions: [{ href: "#/add", icon: "plus", label: "Add your first word", primary: true }],
+          });
         }
-        return html`<div class="activity view-enter"><div class="empty">
-          <h1>Nothing to recall right now</h1>
-          <p>${next
+        const meet = VS.newLeftToday() && VS.store.newWords().length;
+        const t = VS.store.totals();
+        return restPage({
+          title: "Nothing to recall right now",
+          lead: next
             ? html`Your next recall is <b>${VS.ui.whenText(next.date)}</b>: ${VS.plural(next.count, "word")}.`
-            : "Add words to your library — they come back here on their recall days."}</p>
-          <p class="hint">Want to keep going? ${VS.newLeftToday() && VS.store.newWords().length ? "Meet today's new words, or practise" : "Practise"} — the words you've studied keep their recall days:</p>
-          <div class="row empty-actions">
-            ${VS.newLeftToday() && VS.store.newWords().length ? html`<a class="btn btn-primary" href="#/new/cards">${icon("plus", "icon-sm")} Learn new words</a>
-            <a class="btn" href="#/all/quiz">${icon("quiz", "icon-sm")} Quiz</a>` : html`<a class="btn btn-primary" href="#/all/quiz">${icon("quiz", "icon-sm")} Quiz</a>`}
-            <a class="btn" href="#/all/spell">${icon("spell", "icon-sm")} Spell</a>
-            <a class="btn btn-quiet" href="${s.scope.back}">Go back</a>
-          </div></div></div>`;
+            : "Add words to your library — they come back here on their recall days.",
+          tally: next ? [
+            { value: VS.cap(VS.ui.whenText(next.date)), label: "Next recall" },
+            { value: Math.max(0, t.started - t.mastered), label: "learning" },
+          ] : null,
+          note: html`Want to keep going? ${meet ? "Meet today's new words, or practise" : "Practise"} — the words you've studied keep their recall days.`,
+          actions: [
+            meet ? learn(true) : null,
+            { href: "#/all/quiz", icon: "quiz", label: "Quiz", primary: !meet },
+            { href: "#/all/spell", icon: "spell", label: "Spell" },
+            { href: s.scope.back, label: "Go back", quiet: true },
+          ],
+        });
       }
-      if (s.index >= s.queue.length) return html`<div class="activity">${finish()}</div>`;
+      if (s.index >= s.queue.length) return html`<div class="activity recall-activity">${finish()}</div>`;
       const w = s.queue[s.index];
       const e = VS.store.word(w.id) || {};
       const cue = s.cues[s.index];
@@ -464,7 +507,7 @@
       const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
                      (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
-        <div class="activity pd-desk">
+        <div class="activity pd-desk recall-activity">
           ${VS.ui.activityHead({ back: s.scope.back, title: s.scope.kind === "quick" ? "5-minute review" : "Recall", sub: s.scope.kind === "quick" ? `Your ${VS.plural(s.base, "most important word")}, in five minutes` : s.scope.title, index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), combo: s.combo, undo: !!s.undo })}
           <div class="activity-stage stage-center">
             <p class="sr-only" aria-live="polite" aria-atomic="true" id="recallLive"></p>
