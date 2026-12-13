@@ -44,7 +44,15 @@ Night tokens only.
   Arab base, with native-speaker review improving the standard each
   round (see [CONTENT.md](CONTENT.md)).
 
-## Opportunistic - remaining large-file splits and reviews
+## Opportunistic - dead-code cleanup and remaining large-file splits
+
+Clean as we go, and in a dedicated sweep before new features: audit for
+old code nothing uses any more — dead files, functions, CSS classes and
+assets left by replaced screens — prove each one unused (references,
+build wiring, tests), and delete it. Never delete on suspicion: router,
+store, settings, IndexedDB and backup contracts stay, `build.py` plus
+`check.py` must pass after every sweep, and the Gate 1 screen audit
+removes the dead code of each screen it touches.
 
 In spare time: review and split the documentation still over ~150 lines
 ([SPLASH.md](SPLASH.md), [BRAND.md](BRAND.md), [SEO-STRATEGY.md](SEO-STRATEGY.md),
