@@ -405,41 +405,43 @@
     return html`
       <section class="home-week" aria-labelledby="homeWeekTitle">
         ${secHead("homeWeekTitle", "Your week", "#/progress", "Full progress")}
-        <div class="home-week-grid">
-          <div class="home-week-figure">
-            <p class="home-week-number"><b>${week.answers}</b><span>${week.answers === 1 ? "answer" : "answers"}</span></p>
-            <p class="home-week-meta">${week.answers
-              ? VS.plural(week.studied, "day") + " studied this week"
-              : "Study today and the week starts to fill."}</p>
-          </div>
-          <ol class="home-week-days" aria-label="Answers each day this week">
-            ${week.days.map((d) => {
-              const n = d.row ? d.row.answered : 0;
-              const dayDate = new Date(d.date + "T12:00:00");
-              const short = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
-              const long = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
-              const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
-              return html`
-                <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
-                  <span class="home-week-plot" aria-hidden="true"><i style="--h:${h}%"></i></span>
-                  <small aria-hidden="true">${short}</small>
-                  <span class="sr-only">${long}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span>
-                </li>`;
-            })}
-          </ol>
-          <div class="home-mastery">
-            <p class="home-mastery-head"><span>Mastery</span><b>${s.mastered} of ${s.total}</b></p>
-            <span class="home-mastery-track" role="progressbar"
-                  aria-label="Mastery: ${s.mastered} of ${s.total} words mastered"
-                  aria-valuemin="0" aria-valuemax="${Math.max(1, s.total)}" aria-valuenow="${s.mastered}">
-              <i class="is-mastered" style="--w:${pm}%"></i>
-              <i class="is-learning" style="--w:${pl}%"></i>
-            </span>
-            <p class="home-mastery-counts">
-              <span><i class="is-mastered" aria-hidden="true"></i>${s.mastered} mastered</span>
-              <span><i class="is-learning" aria-hidden="true"></i>${s.learning} learning</span>
-              <span><i class="is-new" aria-hidden="true"></i>${s.new} new</span>
-            </p>
+        <div class="home-week-card">
+          <div class="home-week-grid">
+            <div class="home-week-figure">
+              <p class="home-week-number"><b>${week.answers}</b><span>${week.answers === 1 ? "answer" : "answers"}</span></p>
+              <p class="home-week-meta">${week.answers
+                ? VS.plural(week.studied, "day") + " studied this week"
+                : "Study today and the week starts to fill."}</p>
+            </div>
+            <ol class="home-week-days" aria-label="Answers each day this week">
+              ${week.days.map((d) => {
+                const n = d.row ? d.row.answered : 0;
+                const dayDate = new Date(d.date + "T12:00:00");
+                const short = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
+                const long = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
+                const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
+                return html`
+                  <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
+                    <span class="home-week-plot" aria-hidden="true"><i style="--h:${h}%"></i></span>
+                    <small aria-hidden="true">${short}</small>
+                    <span class="sr-only">${long}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span>
+                  </li>`;
+              })}
+            </ol>
+            <div class="home-mastery">
+              <p class="home-mastery-head"><span>Mastery</span><b>${s.mastered} of ${s.total}</b></p>
+              <span class="home-mastery-track" role="progressbar"
+                    aria-label="Mastery: ${s.mastered} of ${s.total} words mastered"
+                    aria-valuemin="0" aria-valuemax="${Math.max(1, s.total)}" aria-valuenow="${s.mastered}">
+                <i class="is-mastered" style="--w:${pm}%"></i>
+                <i class="is-learning" style="--w:${pl}%"></i>
+              </span>
+              <p class="home-mastery-counts">
+                <span><i class="is-mastered" aria-hidden="true"></i>${s.mastered} mastered</span>
+                <span><i class="is-learning" aria-hidden="true"></i>${s.learning} learning</span>
+                <span><i class="is-new" aria-hidden="true"></i>${s.new} new</span>
+              </p>
+            </div>
           </div>
         </div>
       </section>`;
