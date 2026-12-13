@@ -51,7 +51,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 /* ── Less motion means no entrance at all ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .view-enter, .enter, .flash, .summary, .toast, .toast-stamp, .sheet { animation: none !important; transition: none !important; }
+  .view-enter, .enter, .learn-sheet, .summary, .toast, .toast-stamp, .sheet { animation: none !important; transition: none !important; }
 }
 
 /* ── One stacking order ─────────────────────────────────────────── */

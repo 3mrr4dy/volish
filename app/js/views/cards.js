@@ -1,28 +1,33 @@
-/* views/cards.js — Study: first contact with each word.
-   Front: the English word (highlighted), IPA and sound — or, after Meet,
-   the English definition. Back:  the definition and the example — or the
-   English word itself, after Meet.
-   The learner decides "Still learning" or "I know it"; both feed the
-   recall schedule through VS.store.grade(). Cards marked "still
-   learning" come back once more at the end of the round.
+/* views/cards.js — Learn: Meet the words, then Check yourself.
+   One sheet of paper per word, never a 3-D flip.
 
-   Session persistence (core/sessions.js): the round — Meet/Check
-   position and who was graded how — is snapshotted by route signature
-   in the kv store and rebuilt here from ids, always unflipped, so a
-   refresh or a trip away and back lands on the same card. Restart
-   deletes the snapshot and deals a fresh round.
+   Meet is the first contact: the word on its highlighter, the sound, the
+   meaning, the example and where you met it — all open, nothing asked.
+   Check is the same sheet with the prompt on top of a fold. After Meet the
+   definition is the prompt (name the word); on every other list the word is
+   the prompt (give the meaning). The crease across the sheet is the control:
+   it lifts, the answer is under it, and the two grades arrive with it.
+
+   The learner answers "Still learning" or "I know it"; both feed the recall
+   schedule through VS.store.grade(). Cards marked "still learning" come back
+   once more at the end of the round.
+
+   Session persistence (core/sessions.js): the round — Meet/Check position
+   and who was graded how — is snapshotted by route signature in the kv
+   store and rebuilt here from ids, always closed, so a refresh or a trip
+   away and back lands on the same card. Restart deletes the snapshot and
+   deals a fresh round.
 
    New words are taught before they are tested. "Learn new words" runs in
-   two steps: Meet — each word open on one card (word, meaning, example,
-   sound), one "Next", nothing graded: you can't remember what you have
-   never seen. Then Check — the same words as flip cards, and
-   that answer feeds the schedule. "I already know this word" during Meet
-   skips its check. The counter counts words, not cards: a word shown
-   again says "Once more" instead of growing the total (6 → 9). */
+   two steps: Meet — each word open on one sheet, one "Next", nothing graded:
+   you can't remember what you have never seen. Then Check — the same words,
+   definition first, and that answer feeds the schedule. "I already know this
+   word" during Meet skips its check. The counter counts words, not sheets: a
+   word shown again says "Once more" instead of growing the total (6 → 9). */
 (function () {
   "use strict";
   const { html, icon } = VS;
-  
+
   let s = null;   // session: { scope, queue, index, flipped, known, learning, again }
 
   /* Session snapshots are ids and scalars only (core/sessions.js owns
@@ -62,9 +67,9 @@
     if (s.phase === "check" && !s.met.length && !s.queue.length) return;   // no round to keep
     VS.sessions.setActivity(s._sig, cardsRecord(indexOverride), now ? { now: true } : undefined);
   }
-  /* A grade advances on a timer (the card flies out first): settling
-     one applies that advance now, so leaving or resuming the live
-     session never loses it — the snapshot's preview already saved it. */
+  /* A grade advances on a timer (the sheet leaves first): settling one
+     applies that advance now, so leaving or resuming the live session
+     never loses it — the snapshot's preview already saved it. */
   function settlePending() {
     if (!s || !s._t) return;
     clearTimeout(s._t);
@@ -106,7 +111,7 @@
       scope,
       queue: queueIds.map((id) => VS.byId[id]),
       index,
-      flipped: false,   // NEVER restore a flipped card
+      flipped: false,   // NEVER restore an open sheet
       base,
       phase: rec.phase,
       met: metIds.map((id) => VS.byId[id]),
@@ -114,168 +119,221 @@
       known: prunedIdSet(rec.knownIds, allowed),
       learning: prunedIdSet(rec.learningIds, allowed),
       again: prunedIdSet(rec.againIds, allowed),
-      undo: null, busy: false, suppressFlip: false, _t: null, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
+      undo: null, busy: false, _t: null, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
     };
   }
 
-  /* Every face on the study card shares three bands: a quiet index line (which
-     side, then the facts in one typographic run), the reading body, and one
-     line at the foot that says what to do next. The bands are what make the
-     card a page instead of floating pieces. */
-  function meta(w, side, sub) {
-    return html`<div class="flash-top">
-      <span class="flash-side">${side}${sub ? html` · <span>${sub}</span>` : ""}</span>
-      <div class="row flash-badges">${VS.ui.levelBadge(w)}${w.type ? html`<span class="badge">${w.type}</span>` : ""}${VS.ui.freq(w)}</div>
-    </div>`;
+  /* ── The head ───────────────────────────────────────────────────
+     Exit, title, the two steps of Learning, the count and one 4px track.
+     The phase is a rail, not a paragraph: 1 Meet — 2 Check. */
+  function steps(phase) {
+    return html`<ol class="learn-steps" aria-label="Round steps">
+      <li class="${phase === "meet" ? "is-now" : "is-done"}"><span class="learn-step-n" aria-hidden="true">1</span> Meet</li>
+      <li class="${phase === "check" ? "is-now" : ""}"><span class="learn-step-n" aria-hidden="true">2</span> Check</li>
+    </ol>`;
   }
 
-  /** The speaker and the IPA as one pill, so pronunciation reads as a unit. */
-  function sound(w) {
-    return html`<div class="flash-sound ${w.ipa ? "" : "is-bare"}">${VS.ui.speakButton(w.word)}${w.ipa ? VS.ui.ipa(w) : ""}</div>`;
-  }
-
-  /** Everything under the headword, in ONE column of one width with one left
-      edge. Reading first — where you met it, or the example with its own
-      label — then a separate "Related words" group where "Goes with" and
-      "Similar" keep their own rows. The hairline keeps the two kinds apart. */
-  function extra(w, move) {
-    const reading = [
-      VS.ui.context(w, move ? "flash-met pd-move-in-card" : "flash-met"),
-      w.example && !w.context ? html`<figure class="flash-example">
-        <figcaption>Example</figcaption>
-        <div class="flash-example-line">
-          <p>“${VS.ui.exampleTap(w)}”</p>${VS.ui.speakButton(w.example, "Hear the example")}
+  function head(o) {
+    const pos = Math.min(o.index, o.total);
+    const pct = o.total ? pos / o.total : 0;
+    const again = o.again || 0;
+    const done = o.index >= o.total && again > 0;
+    const label = done ? "Once more"
+      : `${Math.min(pos + 1, o.total)} of ${o.total}`;
+    return html`
+      <header class="learn-head">
+        <div class="learn-head-row">
+          <a class="icon-btn learn-exit" href="${o.back}" aria-label="Leave this activity">${icon("x")}</a>
+          <div class="learn-head-titles">
+            <h1>${o.title}</h1>
+            <div class="learn-head-under">
+              ${o.phase ? steps(o.phase) : html`<p class="learn-head-sub">${o.sub || ""}</p>`}
+            </div>
+          </div>
+          <div class="learn-head-side">
+            ${o.undo ? html`<button class="btn btn-quiet learn-undo" type="button" data-action="undo" title="Take back the last answer (U)" aria-label="Undo the last answer">${icon("undo", "icon-sm")}<span>Undo</span></button>` : ""}
+            <span class="learn-count" aria-live="polite" aria-label="${label}${again && !done ? `, ${again} to try again` : ""}">
+              ${done ? html`<span>Once more</span>` : html`<b>${Math.min(pos + 1, o.total)}</b><span class="learn-count-sep">/ ${o.total}</span>`}
+              ${again && !done ? html`<span class="learn-count-again" aria-hidden="true">+${again}</span>` : ""}
+            </span>
+          </div>
         </div>
-      </figure>` : "",
-    ].filter((x) => String(x).trim());
-    const related = [
-      VS.ui.goes(w, move ? "flash-related pd-move-in-card" : "flash-related"),
-      VS.ui.similar(w, "flash-related"),
-    ].filter((x) => String(x).trim());
-    if (!reading.length && !related.length) return "";
-    return html`<div class="flash-extra">
-      ${reading.length ? html`<div class="flash-reading">${reading}</div>` : ""}
-      ${related.length ? html`<section class="flash-related-group" aria-label="Related words">
-        <p class="flash-group-label">Related words</p>${related}</section>` : ""}
+        <div class="learn-track" role="progressbar" aria-label="${o.title} progress" aria-valuemin="0" aria-valuemax="${o.total}" aria-valuenow="${pos}">
+          <i style="--value:${pct}"></i>
+        </div>
+      </header>`;
+  }
+
+  /* ── The sheet ───────────────────────────────────────────────── */
+  function meta(w) {
+    return html`<div class="learn-meta">${VS.ui.levelBadge(w)}${w.type ? html`<span class="learn-type">${w.type}</span>` : ""}${VS.ui.freq(w)}</div>`;
+  }
+  function sheetTop(kicker, w) {
+    return html`<div class="learn-sheet-top"><p class="learn-kicker">${kicker}</p>${meta(w)}</div>`;
+  }
+  /** The speaker and the IPA as one reading line under the headword. */
+  function sound(w) {
+    return html`<div class="learn-sound ${w.ipa ? "" : "is-bare"}">${VS.ui.speakButton(w.word)}${w.ipa ? VS.ui.ipa(w) : ""}</div>`;
+  }
+  /** The word, always on its highlighter: the one thing this sheet is about.
+      --word-fit is a length-based multiplier: a 15-letter word on a 320px
+      phone steps down just enough to stay on one line, a short one keeps
+      the full --text-word size. */
+  function hero(w) {
+    const len = Math.max(1, String(w.word || "").length);
+    const fit = Math.min(0.5, 1.45 / len).toFixed(4);
+    return html`<div class="learn-hero">
+      <p class="learn-word" lang="en" style="--word-fit:${fit}"><span class="mark">${VS.cap(w.word)}</span></p>
+      ${sound(w)}
+      ${w.sense ? html`<p class="learn-sense">${w.sense}</p>` : ""}
     </div>`;
+  }
+
+  function meaningBlock(w) {
+    if (!w.definition && !w.sense) return "";
+    return html`<section class="learn-block">
+      <p class="learn-label">Meaning</p>
+      <p class="learn-def">${w.definition ? VS.ui.defTap(w, { tab: false }) : w.sense}</p>
+    </section>`;
+  }
+
+  /** The example is a dictionary quotation, not a grey panel. */
+  function exampleBlock(w) {
+    if (!w.example) return "";
+    return html`<figure class="learn-block learn-example">
+      <figcaption class="learn-label">In use</figcaption>
+      <div class="learn-quote">
+        <p>“${VS.ui.exampleTap(w)}”</p>
+        ${VS.ui.speakButton(w.example, "Hear the example")}
+      </div>
+    </figure>`;
+  }
+
+  /** Where you met it keeps the shared met figure (its source may be Arabic);
+      it is moved to the rail at desk, never shown twice. */
+  function contextBlock(w, move) {
+    if (!w.context) return "";
+    return html`<div class="learn-read learn-met ${move ? "learn-move" : ""}">${VS.ui.context(w)}</div>`;
+  }
+
+  function chips(list) {
+    return html`<span class="learn-chip">${list.join(", ")}</span>`;
+  }
+  function relBlock(label, list, move) {
+    if (!list || !list.length) return "";
+    return html`<div class="learn-block learn-rel ${move ? "learn-move" : ""}">
+      <p class="learn-label">${label}</p>
+      <p class="learn-chips">${chips(list)}</p>
+    </div>`;
+  }
+  /** Word partners as one dictionary line, never a wall of pills. */
+  function related(w, move) {
+    return html`${relBlock("Goes with", w.goes, move)}${relBlock("Similar", w.synonyms, move)}`;
   }
 
   function foot(ico, text) {
-    return html`<div class="flash-foot"><p class="flash-tip">${icon(ico, "icon-sm")}<span>${text}</span></p></div>`;
+    return html`<p class="learn-foot">${icon(ico, "icon-sm")}<span>${text}</span></p>`;
   }
 
-  /** Definition-first front, after Meet: recall the English word from its meaning. */
-  function definitionFront(w) {
-    return html`
-      <div class="flash-face flash-front" aria-hidden="${s.flipped}" data-no-lookup>
-        ${meta(w, "Front", "Meaning")}
-        <div class="flash-main">
-          ${w.definition ? html`<p class="flash-def flash-def-front">${VS.ui.defTap(w, { tab: false })}</p>`
-            : w.sense ? html`<p class="flash-def flash-def-front">${w.sense}</p>` : ""}
-        </div>
-        ${foot("flip", "Say it in English, then tap to check")}
-      </div>
-      <div class="flash-face flash-back" aria-hidden="${!s.flipped}">
-        ${meta(w, "Back", "English")}
-        <div class="flash-main">
-          <div class="flash-answer">
-            <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
-            ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
-            ${sound(w)}
-          </div>
-          ${extra(w)}
-        </div>
-        ${foot("text", "Say it once in a sentence")}
-      </div>`;
-  }
-
-  /** Meet: the whole word on one open card — nothing hidden, nothing asked. */
+  /** Meet: the whole entry open on one sheet — read, listen, say it. */
   function teachCard(w) {
     return html`
-      <div class="flash flash-teach">
-        <div class="flash-face flash-open">
-          ${meta(w, "Meet", "First meeting")}
-          <div class="flash-main">
-            <div class="flash-headrow">
-              <div class="flash-answer">
-                <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
-                ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
-                ${sound(w)}
-              </div>
-            </div>
-            ${w.definition ? html`<p class="flash-def">${VS.ui.defTap(w, { tab: false })}</p>` : ""}
-            ${extra(w, true)}
-          </div>
-          ${w.example
-            ? foot("translate", "Tap a dotted word to translate or keep it")
-            : foot("volume", "Read it, listen, say it once")}
-        </div>
-      </div>`;
+      <article class="learn-sheet learn-sheet--meet study-surface">
+        ${sheetTop("Meet · first look", w)}
+        <div class="learn-prompt">${hero(w)}</div>
+        ${meaningBlock(w)}
+        ${exampleBlock(w)}
+        ${contextBlock(w, true)}
+        ${related(w, true)}
+        ${foot(w.example ? "translate" : "volume", w.example ? "Tap a dotted word to translate or keep it" : "Read it, listen, say it once")}
+      </article>`;
   }
 
-  function card(w) {
-    // After Meet, the check starts from the English definition: recall the word, don't recognise it.
-    if (s.met.length) {
-      return html`<div class="flash ${s.flipped ? "is-flipped" : ""}" data-action="flip" role="button" tabindex="0"
-        aria-label="${s.flipped ? "Card back" : "Card front. Press space to see the word"}">${definitionFront(w)}</div>`;
-    }
+  /** Check: the prompt, the crease, and the answer under it. */
+  function checkCard(w) {
+    const meaningFirst = !!s.met.length;
     return html`
-      <div class="flash ${s.flipped ? "is-flipped" : ""}" data-action="flip" role="button" tabindex="0"
-           aria-label="${s.flipped ? "Card back" : "Card front. Press space to see the meaning"}">
-        <div class="flash-face flash-front" aria-hidden="${s.flipped}" data-no-lookup>
-          ${meta(w, "Front", "English")}
-          <div class="flash-main">
-            <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
-            ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
-            ${sound(w)}
-          </div>
-          ${foot("flip", "Tap to see the meaning")}
+      <article class="learn-sheet study-surface ${s.flipped ? "is-open" : ""}">
+        ${sheetTop(meaningFirst ? "Check · meaning" : "Check · word", w)}
+        <div class="learn-prompt">
+          ${meaningFirst
+            ? html`<p class="learn-prompt-label">Which word means</p>
+                <p class="learn-prompt-def">${w.definition || w.sense}</p>`
+            : hero(w)}
         </div>
-        <div class="flash-face flash-back" aria-hidden="${!s.flipped}">
-          ${meta(w, "Back", "Meaning")}
-          <div class="flash-main">
-            <div class="flash-meaning">
-              ${w.definition ? html`<p class="flash-def">${VS.ui.defTap(w, { tab: false })}</p>` : ""}
-            </div>
-            ${extra(w)}
-          </div>
+        <button class="learn-fold" type="button" data-action="flip"
+          aria-expanded="${s.flipped ? "true" : "false"}" aria-controls="learnAnswer"
+          aria-keyshortcuts="Space" title="${meaningFirst ? "Show the word" : "Show the meaning"} (Space)">
+          ${icon("chevron-down", "icon-sm")}
+          <span class="learn-fold-text">${meaningFirst ? "Show the word" : "Show the meaning"}</span>
+          <kbd class="learn-fold-key" aria-hidden="true">Space</kbd>
+        </button>
+        <div class="learn-answer" id="learnAnswer" role="region" aria-label="Answer" tabindex="-1">
+          ${meaningFirst ? hero(w) : meaningBlock(w)}
+          ${exampleBlock(w)}
+          ${contextBlock(w, true)}
+          ${related(w, true)}
           ${foot("text", "Say it once in a sentence")}
         </div>
-      </div>`;
+      </article>`;
+  }
+
+  function factsFor(w) {
+    const e = VS.store.word(w.id) || {};
+    const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
+                   (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
+    return { e, facts };
+  }
+  function standing(w) {
+    const { e, facts } = factsFor(w);
+    return html`<div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div>`;
+  }
+
+  /** The desk rail carries the deeper reading (Meet and Check alike); the
+      study sheet keeps only the task. */
+  function readingRail(w) {
+    const goes = w.goes && w.goes.length ? w.goes.join(", ") : "";
+    const similar = w.synonyms && w.synonyms.length ? w.synonyms.join(", ") : "";
+    return html`
+      ${w.context ? html`<div class="pd-side-sec">${VS.ui.context(w, "pd-rail-met")}</div>` : ""}
+      ${goes ? html`<div class="pd-side-sec"><p class="pd-side-title">Goes with</p><p class="pd-rail-goes">${goes}</p></div>` : ""}
+      ${similar ? html`<div class="pd-side-sec"><p class="pd-side-title">Similar</p><p class="pd-rail-goes">${similar}</p></div>` : ""}`;
   }
 
   /* Swipe on touch screens: right = "I know it", left = "Still learning".
-     A short drag that is not far enough springs back; a tap still flips. */
-  function swipe(card) {
+     A short drag that is not far enough springs back; the fold still
+     reveals. A swipe before the fold is open only opens it: you check,
+     then answer. */
+  function swipe(sheet) {
     let x0 = null, dx = 0, samples = [], pid = null;
     // Recent drag samples (last ~120ms) for a flick velocity; keep at least the first.
     const recent = (now) => {
       const win = samples.filter((sm) => now - sm.t <= 120);
       return win.length ? win : samples.slice(0, 1);
     };
-    card.addEventListener("pointerdown", (e) => {
+    sheet.addEventListener("pointerdown", (e) => {
       if (pid !== null || e.pointerType === "mouse" || e.target.closest("[data-action='speak']")) return;
       pid = e.pointerId; x0 = e.clientX; dx = 0; samples = [];
     });
-    card.addEventListener("pointermove", (e) => {
+    sheet.addEventListener("pointermove", (e) => {
       if (x0 === null || e.pointerId !== pid) return;
       dx = e.clientX - x0;
       const now = performance.now();
       samples.push({ t: now, dx });
       samples = recent(now);
       if (Math.abs(dx) < 8) return;
-      card.classList.add("is-dragging");
+      sheet.classList.add("is-dragging");
       const sign = dx < 0 ? -1 : 1;
       const adx = Math.abs(dx);
       const eff = sign * Math.min(adx, 180) + sign * Math.max(0, adx - 180) * 0.35;
-      card.style.transform = `translateX(${eff}px) rotate(${eff / 30}deg)`;
-      card.dataset.lean = dx > 60 ? "good" : dx < -60 ? "again" : "";
+      sheet.style.transform = `translateX(${eff}px) rotate(${eff / 30}deg)`;
+      sheet.dataset.lean = dx > 60 ? "good" : dx < -60 ? "again" : "";
     });
     const end = (e, cancelled) => {
       if (x0 === null || (e && e.pointerId !== pid)) return;
       x0 = null; pid = null;
-      card.classList.remove("is-dragging");
-      card.dataset.lean = "";
+      sheet.classList.remove("is-dragging");
+      delete sheet.dataset.lean;
       const win = recent(performance.now());
       let v = 0;
       if (win.length > 1) {
@@ -286,15 +344,14 @@
          A cancelled pointer (system takeover) never grades: it springs back. */
       const flick = Math.abs(v) > 0.5 && Math.abs(dx) > 24;
       if (!cancelled && (Math.abs(dx) > 90 || flick)) {
-        s.suppressFlip = true;
         VS.views.cards.actions.grade({ dataset: { grade: (flick ? v : dx) > 0 ? "good" : "again" } });
       } else {
-        card.style.transform = "";
+        sheet.style.transform = "";
       }
       samples = [];
     };
-    card.addEventListener("pointerup", (e) => end(e, false));
-    card.addEventListener("pointercancel", (e) => end(e, true));
+    sheet.addEventListener("pointerup", (e) => end(e, false));
+    sheet.addEventListener("pointercancel", (e) => end(e, true));
   }
 
   function finish() {
@@ -339,7 +396,6 @@
       if (!fresh && sig && s && s._sig === sig && s._gen === (VS.sessions ? VS.sessions.generation() : 0) && cardsLive() && VS.sessions.freshEnough({ at: s._at }, ttlKind)) {
         settlePending();
         s.busy = false;
-        s.suppressFlip = false;
         return;
       }
       if (s && s._t) { clearTimeout(s._t); s._t = null; }   // a replaced session's timer must not mutate the new one
@@ -369,14 +425,19 @@
     render(p) {
       if (s.phase === "meet") {
         const w = s.met[s.metIndex];
-        const e = VS.store.word(w.id) || {};
-        const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
-                       (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
         return html`
           <div class="activity pd-desk">
-            ${VS.ui.activityHead({ back: s.scope.back, title: "Meet the words", sub: "Step 1 of 2 · read, listen, say it", index: s.metIndex, total: s.met.length })}
-            <div class="activity-stage stage-center"><div class="pd-layout"><div class="pd-main">${teachCard(w)}</div><aside class="pd-side"><div class="pd-side-inner">${w.context ? html`<div class="pd-side-sec">${VS.ui.context(w, "pd-rail-met")}</div>` : ""}${w.goes && w.goes.length ? html`<div class="pd-side-sec"><p class="pd-side-title">Goes with</p><p class="pd-rail-goes">${w.goes.join(" · ")}</p></div>` : ""}<div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div></div></aside></div></div>
-            <div class="action-bar meet-bar">
+            ${head({ back: s.scope.back, title: "Meet the words", phase: "meet", index: s.metIndex, total: s.met.length })}
+            <div class="activity-stage stage-center">
+              <div class="pd-layout">
+                <div class="pd-main">${teachCard(w)}</div>
+                <aside class="pd-side"><div class="pd-side-inner">
+                  ${readingRail(w)}
+                  ${standing(w)}
+                </div></aside>
+              </div>
+            </div>
+            <div class="action-bar learn-dock">
               <button class="btn btn-lg btn-quiet" type="button" data-action="meet-knew">I already know it</button>
               <button class="btn btn-lg btn-primary" type="button" data-action="meet-next" id="meetNext">
                 ${s.metIndex + 1 < s.met.length ? "Next word" : "Now check yourself"} ${icon("arrow-right", "icon-sm")} <kbd>Enter</kbd></button>
@@ -395,25 +456,30 @@
       }
       if (s.index >= s.queue.length) return html`<div class="activity">${finish()}</div>`;
       const w = s.queue[s.index];
-      const e = VS.store.word(w.id) || {};
-      const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
-                     (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
         <div class="activity pd-desk">
-          ${VS.ui.activityHead({ back: s.scope.back, title: s.met.length ? "Check yourself" : "Learn",
-            sub: s.met.length ? "Step 2 of 2 · do you remember it?" : s.scope.title,
-            index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), undo: !!s.undo })}
+          ${head({ back: s.scope.back, title: s.met.length ? "Check yourself" : "Learn",
+            phase: s.met.length ? "check" : "", sub: s.met.length ? "" : s.scope.title,
+            index: s.index, total: s.base, undo: !!s.undo,
+            again: Math.max(0, s.queue.length - Math.max(s.index, s.base)) })}
           <div class="activity-stage stage-center">
-            <div class="pd-layout"><div class="pd-main">${card(w)}</div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div><div class="pd-side-sec"><p class="pd-side-title">This round</p><div class="pd-rows"><div class="pd-row"><span>I know it</span><b>${s.known.size}</b></div><div class="pd-row"><span>Still learning</span><b>${s.learning.size}</b></div></div></div></div></aside></div>
+            <div class="pd-layout">
+              <div class="pd-main">${checkCard(w)}</div>
+              <aside class="pd-side"><div class="pd-side-inner">
+                <div class="learn-rail-reading">${readingRail(w)}</div>
+                ${standing(w)}
+                <div class="pd-side-sec"><p class="pd-side-title">This round</p><div class="pd-rows">
+                  <div class="pd-row"><span>I know it</span><b>${s.known.size}</b></div>
+                  <div class="pd-row"><span>Still learning</span><b>${s.learning.size}</b></div>
+                </div></div>
+              </div></aside>
+            </div>
           </div>
-          <!-- One clear step at a time: "Show" until the card is turned, then the two answers
-               (faded, disabled answers read as broken). -->
-          <div class="action-bar card-bar ${s.flipped ? "is-flipped" : ""}">
-            <button class="btn btn-lg btn-primary card-show" type="button" data-action="flip">
-              ${icon("flip", "icon-sm")} ${s.met.length ? "Show the English" : "Show the meaning"} <kbd>Space</kbd></button>
-            <button class="btn btn-lg btn-bad card-grade" type="button" data-action="grade" data-grade="again">
+          <!-- The fold is the only action until the answer is out; then the two grades arrive. -->
+          <div class="action-bar learn-dock learn-dock--check ${s.flipped ? "is-open" : ""}">
+            <button class="btn btn-lg btn-bad" type="button" data-action="grade" data-grade="again">
               ${icon("arrow-left", "icon-sm")} Still learning <kbd>1</kbd></button>
-            <button class="btn btn-lg btn-good card-grade" type="button" data-action="grade" data-grade="good">
+            <button class="btn btn-lg btn-good" type="button" data-action="grade" data-grade="good">
               I know it ${icon("arrow-right", "icon-sm")} <kbd>2</kbd></button>
           </div>
         </div>`;
@@ -423,23 +489,23 @@
       if (s && s.phase === "meet") {
         const w = s.met[s.metIndex];
         if (w) VS.speech.auto(w.word);
-        const card = VS.$(".flash");
-        if (card) card.classList.add("enter");
+        const sheet = VS.$(".learn-sheet");
+        if (sheet) sheet.classList.add("enter");
         return;
       }
       const w = s && s.queue[s.index];
       if (!w || s.index >= s.queue.length) return;
       if (!s.flipped && !s.met.length) VS.speech.auto(w.word);
-      const card = VS.$(".flash");
-      card.classList.add("enter");
-      swipe(card);
+      const sheet = VS.$(".learn-sheet");
+      if (!sheet) return;
+      sheet.classList.add("enter");
+      swipe(sheet);
     },
 
     leave() {
       if (!s) return;
       settlePending();
       s.busy = false;
-      s.suppressFlip = false;
       saveCards(true);
     },
 
@@ -447,18 +513,24 @@
       /* Meet: one word after another; then the check, without the words already known. */
       "meet-next"() {
         if (s.phase !== "meet") return;
+        const enteringCheck = s.metIndex + 1 >= s.met.length;
         s.metIndex++;
-        if (s.metIndex >= s.met.length) {
+        if (enteringCheck) {
           s.phase = "check";
-          // No definition and no sense: nothing English to put on the front — the word was met, but it is not checked.
+          // No definition and no sense: nothing English to put on the prompt — the word was met, but it is not checked.
           s.queue = s.met.filter((w) => !s.known.has(w.id) && (w.definition || w.sense));
           s.base = s.queue.length;
           s.index = 0;
         }
         VS.sfx.play("flip");
-        saveCards(true);   // the advance — and, on the last Meet card, the check queue it deals
+        saveCards(true);   // the advance — and, on the last Meet sheet, the check queue it deals
         VS.app.render();
         window.scrollTo({ top: 0 });
+        // Land the keyboard on the fold: Space opens the first check.
+        if (enteringCheck) {
+          const fold = VS.$(".learn-fold");
+          if (fold) fold.focus({ preventScroll: true });
+        }
       },
       "meet-knew"() {
         if (s.phase !== "meet") return;
@@ -467,30 +539,39 @@
         s.known.add(w.id);
         this["meet-next"]();   // its save snapshots grade + advance atomically
       },
-      flip(el, e) {
-        if (e && e.target.closest("[data-action='speak']")) return;
-        if (s.suppressFlip) { s.suppressFlip = false; return; }   // the swipe already answered
-        s.flipped = !s.flipped;
+      flip() {
+        if (!s || s.flipped) return;
+        s.flipped = true;
         VS.sfx.play("flip");
-        if (s.flipped && s.met.length) VS.speech.auto(s.queue[s.index].word);
-        VS.$(".flash").classList.toggle("is-flipped", s.flipped);
-        // The answer comes after the check: "Show" gives way to the two answers once the card is turned.
-        const bar = VS.$(".card-bar");
-        if (bar) bar.classList.toggle("is-flipped", s.flipped);
-        VS.$$(".flash-face").forEach((f) => f.setAttribute("aria-hidden", f.classList.contains("flash-back") ? !s.flipped : s.flipped));
+        const sheet = VS.$(".learn-sheet");
+        if (sheet) {
+          // A swipe that stopped at the closed sheet still has its drag
+          // transform on the element; the opened page starts square again.
+          sheet.removeAttribute("style");
+          sheet.classList.add("is-open");
+        }
+        const fold = VS.$(".learn-fold");
+        if (fold) fold.setAttribute("aria-expanded", "true");
+        const dock = VS.$(".learn-dock");
+        if (dock) dock.classList.add("is-open");
+        // The rail's deeper reading carries the answer word, so it stays out
+        // of the page until the fold is open; then it returns beside the sheet.
+        const layout = VS.$(".pd-layout");
+        if (layout) layout.classList.add("is-open");
+        // The answer is now visible: start the reading there, not on a control.
+        // Focus (not preventScroll) is what carries a phone from the crease
+        // down to the answer; on a desktop it is already in view, so nothing moves.
+        const answer = VS.$("#learnAnswer");
+        if (answer) answer.focus();
+        if (s.met.length) {
+          const w = s.queue[s.index];
+          if (w) VS.speech.auto(w.word);
+        }
       },
       grade(el) {
-        if (s.busy) return;
-        // A grade before the card is turned (a swipe, a key) turns it first: you check, then answer.
-        if (!s.flipped) {
-          const swiped = s.suppressFlip;          // a swipe: flip now, and swallow the click that follows it
-          s.suppressFlip = false;
-          this.flip();
-          s.suppressFlip = swiped;
-          const card = VS.$(".flash");
-          if (card) card.style.transform = "";
-          return;
-        }
+        if (!s || s.busy) return;
+        // A grade before the fold is open (a swipe, a key) opens it first: you check, then answer.
+        if (!s.flipped) { this.flip(); return; }
         const w = s.queue[s.index];
         const grade = el.dataset.grade;
         // Remember the round as it was, so Undo can put this card back.
@@ -506,10 +587,14 @@
           s.known.add(w.id);
         }
         VS.sfx.play(grade === "again" ? "flip" : "pop");
-        // Let the card fly out toward the answer, then show the next one.
+        // Let the sheet leave toward the answer, then show the next one.
         s.busy = true;
-        const card = VS.$(".flash");
-        if (card) { card.removeAttribute("style"); card.classList.remove("enter"); card.classList.add(grade === "again" ? "leave-again" : "leave-good"); }
+        const sheet = VS.$(".learn-sheet");
+        if (sheet) {
+          sheet.removeAttribute("style");
+          sheet.classList.remove("enter");
+          sheet.classList.add(grade === "again" ? "leave-again" : "leave-good");
+        }
         // Snapshot the destination before the flight timer fires: a kill
         // in between must land on the next card, never re-grade this one.
         // The timer's own save settles the preview once it advance lands.
@@ -519,7 +604,7 @@
           s.index++; s.flipped = false; s.busy = false;
           VS.app.render();
           saveCards(true);
-        }, !card || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
+        }, !sheet || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
       },
       restart() { VS.views.cards.start(VS.app.params(), { fresh: true }); VS.app.render(); },
       undo() {
@@ -531,6 +616,9 @@
         saveCards(true);
         VS.toast("Answer taken back.");
         VS.app.render();
+        // The restored card is open: the answer, not the gone Undo button, owns the keyboard.
+        const answer = VS.$("#learnAnswer");
+        if (answer) answer.focus();
       },
     },
 
@@ -540,9 +628,11 @@
         return;
       }
       if (!s || s.index >= s.queue.length) return;
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); this.actions.flip(); }
-      else if (e.key === "1" || e.key === "ArrowLeft") this.actions.grade({ dataset: { grade: "again" } });
-      else if (e.key === "2" || e.key === "ArrowRight") this.actions.grade({ dataset: { grade: "good" } });
+      // Space and Enter lift the fold. Once it is open they are left alone:
+      // Space is how a keyboard reader scrolls a long answer.
+      if (!s.flipped && (e.key === " " || e.key === "Enter")) { e.preventDefault(); this.actions.flip(); }
+      else if (e.key === "1" || e.key === "ArrowLeft") { e.preventDefault(); this.actions.grade({ dataset: { grade: "again" } }); }
+      else if (e.key === "2" || e.key === "ArrowRight") { e.preventDefault(); this.actions.grade({ dataset: { grade: "good" } }); }
       else if (e.key === "u" || e.key === "U") this.actions.undo();
     },
   };

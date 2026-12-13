@@ -55,7 +55,6 @@
 .freq[data-level="0"] .freq-label { color: var(--ink-3); }
 .freq-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
 .freq-row .hint { font-size: var(--text-sm); }
-.flash-badges { align-items: center; }
 
 /* More examples (Tatoeba), on request */
 .more-ex { display: grid; gap: var(--s-1); }

@@ -198,7 +198,7 @@ right-answer streak (combo) is green.
 
 | Say | Means | Never |
 | --- | --- | --- |
-| Learn | the flash cards: Meet, then Check | Cards, Flashcards |
+| Learn | the study sheets: Meet, then Check | Cards, Flashcards |
 | Recall | remember the English — your sentence, gap and English-definition cues | Review, Test |
 | Quiz / Spell / Match / Speak / Use it | the other activities | — |
 | Due | a word whose day on the ruler has come | Overdue, Late |
@@ -490,7 +490,12 @@ exception says so in its own comment where it happens.
 - One task per screen: activity header (exit, title, scope, count, 4px
   progress), one card, one answer bar. Bars hide at ≤1023px while work is
   live and return on empty/results states, so no screen is a dead end.
-- Recall (incl. 5-minute review), Quiz, Spell, Cards (Meet/Check) and Match
+- Learn's Check is a one-way fold, never a 3-D flip: the prompt sits above a
+  crease, the answer is under it, and the crease is gone once the page is
+  open. Until then the fold is the only control (there is no blind grade);
+  after it opens, the two grades appear. On phones that answer bar is fixed
+  under the thumb; from 600px it sits inline under the sheet.
+- Recall (incl. 5-minute review), Quiz, Spell, Learn (Meet/Check) and Match
   share the practice desk from 1200px: `.activity.pd-desk` caps at
   `--content-max`; head, answer bar and the stage+rail slab share one outer
   edge; stage track is `1fr`, rail `clamp(240–300px)` (`--rail-w` floor,
@@ -512,12 +517,13 @@ exception says so in its own comment where it happens.
   `.pd-layout` + `.pd-side`) or documents its exception in this section;
   nobody reintroduces a second top bar, a centred card track with a floating
   rail, or fixed frame heights.
-- Every study face (front, back, Meet) shares the cream `--paper-card` and
-  one edge, composed like a notebook page. The surface is one shared class,
+- Every study face (the Learn sheets, Meet and the opened Check answer)
+  shares the cream `--paper-card` and one edge, composed like a notebook
+  page. The surface is one shared class,
   `.study-surface` (`paper-card`, `--line-strong`, `--r-lg`, `--shadow-1`,
-  padding `--card-pad`, width `--card-max`): Learn's flip face, Quiz's
-  question, Match's board, and the Recall / Spell / Speak / Use-it cards all
-  wear it. A study face never wears the white `.card` — that was the split
+  padding `--card-pad`, width `--card-max`): Learn's Meet sheet and the
+  opened answer under its fold, Quiz's question, Match's board, and the
+  Recall / Spell / Speak / Use-it cards all wear it. A study face never wears the white `.card` — that was the split
   that made Recall feel like a different app. Match alone opts out of the
   660px cap through `--activity-wide` (860px) on its wrapper. No notes, traps or tips sit on the
   card face itself — teaching lives in the feedback after the answer. Foot
@@ -1070,8 +1076,7 @@ The splash is the one scripted exception: its beat sheet is the
 fades in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's
 `background-size` and the mic's shadow are paint-only). No *animated* blur:
-the only blurs are static backdrop tints (the Meet bar, the studio
-veil).
+the only blurs are static backdrop tints (the studio veil).
 
 | Moment | Animation |
 | --- | --- |
@@ -1080,7 +1085,7 @@ veil).
 | First run | view-enter fade; one 240ms settle per step; the preview word and badge swap 240ms; the stage highlighter and review rail draw once on arrival; reduced motion removes it all |
 | A new quiz question | question and options settle in together (`q-fresh`, the `.view-enter` lift) |
 | A new spelling or recall card | card settles in (`spell-fresh`, `recall-fresh`); in Recall the next card enters from the side just answered (good/easy from the right, again from the left). Match's next board and Speak's next word enter the same way, once |
-| Learn card flip | 320ms (`--slow`) on the one easing |
+| Learn fold | the answer settles down from the crease (240ms, opacity .4 → 1, 6px); one-way, never a 3-D flip. Reduced motion opens it in the same frame |
 | A new word | highlighter draws in (560ms) |
 | Study card answered | card flies right (know) / left (learning); swipe on phones |
 | Right / wrong | pop / shake; the option's icon pops |

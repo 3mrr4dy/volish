@@ -21,8 +21,7 @@
    Only a face that is in view draws: in Arabic-first cards the word sits
    on the back, so the mark waits for the flip instead of playing unseen. */
 @keyframes mark-draw { from { background-size: 0% 100%; } }
-.flash:not(.is-flipped) .flash-front .flash-word .mark,
-.flash.is-flipped .flash-back .flash-word .mark,
+.learn-sheet .learn-word .mark,
 .recall-word .mark,
 .feedback .mark,
 .summary-title .mark,
@@ -74,6 +73,9 @@
 .recall-from-again { animation: recall-from-again var(--base) var(--ease); }
 .board-fresh { animation: view-in var(--base) var(--ease); }
 .speak-fresh { animation: view-in var(--base) var(--ease); }
+/* The fold opens: the answer settles down into the page as one piece. */
+@keyframes fold-open { from { opacity: .4; transform: translateY(-6px); } }
+.learn-sheet.is-open .learn-answer { animation: fold-open var(--base) var(--ease); }
 
 /* 3. Sheets, menus and opened rows: they come from where the thumb is. */
 @keyframes sheet-in { from { opacity: 0; transform: translateY(18px) scale(.995); } }
@@ -106,22 +108,20 @@
 @keyframes ai-bar-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 .ai-add-bar { animation: ai-bar-in var(--base) var(--ease) both; }
 
-/* 4. Study cards leave in the direction of your answer. */
+/* 4. Study sheets leave in the direction of your answer. */
 @keyframes fly-right { to { transform: translateX(42%) rotate(6deg); opacity: 0; } }
 @keyframes fly-left  { to { transform: translateX(-42%) rotate(-6deg); opacity: 0; } }
 @keyframes card-in   { from { transform: translateY(10px) scale(.985); } }
 /* .enter before .leave-*: the leave shorthand must win when both classes are
    present (grade() removes .enter, this order is the second line of defence). */
-.flash.enter       { animation: card-in var(--base) var(--ease) both; }
-.flash.leave-good  { animation: fly-right var(--base) var(--ease) forwards; }
-.flash.leave-again { animation: fly-left var(--base) var(--ease) forwards; }
-.flash.is-dragging .flash-face { transition: none; }
-.flash.is-dragging { transition: none; }
-.flash { touch-action: pan-y; transition: transform var(--fast) var(--ease); }
+.learn-sheet.enter       { animation: card-in var(--base) var(--ease) both; }
+.learn-sheet.leave-good  { animation: fly-right var(--base) var(--ease) forwards; }
+.learn-sheet.leave-again { animation: fly-left var(--base) var(--ease) forwards; }
+.learn-sheet.is-dragging { transition: none; }
 
 /* Swipe hints: the side you drag toward lights up. */
-.flash[data-lean="good"]  .flash-face { box-shadow: 0 0 0 3px var(--good), var(--shadow-2); }
-.flash[data-lean="again"] .flash-face { box-shadow: 0 0 0 3px var(--bad), var(--shadow-2); }
+.activity .learn-sheet[data-lean="good"]  { box-shadow: 0 0 0 3px var(--good), var(--shadow-2); }
+.activity .learn-sheet[data-lean="again"] { box-shadow: 0 0 0 3px var(--bad), var(--shadow-2); }
 
 /* 5. Right and wrong. */
 @keyframes pop { 40% { transform: scale(1.035); } }

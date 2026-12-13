@@ -301,23 +301,7 @@
   .activity-stage { flex: 0 0 auto; }
 }
 .action-bar > .btn { flex: 1; }
-/* Meet is a reading card with one next step: keep that step in view on a
-   tall desktop instead of leaving it below the fold. Short cards still show
-   it directly under the card; long ones pin it to the foot while scrolling. */
-@media (min-width: 600px) {
-  .action-bar.meet-bar {
-    position: sticky; z-index: var(--z-sticky); bottom: var(--s-3);
-    margin-top: var(--s-4); padding: var(--s-2);
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    border: 1px solid var(--line); border-radius: var(--r-lg);
-    box-shadow: var(--shadow-2);
-    backdrop-filter: blur(8px);
-  }
-}
 @media (max-width: 599px) {
-  .meet-bar .btn-primary { flex-grow: 1.25; }
-  .meet-bar kbd { display: none; }
-
   .action-bar {
     position: fixed; z-index: var(--z-sticky); left: 0; right: 0; bottom: 0; margin: 0; margin-inline: auto;
     padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));

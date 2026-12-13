@@ -5,136 +5,9 @@
 
 /* Every study face caps at the one card edge and centres in the activity;
    Match opts out via .activity-wide on its wrapper. */
-.flash, .recall, .spell, .write, .speak, .question {
+.recall, .spell, .write, .speak, .question {
   width: 100%; max-width: var(--card-max); margin-inline: auto;
 }
-
-/* ── Study: flip card ──────────────────────────────────────────────
-   One anatomy on every face: a quiet meta band, a reading body, and a
-   foot with the next small action. The bands give a three-line card the
-   same page-like shape as a full Meet card. */
-.flash {
-  position: relative; display: grid; justify-self: center;
-  min-height: clamp(380px, 54dvh, 520px);
-  perspective: 1400px; cursor: pointer; border-radius: var(--r-lg);
-}
-/* The card is a page from the same notebook as the word page: cream paper,
-   a dark hairline, an index line at the top and a dotted fold at the foot.
-   The content is set from the left so it reads like an entry, not a poster. */
-.flash-face {
-  grid-area: 1 / 1; min-width: 0;
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: 0; text-align: start;
-  background: var(--paper-card); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
-  box-shadow: 0 26px 64px -44px rgb(var(--shadow-rgb) / .55), 0 6px 18px -14px rgb(var(--shadow-rgb) / .25);
-  overflow: hidden;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  transition: transform var(--slow) var(--ease);
-}
-.flash-back { transform: rotateY(180deg); }
-.flash.is-flipped .flash-front { transform: rotateY(-180deg); }
-.flash.is-flipped .flash-back { transform: rotateY(0); }
-
-/* The two quiet bands: an index line, then a folded foot. */
-.flash-top {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: var(--s-1) var(--s-3); min-width: 0;
-  padding: 13px var(--card-pad);
-  border-bottom: 1px solid var(--line);
-}
-.flash-side {
-  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--ink-3); white-space: nowrap;
-}
-/* Type, level and frequency as one typographic run, not three chips. */
-.flash-badges { flex-wrap: wrap; justify-content: flex-end; gap: 0; }
-.flash-badges > * + *::before { content: "·"; margin-inline: 8px; color: var(--line-strong); font-weight: 400; }
-.flash-badges .badge {
-  height: auto; padding: 0; border-radius: 0; background: none;
-  font-size: var(--text-xs); font-weight: 600; color: var(--ink-2);
-}
-.flash-badges .badge.lvl-a { color: var(--lvl-a); }
-.flash-badges .badge.lvl-b { color: var(--lvl-b); }
-.flash-badges .badge.lvl-c { color: var(--lvl-c); }
-.flash-foot {
-  display: flex; align-items: center; justify-content: flex-start;
-  padding: 11px var(--card-pad);
-  border-top: 1px dashed var(--line-strong);
-}
-.flash-main {
-  display: grid; align-content: safe center; justify-items: start;
-  gap: clamp(12px, 2vw, 18px); min-width: 0;
-  padding: clamp(22px, 4.4vw, 40px) var(--card-pad);
-  text-align: start;
-}
-.flash-answer { display: grid; justify-items: start; gap: var(--s-2); min-width: 0; max-width: 100%; }
-.flash-meaning { display: grid; justify-items: start; gap: var(--s-2); min-width: 0; max-width: 46ch; }
-
-.flash-word {
-  font-family: var(--font-word); font-weight: 700; letter-spacing: .01em;
-  font-size: var(--text-word); line-height: 1.25;
-  overflow-wrap: anywhere; hyphens: auto;
-}
-.flash-sense { color: var(--ink-3); font-size: var(--text-lg); margin-top: calc(var(--s-2) * -1); }
-/* Pronunciation is a reading line under the word, not a pill. */
-.flash-sound {
-  display: inline-flex; align-items: center; gap: var(--s-2);
-  min-height: var(--tap);
-}
-.flash-sound .ipa { font-size: var(--text-md); color: var(--ink-2); }
-.flash-sound.is-bare { min-height: 0; padding: 0; border: 0; background: none; }
-.flash-tip {
-  display: flex; align-items: center; justify-content: flex-start; gap: 6px;
-  margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.45; text-align: start;
-}
-.flash-tip .icon { flex: none; }
-.flash-def {
-  margin: 0; font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2);
-  max-width: 46ch; overflow-wrap: anywhere; text-wrap: pretty;
-}
-/* After Meet the definition is the prompt itself, so it reads at the
-   headword's weight of attention — a step up from body text, not poster size. */
-.flash-def-front { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; color: var(--ink); }
-/* The example is a pull quote from a dictionary: serif italic, a highlighter
-   rule in the margin — never a grey panel. Its label keeps it apart from the
-   related words below it. */
-.flash-example {
-  display: grid; gap: 5px; text-align: start;
-  width: 100%; max-width: 52ch; padding: 0 0 0 var(--s-3);
-  border-inline-start: 2px solid var(--mark);
-  background: none; border-radius: 0; color: var(--ink-2);
-}
-.flash-example figcaption, .flash-group-label {
-  font-size: var(--text-xs); font-weight: 700; letter-spacing: .02em;
-  color: var(--ink-3); line-height: 1.4;
-}
-.flash-example-line { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-.flash-example p {
-  flex: 1; min-width: 0; overflow-wrap: anywhere;
-  font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6; color: var(--ink);
-}
-.flash-related { width: 100%; max-width: 52ch; }
-.flash .met { max-width: 50ch; }
-
-/* Meet: the card opens flat — no flip, everything on one face (views/cards.js).
-   It reads like a dictionary entry: left-aligned, one column, clear groups. */
-.flash.flash-teach { cursor: default; min-height: 0; perspective: none; }
-.flash-teach .flash-open {
-  transform: none; backface-visibility: visible; -webkit-backface-visibility: visible;
-}
-.flash-teach .flash-top { justify-content: flex-start; }
-.flash-teach .flash-badges { justify-content: flex-start; }
-.flash-teach .flash-main {
-  align-content: start; justify-items: start; text-align: start;
-  gap: var(--s-4); padding-block: clamp(24px, 4vw, 38px);
-}
-.flash-teach .flash-answer,
-.flash-teach .flash-meaning { justify-items: start; max-width: 54ch; }
-.flash-teach .flash-meaning { gap: var(--s-2); }
-.flash-teach .flash-sound { align-self: start; }
-.flash-teach .rel, .flash-teach .rel-chips { justify-content: flex-start; }
-.flash-teach .flash-foot { justify-content: flex-start; }
-.flash-teach .flash-example { max-width: 54ch; }
 
 /* ── Recall ────────────────────────────────────────────────────── */
 .recall { display: grid; min-width: 0; gap: var(--s-3); padding: var(--card-pad); }
@@ -157,7 +30,7 @@
 
 /* ── Quiz ──────────────────────────────────────────────────────── */
 /* The question sits on the study card's cream paper — a worksheet on
-   the desk (flash card, Match board), not a floating white card. */
+   the desk (study sheet, Match board), not a floating white card. */
 .question {
   padding: var(--card-pad); display: grid; gap: var(--s-3);
 }
@@ -303,7 +176,7 @@
 .spell-legend .ch-bad { font-weight: 700; }
 
 /* ── Match ───────────────────────────────────────────────────────
-   One cream worksheet on the desk — the flash card's paper — holding the
+   One cream worksheet on the desk — the study sheet's paper — holding the
    teaching status line, the pair count, column titles, then two
    columns of index cards. The board is the one surface (--r-lg); the
    tiles are controls (--r-md). Green stays momentary (just matched);
@@ -454,8 +327,6 @@
      answer) are enough; the explanation follows right below them. */
   .options.is-resolved .option:not(.is-right):not(.is-wrong) { display: none; }
   .q-def, .q-sentence { font-size: var(--text-lg); }
-  .flash { min-height: min(58dvh, 520px); }
-  .flash-main { gap: 14px; }
   .match-board { padding: var(--s-3); gap: var(--s-3); }
   .match-status { flex-basis: 200px; min-height: calc(var(--text-md) * 1.45 * 3); }   /* a long definition wraps further here; the count keeps the first line */
   .match-grid { gap: var(--s-2); grid-template-rows: repeat(var(--match-rows, 6), minmax(58px, auto)); }
@@ -528,8 +399,6 @@
 .feedback-picked-name { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: 1.3; letter-spacing: .01em; color: var(--ink); }
 .feedback-picked-def { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
 
-/* Cards, quiz and recall: the extra teaching stays compact */
-.flash-met { justify-self: stretch; }
 .feedback-usage { margin-top: var(--s-2); }
 
 /* ── Use it: write your own sentence ─────────────────────────────
@@ -686,10 +555,6 @@
 /* (Match styles live in the Match section above; its rows stay aligned
    through the shared subgrid rhythm.) */
 
-/* Learn: "Show" until the card turns, then the two answers in its place. */
-.card-bar:not(.is-flipped) .card-grade { display: none; }
-.card-bar.is-flipped .card-show { display: none; }
-
 /* Recall in English (v11.7): the sentence, then its meaning as the clue, and the
    word's length — never a blind blank, never the Arabic. */
 .recall-meta { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
@@ -728,23 +593,13 @@
     border-radius: var(--r-lg); box-shadow: var(--shadow-1);
   }
   .activity.pd-desk .action-bar .btn-lg { min-height: calc(var(--tap) + var(--s-3)); }
-  .activity.pd-desk .action-bar.meet-bar { bottom: var(--s-4); }
   /* Slab flattening: elevation declared once by the slab. */
   .pd-desk .pd-main .study-surface { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
-  .pd-desk .flash { border-radius: 0; }
-  .pd-desk .flash-face { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
   .pd-desk .pd-main .feedback-quiz { padding-inline: var(--card-pad); padding-bottom: var(--s-5); }
   .pd-desk .match-score { display: none; }
-  .pd-desk .pd-move-in-card { display: none; }
   /* Spell listens from the same start edge as every other desk stage. */
   .pd-desk .spell { text-align: start; justify-items: start; }
   .pd-side .met, .pd-side .pd-rail-met { border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); max-width: none; }
-  .pd-desk .flash-related-group:has(> .pd-move-in-card):not(:has(> .rel:not(.pd-move-in-card))) { display: none; }
-  /* A moved copy hidden at desk must not leave an empty reading row or a
-     bare hairline behind when nothing else survives in the card body. */
-  .pd-desk .flash-reading:not(:has(> :not(.pd-move-in-card))) { display: none; }
-  .pd-desk .flash-reading:not(:has(> :not(.pd-move-in-card))) + .flash-related-group { border-top: 0; padding-top: 0; }
-  .pd-desk .flash-extra:not(:has(> .flash-reading > :not(.pd-move-in-card))):not(:has(> .flash-related-group > .rel:not(.pd-move-in-card))) { display: none; }
 }
 .pd-side-title { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
 .pd-side-facts { margin: 0; font-size: var(--text-sm); color: var(--ink-3); line-height: 1.5; }
@@ -764,51 +619,3 @@
 .pd-note { background: var(--note-soft); border: 1px solid var(--note-line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); color: var(--note-ink); font-size: var(--text-md); line-height: 1.5; }
 .pd-note b { display: block; font-size: var(--text-sm); margin-bottom: var(--s-1); }
 .pd-rail-goes { margin: 0; font-size: var(--text-md); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
-
-/* ── The card's body (cards.js extra) ────────────────────────────
-   Everything under the headword lives in ONE column, one width, one
-   left edge, set apart by a hairline: where you met it (or the example),
-   then "Goes with" and "Similar" as rows with a fixed label column, so
-   the chips of both rows start on the same line as the panel above. */
-.flash-extra {
-  display: grid; gap: var(--s-3); width: 100%; max-width: 46ch; justify-self: stretch;
-  margin-top: var(--s-1); padding-top: var(--s-4); border-top: 1px solid var(--line);
-  text-align: start;
-}
-.flash-reading { display: grid; gap: var(--s-3); }
-.flash-related-group { display: grid; gap: var(--s-2); }
-.flash-reading + .flash-related-group { padding-top: var(--s-3); border-top: 1px dashed var(--line); }
-.flash-extra .met, .flash-extra .flash-example, .flash-extra .flash-related { width: 100%; max-width: none; justify-self: stretch; }
-/* Where you met it is a sentence from your own reading: same margin quote as
-   the example, never a second coloured panel on the paper. */
-.flash-extra .met {
-  max-width: none; padding: 0 0 0 var(--s-3); border-radius: 0; background: none;
-  border-inline-start: 2px solid var(--mark);
-}
-.flash-extra .met figcaption { color: var(--ink-3); }
-.flash-extra .met blockquote {
-  font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6;
-}
-.flash-extra .rel { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); align-items: baseline; gap: 0 var(--s-3); justify-content: stretch; }
-.flash-extra .rel-label { padding-top: 4px; line-height: 1.4; }
-.flash-extra .rel-chips { justify-content: flex-start; gap: 0; }
-/* Word partners and similar words read as one dictionary line, not pills. */
-.flash-extra .rel-chip { padding: 0; border: 0; background: none; }
-.flash-extra .rel-chip + .rel-chip::before { content: "·"; margin-inline: 7px; color: var(--line-strong); font-weight: 400; }
-.flash-teach .flash-extra { justify-self: stretch; max-width: 54ch; }
-@media (max-width: 599px) {
-  .flash-extra .rel { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .flash-extra .rel-label { padding-top: 0; }
-}
-
-/* Meet: the head of the entry — the English headword and its sound; the
-   definition runs under it, full width. */
-.flash-headrow {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-5);
-  width: 100%;
-}
-.flash-teach .flash-def { max-width: 54ch; font-size: var(--text-lg); color: var(--ink-2); }
-@media (min-width: 600px) { .flash-teach .flash-def { font-size: var(--text-xl); } }
-@media (max-width: 599px) {
-  .flash-headrow { grid-template-columns: minmax(0, 1fr); }
-}

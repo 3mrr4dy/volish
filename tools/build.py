@@ -45,6 +45,7 @@ STYLES = [
     "app/css/views/library.css",
     "app/css/views/articles.css",  # Articles and the reader
     "app/css/views/activities.css",
+    "app/css/views/learn.css",      # Learn: Meet/Check study sheet (#/new/cards, #/all/cards)
     "app/css/views/stats.css",
     "app/css/views/import.css",
     "app/css/views/data.css",
