@@ -8,7 +8,7 @@
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15171c">
 <script>
 /* Theme before first paint: app.js mirrors the learner's Theme/Accent
    choice to localStorage (the setting itself lives in IndexedDB), so a
@@ -22,7 +22,7 @@ if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.doc
    presence means this browser has opened VOLISH before: the next open
    gets the short logo-only splash. A first open gets the full film. */
 document.documentElement.dataset.boot=(t!==null||a!==null)?"warm":"first";
-document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#15171c":"#f3f5f9";});
 }catch(e){}})();
 </script>
 <style>
@@ -31,10 +31,10 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
    paper and the centring; shell.css/motion.css own the real splash. The
    two colour pairs must stay in step with --paper/--ink in tokens.css. */
 html{background:#f3f5f9}
-html[data-theme="night"]{background:#0a0c11}
+html[data-theme="night"]{background:#15171c}
 body{margin:0;background:inherit}
 .boot{position:fixed;inset:0;z-index:62;display:grid;place-items:center;overflow:hidden;background:#f3f5f9;color:#141b2d;text-align:center}
-html[data-theme="night"] .boot{background:#0a0c11;color:#eef1f8}
+html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
 .boot-content{display:flex;flex-direction:column;align-items:center;gap:14px}
 .boot-lockup{display:flex;align-items:center;justify-content:center;gap:12px}
 .boot-mark-wrap{position:relative;width:96px;aspect-ratio:1}

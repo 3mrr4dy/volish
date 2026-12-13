@@ -163,10 +163,10 @@
   }
 
   const head = (d) => html`
-    <header class="practice-head">
-      <div class="practice-head-copy">
+    <header class="page-head practice-head">
+      <div class="page-head-copy">
         <h1 id="practiceTitle" tabindex="-1">Practice</h1>
-        ${d.words ? html`<p class="practice-sub">${d.due} due · ${VS.plural(d.learnToday, "new word")} left today</p>` : ""}
+        ${d.words ? html`<p class="page-desc">${d.due} due · ${VS.plural(d.learnToday, "new word")} left today</p>` : ""}
       </div>
     </header>`;
 

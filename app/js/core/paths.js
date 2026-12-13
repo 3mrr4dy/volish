@@ -17,6 +17,7 @@
    a day means the same day everywhere this file runs.
 
      VS.paths.SKILLS / DAILY_MINUTES / ROADMAPS  → the catalog
+     VS.paths.SOURCES / hostOf                   → the free sources and their hosts
      VS.paths.parseKey / isValidKey / epochDay / keyFromEpoch
      VS.paths.isSunday / addDaysKey / todayKey   → date-key math
      VS.paths.formatKey                          → "5 June 2027" display date
@@ -51,8 +52,55 @@
 
   const DAILY_MINUTES = [30, 45, 60];
 
-  /* Resource urls stay "" on purpose: links are a founder TODO, and an
-     invented URL would send learners somewhere nobody has checked. */
+  /* Free sources, one home for every link the roadmaps use.
+     Curated and checked 2026-12-13 (DECISIONS.md, "Paths sources"): each url is the
+     publisher's own https home or section page, free to use with no
+     payment and no required account (an optional free account is fine),
+     no tracking parameters and no redirectors. Each was opened before it
+     was listed, except Cambridge Dictionary and BBC Learning English,
+     which refused the automated checker; both are long-standing free
+     publishers and stay listed pending a by-hand click (DECISIONS.md).
+     VOA Learning English has published nothing new since March 2025,
+     so it stays only where its finished course still fits (Let's Learn
+     English, A1 to B1); USA Learns was dropped (its courses need a
+     registration). A1-A2 stays American-only (no BBC or British Council).
+     Founder TODO: re-check every link each release; a dead or no-longer-
+     free source is replaced here, never patched per roadmap. */
+  const SOURCES = {
+    elllo: { name: "ELLLO", url: "https://elllo.org/" },
+    storyline: { name: "Storyline Online", url: "https://storylineonline.net/" },
+    eslfast: { name: "ESL Fast", url: "https://www.eslfast.com/" },
+    eslLab: { name: "Randall's ESL Cyber Listening Lab", url: "https://www.esl-lab.com/" },
+    forvo: { name: "Forvo", url: "https://forvo.com/" },
+    voa: { name: "VOA Learning English", url: "https://learningenglish.voanews.com/" },
+    tatoeba: { name: "Tatoeba", url: "https://tatoeba.org/en" },
+    cambridge: { name: "Cambridge Dictionary", url: "https://dictionary.cambridge.org/" },
+    bbc: { name: "BBC Learning English", url: "https://www.bbc.co.uk/learningenglish" },
+    ted: { name: "TED Talks", url: "https://www.ted.com/talks" },
+    youglish: { name: "YouGlish", url: "https://youglish.com/" },
+    bcGrammar: { name: "British Council LearnEnglish", url: "https://learnenglish.britishcouncil.org/free-resources/grammar" },
+    bcReading: { name: "British Council LearnEnglish", url: "https://learnenglish.britishcouncil.org/free-resources/reading" },
+    bcWriting: { name: "British Council LearnEnglish", url: "https://learnenglish.britishcouncil.org/free-resources/writing" },
+    bcSpeaking: { name: "British Council LearnEnglish", url: "https://learnenglish.britishcouncil.org/free-resources/speaking" },
+    bcBusiness: { name: "British Council LearnEnglish", url: "https://learnenglish.britishcouncil.org/free-resources/business" },
+    writeImprove: { name: "Write & Improve", url: "https://writeandimprove.com/" },
+    purdueOwl: { name: "Purdue OWL", url: "https://owl.purdue.edu/owl/" },
+    ieltsSamples: { name: "Official IELTS sample questions", url: "https://ielts.org/take-a-test/preparation-resources/sample-test-questions" },
+    ieltsLiz: { name: "IELTS Liz", url: "https://ieltsliz.com/" },
+    ieltsBuddy: { name: "IELTS Buddy", url: "https://www.ieltsbuddy.com/" },
+  };
+
+  /* One roadmap resource: a source plus what to use it for there. */
+  function src(key, note) {
+    const s = SOURCES[key];
+    return { name: s.name, note: note, url: s.url };
+  }
+
+  /* Where a URL goes, for display: "learnenglish.britishcouncil.org". */
+  function hostOf(url) {
+    const m = /^https:\/\/(?:www\.)?([^/?#]+)/.exec(String(url || ""));
+    return m ? m[1] : "";
+  }
   const ROADMAPS = [
     {
       id: "a1-a2",
@@ -76,28 +124,28 @@
       ],
       resources: {
         listening: [
-          { name: "VOA Learning English", note: "slow-speed leveled lessons", url: "" },
-          { name: "StorylineOnline", note: "picture books read aloud, clear American speech", url: "" },
+          src("storyline", "picture books read aloud, clear American speech"),
+          src("eslLab", "easy American dialogues with quizzes"),
         ],
         reading: [
-          { name: "ESL Fast", note: "short beginner stories", url: "" },
-          { name: "USA Learns", note: "beginner daily-life reading", url: "" },
+          src("eslfast", "short beginner stories"),
+          src("voa", "Let's Learn English lesson texts"),
         ],
         speaking: [
-          { name: "USA Learns", note: "listen-and-repeat dialogues", url: "" },
-          { name: "Forvo", note: "check American pronunciation before speaking", url: "" },
+          src("forvo", "check a word's pronunciation before you say it"),
+          src("youglish", "hear a word in real American speech"),
         ],
         writing: [
-          { name: "ESL Fast", note: "model essays to adapt", url: "" },
-          { name: "Tatoeba", note: "model sentences to make your own", url: "" },
+          src("tatoeba", "model sentences to make your own"),
+          src("eslfast", "short stories to copy and adapt"),
         ],
         vocabulary: [
-          { name: "Cambridge Dictionary", note: "American pronunciation setting", url: "" },
-          { name: "VOA Learning English", note: "leveled vocabulary lessons", url: "" },
+          src("cambridge", "meanings with American pronunciation"),
+          src("tatoeba", "new words inside real sentences"),
         ],
         grammar: [
-          { name: "USA Learns", note: "beginner grammar in daily-life context", url: "" },
-          { name: "VOA Learning English", note: "beginner grammar series", url: "" },
+          src("voa", "Let's Learn English, a complete beginner course"),
+          src("purdueOwl", "ESL grammar: articles, count nouns, verb tenses"),
         ],
       },
     },
@@ -123,28 +171,28 @@
       ],
       resources: {
         listening: [
-          { name: "VOA Learning English", note: "intermediate lessons", url: "" },
-          { name: "Randall's ESL Cyber Listening Lab", note: "leveled listening quizzes and dialogues", url: "" },
+          src("eslLab", "leveled listening quizzes and dialogues"),
+          src("elllo", "conversations with scripts, many accents"),
         ],
         reading: [
-          { name: "ESL Fast", note: "intermediate essays", url: "" },
-          { name: "VOA Learning English", note: "graded articles", url: "" },
+          src("eslfast", "intermediate stories and essays"),
+          src("bcReading", "B1 reading lessons"),
         ],
         speaking: [
-          { name: "USA Learns", note: "dialogue practice", url: "" },
-          { name: "Forvo", note: "American pronunciation check", url: "" },
+          src("forvo", "American pronunciation check"),
+          src("youglish", "how a phrase sounds in real speech"),
         ],
         writing: [
-          { name: "Tatoeba", note: "model sentences to make your own", url: "" },
-          { name: "ESL Fast", note: "essay models to adapt", url: "" },
+          src("writeImprove", "free feedback on your own writing"),
+          src("tatoeba", "model sentences to make your own"),
         ],
         vocabulary: [
-          { name: "Cambridge Dictionary", note: "American audio", url: "" },
-          { name: "VOA Learning English", note: "word and topic lessons", url: "" },
+          src("cambridge", "American audio and example sentences"),
+          src("tatoeba", "topic words in full sentences"),
         ],
         grammar: [
-          { name: "USA Learns", note: "grammar in context", url: "" },
-          { name: "VOA Learning English", note: "leveled grammar sections", url: "" },
+          src("purdueOwl", "ESL grammar for everyday writing"),
+          src("voa", "Let's Learn English level 2 grammar"),
         ],
       },
     },
@@ -170,28 +218,28 @@
       ],
       resources: {
         listening: [
-          { name: "BBC Learning English", note: "leveled listening, including News Review", url: "" },
-          { name: "TED Talks", note: "authentic talks with free transcripts", url: "" },
+          src("bbc", "6 Minute English and news listening"),
+          src("ted", "authentic talks with free transcripts"),
         ],
         reading: [
-          { name: "British Council LearnEnglish", note: "upper-intermediate reading", url: "" },
-          { name: "BBC Learning English", note: "graded news stories", url: "" },
+          src("bcReading", "B2 reading lessons"),
+          src("bbc", "graded news stories"),
         ],
         speaking: [
-          { name: "Forvo", note: "American, British, or Australian recordings", url: "" },
-          { name: "YouGlish", note: "real spoken clips for a word or phrase", url: "" },
+          src("youglish", "real spoken clips for a word or phrase"),
+          src("bcSpeaking", "B1 and B2 speaking lessons"),
         ],
         writing: [
-          { name: "Tatoeba", note: "collocations and model sentences", url: "" },
-          { name: "British Council LearnEnglish", note: "writing section", url: "" },
+          src("writeImprove", "free feedback on essays and emails"),
+          src("bcWriting", "B2 writing practice"),
         ],
         vocabulary: [
-          { name: "Cambridge Dictionary", note: "collocations, American and British audio", url: "" },
-          { name: "TED Talks transcripts", note: "harvest topic vocabulary", url: "" },
+          src("cambridge", "collocations, American and British audio"),
+          src("ted", "harvest topic vocabulary from transcripts"),
         ],
         grammar: [
-          { name: "British Council LearnEnglish", note: "B1-B2 reference and exercises", url: "" },
-          { name: "BBC Learning English", note: "grammar series", url: "" },
+          src("bcGrammar", "B1 and B2 reference and exercises"),
+          src("bbc", "grammar series"),
         ],
       },
     },
@@ -217,28 +265,28 @@
       ],
       resources: {
         listening: [
-          { name: "TED Talks", note: "specialist topics", url: "" },
-          { name: "BBC Learning English", note: "News Review and advanced listening", url: "" },
+          src("ted", "specialist topics"),
+          src("bbc", "news and advanced listening"),
         ],
         reading: [
-          { name: "BBC Learning English", note: "advanced features and news stories", url: "" },
-          { name: "British Council LearnEnglish", note: "advanced reading texts", url: "" },
+          src("bbc", "advanced features and news stories"),
+          src("bcReading", "advanced reading texts"),
         ],
         speaking: [
-          { name: "YouGlish", note: "intonation and word stress in real clips", url: "" },
-          { name: "Forvo", note: "word-stress and pronunciation models", url: "" },
+          src("youglish", "intonation and word stress in real clips"),
+          src("forvo", "word-stress and pronunciation models"),
         ],
         writing: [
-          { name: "Tatoeba", note: "advanced sentence and collocation patterns", url: "" },
-          { name: "British Council LearnEnglish", note: "essay and report writing guidance", url: "" },
+          src("purdueOwl", "essay and report structure, register, and editing"),
+          src("bcWriting", "C1 writing practice"),
         ],
         vocabulary: [
-          { name: "Cambridge Dictionary", note: "advanced collocations and idioms", url: "" },
-          { name: "TED Talks transcripts", note: "topic vocabulary", url: "" },
+          src("cambridge", "advanced collocations and idioms"),
+          src("ted", "topic vocabulary from transcripts"),
         ],
         grammar: [
-          { name: "British Council LearnEnglish", note: "advanced reference", url: "" },
-          { name: "BBC Learning English", note: "advanced grammar", url: "" },
+          src("bcGrammar", "advanced reference"),
+          src("bbc", "advanced grammar"),
         ],
       },
     },
@@ -264,28 +312,28 @@
       ],
       resources: {
         listening: [
-          { name: "TED Talks", note: "specialist talks", url: "" },
-          { name: "BBC Learning English", note: "documentary and news-review listening", url: "" },
+          src("ted", "specialist talks"),
+          src("bbc", "documentary and news listening"),
         ],
         reading: [
-          { name: "BBC Learning English", note: "features and essays", url: "" },
-          { name: "British Council LearnEnglish", note: "advanced long texts", url: "" },
+          src("bbc", "features and essays"),
+          src("bcReading", "advanced long texts"),
         ],
         speaking: [
-          { name: "YouGlish", note: "idiom and intonation in real speech", url: "" },
-          { name: "Forvo", note: "fine pronunciation models", url: "" },
+          src("youglish", "idiom and intonation in real speech"),
+          src("forvo", "fine pronunciation models"),
         ],
         writing: [
-          { name: "Tatoeba", note: "nuanced sentence patterns", url: "" },
-          { name: "British Council LearnEnglish", note: "advanced writing guides", url: "" },
+          src("purdueOwl", "style, concision, and editing guides"),
+          src("tatoeba", "nuanced sentence patterns"),
         ],
         vocabulary: [
-          { name: "Cambridge Dictionary", note: "idiom and collocation nuance", url: "" },
-          { name: "YouGlish", note: "idioms as actually spoken", url: "" },
+          src("cambridge", "idiom and collocation nuance"),
+          src("youglish", "idioms as actually spoken"),
         ],
         grammar: [
-          { name: "British Council LearnEnglish", note: "advanced reference", url: "" },
-          { name: "BBC Learning English", note: "advanced grammar", url: "" },
+          src("bcGrammar", "advanced reference"),
+          src("bbc", "advanced grammar"),
         ],
       },
     },
@@ -311,28 +359,28 @@
       ],
       resources: {
         listening: [
-          { name: "Official IELTS sample questions", note: "free real-format samples, Parts 1-4", url: "" },
-          { name: "BBC Learning English", note: "listening at authentic speed", url: "" },
+          src("ieltsSamples", "official free sample questions, Parts 1-4"),
+          src("bbc", "listening at authentic speed"),
         ],
         reading: [
-          { name: "Official IELTS sample questions", note: "module-matched passages", url: "" },
-          { name: "IELTS Liz", note: "question-type strategies", url: "" },
+          src("ieltsSamples", "official Academic and General Training passages"),
+          src("ieltsLiz", "question-type strategies"),
         ],
         speaking: [
-          { name: "IELTS Liz", note: "Part 1, 2, and 3 frameworks and sample answers", url: "" },
-          { name: "IELTS Buddy", note: "model answers and band explanations", url: "" },
+          src("ieltsLiz", "Part 1, 2, and 3 frameworks and sample answers"),
+          src("ieltsBuddy", "model answers and band explanations"),
         ],
         writing: [
-          { name: "IELTS Liz", note: "Task 1 and Task 2 structure", url: "" },
-          { name: "IELTS Buddy", note: "band-scored model answers", url: "" },
+          src("ieltsLiz", "Task 1 and Task 2 structure"),
+          src("writeImprove", "free feedback on practice essays"),
         ],
         vocabulary: [
-          { name: "IELTS Liz", note: "topic vocabulary and paraphrasing", url: "" },
-          { name: "Cambridge Dictionary", note: "academic collocations", url: "" },
+          src("ieltsLiz", "topic vocabulary and paraphrasing"),
+          src("cambridge", "academic collocations"),
         ],
         grammar: [
-          { name: "IELTS Liz", note: "sentence range and common-error correction", url: "" },
-          { name: "British Council LearnEnglish", note: "grammar-range exercises", url: "" },
+          src("ieltsLiz", "sentence range and common-error correction"),
+          src("bcGrammar", "grammar-range exercises"),
         ],
       },
     },
@@ -358,28 +406,28 @@
       ],
       resources: {
         listening: [
-          { name: "TED Talks", note: "business talks as presentation models", url: "" },
-          { name: "BBC Learning English", note: "workplace discussion listening", url: "" },
+          src("ted", "business talks as presentation models"),
+          src("bbc", "workplace discussion listening"),
         ],
         reading: [
-          { name: "British Council LearnEnglish", note: "work-related texts and emails", url: "" },
-          { name: "BBC Learning English", note: "business news stories", url: "" },
+          src("bcBusiness", "work emails, reports, and the business magazine"),
+          src("bbc", "business news stories"),
         ],
         speaking: [
-          { name: "TED Talks", note: "hook, signposting, and questions", url: "" },
-          { name: "Forvo", note: "pronunciation of work terminology and names", url: "" },
+          src("ted", "hook, signposting, and questions"),
+          src("forvo", "pronunciation of work terms and names"),
         ],
         writing: [
-          { name: "British Council LearnEnglish", note: "email and writing guidance", url: "" },
-          { name: "Tatoeba", note: "professional patterns in full sentences", url: "" },
+          src("bcBusiness", "English for emails"),
+          src("purdueOwl", "professional and workplace writing"),
         ],
         vocabulary: [
-          { name: "Cambridge Dictionary", note: "business collocations", url: "" },
-          { name: "Tatoeba", note: "work phrases in full sentences", url: "" },
+          src("cambridge", "business collocations"),
+          src("tatoeba", "work phrases in full sentences"),
         ],
         grammar: [
-          { name: "British Council LearnEnglish", note: "politeness and modals for requests", url: "" },
-          { name: "BBC Learning English", note: "grammar for clarity", url: "" },
+          src("bcGrammar", "politeness and modals for requests"),
+          src("bbc", "grammar for clarity"),
         ],
       },
     },
@@ -700,7 +748,9 @@
 
     const tasks = skills.map((skill, i) => {
       const list = roadmap.resources && Array.isArray(roadmap.resources[skill]) ? roadmap.resources[skill] : [];
-      const res = list[0] || {};
+      /* Rotate through the skill's sources day by day, so the learner
+         meets every listed source and not only the first one. */
+      const res = list.length ? list[positiveMod(epoch, list.length)] || {} : {};
       return {
         id: skill,
         skill: skill,
@@ -708,7 +758,7 @@
         minutes: minutes[i],
         resourceName: res.name || "",
         resourceNote: res.note || "",
-        url: "",
+        url: res.url || "",
         kind: skill === "vocabulary" ? "vocabulary" : "resource",
       };
     });
@@ -866,6 +916,8 @@
 
   VS.paths = {
     SKILLS: SKILLS,
+    SOURCES: SOURCES,
+    hostOf: hostOf,
     DAILY_MINUTES: DAILY_MINUTES,
     ROADMAPS: ROADMAPS,
     parseKey: parseKey,

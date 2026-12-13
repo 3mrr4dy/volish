@@ -44,18 +44,14 @@
       const meta = [level ? "Level " + level : "", country].filter(Boolean).join(" · ") || "Your profile";
       return html`
         <div class="page you-page view-enter">
-          <header class="you-head">
-            <div class="you-id">
-              <span class="you-avatar" aria-hidden="true">${level || icon("user")}</span>
-              <div class="you-id-copy">
-                <h1>You</h1>
-                <div class="you-meta-row">
-                  <p class="you-meta">${meta}</p>
-                  <button type="button" class="you-edit" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">Change</button>
-                </div>
-              </div>
+          <header class="page-head">
+            <div class="page-head-copy">
+              <h1>You</h1>
+              <p class="page-desc">${meta} <button type="button" class="you-edit" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">Change</button></p>
             </div>
-            <a class="btn btn-primary you-add" href="${VS.navHref(add)}">${icon(add.icon, "icon-sm")}<span>${add.label}</span></a>
+            <div class="page-head-actions">
+              <a class="btn btn-primary" href="${VS.navHref(add)}">${icon(add.icon, "icon-sm")}<span>${add.label}</span></a>
+            </div>
           </header>
 
           <section class="you-summary" aria-label="Your study at a glance">

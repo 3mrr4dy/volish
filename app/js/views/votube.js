@@ -1286,12 +1286,12 @@
 
       return html`
         <div class="page votube-page view-enter">
-          <header class="votube-masthead">
-            <div class="votube-masthead-copy">
+          <header class="page-head">
+            <div class="page-head-copy">
               <h1>Votube</h1>
-              <p class="votube-deck">New videos from your channels. No recommendations, no autoplay.</p>
+              <p class="page-desc">New videos from your channels. No recommendations, no autoplay.</p>
             </div>
-            <div class="votube-masthead-actions">
+            <div class="page-head-actions votube-masthead-actions">
               <button class="btn btn-tonal" type="button" data-action="votube-refresh" ${!shown.length || fetching ? VS.raw("disabled") : ""}>${icon("refresh", "icon-sm")}<span>Refresh</span></button>
               <a class="btn btn-tonal" href="#/votube/channels">${icon("screen", "icon-sm")}<span>Your channels</span></a>
               <button class="btn ${allCh.length ? "btn-tonal" : "btn-primary"}" type="button" data-action="votube-add-open">Add a channel</button>
@@ -1478,10 +1478,10 @@
       return html`
         <div class="page votube-page view-enter">
           <a class="votube-back" href="${feedHref()}">${icon("arrow-left", "icon-sm")}<span>Votube</span></a>
-          <header class="votube-masthead">
-            <div class="votube-masthead-copy">
+          <header class="page-head">
+            <div class="page-head-copy">
               <h1>Your channels</h1>
-              ${deck ? html`<p class="votube-deck">${deck}</p>` : ""}
+              ${deck ? html`<p class="page-desc">${deck}</p>` : ""}
             </div>
           </header>
           ${content}

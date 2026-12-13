@@ -4,7 +4,8 @@
    date, minutes) is deterministic, so the same roadmap on the same
    date always lays out the same four tasks. The vocabulary task
    launches the real Recall screen (#/recall, the words due today);
-   the other tasks open their free resources. Completion is an
+   the other tasks open their free resources in a new tab (the urls
+   come from the checked SOURCES table in core/paths.js). Completion is an
    explicit tap — finishing a resource elsewhere never marks a task,
    and a day is banked only when the learner taps "Finish today".
    Sundays carry no tasks: the week ends with a check-in instead.
@@ -124,7 +125,7 @@
       if (task.kind === "vocabulary") {
         start = html`<a class="btn${primary}" href="#/recall">Start review</a>`;
       } else if (task.url) {
-        start = html`<a class="btn${primary}" href="${task.url}" target="_blank" rel="noopener">Start</a>`;
+        start = html`<a class="btn${primary} paths-task-open" href="${task.url}" target="_blank" rel="noopener"><span>Start</span>${icon("external", "icon-sm")}<span class="sr-only">: open ${task.resourceName} in a new tab</span></a>`;
       } else {
         start = html`<button class="btn${primary}" type="button" data-action="today-resource" data-name="${task.resourceName}">Start</button>`;
       }

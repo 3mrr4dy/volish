@@ -8,7 +8,7 @@
 <meta name="description" content="مساحة شغل ببلاش ومفتوحة المصدر للعرب اللي بيتعلموا إنجليزي: كلمات ومراجعة متباعدة، وقراية مقالات باللمس، وقنوات يوتيوب على مزاجك. من غير حساب، ومن غير نت بعد أول مرة.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15171c">
 <script>
 /* Theme before first paint: app.js mirrors the learner's Theme/Accent
    choice to localStorage (the setting itself lives in IndexedDB), so a
@@ -18,7 +18,7 @@ var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
 if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
-document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#15171c":"#f3f5f9";});
 }catch(e){}})();
 </script>
 <meta name="author" content="Mahmoud Elnagdy (@nagdista)">

@@ -23,9 +23,7 @@ One rule per concern, written once. Screens use them; they never restate them.
   `min-width: 1200px` + `min-height: 821px`) — the shelf has more room on
   a tall screen.
 - Week strips: `max-width: 360px` shortens "Today" to "Now" (see Phones first).
-- Container queries, content-driven by definition: the word entry
-  (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
-  steps aside on a narrow card), the goal margin (`home.css`:
+- Container queries, content-driven by definition: the goal margin (`home.css`:
   `@container (max-width: 420px)` on `.home-goal` — the ring becomes a label
   and a track) and the page containers (`home.css`, `library.css`:
   `@container (max-width: 680px)` on `.home-page` / `.lib-page` — a portrait

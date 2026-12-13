@@ -8,12 +8,6 @@
    shared .view-enter lift; there is no sheet, no scrim, no dialog. */
 
 .practice-head { margin-bottom: calc(var(--s-4) + var(--s-1)); }
-.practice-head-copy { min-width: 0; }
-.practice-head h1 {
-  margin: 0; font-family: var(--font-body); font-size: var(--text-xl);
-  font-weight: 600; line-height: 1.30; letter-spacing: .005em;
-}
-.practice-sub { margin: var(--s-1) 0 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.4; }
 
 .practice-sections {
   display: grid; gap: calc(var(--s-4) + var(--s-1)); align-content: start;

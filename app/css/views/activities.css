@@ -307,9 +307,9 @@
   background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%);
   padding-inline: .06em; margin-inline: -.06em;
 }
-/* Night: the number sits on a full gold block with dark ink. */
+/* Night: the number sits in the highlighter's lamplit glow with cream ink. */
 :root[data-theme="night"] .summary-stat.is-mark b {
-  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); color: var(--on-mark-band);
 }
 .summary-sub { font-size: var(--text-lg); margin-top: var(--s-1); justify-self: start; }
 .summary .word-list { width: 100%; text-align: start; }
