@@ -2190,12 +2190,20 @@
               <span class="word-menu-ico">${icon(ico, "icon-sm")}</span><span class="word-menu-text"><b>${l}</b><small>${hint}</small></span></a>`)}
           </div>
         </details>`;
+      /* Words you mix up: a saved pair with this word opens it; otherwise
+         the compare form opens with this word already written. */
+      const mixPair = VS.store.pairs ? VS.store.pairs().find((p) => VS.wordKey(p.a) === VS.wordKey(w.word) || VS.wordKey(p.b) === VS.wordKey(w.word)) : null;
+      const mixOther = mixPair ? (VS.wordKey(mixPair.a) === VS.wordKey(w.word) ? mixPair.b : mixPair.a) : "";
+      const mixDoor = mixPair
+        ? html`<a class="btn btn-quiet word-menu-item" href="#/pairs/${encodeURIComponent(mixPair.id)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with “${mixOther}”</span></a>`
+        : html`<a class="btn btn-quiet word-menu-item" href="#/pairs/new?one=${encodeURIComponent(w.word)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with a word you mix up</span></a>`;
       const moreMenu = html`
         <details class="word-menu word-more">
           <summary class="icon-btn word-more-btn" aria-expanded="false" aria-label="More actions" title="More actions">${icon("more")}</summary>
           <div class="word-menu-panel word-more-panel">
             <button class="btn btn-quiet word-menu-item" type="button" data-action="word-image" data-id="${w.id}"><span class="word-menu-ico">${icon("image", "icon-sm")}</span><span class="word-menu-text">Card image</span></button>
             <a class="btn btn-quiet word-menu-item" href="#/share?ids=${encodeURIComponent(w.id)}"><span class="word-menu-ico">${icon("share", "icon-sm")}</span><span class="word-menu-text">Share</span></a>
+            ${mixDoor}
             <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="Delete “${w.word}”"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">Delete</span></button>
           </div>
         </details>`;
@@ -2434,11 +2442,14 @@
       [0, 600].forEach((d) => setTimeout(() => rain(42, "confetti", 3300, 6, 10), d));
     },
 
-    /** End-of-session screen. `stats` = [{ value, label, tone }], `words` = mistakes to show. */
-    summary({ title, message, stats, words, actions, back, moved, teacher }) {
+    /** End-of-session screen. `stats` = [{ value, label, tone }], `words` = mistakes to show,
+        `moved` = words that went forward, `score` = { right, total } for the one-line split. */
+    summary({ title, message, stats, words, actions, back, moved, teacher, score }) {
       // Always a way out: "Next: Quiz" is a suggestion, "Done" is a choice.
+      // One way out is enough: a round that already offers "Stop for now"
+      // (or "Go back") does not get a second exit button beside it.
       actions = actions.filter(Boolean);
-      if (!actions.some((a) => a.label === "Done")) actions.push({ href: back || "#/", label: "Done" });
+      if (!actions.some((a) => ["Done", "Stop for now", "Go back"].includes(a.label))) actions.push({ href: back || "#/", label: "Done" });
       VS.sfx.play("done");
       // Results are a new screen. Start at the top even if the smooth scroll
       // from the last answer is still running (it would otherwise leave the
@@ -2506,42 +2517,62 @@
           }).filter(Boolean);
         }
       }
+      // `score` ({ right, total }, optional): the share remembered as one line
+      // under the tally, right against missed. Only a caller whose round is
+      // one answer per word passes it (Recall today); the numbers in the
+      // tally carry the meaning and the colours only repeat them.
+      const right = score ? Math.max(0, Number(score.right) || 0) : 0;
+      const of = score ? Math.max(0, Number(score.total) || 0) : 0;
+      const split = of > 0 && right <= of
+        ? html`<div class="summary-split" role="img" aria-label="${right} of ${of} remembered">
+            ${right ? html`<i class="is-good" style="--share:${right / of}"></i>` : ""}${of - right ? html`<i class="is-bad" style="--share:${(of - right) / of}"></i>` : ""}</div>`
+        : "";
+      const lists = !!((moved && moved.length) || (words && words.length));
       return html`
-        <section class="summary view-enter" aria-live="polite">
-          ${reached ? html`
-            <div class="milestone-hit">
-              ${icon("trophy", "icon-lg")}
-              <p><b>${reached === 1 ? (firstWord ? "“" + firstWord + "” is yours now." : "Your first word mastered.") : reached.toLocaleString("en-GB") + " words mastered."}</b>
-                <span>${reached === 1 ? "You remembered it after a week or more."
-                  : reached.toLocaleString("en-GB") + " words you remembered after a week or more — they're yours now."}</span></p>
-            </div>` : ""}
-          ${sessionBlocks}
-          <header class="summary-head">
-            <p class="summary-kicker">Round finished</p>
-            <h1 class="summary-title"><span class="mark">${title}</span></h1>
-            <p class="summary-lead">${message}</p>
-          </header>
-          ${teacher ? html`<p class="summary-teacher">${teacher}</p>` : ""}
-          <div class="summary-tally">
-            ${stats.map((s) => html`<div class="summary-stat ${s.tone ? "is-" + s.tone : ""}"><b>${s.value}</b><span>${s.label}</span></div>`)}
+        <section class="summary view-enter ${lists ? "has-lists" : ""}" aria-live="polite">
+          <div class="summary-main">
+            ${reached ? html`
+              <div class="milestone-hit">
+                ${icon("trophy", "icon-lg")}
+                <p><b>${reached === 1 ? (firstWord ? "“" + firstWord + "” is yours now." : "Your first word mastered.") : reached.toLocaleString("en-GB") + " words mastered."}</b>
+                  <span>${reached === 1 ? "You remembered it after a week or more."
+                    : reached.toLocaleString("en-GB") + " words you remembered after a week or more — they're yours now."}</span></p>
+              </div>` : ""}
+            ${sessionBlocks}
+            <header class="summary-head">
+              <p class="summary-kicker">Round finished</p>
+              <h1 class="summary-title"><span class="mark">${title}</span></h1>
+              <p class="summary-lead">${message}</p>
+            </header>
+            ${teacher ? html`<p class="summary-teacher">${teacher}</p>` : ""}
+            <div class="summary-score">
+              <div class="summary-tally">
+                ${stats.map((s) => html`<div class="summary-stat ${s.tone ? "is-" + s.tone : ""}"><b>${s.value}</b><span>${s.label}</span></div>`)}
+              </div>
+              ${split}
+            </div>
+            <div class="summary-actions">
+              ${actions.filter(Boolean).map((a) =>
+                a.href
+                  ? html`<a class="btn btn-lg ${a.primary ? "btn-primary" : ""}" href="${a.href}">${a.label}</a>`
+                  : html`<button class="btn btn-lg ${a.primary ? "btn-primary" : ""}" type="button" data-action="${a.action}">${a.label}</button>`
+              )}
+            </div>
           </div>
-          ${moved && moved.length ? html`
-            <div class="summary-moved">
-              <h2 class="summary-sub">Moving forward</h2>
-              <ul>${moved.slice(0, 8).map((m) => html`<li><mark class="mark" lang="en">${VS.cap(m.word)}</mark>${VS.ui.ruler(m.box, true)}<span>comes back ${m.when}</span></li>`)}</ul>
-              ${moved.length > 8 ? html`<p class="hint">and ${moved.length - 8} more</p>` : ""}
+          ${lists ? html`
+            <div class="summary-lists">
+              ${moved && moved.length ? html`
+                <div class="summary-moved">
+                  <h2 class="summary-sub">Moving forward</h2>
+                  <ul>${moved.slice(0, 8).map((m) => html`<li><mark class="mark" lang="en">${VS.cap(m.word)}</mark>${VS.ui.ruler(m.box, true)}<span>comes back ${m.when}</span></li>`)}</ul>
+                  ${moved.length > 8 ? html`<p class="hint">and ${moved.length - 8} more</p>` : ""}
+                </div>` : ""}
+              ${words && words.length ? html`
+                <div class="summary-again">
+                  <h2 class="summary-sub">Words to look at again</h2>
+                  <div class="word-list">${words.map(VS.ui.wordRow)}</div>
+                </div>` : ""}
             </div>` : ""}
-          <div class="summary-actions">
-            ${actions.filter(Boolean).map((a) =>
-              a.href
-                ? html`<a class="btn btn-lg ${a.primary ? "btn-primary" : ""}" href="${a.href}">${a.label}</a>`
-                : html`<button class="btn btn-lg ${a.primary ? "btn-primary" : ""}" type="button" data-action="${a.action}">${a.label}</button>`
-            )}
-          </div>
-          ${words && words.length
-            ? html`<h2 class="summary-sub">Words to look at again</h2>
-                   <div class="word-list">${words.map(VS.ui.wordRow)}</div>`
-            : ""}
         </section>`;
     },
 

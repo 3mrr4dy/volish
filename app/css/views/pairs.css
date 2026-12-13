@@ -1,28 +1,30 @@
-/* views/pairs.css — two words you keep mixing up, explained once and kept.
+/* views/pairs.css — Words you mix up (#/pairs), rebuilt as pages
+   (screen rebuild 10, 2026-12-13) on the standard .page frame, so the
+   head and the edges sit on the same lines as every other page.
    ------------------------------------------------------------------
-   A pair is a spread, not a card in a grid: word A and word B sit on
-   either side of the page, with the difference running under them and
-   one calm note for the trap. The list repeats that spread small, so a
-   saved pair is recognisable before its name is read.
+   Pages, not boxes: no card holds a whole page. Cards hold discrete
+   things only — one saved pair on the list, one word's "when to use",
+   the other-pairs list. The comparison and the form are sections on
+   the page's own paper, spaced by hairlines and the page's rhythm.
 
    The page owns no colour of its own: paper, ink, hairlines, the one
-   action accent, the highlighter for the memory hook, green / red only
-   for right / wrong. The A / B tags are labels, not a second accent.
+   action accent, the highlighter for the memory hook, the note tint for
+   the trap, green / red only for right / wrong. The A / B tags are
+   labels, not a second accent.
 
-     #/pairs        .pairs-list, .pairs-card
-     #/pairs/new    .pairs-form, .pairs-step, .pairs-words
-     #/pairs/<id>   .pairs-sheet, .pairs-hero, .pairs-use
+     #/pairs        .pairs-head, .pairs-find, .pairs-list, .pairs-empty
+     #/pairs/new    .pairs-new-grid, .pairs-form, .pairs-step, .pairs-keep
+     #/pairs/<id>   .pairs-one-head, .pairs-hero, .pairs-one-grid,
+                    .pairs-read, .pairs-use, .pairs-others
 
-   Phone: the spread stays side by side (the two words are the whole
-   point), the uses stack, every control is a full, calm row.
+   From 1200px the one-pair page and the form are two columns: the
+   reading (or the form) and a 300px rail (--pairs-rail-w) — Home's and
+   Practice's two-column frame. Below 1200px everything stacks.
    ------------------------------------------------------------------ */
 
-.pairs-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
+.pairs-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-content: start; }
 .pairs-page > * { min-width: 0; }
-.pairs-new { max-width: var(--activity-wide); margin-inline: auto; }
-.pairs-head { margin-bottom: 0; }
-.pairs-head .hint b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-.pairs-new-btn { flex: none; }
+.pairs-back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
 
 /* ── The A / B tag ─────────────────────────────────────────────────
    A small ruled tab, the same in the list, the form and one pair. The
@@ -35,19 +37,43 @@
   font-family: var(--font-body); font-size: var(--text-2xs);
   font-weight: 700; line-height: 1;
 }
+.pairs-vs {
+  color: var(--ink-3); font-family: var(--font-body); font-style: normal;
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: .02em;
+}
+
+/* Section labels inside the comparison: small, quiet, in caps. */
+.pairs-difference h2,
+.pairs-trap h2,
+.pairs-others h2,
+.pairs-keep h2 {
+  margin: 0 0 var(--s-2); color: var(--ink-3);
+  font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+}
 
 /* ── The list ──────────────────────────────────────────────────── */
+.pairs-shelf { display: grid; gap: var(--s-4); }
+.pairs-find { width: min(100%, 420px); }
+.pairs-find input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+.pairs-none { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
+.pairs-none[hidden] { display: none; }
+
 .pairs-list {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr);
 }
 .pairs-item { min-width: 0; }
+.pairs-item[hidden] { display: none; }
 @media (min-width: 600px) {
   .pairs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 }
+@media (min-width: 1200px) {
+  .pairs-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 .pairs-card {
-  display: grid; gap: var(--s-3); height: 100%;
+  display: grid; grid-template-rows: auto 1fr auto; gap: var(--s-3); height: 100%;
   padding: var(--s-4);
   color: inherit; text-decoration: none;
   background: var(--surface);
@@ -73,28 +99,19 @@
 }
 .pairs-card-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pairs-card-side.is-b { justify-content: flex-end; }
-/* Two long words cannot share a card line when the card is narrow: at
-   under 1024px the two-column grid leaves ~108px per word and the browser
-   ellipsizes "Complementary". Stack them whenever the card can't hold
-   both; the same block keeps 320 safe. */
-@media (max-width: 1023px) {
-  .pairs-card-words.is-long { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .pairs-card-words.is-long .pairs-card-side.is-b { justify-content: flex-start; }
-  .pairs-card-words.is-long .pairs-vs { justify-self: start; margin-inline-start: 30px; }
-}
-/* A word longer than the whole line wraps; it never becomes "Comple…" —
-   the difference between two similar-looking words is the point. */
+/* Two long words cannot share a card line when the card is narrow:
+   stack them, so "Complementary" is never cut to "Comple…" — the
+   difference between two similar-looking words is the point. */
+.pairs-card-words.is-long { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.pairs-card-words.is-long .pairs-card-side.is-b { justify-content: flex-start; }
+.pairs-card-words.is-long .pairs-vs { justify-self: start; margin-inline-start: 32px; }
 .pairs-card-words.is-long .pairs-card-word {
   white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
 }
 .pairs-card-word {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--font-word); font-size: clamp(var(--text-sm), 4.4vw, var(--text-xl));
+  font-family: var(--font-word); font-size: var(--text-xl);
   font-weight: 600; letter-spacing: .01em; line-height: 1.25; color: var(--ink);
-}
-.pairs-vs {
-  color: var(--ink-3); font-family: var(--font-body); font-style: normal;
-  font-size: var(--text-xs); font-weight: 600; letter-spacing: .02em;
 }
 .pairs-card-diff {
   margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
@@ -106,18 +123,27 @@
 }
 .pairs-go { display: inline-flex; color: var(--ink-3); transition: color var(--fast), transform var(--fast); }
 
-/* ── Empty state ──────────────────────────────────────────────────
-   Two index slips, one highlighter mark. The art is decorative, the
-   words below carry the job. */
-.pairs-empty { display: grid; justify-items: center; gap: var(--s-2); }
-.pairs-empty h2 { margin-top: var(--s-3); }
-.pairs-empty p { max-width: 46ch; }
-.pairs-empty .btn { margin-top: var(--s-3); }
-.pairs-empty-note { font-size: var(--text-xs); color: var(--ink-3); }
+/* ── Empty: the page says how it works ────────────────────────────
+   Two index slips and one highlighter mark beside the three beats of a
+   comparison. On the page's paper, not in a dashed box. */
+.pairs-empty {
+  display: grid; gap: var(--s-5); align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--s-5); border-top: 1px solid var(--line);
+}
+@media (min-width: 768px) {
+  .pairs-empty { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--s-7); }
+}
+.pairs-empty-copy { display: grid; gap: var(--s-4); justify-items: start; max-width: 52ch; }
+.pairs-empty-copy h2 { margin: 0; font-size: var(--text-lg); line-height: 1.3; }
+
+.pairs-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.pairs-how li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+.pairs-how li > span:last-child { display: grid; gap: 2px; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
+.pairs-how b { color: var(--ink); font-size: var(--text-md); font-weight: 600; }
 
 .pairs-empty-art {
-  position: relative; width: min(300px, 100%); height: 108px;
-  margin-bottom: var(--s-2);
+  position: relative; width: min(300px, 100%); height: 108px; justify-self: center;
 }
 .pairs-empty-slip {
   position: absolute; top: 6px; display: flex; align-items: center; gap: 8px;
@@ -144,69 +170,93 @@
 }
 .pairs-empty .mark { padding: 0 2px; }
 
-/* ── One pair ─────────────────────────────────────────────────────
-   Reading width, one sheet. The hero is the only place the two words
-   are set large; everything under it is the explanation. */
-.pairs-one { max-width: var(--activity-wide); margin-inline: auto; }
-.pairs-sheet { padding: clamp(18px, 4vw, 40px); }
-.pairs-back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
-
-.pairs-hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center; gap: var(--s-2);
-  margin: 0; padding-bottom: var(--s-5);
-  border-bottom: 1px solid var(--line);
+/* The numbered step marker, shared by the empty page and the form. */
+.pairs-page .step-n {
+  display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand);
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
+  line-height: 1; font-variant-numeric: tabular-nums;
 }
-.pairs-hero-side { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
-.pairs-hero-side.is-b { align-items: flex-end; text-align: end; }
+
+/* ── One pair ─────────────────────────────────────────────────────
+   The head is the page head: the two words set large (the only place
+   they are), the saved day, and the actions on the line under them.
+   Then the reading column: the difference, the memory hook, the two
+   words' uses side by side, the trap, the pasted answer. */
+.pairs-one-head .page-head-copy { flex: 1 1 100%; gap: var(--s-2); }
+.pairs-one-head .pairs-hero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
+  font-size: var(--text-md);
+}
+.pairs-hero-side { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .pairs-hero-word {
   max-width: 100%; overflow-wrap: anywhere; hyphens: auto;
-  font-family: var(--font-word); font-size: var(--text-2xl);
-  font-weight: 600; letter-spacing: .01em; line-height: 1.25; color: var(--ink);
+  font-family: var(--font-word); font-size: var(--text-3xl);
+  font-weight: 600; letter-spacing: .01em; line-height: 1.15; color: var(--ink);
 }
-.pairs-hero > .pairs-vs { align-self: center; padding-top: 22px; }
 .pairs-hero .pairs-tag { width: 26px; height: 26px; }
-/* Two long words cannot share a phone line: at 320 they break mid-word
-   ("Comple / mentary"), which is exactly the confusion this page exists to
-   end. Stack them, keep the A / B tags beside the words, and let "vs" be
-   the small hinge between the two rows. */
+.pairs-hero > .pairs-vs { font-size: var(--text-sm); }
+/* Two long words cannot share a phone line: stack them, keep the A / B
+   tags beside the words, and let "vs" be the small hinge between. */
 @media (max-width: 599px) {
-  .pairs-hero.is-long { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); align-items: start; }
-  .pairs-hero.is-long .pairs-hero-side { flex-direction: row; align-items: center; }
-  .pairs-hero.is-long .pairs-hero-side.is-b { justify-content: flex-start; text-align: start; }
-  .pairs-hero.is-long > .pairs-vs { padding-top: 0; margin-inline-start: 34px; }
-  .pairs-hero.is-long .pairs-hero-word { font-size: var(--text-2xl); }
+  .pairs-hero.is-long { flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+  .pairs-hero.is-long > .pairs-vs { margin-inline-start: 36px; }
+  .pairs-hero-word { font-size: var(--text-2xl); }
+}
+.pairs-saved { color: var(--ink-3); font-size: var(--text-sm); }
+.pairs-actions .btn { white-space: nowrap; }
+@media (max-width: 599px) {
+  .pairs-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .pairs-actions .btn { width: 100%; justify-content: center; }
+  .pairs-actions .btn-tonal { grid-column: 1 / -1; }
 }
 
-.pairs-difference { margin-top: var(--s-5); }
-.pairs-difference h2,
-.pairs-use h2,
-.pairs-trap h2 {
-  margin: 0 0 var(--s-2); color: var(--ink-3);
-  font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700;
-  letter-spacing: .08em; text-transform: uppercase;
+.pairs-one-grid {
+  display: grid; gap: var(--s-6); align-items: start;
+  grid-template-columns: minmax(0, 1fr);
 }
+.pairs-read { display: grid; gap: var(--s-5); min-width: 0; max-width: var(--activity-wide); }
+@media (min-width: 1200px) {
+  .pairs-one-grid { grid-template-columns: minmax(0, 1fr) var(--pairs-rail-w); }
+  .pairs-read { max-width: none; }
+  .pairs-others {
+    position: sticky; top: calc(env(safe-area-inset-top) + var(--s-4));
+    max-height: calc(100dvh - env(safe-area-inset-top) - var(--s-6));
+    overflow-y: auto;
+  }
+}
+
+.pairs-difference { padding-top: var(--s-5); border-top: 1px solid var(--line); }
 .pairs-difference > p {
-  margin: 0; max-width: 58ch;
-  font-size: var(--text-lg); line-height: 1.5; color: var(--ink);
+  margin: 0; max-width: 60ch;
+  font-size: var(--text-xl); line-height: 1.45; color: var(--ink); text-wrap: pretty;
+}
+@media (max-width: 599px) {
+  .pairs-difference > p { font-size: var(--text-lg); }
 }
 
-.pairs-uses { display: grid; gap: var(--s-4); margin-top: var(--s-5); }
-@media (min-width: 600px) {
-  .pairs-uses { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
+.pairs-memory {
+  display: flex; align-items: flex-start; gap: 8px; justify-self: start;
+  margin: 0; padding: var(--s-3) var(--s-4); max-width: 60ch;
+  border: 0; border-radius: var(--r-sm);
+  background: var(--mark-soft); color: var(--on-mark-soft);
+  font-size: var(--text-md); line-height: 1.5;
+}
+.pairs-memory .icon { flex: none; margin-top: 2px; color: var(--on-mark-soft); }
+.pairs-memory b { font-weight: 700; }
+
+/* The two words' uses: one card each, side by side from 768px. */
+.pairs-uses { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+  .pairs-uses { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 }
 .pairs-use {
   display: grid; gap: var(--s-3); align-content: start; min-width: 0;
+  padding: var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
-.pairs-use + .pairs-use { border-top: 1px solid var(--line); padding-top: var(--s-4); }
-@media (min-width: 600px) {
-  .pairs-use + .pairs-use {
-    border-top: 0; padding-top: 0; padding-inline-start: var(--s-5);
-    border-inline-start: 1px solid var(--line);
-  }
-}
-.pairs-use-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.pairs-use h2 { margin: 0; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: var(--text-md); line-height: 1.35; }
+.pairs-use-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); }
+.pairs-use h2 { margin: 0; color: var(--ink); font-size: var(--text-md); line-height: 1.35; }
 .pairs-use p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55; }
 .pairs-example {
   margin: 0; padding: 0 0 0 var(--s-3);
@@ -220,15 +270,15 @@
 /* The trap: a note, not an alarm. The two sentences carry the only
    green / red on the page, because they are the right / wrong pair. */
 .pairs-trap {
-  margin-top: var(--s-5); padding: var(--s-4);
-  border: 0; border-radius: var(--r-md);
+  padding: var(--s-4);
+  border: 0; border-radius: var(--r-lg);
   background: var(--note-soft); color: var(--note-ink);
 }
-.pairs-trap h2 { display: flex; align-items: center; gap: 6px; margin-bottom: var(--s-2); color: var(--note-ink); }
+.pairs-trap h2 { display: flex; align-items: center; gap: 6px; color: var(--note-ink); }
 .pairs-trap h2 .icon { color: var(--note); }
 .pairs-trap > p { margin: 0 0 var(--s-3); font-size: var(--text-sm); line-height: 1.55; }
+.pairs-trap > p:last-child { margin-bottom: 0; }
 .pairs-wrong-right { display: grid; gap: 6px; }
-.pairs-wrong-right:last-child { margin-bottom: 0; }
 .pairs-wrong, .pairs-right {
   display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start;
   margin: 0; padding: 2px 0;
@@ -238,18 +288,8 @@
 .pairs-wrong .icon { color: var(--bad); margin-top: 1px; }
 .pairs-right .icon { color: var(--good); margin-top: 1px; }
 
-.pairs-memory {
-  display: flex; align-items: flex-start; gap: 8px;
-  margin: var(--s-5) 0 0; padding: var(--s-3) var(--s-4);
-  border: 0; border-radius: var(--r-sm);
-  background: var(--mark-soft); color: var(--on-mark-soft);
-  font-size: var(--text-md); line-height: 1.5;
-}
-.pairs-memory .icon { flex: none; margin-top: 2px; color: var(--on-mark-soft); }
-.pairs-memory b { font-weight: 700; }
-
 /* The whole answer: a quiet appendix, not a second page. */
-.pairs-answer { margin-top: var(--s-5); border-top: 1px solid var(--line); padding-top: var(--s-3); }
+.pairs-answer { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .pairs-answer summary {
   display: flex; align-items: center; gap: 8px; min-height: var(--tap);
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
@@ -267,32 +307,74 @@
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 
-.pairs-foot { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.pairs-foot-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-3); }
+.pairs-foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2) var(--s-4);
+  padding-top: var(--s-4); border-top: 1px solid var(--line);
+}
 .pairs-foot .hint { margin: 0; font-size: var(--text-xs); }
-@media (min-width: 600px) {
-  .pairs-foot [data-action="pair-remove"] { margin-inline-start: auto; }
+
+/* Your other pairs: the way on without going back. A list card under
+   the reading below 1200px; the sticky right rail from 1200px. */
+.pairs-others {
+  display: grid; gap: var(--s-3); align-content: start; min-width: 0;
+  max-width: var(--activity-wide);
+  padding: var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
-@media (max-width: 599px) {
-  .pairs-foot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-  .pairs-foot-actions .btn-tonal { grid-column: 1 / -1; }
-  .pairs-foot-actions .btn { width: 100%; justify-content: center; }
-  .pairs-foot [data-action="pair-remove"] { margin-inline-start: 0; }
+.pairs-others h2 { margin: 0; }
+.pairs-others ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.pairs-others li + li { border-top: 1px solid var(--line); }
+.pairs-others li a {
+  display: flex; align-items: center; gap: 6px; min-height: var(--tap);
+  color: var(--ink); text-decoration: none;
+  font-family: var(--font-word); font-size: var(--text-md); font-weight: 600;
 }
+.pairs-others li a .icon { margin-inline-start: auto; color: var(--ink-3); }
+@media (hover: hover) {
+  .pairs-others li a:hover { color: var(--brand); }
+  .pairs-others li a:hover .icon { color: var(--brand); }
+}
+.pairs-others .link-btn { justify-self: start; }
+.pairs-others-new { justify-self: stretch; justify-content: center; }
 
 /* ── Compare two words ───────────────────────────────────────────
-   One form, three numbered beats. The number is a step marker, not a
-   badge; the heading says the job. */
-.pairs-form { padding: clamp(16px, 4vw, 32px); }
-.pairs-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+   One form, three numbered beats on the page. The number is a step
+   marker, not a badge; the heading says the job. From 600px the
+   step's content hangs under its heading, beside the number. */
+.pairs-new-grid {
+  display: grid; gap: var(--s-6); align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pairs-form { min-width: 0; max-width: var(--activity-wide); }
+.pairs-keep { display: none; }
+@media (min-width: 1200px) {
+  .pairs-new-grid { grid-template-columns: minmax(0, 1fr) var(--pairs-rail-w); }
+  .pairs-form { max-width: none; }
+  .pairs-keep {
+    display: grid; gap: var(--s-3); align-content: start;
+    position: sticky; top: calc(env(safe-area-inset-top) + var(--s-4));
+    padding: var(--s-4);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  }
+}
+.pairs-keep h2 { margin: 0; }
+.pairs-keep ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.pairs-keep li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; }
+.pairs-keep li .icon { color: var(--brand); margin-top: 2px; }
+.pairs-keep .hint { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: var(--text-xs); line-height: 1.5; }
+.pairs-keep .hint .icon { flex: none; margin-top: 1px; }
+
+.pairs-step {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: var(--s-3); row-gap: var(--s-4); align-items: start;
+  padding-top: var(--s-5); border-top: 1px solid var(--line);
+}
+.pairs-step + .pairs-step { margin-top: var(--s-5); }
 .pairs-step > * { min-width: 0; }
-.pairs-step + .pairs-step { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--line); }
-.pairs-step-head { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: var(--s-3); align-items: start; }
-.step-n {
-  display: grid; place-items: center; width: 30px; height: 30px;
-  border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand);
-  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
-  line-height: 1; font-variant-numeric: tabular-nums;
+.pairs-step-body { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+.pairs-step-body > * { min-width: 0; }
+@media (max-width: 599px) {
+  .pairs-step-body { grid-column: 1 / -1; }
 }
 .pairs-step-head h2 { margin: 2px 0 0; font-size: var(--text-lg); line-height: 1.25; }
 .pairs-step-head p { margin: 4px 0 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.5; }
@@ -320,14 +402,13 @@
 .pairs-swap:hover { color: var(--brand); background: var(--brand-soft); }
 
 .pairs-error { margin: 0; color: var(--bad); font-size: var(--text-xs); line-height: 1.45; }
+.pairs-error[hidden] { display: none; }
 .pairs-note, .pairs-words-hint {
   display: flex; align-items: flex-start; gap: 6px;
   margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
 }
 .pairs-note[hidden], .pairs-words-hint[hidden] { display: none; }
 .pairs-note .icon { flex: none; margin-top: 2px; }
-.pairs-ai { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
-.pairs-ai > * { min-width: 0; }
 .pairs-ai .me-chip { justify-self: start; }
 @media (max-width: 599px) {
   .pairs-ai .me-chip { flex-wrap: wrap; row-gap: 2px; }
@@ -353,10 +434,10 @@
 .pairs-paste {
   width: 100%; min-height: 190px; padding: var(--s-3); resize: vertical;
   border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--surface-2); color: var(--ink);
+  background: var(--surface); color: var(--ink);
   font: inherit; font-size: var(--text-sm); line-height: 1.55;
 }
-.pairs-paste:focus { background: var(--surface); border-color: var(--brand); }
+.pairs-paste:focus { border-color: var(--brand); }
 
 .pairs-receipt { min-height: 20px; }
 .pairs-receipt .hint { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
@@ -373,23 +454,25 @@
 .pairs-save-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); }
 .pairs-save { min-width: 160px; }
 .pairs-save-hint { flex: 1 1 220px; margin: 0; font-size: var(--text-xs); }
-@media (max-width: 599px) {
-  .pairs-save-row { display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
-  .pairs-save, .pairs-save-row .btn-quiet { width: 100%; justify-content: center; }
-  .pairs-save-hint { text-align: center; }
-}
+.pairs-save-hint[hidden] { display: none; }
 
 /* ── Small screens ────────────────────────────────────────────────
-   At 320px the two word fields still sit side by side; the labels can
-   wrap under the tag instead of forcing the fields apart. */
+   Phone first: the two word fields stack with the swap between them,
+   every control is a full, calm row, and nothing sits wider than the
+   page. */
 @media (max-width: 599px) {
   .pairs-tag { width: 22px; height: 22px; }
+  .pairs-card-word { font-size: var(--text-lg); }
   .pairs-words { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .pairs-swap { justify-self: center; margin: 0; transform: rotate(90deg); }
   .pairs-word-field input { height: 52px; font-size: var(--text-md); }
   .pairs-empty-slip { gap: 6px; padding: 10px; font-size: var(--text-md); }
+  .pairs-save-row { display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
+  .pairs-save, .pairs-save-row .btn-quiet { width: 100%; justify-content: center; }
+  .pairs-save-hint { text-align: center; }
+  .pairs-foot .btn { width: 100%; justify-content: center; }
 }
 
-/* Night: the empty art's slips are dark paper too, and the seam tag sits
-   on the page rather than a bright chip. Tokens do the rest. */
+/* Night: the empty art's seam tag sits on the page rather than a
+   bright chip. Tokens do the rest. */
 :root[data-theme="night"] .pairs-empty-vs { background: var(--surface-2); }

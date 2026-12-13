@@ -511,8 +511,9 @@
   }
 
   /* The You place in the rail: its profile card stands down where a rail
-     row already owns the screen (Settings) or the Add row does (Add). */
-  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "import"].includes(current.name);
+     row already owns the screen (Settings, Words you mix up) or the Add
+     row does (Add). */
+  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import"].includes(current.name);
 
   function profileMarkup(ownCurrent) {
     const level = (VS.myLevel && VS.myLevel()) || "";
@@ -742,7 +743,6 @@
     "open-settings"() {
       if (location.hash !== "#/settings") location.hash = "#/settings";
     },
-    "close-settings"() { VS.backOr("#/more"); },
     setting(el) {
       const raw = el.dataset.value;
       const value = raw === "true" ? true : raw === "false" ? false : isNaN(raw) ? raw : Number(raw);

@@ -13,15 +13,32 @@ of its work under a Creative Commons Attribution/No Derivatives licence
   • The Conversation is credited and linked,
   • the text is not edited.
 
-So this script keeps the words exactly as published. It only removes what
+So this script keeps The Conversation's words exactly as published. It only removes what
 it cannot republish (photographs, which are separately licensed, and their
 captions), keeps the paragraph and heading structure, and stores the
 byline, date and canonical link next to the text. The reader shows that
 credit and links back to the original.
 
+For lower-level readers it also collects a short, hand-picked shelf from
+**Simple English Wikipedia** (written "for everyone, such as children and
+adults who are learning English"), whose text is published under the
+Creative Commons Attribution/Share-Alike licence (CC BY-SA 4.0). That
+licence allows republication, changes included, when:
+
+  • Simple English Wikipedia is credited and the page is linked,
+  • the authors are credited (a link to the page history does this),
+  • the licence is named and linked, and any change is said.
+
+Its pages come from the MediaWiki API as plain text. Pictures, tables,
+reference lists and the closing link sections are left out, and so is any
+bracket of non-Latin script with an Arabic letter in it (an Arabic name
+in brackets), because the app shows Arabic in two places only (AGENTS.md).
+The reader says so on every Wikipedia page.
+
 Each run writes one data file. Feeds are fetched per topic; a failed feed
-is skipped. If every feed fails, the old file is kept — a build never
-publishes an empty reading room.
+is skipped. If a whole source returns nothing, its articles from the file
+already on disk are kept; if every source fails, the old file is kept — a
+build never publishes an empty reading room.
 
 The site itself is static and offline-first, so the refresh runs in the
 publish workflow (a daily schedule) rather than in the browser.
@@ -32,6 +49,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -54,6 +72,50 @@ FEEDS = [
     ("arts", "Culture"),
     ("ethics", "Ethics"),
 ]
+# Simple English Wikipedia: a fixed, hand-picked shelf for A2–B1 readers.
+# Each title was checked live on simple.wikipedia.org on 2026-12-13 (all
+# 36 exist; "Exercise" and "Email" are redirects, so the canonical titles
+# are used). Chosen for everyday, culture-wide topics, at most about 16 KB
+# of wikitext each. The topic keys reuse the feeds' labels, so one Topics
+# index covers both sources.
+SIMPLE_WIKI = [
+    ("Nile", "world"), ("Sahara", "world"), ("Petra", "world"),
+    ("Great Pyramid of Giza", "world"), ("Ibn Battuta", "world"),
+    ("Desert", "environment"), ("Water cycle", "environment"),
+    ("Rain", "environment"), ("Weather", "environment"),
+    ("Recycling", "environment"), ("Coral", "environment"),
+    ("Honey bee", "environment"), ("Camel", "environment"),
+    ("Date palm", "environment"), ("Earthquake", "environment"),
+    ("Volcano", "environment"),
+    ("Internet", "technology"), ("Mobile phone", "technology"),
+    ("Robot", "technology"), ("Airplane", "technology"),
+    ("Train", "technology"), ("Bicycle", "technology"),
+    ("E-mail", "technology"), ("Electricity", "technology"),
+    ("Physical exercise", "health"), ("Tooth", "health"),
+    ("Honey", "health"),
+    ("School", "education"), ("Library", "education"),
+    ("One Thousand and One Nights", "arts"), ("Association football", "arts"),
+    ("Tea", "arts"), ("Bread", "arts"),
+    ("Money", "business"), ("Bank", "business"), ("Trade", "business"),
+]
+SIMPLE_API = "https://simple.wikipedia.org/w/api.php"
+SIMPLE_HOME = "https://simple.wikipedia.org/"
+SIMPLE_NAME = "Simple English Wikipedia"
+SIMPLE_LICENSE = "CC BY-SA 4.0"
+SIMPLE_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
+SIMPLE_CHANGES = ("Pictures, tables, reference lists and link sections are left out, "
+                  "and so are names in Arabic script in brackets. The rest of the text is unchanged.")
+# Section headings that end the readable text: lists of links and notes.
+SIMPLE_STOP = {
+    "references", "related pages", "other websites", "notes", "sources",
+    "gallery", "further reading", "external links", "see also",
+    "bibliography", "footnotes", "citations", "other pages",
+}
+MAX_WORDS = 1800       # a longer page is left out, never cut short
+ARABIC = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
+CONVERSATION_LICENSE_URL = "https://creativecommons.org/licenses/by-nd/4.0/"
+
+LABELS = dict(FEEDS)
 PER_TOPIC = 6          # newest six per topic: enough to choose from, small enough to cache
 TIMEOUT = 30
 USER_AGENT = (
@@ -223,6 +285,7 @@ def entry_article(entry: ET.Element, category: str, label: str) -> dict | None:
         "url": url,
         "source": "The Conversation",
         "license": "CC BY-ND 4.0" if "Creative Commons" in rights else "All rights reserved",
+        "licenseUrl": CONVERSATION_LICENSE_URL,
         "level": reading_level(text),
         "words": len(words),
         "minutes": max(1, round(len(words) / 200)),
@@ -243,11 +306,148 @@ def fetch_topic(slug: str, label: str) -> list[dict]:
     return out
 
 
+# ── Simple English Wikipedia ────────────────────────────────────────
+HEADING = re.compile(r"^(={2,6})\s*(.*?)\s*\1$")
+# A bracket whose words hold Arabic script: "(النيل an-nīl)". Brackets do
+# not nest in these extracts often; one level is matched, innermost first.
+ARABIC_BRACKET = re.compile(r"\s*[(\[][^()\[\]]*[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF][^()\[\]]*[)\]]")
+
+
+def strip_arabic(text: str) -> str:
+    """Leave out bracketed Arabic-script names; nothing else is touched."""
+    before = None
+    while before != text:
+        before = text
+        text = ARABIC_BRACKET.sub("", text)
+    return text.strip()
+
+
+def simple_blocks(extract: str) -> list[dict[str, str]]:
+    """Plain-text extract → reader blocks.
+
+    "== Heading ==" lines become headings (level 2 → h2, deeper → h3); the
+    readable text ends at the first link/notes section. A line that still
+    holds Arabic script after its brackets are dropped is left out whole,
+    as is a short line without an end mark (a caption or a list label).
+    A heading with no paragraph under it is dropped too.
+    """
+    blocks: list[dict[str, str]] = []
+    for raw in (extract or "").split("\n"):
+        line = re.sub(r"[\s\u00a0\u200b\u00ad]+", " ", raw).strip()
+        if not line:
+            continue
+        head = HEADING.match(line)
+        if head:
+            title = head.group(2).strip()
+            if title.lower() in SIMPLE_STOP:
+                break
+            if blocks and blocks[-1]["t"] != "p":
+                blocks.pop()
+            blocks.append({"t": "h2" if len(head.group(1)) == 2 else "h3", "text": title})
+            continue
+        line = strip_arabic(line)
+        if not line or ARABIC.search(line):
+            continue
+        if len(line) < 24 and not re.search(r"[.!?]$", line):
+            continue
+        if blocks and blocks[-1]["text"] == line:
+            continue
+        blocks.append({"t": "p", "text": line})
+    while blocks and blocks[-1]["t"] != "p":
+        blocks.pop()
+    return blocks
+
+
+def first_sentence(blocks: list[dict[str, str]]) -> str:
+    """The deck under a Wikipedia title: its own opening sentence."""
+    for b in blocks:
+        if b["t"] == "p":
+            m = re.match(r"(.+?[.!?])(\s|$)", b["text"])
+            return (m.group(1) if m else b["text"])[:240]
+    return ""
+
+
+def simple_article(page: dict, category: str, label: str) -> dict | None:
+    """One API page (formatversion=2) → one article, or None to skip it."""
+    if not page or page.get("missing") or page.get("invalid"):
+        return None
+    title = clean(page.get("title", ""))
+    url = page.get("fullurl") or page.get("canonicalurl") or ""
+    if not title or not url.startswith(SIMPLE_HOME):
+        return None
+    body = simple_blocks(page.get("extract", ""))
+    text = plain(body)
+    words = re.findall(r"[A-Za-z][A-Za-z'’-]*", text)
+    if len(words) < 120 or len(words) > MAX_WORDS:
+        return None
+    revisions = page.get("revisions") or [{}]
+    edited = revisions[0].get("timestamp") or page.get("touched") or ""
+    return {
+        "id": f"sw-{page.get('pageid')}",
+        "title": title,
+        "summary": first_sentence(body),
+        "category": category,
+        "categoryName": label,
+        "author": f"{SIMPLE_NAME} contributors",
+        "published": edited,
+        "url": url,
+        "historyUrl": url + "?action=history",
+        "source": SIMPLE_NAME,
+        "sourceKey": "simplewiki",
+        "license": SIMPLE_LICENSE,
+        "licenseUrl": SIMPLE_LICENSE_URL,
+        "changes": SIMPLE_CHANGES,
+        "level": reading_level(text),
+        "words": len(words),
+        "minutes": max(1, round(len(words) / 200)),
+        "body": body,
+    }
+
+
+def simple_url(title: str) -> str:
+    query = {
+        "action": "query", "format": "json", "formatversion": "2", "redirects": "1",
+        "prop": "extracts|info|revisions", "explaintext": "1", "exsectionformat": "wiki",
+        "inprop": "url", "rvprop": "timestamp", "titles": title,
+    }
+    return SIMPLE_API + "?" + urllib.parse.urlencode(query)
+
+
+def fetch_simple() -> tuple[list[dict], list[str]]:
+    """One request per page: whole-page extracts come one at a time."""
+    out: list[dict] = []
+    failed: list[str] = []
+    for title, category in SIMPLE_WIKI:
+        try:
+            data = json.loads(get(simple_url(title)).decode("utf-8"))
+            pages = (data.get("query") or {}).get("pages") or []
+            article = simple_article(pages[0] if pages else {}, category, LABELS.get(category, category))
+        except Exception as error:  # noqa: BLE001 — one page must not stop the rest
+            failed.append(f"{SIMPLE_NAME} / {title}: {error}")
+            continue
+        if article:
+            out.append(article)
+        else:
+            failed.append(f"{SIMPLE_NAME} / {title}: skipped (missing, too short or too long)")
+    return out, failed
+
+
+def previous(source: str) -> list[dict]:
+    """The articles of one source from the file already on disk."""
+    try:
+        page = OUT.read_text(encoding="utf-8")
+        payload = page.split("window.VS_ARTICLES = ", 1)[1].rsplit(";", 1)[0]
+        return [a for a in json.loads(payload) if a.get("source") == source]
+    except Exception:  # noqa: BLE001 — no old file, or an unreadable one
+        return []
+
+
 def main(argv: list[str]) -> int:
     dry = "--dry" in argv
     articles: list[dict] = []
     seen: set[str] = set()
     failed: list[str] = []
+    conversation = 0
 
     for slug, label in FEEDS:
         try:
@@ -262,7 +462,21 @@ def main(argv: list[str]) -> int:
             seen.add(article["id"])
             articles.append(article)
             fresh += 1
+        conversation += fresh
         print(f"  {label:<15} {fresh} article(s)")
+    if not conversation:
+        kept = previous("The Conversation")
+        articles.extend(kept)
+        print(f"  The Conversation: nothing fetched, kept {len(kept)} from the last file")
+
+    simple, simple_failed = fetch_simple()
+    failed.extend(simple_failed)
+    if not simple:
+        simple = previous(SIMPLE_NAME)
+        print(f"  {SIMPLE_NAME}: nothing fetched, kept {len(simple)} from the last file")
+    else:
+        print(f"  {SIMPLE_NAME:<15} {len(simple)} article(s)")
+    articles.extend(a for a in simple if a["id"] not in seen)
 
     if not articles:
         print("No articles fetched; keeping the file already on disk.")
@@ -278,14 +492,23 @@ def main(argv: list[str]) -> int:
         "licenseUrl": "https://creativecommons.org/licenses/by-nd/4.0/",
         "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "count": len(articles),
+        "sources": [
+            {"name": "The Conversation", "url": "https://theconversation.com/us",
+             "license": "CC BY-ND 4.0", "licenseUrl": CONVERSATION_LICENSE_URL,
+             "count": sum(1 for a in articles if a.get("source") == "The Conversation")},
+            {"name": SIMPLE_NAME, "url": SIMPLE_HOME,
+             "license": SIMPLE_LICENSE, "licenseUrl": SIMPLE_LICENSE_URL,
+             "count": sum(1 for a in articles if a.get("source") == SIMPLE_NAME)},
+        ],
     }
     payload = json.dumps(articles, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     page = (
         "/* app/data/articles.js — generated by tools/articles.py. Do not edit.\n"
-        "   Real articles from The Conversation, republished under CC BY-ND 4.0\n"
-        "   with the author, the publication and a link to the original. The text\n"
-        "   is kept exactly as published; photographs are not included. */\n"
+        "   Real articles from The Conversation (CC BY-ND 4.0, text unchanged) and\n"
+        "   Simple English Wikipedia (CC BY-SA 4.0, changes stated per article),\n"
+        "   each with its credit and a link to the original. Photographs are not\n"
+        "   included. */\n"
         "window.VS_ARTICLES_META = " + json.dumps(meta, ensure_ascii=False) + ";\n"
         "window.VS_ARTICLES = " + payload + ";\n"
     )

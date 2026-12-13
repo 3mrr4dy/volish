@@ -3,9 +3,10 @@
    the router, the redraw-in-place behaviour (VS.app.redrawSettings)
    and every setting action — this file builds the markup through
    VS.settingsMarkup() and registers VS.views.settings around it.
-   Every section is open: a sticky rail (desktop) / chip strip (phone)
-   with live one-line summaries jumps to each section instead of
-   hiding settings behind a disclosure. */
+   Rebuilt 2026-12-13 (screen rebuild 9) on the shared .page frame and
+   .page-head: every section is open, a sticky summary rail (from 1200px)
+   or a sticky chip strip (below it) jumps to each one, and both follow
+   the section being read as the page scrolls. */
 (function () {
   "use strict";
   const { html, icon } = VS;
@@ -31,8 +32,9 @@
     ["settings-reset", "Start again", "Reset"],
   ];
 
-  /* The section last jumped to. render() marks it, so a redraw-in-place
-     keeps it; a jump itself moves only the DOM markers (no re-render). */
+  /* The section being read (last jumped to, or scrolled to). render()
+     marks it, so a redraw-in-place keeps it; a jump or a scroll moves
+     only the DOM markers (no re-render). Each entry starts at the top. */
   let activeSection = "settings-lang";
 
   /* One live line per section, drawn from the settings themselves: the
@@ -83,35 +85,38 @@
 
     const seg = (...btns) => html`<div class="seg">${btns}</div>`;
 
+    /* Section heads are the shared .section-title (as on Practice) with
+       one line under them; the h2 is what a jump scrolls to and focuses. */
     const secHead = (id, title, sub) =>
-      html`<div class="settings-sec-head"><h2 id="${id}" tabindex="-1">${title}</h2><p>${sub}</p></div>`;
+      html`<div class="section-title settings-sec-title"><h2 id="${id}" tabindex="-1">${title}</h2></div><p class="hint settings-sec-hint">${sub}</p>`;
 
     const reminder = VS.store.reminder();
-    const goalPart = st.dailyGoal ? html`aim for <b>${st.dailyGoal}</b> answers` : html`have <b>no daily goal to hit</b>`;
-    const breakPart = st.breakEvery ? html`take a break every <b>${st.breakEvery} min</b>` : html`take <b>no break reminder</b>`;
+    /* The daily rhythm in one line, under the Learning heading: the
+       answer to "what am I set to?" before any control. */
+    const rhythm = html`<b>${st.newPerDay}</b> new words a day · ${st.dailyGoal ? html`goal <b>${st.dailyGoal}</b> answers` : html`<b>no</b> daily goal`} · rounds of <b>${st.roundSize}</b> · ${st.breakEvery ? html`a break every <b>${st.breakEvery} min</b>` : html`<b>no</b> break reminder`}`;
 
     return html`
-      <div class="settings-head">
-        <button class="settings-back" type="button" data-action="close-settings">${icon("arrow-left", "icon-sm")}<span>Back</span></button>
-        <h1 id="settingsTitle" tabindex="-1">Settings</h1>
-        <p class="settings-head-note">Changes save on this device as you make them.</p>
-      </div>
-      ${/* Chips use aria-pressed (the .chip pattern in components.css); the rail uses aria-current="location". The jump handler syncs both. */ ""}
+      <header class="page-head">
+        <div class="page-head-copy">
+          <h1 id="settingsTitle" tabindex="-1">Settings</h1>
+          <p class="page-desc">Your level, daily rhythm, sound and look. Changes save on this device as you make them.</p>
+        </div>
+      </header>
+      ${/* Chips use aria-pressed (the .chip pattern in components.css); the rail uses aria-current="location". syncActive() keeps both in step. */ ""}
       <div class="settings-chips chip-row" role="group" aria-label="Settings sections">
         ${SECTIONS.map(([target, , chip]) => html`<button type="button" class="chip" data-action="settings-jump" data-target="${target}" aria-pressed="${activeSection === target}">${chip}</button>`)}
       </div>
 
-      <section class="settings-sec">
+      <section class="settings-sec" aria-labelledby="settings-lang">
         ${secHead("settings-lang", "Language & level", "Who the app writes for.")}
         <div class="settings-card">
           <div class="settings-row settings-row-lang"><div class="settings-row-text"><b>Level &amp; Arabic</b><small>The AI writes meanings and examples for your level, with the Arabic in your own dialect.</small></div><div class="settings-row-ctl">${VS.levelPick()}</div></div>
         </div>
       </section>
 
-      <section class="settings-sec">
-        ${secHead("settings-learning", "Learning", "Your daily rhythm.")}
+      <section class="settings-sec" aria-labelledby="settings-learning">
+        ${secHead("settings-learning", "Learning", rhythm)}
         <div class="settings-card">
-          <p class="settings-summary">In short: you learn <b>${st.newPerDay}</b> new words a day, ${goalPart}, play rounds of <b>${st.roundSize}</b> and ${breakPart}.</p>
           ${row("New words per day", "How many new words “Learn” brings each day. The rest wait for tomorrow.",
             seg(choice("newPerDay", 5, "5"), choice("newPerDay", 10, "10"), choice("newPerDay", 20, "20"), choice("newPerDay", 30, "30")))}
           ${row("Daily goal", "Answers per day across all activities (each new word you meet counts too). Progress shows on today's plan.",
@@ -127,7 +132,7 @@
         </div>
       </section>
 
-      <section class="settings-sec">
+      <section class="settings-sec" aria-labelledby="settings-sound">
         ${secHead("settings-sound", "Sound", "Voices and effects.")}
         <div class="settings-card">
           <button class="btn settings-hear" type="button" data-action="speak" data-say="borrow">${icon("volume", "icon-sm")} Hear “borrow” with these settings</button>
@@ -143,7 +148,7 @@
         </div>
       </section>
 
-      <section class="settings-sec">
+      <section class="settings-sec" aria-labelledby="settings-look">
         ${secHead("settings-look", "Look", "Your desk, as you like it.")}
         <div class="settings-card">
           <div class="settings-preview study-surface" aria-hidden="true">
@@ -160,21 +165,21 @@
         </div>
       </section>
 
-      <section class="settings-sec">
+      <section class="settings-sec" aria-labelledby="settings-online">
         ${secHead("settings-online", "Online helpers", "All optional, no account. Each sends only what it needs.")}
         <div class="settings-card">
           ${st.autofill !== false && VS.google.status() === "paused" ? html`<p class="setting-status" role="status">${icon("clock", "icon-sm")}
             <span>Google Translate isn't answering right now. New words get what the other dictionaries have, and are
             finished when it's back — in about ${Math.max(1, Math.round((VS.google.pausedUntil() - Date.now()) / 60000))} min.</span></p>` : ""}
           ${switchRow("autofill", "Auto-fill meanings", "Fills in the Arabic, definition, example, pronunciation and the words it goes with, from free online dictionaries. Only the English word is sent. Off: no word leaves this device.")}
-          ${row("Grammar check", "In Use it, LanguageTool reads your sentence for grammar and spelling (“She don't”, “I didn't went”). Only that sentence is sent, when you press Check — and only after you say yes the first time.",
+          ${row("Grammar check", "In Use it, LanguageTool checks your sentence for grammar and spelling (“She don't”). Only that sentence is sent, only when you press Check, and Ask waits for your yes the first time.",
             seg(choice("grammarOnline", "ask", "Ask"), choice("grammarOnline", true, "On"), choice("grammarOnline", false, "Off")))}
-          ${row("Votube feed", "Votube checks a channel through a small reader service that fetches YouTube's public feed for that channel. It can see which channel you asked for; your channels and watched videos never leave this device. When Votube is on, thumbnails load from YouTube and opening a video checks whether it can play here; the video itself loads from YouTube only when you press play. Off: Votube shows what it already saved and loads nothing.",
+          ${row("Votube feed", "Votube reads a channel's public YouTube feed through a small reader service, which sees only the channel you asked for. Your channels and watched videos stay on this device. Thumbnails load from YouTube, and a video loads only when you press play. Off: Votube shows what it saved and loads nothing.",
             seg(choice("votubeOnline", "ask", "Ask"), choice("votubeOnline", true, "On"), choice("votubeOnline", false, "Off")))}
         </div>
       </section>
 
-      <section class="settings-sec">
+      <section class="settings-sec" aria-labelledby="settings-data">
         ${secHead("settings-data", "Your data & the app", "Everything lives on this device.")}
         <div class="settings-card">
           ${row("Backup & move", "Saved in this browser only. Back it up, restore it on another device, or export your words.",
@@ -185,7 +190,7 @@
         </div>
       </section>
 
-      <section class="settings-sec">
+      <section class="settings-sec" aria-labelledby="settings-help">
         ${secHead("settings-help", "Help & about", "Updates, ideas, and the people behind VOLISH.")}
         <div class="settings-card">
           ${row("Community", "Updates, suggestions and app talk with other learners — one WhatsApp group.",
@@ -211,7 +216,7 @@
         </div>
       </section>
 
-      <section class="settings-sec">
+      <section class="settings-sec settings-sec-reset" aria-labelledby="settings-reset">
         ${secHead("settings-reset", "Start again", "Careful: these cannot be undone.")}
         <div class="settings-card">
           ${row("Reset progress only", "Keep your words and settings. Clear the recall schedule, streak and scores.",
@@ -225,11 +230,51 @@
   VS.settingsMarkup = settingsMarkup;
 
   let entered = false;   // the title takes focus once per entry, never on a redraw
+  let spying = false;    // the scroll listener is on while the page is open
+  let jumpUntil = 0;     // a jump's own smooth scroll owns the marker until then
+  let spyFrame = 0;
+
+  /* Mark one section current in both navs, in the DOM only (no
+     re-render): the rail's aria-current, the chips' aria-pressed, and
+     the strip scrolled sideways so the pressed chip is in view. */
+  function syncActive(id) {
+    activeSection = id;
+    VS.$$(".settings-nav-item[data-target]").forEach((b) => {
+      if (b.dataset.target === id) b.setAttribute("aria-current", "location");
+      else b.removeAttribute("aria-current");
+    });
+    const strip = VS.$(".settings-chips");
+    if (!strip) return;
+    VS.$$(".chip[data-target]", strip).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.target === id)));
+    const chip = VS.$(`.chip[data-target="${id}"]`, strip);
+    if (chip && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollLeft = Math.max(0, chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2);
+    }
+  }
+
+  /* The section being read: the last heading that has passed the line
+     under the sticky chip strip (or the top, beside the rail). At the
+     very bottom of the page the last section wins, because a short
+     last section can never reach that line. */
+  function spy() {
+    spyFrame = 0;
+    if (Date.now() < jumpUntil) return;
+    const heads = SECTIONS.map(([id]) => document.getElementById(id)).filter(Boolean);
+    if (!heads.length) return;
+    const strip = VS.$(".settings-chips");
+    const line = (strip && strip.offsetParent ? strip.getBoundingClientRect().bottom : 0) + 24;
+    let id = heads[0].id;
+    heads.forEach((h) => { if (h.getBoundingClientRect().top <= line) id = h.id; });
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (atEnd && window.scrollY > 0) id = heads[heads.length - 1].id;
+    if (id !== activeSection) syncActive(id);
+  }
+  const onScroll = () => { if (!spyFrame) spyFrame = requestAnimationFrame(spy); };
 
   VS.views.settings = {
     title: () => "Settings",
 
-    start() { entered = false; },
+    start() { entered = false; activeSection = SECTIONS[0][0]; },
 
     render() {
       const sum = summaries(VS.store.settings());
@@ -242,10 +287,17 @@
     },
 
     mount(root) {
+      if (!spying) { window.addEventListener("scroll", onScroll, { passive: true }); spying = true; }
       if (entered) return;
       entered = true;
       const title = VS.$("#settingsTitle", root);
       if (title) title.focus({ preventScroll: true });
+    },
+
+    leave() {
+      window.removeEventListener("scroll", onScroll);
+      if (spyFrame) cancelAnimationFrame(spyFrame);
+      spying = false; spyFrame = 0;
     },
 
     actions: {
@@ -253,18 +305,13 @@
         const id = el && el.dataset.target;
         const heading = id && document.getElementById(id);
         if (!heading) return;
-        /* A jump redraws nothing: it syncs the rail's aria-current and
-           the chips' aria-pressed in the DOM, then scrolls and focuses. */
-        activeSection = id;
-        VS.$$('.settings-nav-item[data-target], .settings-chips .chip[data-target]').forEach((b) => {
-          const on = b.dataset.target === id;
-          if (b.classList.contains("settings-nav-item")) {
-            if (on) b.setAttribute("aria-current", "location"); else b.removeAttribute("aria-current");
-          } else {
-            b.setAttribute("aria-pressed", String(on));
-          }
-        });
+        /* A jump redraws nothing: it marks the section, then scrolls to
+           and focuses its heading. The scroll spy stands back while the
+           smooth scroll runs, so the marker does not flicker past the
+           sections in between. */
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        jumpUntil = Date.now() + (reduced ? 0 : 800);
+        syncActive(id);
         heading.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
         heading.focus({ preventScroll: true });
       },

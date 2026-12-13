@@ -21,31 +21,79 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 
 1. **Home** [1]. The most important page: attractive and clear on every
    screen size, one next step, today's plan obvious at a glance.
+2. **Word Library** [2] (done 2026-12-13). Easy, organized and easy to use on every screen:
+   **Done 2026-12-13**: the stage card carries the one next step and, on
+   its cream side, today's plan with per-stage counts and the daily goal;
+   see [design/home-and-layout.md](../design/home-and-layout.md). The
+   four-width Light and Night screenshot baseline is still owed: the
+   rebuild was checked by code only.
 2. **Word Library** [2]. Easy, organized and easy to use on every screen:
    find, filter and open words without friction at phone to desktop widths.
 3. **Practice page** [3]. Restyle and rebuild its layout and design for
    every screen, keeping the one-next-step chain.
+   *Done 2026-12-13:* rebuilt as three sections (Today with the plan's
+   stages and the one next step, the ways to practise, Focus on); see
+   [design/practice-page.md](../design/practice-page.md).
+   Checked by code only; the screenshot baseline at the four widths in
+   Light and Night is still owed.
 4. **Recall page** [4]. Design it as a full page, not a box, built
-   professionally for phone, tablet and desktop.
+   professionally for phone, tablet and desktop. Built 2026-12-13
+   ([design/patterns-study.md](../design/patterns-study.md)); awaits
+   its screenshot baseline at 375/768/1024/1280, Light and Night.
 5. **Round-complete page** [5]. Rebuild professionally for every screen:
-   the summary moment after learning/practice rounds.
+   the summary moment after learning/practice rounds. Built 2026-12-13
+   ([design/patterns-study.md](../design/patterns-study.md)); awaits
+   its screenshot baseline. Other activities can pass `score` later
+   (item 16).
 6. **Wallet** [6]. Rebuild and redesign professionally for every screen.
    It is not usable today and its design must be redone, not patched.
+   **Done 2026-12-13 (in review):** rebuilt as one page — keep line on the
+   paper, folder chips, a ruled list of words, tools only from two words,
+   select mode on demand; spec in
+   [design/patterns-add-wallet-paths.md](../design/patterns-add-wallet-paths.md).
+   Checked by code and the build only; the screenshot baseline is owed.
 7. **Articles and reading sources** [7]. Add more reading sources suited
    to lower-level students (below the current B2-C2 band, licences
    verified), and make the Articles pages more attractive still on top
    of the rebuilt reader base.
+   **Done 2026-12-13 (in review):** a second source, Simple English
+   Wikipedia (CC BY-SA 4.0, licence read on its Main Page; 36 hand-picked
+   pages checked live), an Easier shelf with a level-fit line for A1-B1
+   learners, per-source credit and source lines; spec in
+   [design/articles-page.md](../design/articles-page.md). Checked by code,
+   the build and an offline API fixture; the screenshot baseline is owed.
 8. **VoTube** [8]. Redesign the channel/video cards and every linked
    page so a video page feels like a real video page — a pleasure to
    browse and watch, on every screen.
+   **Done 2026-12-13 (in review):** channel strip and a newest-first
+   video grid on the feed, frameless thumbnail cards, a channel head with
+   filter chips, and a watch page with the player first, the channel row,
+   a folding description box and Up next; spec in
+   [design/votube.md](../design/votube.md). Checked by code and the build
+   only; the screenshot baseline is owed.
 9. **Settings** [9]. Fully usable and aligned with the app's current
-   identity everywhere.
+   identity everywhere. **Done 2026-12-13 (in review):** rebuilt on the
+   shared page head and section titles, sticky section chips below 1200px
+   and the summary index from 1200px, both following the section being
+   read; spec in [design/settings-page.md](../design/settings-page.md).
+   Checked by code and the build only; the screenshot baseline at the four
+   widths in Light and Night is owed.
 10. **Pairs - the words you mix up** [10]. Fix discoverability first (the
     page is hard to reach today), then redesign it professionally on
     every screen. This pulls the queued Mixed Words redo forward into
-    Gate 1.
+    Gate 1. **Done 2026-12-13 (in review):** a rail row in Your words, a
+    You row, a word-page door and a find field make it reachable; the
+    list, one pair and the compare form are rebuilt as pages (no card
+    holds a page; a 300px rail from 1200px); spec in
+    [design/pairs-page.md](../design/pairs-page.md). Checked by code and
+    the build only; the screenshot baseline is owed.
 11. **Backup** [11]. Make the page easy and clear so a learner always
     knows where their data is, how to back it up, restore it and move it.
+    **Done 2026-12-13 (in review):** four sections in the learner's order
+    (On this device with Save, Restore with a read-first file card, Move,
+    Words as a spreadsheet); spec in
+    [design/backup-page.md](../design/backup-page.md). Checked by code,
+    the build and tests only; the screenshot baseline is owed.
 12. **Profile popup (level and country change)** [12]. Improve the popup
     that changes level and country until it is genuinely easy to use.
 13. **Progress** [13]. Show the truly important things first, organized:

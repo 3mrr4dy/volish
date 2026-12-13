@@ -52,6 +52,7 @@ require(path.join(__dirname, "..", "..", "app", "js", "core", "store-pairs.js"))
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-articles.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-votube.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-library.js"));
+require(path.join(__dirname, "..", "..", "app", "js", "core", "backup.js"));
 const store = VS.store;
 
 let failed = 0, cases = 0;
@@ -163,6 +164,19 @@ const E = (id) => store.word(id);
   scenario([{ word: "achieve" }], null);
   store.grade(id, "easy", { meet: true });
   eq("meet easy skips to box 2", E(id).box, 2);
+
+  /* dueAfter: the date grade() would set, read without grading (Recall's answer buttons) */
+  scenario([{ word: "achieve" }], { achieve: [3, VS.todayKey(), 4, 0] });
+  eq("dueAfter again = tomorrow", store.dueAfter(id, "again"), dueIn(1));
+  eq("dueAfter due+good = box4 +14d", store.dueAfter(id, "good"), dueIn(14));
+  eq("dueAfter due+easy = box5 +30d", store.dueAfter(id, "easy"), dueIn(30));
+  eq("dueAfter grades nothing", E(id), { box: 3, due: VS.todayKey(), right: 4, wrong: 0 });
+  store.grade(id, "good");
+  eq("dueAfter matches grade()", E(id).due, dueIn(14));
+  scenario([{ word: "achieve" }], { achieve: [2, dueIn(2), 3, 0] });
+  eq("dueAfter not-due good keeps its day", store.dueAfter(id, "good"), dueIn(2));
+  scenario([{ word: "achieve" }], null);
+  eq("dueAfter new word good = tomorrow", store.dueAfter(id, "good"), dueIn(1));
 
   /* undo: restores entry + today, works once */
   scenario([{ word: "achieve" }], { achieve: [2, VS.todayKey(), 3, 1] });
@@ -782,6 +796,31 @@ const E = (id) => store.word(id);
     store.startOver();
     eq("votube reset by startOver restores seeded defaults", store.votube(),
       JSON.parse(JSON.stringify(store._DEFAULTS.votube)));
+  }
+
+  /* VS.backup.describe (core/backup.js): what Restore shows before
+     anything changes. It accepts exactly what mergeJSON/importJSON
+     accept, counts without restoring, and old backups stay readable. */
+  {
+    scenario([{ word: "achieve" }, { word: "borrow" }], null);
+    const prog = JSON.parse(store.exportJSON());
+    prog.words.achieve = [3, dueIn(5), 4, 1];
+    prog.notes = { achieve: "my note" };
+    const text = JSON.stringify(prog);
+    const before = store.exportJSON();
+    const info = VS.backup.describe(text);
+    eq("describe counts words, studied, notes", info && [info.words, info.studied, info.notes], [2, 1, 1]);
+    eq("describe reads the saved day", info && info.exported, VS.todayKey());
+    eq("describe changes nothing on this device", store.exportJSON(), before);
+    const legacy = JSON.parse(text); legacy.app = "vocabstudy"; delete legacy.exported;
+    legacy.words.borrow = { box: 2, due: dueIn(1), right: 1, wrong: 0 };   // the old object row shape
+    const old = VS.backup.describe(JSON.stringify(legacy));
+    eq("describe reads a legacy backup without a saved day", old && [old.words, old.studied, old.exported], [2, 2, ""]);
+    ok("describe: legacy backup still restores", store.importJSON(JSON.stringify(legacy)) === true);
+    eq("describe rejects a non-backup", VS.backup.describe(JSON.stringify({ app: "other", words: {} })), null);
+    eq("describe rejects broken JSON", VS.backup.describe("{not json"), null);
+    eq("describe rejects a file without words", VS.backup.describe(JSON.stringify({ app: "volish" })), null);
+    ok("describe agrees with mergeJSON on a non-backup", store.mergeJSON(JSON.stringify({ app: "volish" })) === false);
   }
 
   console.log(failed ? `store FAILED: ${failed}/${cases}` : `store OK (${cases} checks)`);

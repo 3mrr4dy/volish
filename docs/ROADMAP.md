@@ -58,8 +58,8 @@ now live in [DESIGN.md](DESIGN.md) (Direction) and
 the Night screenshot baseline at the four widths, with any defects it
 finds logged or fixed in the token layer.
 
-**Status 2026-12-13: not started.** The current Night theme is unchanged;
-the rebuild is next after Gate 1 completes.
+**Status 2026-12-13: done, baseline owed.** The new Night shipped to
+main on 2026-12-13; the gate closes once its screenshot baseline is taken.
 
 ## Parallel improvement tracks (after the gates start passing)
 

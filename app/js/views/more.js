@@ -1,7 +1,8 @@
 /* views/more.js — You (#/more): the fifth dock stop's real page, at every
    width. It is the learner's own drawer: who they are (level, country,
    streak), the numbers that matter today, and every place the margin does
-   not hold — Plan, Explore, App and VOLISH. The rail projects the same
+   not hold — Your words (the pairs you mix up), Plan, Explore, App and
+   VOLISH. The rail projects the same
    list (core/nav.js VS.NAV); this page adds the identity and the stats.
    English only; the two Arabic homes are the Library word card and the
    lookup page (D-019). */
@@ -11,7 +12,7 @@
 
   /* The page adds identity and numbers; the places themselves come from
      the one ledger (core/nav.js), grouped by each item's youGroup. */
-  const GROUPS = ["Plan", "Explore", "App", "VOLISH"]
+  const GROUPS = ["Your words", "Plan", "Explore", "App", "VOLISH"]
     .map((title) => [title, VS.NAV.filter((n) => n.youGroup === title).map((n) => n.id)])
     .filter(([, ids]) => ids.length);
 
@@ -62,7 +63,7 @@
 
           <div class="you-groups">
             ${GROUPS.map(([title, ids]) => {
-              const gid = "you-g-" + title.toLowerCase();
+              const gid = "you-g-" + title.toLowerCase().replace(/\s+/g, "-");
               return html`
                 <section class="you-group" aria-labelledby="${gid}">
                   <h2 class="you-group-title" id="${gid}">${title}</h2>

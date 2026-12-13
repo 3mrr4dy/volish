@@ -67,7 +67,7 @@ header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
 under the gate ratchet). Footer links take the full 44px floor at every
 width.
 
-**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The one exception: on the logo-blue first-run stage the ring is `--hero-focus` (stage white) — the `--brand` ring on the blue panel measures 1.00:1 in the light theme, invisible; on-stage controls use the stage-white ring. Home's hero and the capture strip under it are on paper, so their controls take the normal brand ring. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
+**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The one exception: on the logo-blue first-run stage the ring is `--hero-focus` (stage white) — the `--brand` ring on the blue panel measures 1.00:1 in the light theme, invisible; on-stage controls use the stage-white ring. Home's stage is a white index card, so its controls take the normal brand ring. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
 
 **Buttons — four kinds and one icon button:**
 
