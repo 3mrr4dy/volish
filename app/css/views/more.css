@@ -89,6 +89,7 @@
 /* The end of the drawer: one quiet line under a hairline, so it reads
    as the page's colophon rather than as a caption for the last card. */
 .you-privacy {
+  max-width: none;   /* the hairline spans the page, not the 70ch reading cap */
   margin: var(--s-2) 0 0; padding-top: var(--s-4);
   border-top: 1px solid var(--line);
   color: var(--ink-3);
