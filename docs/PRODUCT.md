@@ -71,8 +71,9 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
 ## Surfaces and mode
 The whole app is an **Operate** surface: a study tool where precision, calm
 and a clear next step outrank expression. Two surfaces share one library.
-**Home** (#/) is the dashboard: today's plan, the quiet capture strip, three
-practice shortcuts, recently added, and the week and mastery cards.
+**Home** (#/) is today's page: one next step with today's plan beside it,
+the Add words door and other live shortcuts, recently added, and the week
+and mastery card.
 **Library** (#/library) is the whole word list: status tabs, filters, sort,
 and one row per word. Navigation is one list (`VS.NAV`) drawn as a labelled
 rail from 1024px and a five-stop dock below it, with the You page holding

@@ -26,6 +26,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   ruled list with Add to words as the main door, search and filters show
   only from two words, ticks appear only in Select mode, and a new wallet
   explains the three ways a word lands there.
+- Home rebuilt around one next step: the stage is one index card with the
+  next action and, on its cream margin, today's plan (each stage with what
+  it holds and Now / Done) with the daily goal as a bar at its foot. The
+  big goal dial is gone, Keep going shows only doors that lead somewhere
+  (Add words always), and from 1200px the week, roadmap and backup sit in a
+  side column the width of the plan.
 
 ### Fixed
 

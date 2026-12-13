@@ -4,40 +4,55 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 
 ## The signature
 
-Home opens with one white index card — the recall stage, not a logo-blue
-panel. The date and streak sit at its head, then the next action in a
-complete sentence ("You have **3 words** to recall." — breaks authored
-between phrase segments, never an orphan word), a quiet method line, one
-blue CTA with the step's estimate beside it (beneath it on a phone), and a
-compact map of the day's stages: numbered marks joined by a line, the
-current stage filled, done stages checked, and stages that do not exist
-today left out. The accent is spent only where it selects or acts: the CTA,
-the current stage's mark, the shortcut icons, the hand-authored highlighter
-under the phrase, and the daily goal's fill. The daily goal counts answers
-plus new words met today; from 600px it sits in a cream `--paper-card`
-margin at the card's end — a ring with its label and caption — and on a
-phone it becomes the card's full-width cream footer band: label, `14 / 50`,
-track and the same caption. The unit is said where it is seen, as well as
-in the track's aria-label ("answers and new words met today"). The cream
-margin also carries the stage's picture from 600px: a small stack of index
-cards with the highlighted word, the brand tab and the six spaced days as
-growing dots (1·3·7·14·30·60 — the splash motif, no numbers). A phone keeps
-a small slip beside the CTA instead, and the goal band alone carries the
-day. Mastery and the week share one progress card, never two: "This week"
-with its answers and days studied, seven bars (today in highlighter gold
-with its ring, past answers in `--chart-brand`, future days a dashed
-baseline), then a 10px segmented mastery track — green mastered, highlighter
-learning, neutral new — with the three counts beneath. The full report stays
-on #/progress. The progress card, recently added (the three newest words),
-the roadmap and the backup nudge share a right rail from 1200px; below that
-they stack full-width, progress first. The card itself is never recoloured
-by the chosen accent; the highlighter and logo blue are the fixed identity.
+Rebuilt 2026-12-13 (screen rebuild item 1): Home answers one question,
+what do I do now, and shows the whole day at a glance.
 
-Under the stage sits the capture strip, on paper: type a word there and a
-highlighter band draws under exactly what you typed (its
-width is measured in `views/shared.js`) — you are marking the word to keep.
-It is a tool, not part of the plan, so it never competes with the stage's
-one action.
+Home opens with one white index card, the stage (`--surface`,
+`--r-hero`), not a logo-blue panel. Above it sits the masthead: greeting,
+date (sentence case at every width) and the yellow streak ticket. On the
+stage's white side: the kicker, the next action as a complete sentence
+with the highlighter under its count ("**5 new words** are waiting." —
+breaks authored between phrase segments, never an orphan word), a quiet
+method line, and one blue CTA tile carrying the step's count and
+estimate. That tile is the page's one primary action.
+
+The stage's cream `--paper-card` side is **Today's plan**: a short ruled
+list of the day's stages (Recall, Learn when there are new words,
+Practise), each with its numbered mark, its name and what it holds today
+("12 words due", "5 new words", "1 of 5 rounds done", "Opens after you
+learn today"). The current stage has a filled logo-blue mark and a "Now"
+tag; finished stages are checked with a "Done" tag. State is always in
+words, never colour alone, and the rows are read, not pressed, so the CTA
+stays the one way in. With no words yet the plan shows the first three
+steps (Add a word, Learn it, Recall it). The daily goal sits at the
+plan's foot: label, `14 / 50`, an 8px bar (`--chart-brand`, highlighter
+once met) and the unit said where it is seen ("Answers and new words both
+count"), repeated in the bar's aria-label. There is no goal dial.
+
+On a phone the plan is the card's full-width cream footer band under the
+CTA. From a 680px page (container query) it becomes the card's margin at
+the end side, `--home-rail-w` wide, so from 1200px it lines up with the
+side column below.
+
+Under the stage: **Keep going**, doors that lead somewhere today: Add
+words always first (the dock has no Add stop, so Home carries it on
+phones), then New words, Quick 5 and Mix-ups only when they hold
+something, and never the door the CTA already opens. Each door is a row
+(icon, name, note, arrow): one per row on a phone, side by side from a
+680px page. Then **Recently added** (the three newest words as index
+cards: word, sense, example, status and date, hear), **Your week** (one
+card: answers and days studied, seven bars with today in highlighter
+gold, then the segmented mastery track and counts; the full report stays
+on #/progress), the active roadmap strip and the backup nudge. Below
+1200px they stack in that reading order: doors, roadmap, week, recent
+words, backup. From 1200px the page has two columns: doors and recent
+words on the left, the week, roadmap and backup in a side column of
+`--home-rail-w`. The stage is never recoloured by the chosen accent; the
+highlighter and logo blue are the fixed identity.
+
+The wallet capture strip described in earlier versions is not on Home:
+Add words is the door, and the one-line word field (`.add-line`,
+`.field-xl`) lives on Add and Spell.
 
 `.mark` draws the same highlighter band behind a word. It appears on every new word
 (cards, recall, quiz feedback) and draws itself in (`motion.css → mark-draw`).
@@ -58,7 +73,7 @@ one action.
   (`15rem`) rail takes over: brand, outline Add words, search, Home, the
   Study / Your words / Explore groups, Settings pinned at the foot, and
   the profile card. There is no sixth stop and no raised action in the
-  dock: Add lives in the rail, Home's capture strip and the Library. The
+  dock: Add lives in the rail, Home's Add words door and the Library. The
   country, streak and profile are content on Home and You, not chrome.
   (See "The margin" for the landmark and current rules.)
 - **Home** (#/) is the dashboard: a white recall stage with date and streak,
@@ -97,6 +112,21 @@ one action.
   result names the search or the empty status tab and offers the way
   back (Clear the search / Show all words) and Add words. Old `#/words`
   links and `#/?…` filter links land here with their query intact.
+- **Home** (#/) is today's page: the masthead (greeting, date, streak),
+  then the stage, one white index card with the next step's sentence and
+  one blue CTA, and today's plan with the daily goal on its cream side
+  (footer band on a phone, end margin of `--home-rail-w` from a 680px
+  page). Under it: Keep going doors, Recently added, Your week, the
+  roadmap and the backup nudge; one column below 1200px, and from 1200px
+  a main column (doors, recent words) beside a `--home-rail-w` side
+  column (week, roadmap, backup). See "The signature" above.
+- **The Library** (#/library) is the word list: title, counts, Practise,
+  Add words and the quiet More-actions menu, status tabs, Filters and Sort
+  (the rail search from 1024px), then one table. Desktop rows read word ·
+  meaning and example · level · type · frequency · status · hear; at
+  1024–1199px Type and Frequency step out, and a page narrower than 680px
+  turns each row into a card. Old `#/words` links and `#/?…` filter links
+  land here with their query intact.
 - Activities ≤1023px hide the dock and show their own header: exit, title,
   scope, count, 4px progress. At ≤1023px the 4px progress becomes a segmented
   strip (one segment per item, binned to ≤20; current segment taller in

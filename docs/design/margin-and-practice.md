@@ -55,7 +55,7 @@ rendered without `aria-current`:
   `aria-current`; never colour alone. The only badge is Practice's due
   count, in highlighter yellow, because yellow means memory. There is no
   floating action button and no raised stop: Add lives in the rail, Home's
-  capture strip and the Library.
+  Add words door and the Library.
 - **You (`#/more`).** A real page at every width, the dock's fifth stop and
   the rail's profile card. Its `h1` is You; it opens with the learner's
   identity (level, country), three numbers (words, due today, day streak)

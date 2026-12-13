@@ -22,6 +22,12 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 1. **Home** [1]. The most important page: attractive and clear on every
    screen size, one next step, today's plan obvious at a glance.
 2. **Word Library** [2] (done 2026-12-13). Easy, organized and easy to use on every screen:
+   **Done 2026-12-13**: the stage card carries the one next step and, on
+   its cream side, today's plan with per-stage counts and the daily goal;
+   see [design/home-and-layout.md](../design/home-and-layout.md). The
+   four-width Light and Night screenshot baseline is still owed: the
+   rebuild was checked by code only.
+2. **Word Library** [2]. Easy, organized and easy to use on every screen:
    find, filter and open words without friction at phone to desktop widths.
 3. **Practice page** [3]. Restyle and rebuild its layout and design for
    every screen, keeping the one-next-step chain.
