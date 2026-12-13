@@ -44,7 +44,8 @@ rendered without `aria-current`:
   owns the screen (Settings) or the Add row does (Add).
 - **The search.** It lives only in the rail from 1024px and mirrors the
   Library's `q`: typing and submitting opens `#/library?q=…`, and the field
-  shows the current query. `/` focuses it (or the Library's own field when
+  shows the current query. On the Library itself it filters the list as
+  you type, like the Library's own field below 1024px. `/` focuses it (or the Library's own field when
   one is on screen); below 1024px `/` opens the Library and focuses its
   search after the render.
 - **The dock (<1024px).** Five stops — Home, Library, Practice, Wallet, You

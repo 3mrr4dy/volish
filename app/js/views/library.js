@@ -1,11 +1,15 @@
 /* views/library.js — the Library: every word you keep, and what to do with it.
    ------------------------------------------------------------------
    Its own page at #/library (Home is the dashboard, views/home.js).
+   Rebuilt for screen-rebuilds item 2: find, filter and open words without
+   friction at every width (docs/design/home-and-layout.md → The Library).
 
-   Top to bottom: the title and the numbers, one row of status tabs, the
-   tools (search below 1024px, Filters, Sort), then the words as a table —
-   word · meaning and example · level · type · frequency · status — with a
-   footer that says how many are showing and loads more.
+   Top to bottom: the title and the numbers, then the finding tools in the
+   order a learner reaches for them — search (the rail's search from
+   1024px, live here too), Filters, the status tabs — then one results
+   line (how many match, Sort) with every active filter as a chip you can
+   remove, then the words: a column list on a wide page, one small card
+   per word on a narrow one, and a footer that loads more.
 
    Search English, Arabic, definitions, examples, tags and your notes.
    Filter by status, level, type, memory box, when you added it, how common
@@ -201,17 +205,70 @@
       </div>`;
   }
 
+  /* The keys that can become a chip: the search and every advanced filter.
+     Status has its own tabs and sort its own select, so neither is one. */
+  const CHIP_KEYS = ["q", "tag", "level", "type", "box", "added", "freq", "note", "tricky", "trap", "usage"];
+  const chipLabel = (k) => {
+    const t = F.describe(Object.assign({}, F.DEFAULTS, { [k]: f[k] }));
+    return k === "q" || k === "tag" ? t : t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  const activeKeys = () => CHIP_KEYS.filter((k) => (k === "q" ? f.q.trim() : f[k] && f[k] !== F.DEFAULTS[k]));
+
+  /* What narrows the list right now, each one a chip that removes itself:
+     a filter hidden in the sheet is never invisible on the page. */
+  function chips() {
+    const keys = activeKeys();
+    if (!keys.length) return "";
+    return html`
+      <div class="lib-chips" role="group" aria-label="Active filters">
+        ${keys.map((k) => {
+          const label = chipLabel(k);
+          return html`<button class="chip lib-chip" type="button" data-action="lib-unfilter" data-key="${k}"
+            data-nav-id="lib-chip-${k}" aria-label="Remove ${k === "q" ? "the search " + label : "the filter " + label}">
+            <span class="lib-chip-text" dir="auto">${label}</span>${icon("x", "icon-sm")}</button>`;
+        })}
+        ${keys.length + (f.status !== "all" ? 1 : 0) > 1
+          ? html`<button class="link-btn lib-clear-all" type="button" data-action="lib-clear">Clear all</button>` : ""}
+      </div>`;
+  }
+
+  /* One line that answers "how many?" for the list on screen. */
+  function countText(list) {
+    const total = VS.allWords().length;
+    return list.length === total
+      ? html`<b>${total}</b> ${total === 1 ? "word" : "words"}`
+      : html`<b>${list.length}</b> of <b>${total}</b> ${total === 1 ? "word" : "words"}`;
+  }
+
   /* The tools are always here (P1): status tabs, search, filters and
      Practise render from the first word. */
   function results() {
     const list = words();
-    const desc = F.describe(f);
     const shown = list.slice(0, limit);
     if (!list.length) {
-      return html`<div class="empty lib-empty"><h2>No words match</h2>
-        <p>${VS.allWords().length ? "Try another search or clear the filters." : "Your library is empty."}</p>
-        ${VS.allWords().length ? html`<button class="btn" type="button" data-action="lib-clear">Clear filters</button>`
-          : html`<a class="btn btn-primary" href="#/add">${icon("plus")} Add words</a>`}</div>`;
+      const q = f.q.trim();
+      const others = F.active(f) - (f.status !== "all" ? 1 : 0);
+      // Only a status tab narrows the list: say what that tab is waiting for.
+      if (!q && !others && f.status !== "all") {
+        const due = f.status === "due";
+        return html`<div class="empty lib-empty" role="status">
+          <h2>${due ? "Nothing is due today" : "No " + F.STATUS[f.status].toLowerCase() + " words yet"}</h2>
+          <p>${due ? "Every word is on schedule. Recall brings them back on their day."
+            : f.status === "new" ? "Every word you added has been studied at least once."
+            : "Words move here as you practise them."}</p>
+          <div class="row empty-actions">
+            <button class="btn" type="button" data-action="lib-status" data-value="all">Show all words</button>
+          </div></div>`;
+      }
+      return html`<div class="empty lib-empty" role="status">
+        <h2>${q ? html`No words match “<span dir="auto">${q}</span>”` : "No words match these filters"}</h2>
+        <p>${q && (others || f.status !== "all") ? "Try another spelling, or remove a filter above."
+          : q ? "Try another spelling, or search in Arabic or for a tag."
+          : "Remove a filter above to see more words."}</p>
+        <div class="row empty-actions">
+          <button class="btn" type="button" data-action="lib-clear">${q && !others && f.status === "all" ? "Clear the search" : "Show all words"}</button>
+          <a class="btn btn-quiet" href="#/add">${icon("plus", "icon-sm")} Add words</a>
+        </div></div>`;
     }
     return html`
       <div class="lib-table">
@@ -219,12 +276,11 @@
           <span>Word</span><span>Meaning and example</span><span>Level</span><span>Type</span><span>Frequency</span><span>Status</span><span></span>
         </div>
         ${shown.map((w) => VS.ui.libraryWordRow(w))}
+        ${list.length > shown.length ? html`
         <div class="lib-table-foot">
-          <p>Showing <b>${shown.length}</b> of <b>${list.length}</b>${desc ? html` <span class="hint">· ${desc}</span>` : ""}</p>
-          ${list.length > shown.length
-            ? html`<button class="lib-load-more" type="button" data-action="lib-more">Load more<span class="hint"> · ${list.length - shown.length} left</span></button>`
-            : ""}
-        </div>
+          <p>Showing <b>${shown.length}</b> of <b>${list.length}</b></p>
+          <button class="btn lib-load-more" type="button" data-action="lib-more">Show ${Math.min(PAGE, list.length - shown.length)} more<span class="hint"> · ${list.length - shown.length} left</span></button>
+        </div>` : ""}
       </div>`;
   }
 
@@ -251,6 +307,7 @@
     const pill = VS.$("[data-filter-pill]", btn);
     const n = advanced();
     if (pill) { pill.textContent = n; pill.hidden = !n; }
+    btn.setAttribute("aria-label", n ? "Filters, " + n + " on" : "Filters");
   }
 
   function updatePanelCount() {
@@ -269,12 +326,25 @@
   };
 
   function refreshResults() {
+    const list = words();
     const box = VS.$("#libResults");
     if (box) box.innerHTML = String(results());
     const acts = VS.$("#libActions");
-    if (acts) acts.innerHTML = String(actions(words()));
+    if (acts) acts.innerHTML = String(actions(list));
+    const count = VS.$("#libCount");
+    if (count) count.innerHTML = String(countText(list));
+    const chipBox = VS.$("#libChips");
+    if (chipBox) chipBox.innerHTML = String(chips());
     const status = VS.$("[data-lib-status]");
     if (status) status.textContent = countLine();
+  }
+
+  /** Put the search text in both fields: the page's own and the rail's. */
+  function syncSearchFields() {
+    ["#libSearch", "#navSearch"].forEach((sel) => {
+      const el = VS.$(sel);
+      if (el && document.activeElement !== el && el.value !== f.q) el.value = f.q;
+    });
   }
 
   VS.views.library = {
@@ -322,7 +392,7 @@
           <header class="page-head">
             <div class="page-head-copy">
               <h1 id="libTitle">Library</h1>
-              <p class="page-desc"><b>${s.total}</b> ${s.total === 1 ? "word" : "words"}<span aria-hidden="true"> · </span><b>${s.learning}</b> learning${s.mastered ? html`<span aria-hidden="true"> · </span><b>${s.mastered}</b> mastered` : ""}</p>
+              <p class="page-desc">Every word you keep. Search, filter and open any of them.</p>
             </div>
             <div class="page-head-actions lib-page-actions">
               <div id="libActions">${actions(words())}</div>
@@ -331,29 +401,34 @@
           </header>
 
           <section class="lib-section" aria-labelledby="libTitle">
+            <!-- Find first: search, then Filters, then the status tabs. Below
+                 1024px search leads the page; from 1024px the rail's search is
+                 the field and the bar is tabs + Filters, kept in reach. -->
             <div class="lib-controls">
-              ${statusTabs(s)}
-              <div class="lib-toolbar-end">
-                <button class="btn lib-filter-btn" type="button" data-action="lib-panel" aria-expanded="${panelOpen}" aria-controls="libPanel" aria-label="Filters">
-                  ${icon("settings", "icon-sm")}<span class="lib-filter-label">Filters</span><span class="pill" data-filter-pill ${on ? "" : VS.raw("hidden")}>${on}</span>
-                </button>
-                <label class="lib-sort-field"><span>Sort:</span>
-                  <select data-filter="sort" aria-label="Sort the list">
-                    ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${l}</option>`)}
-                  </select>
-                </label>
-              </div>
-            </div>
-
-            <div class="lib-tools">
               <label class="field lib-search-field">
                 ${icon("search", "icon-sm")}
                 <span class="sr-only">Search the library</span>
                 <input dir="auto" type="search" id="libSearch" value="${f.q}" placeholder="Search your words" autocomplete="off"
+                       spellcheck="false" enterkeyhint="search"
                        aria-label="Search English, Arabic, definitions, examples, tags and your notes"/>
               </label>
+              <button class="btn lib-filter-btn" type="button" data-action="lib-panel" aria-expanded="${panelOpen}" aria-controls="libPanel"
+                      aria-label="${on ? "Filters, " + on + " on" : "Filters"}">
+                ${icon("settings", "icon-sm")}<span class="lib-filter-label">Filters</span><span class="pill" data-filter-pill ${on ? "" : VS.raw("hidden")}>${on}</span>
+              </button>
+              ${statusTabs(s)}
             </div>
             ${panel()}
+
+            <div class="lib-summary">
+              <p class="lib-count" id="libCount">${countText(words())}</p>
+              <label class="lib-sort-field"><span>Sort</span>
+                <select data-filter="sort" aria-label="Sort the list">
+                  ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${l}</option>`)}
+                </select>
+              </label>
+            </div>
+            <div id="libChips">${chips()}</div>
 
             <p class="sr-only" aria-live="polite" data-lib-status>${countLine()}</p>
             <div id="libResults">${results()}</div>
@@ -385,6 +460,8 @@
       const search = VS.$("#libSearch", root);
       if (search) {
         search.addEventListener("input", () => { f.q = search.value; limit = PAGE; lastLimitQuery = query(); syncAddress(); refreshResults(); });
+        // Enter on a phone keyboard closes it, so the matches are in view.
+        search.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); search.blur(); } });
       }
 
       const panel = VS.$("#libPanel", root);
@@ -422,7 +499,29 @@
         if (p && p.open) p.close(); else { panelOpen = false; VS.app.render(); }
       },
       "lib-status"(el) { f.status = el.dataset.value; limit = PAGE; lastLimitQuery = query(); syncAddress(); VS.app.render(); },
-      "lib-clear"() { f = F.parse(""); limit = PAGE; lastLimitQuery = query(); panelOpen = false; syncAddress(); VS.app.render(); },
+      "lib-clear"() {
+        // Keep the learner's sort: clearing narrows nothing, it is not a reset.
+        const sort = f.sort;
+        f = F.parse(""); f.sort = sort;
+        limit = PAGE; lastLimitQuery = query(); panelOpen = false; syncAddress(); syncSearchFields(); VS.app.render();
+        const search = VS.$("#libSearch");
+        if (search && search.offsetParent !== null) search.focus({ preventScroll: true });
+      },
+      /* Remove one chip's filter in place; keyboard focus moves to the
+         chip that takes its place, or back to the search / Filters. */
+      "lib-unfilter"(el) {
+        const k = el.dataset.key;
+        if (!CHIP_KEYS.includes(k)) return;
+        const keys = activeKeys();
+        const next = keys[keys.indexOf(k) + 1] || keys[keys.indexOf(k) - 1];
+        f[k] = F.DEFAULTS[k];
+        limit = PAGE; lastLimitQuery = query(); syncAddress(); syncSearchFields();
+        refreshResults(); updateFilterButton();
+        const target = (next && next !== k && VS.$('[data-action="lib-unfilter"][data-key="' + next + '"]'))
+          || (k === "q" && VS.$("#libSearch") && VS.$("#libSearch").offsetParent !== null ? VS.$("#libSearch") : null)
+          || VS.$('[data-action="lib-panel"]');
+        if (target) target.focus({ preventScroll: true });
+      },
       "lib-more"() {
         // The button node is replaced by the refresh: keep keyboard focus
         // alive — back on the new Load more, or on the first new row's
@@ -496,6 +595,15 @@
 
   // A word just filled in by auto-fill: show its details in the list.
   VS.autofill.onFill(() => { if (VS.app.current() === "library") refreshResults(); });
+
+  /* From 1024px the rail's search is the Library's field. On this page it
+     filters as you type, like the page's own field below 1024px; Enter
+     still submits through the shell (app.js), which lands on the same list. */
+  document.addEventListener("input", (e) => {
+    if (!e.target || e.target.id !== "navSearch" || VS.app.current() !== "library") return;
+    f.q = e.target.value;
+    limit = PAGE; lastLimitQuery = query(); syncAddress(); refreshResults();
+  });
 
   // Selects and checkboxes in the filter sheet (one listener for the app).
   // While the sheet is open, changing a filter updates the list underneath
