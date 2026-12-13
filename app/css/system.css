@@ -10,28 +10,28 @@
    around them takes the extra touch area, so the type stays quiet and the target big. */
 
 /* ── Touch floor: 44 px ─────────────────────────────────────────── */
-.today-steps a, .chip, .seg button, .word-other, .word-hear, .check,
-.speak-btn, .icon-btn, .backup-dismiss,
-.lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
+.chip, .seg button, .word-other, .word-hear, .check,
+.speak-btn, .icon-btn,
+.lib-actions > summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn,
-.nav-add, .nav-link, .nav-profile, .dock-link, .you-row, .you-add,
+.nav-add, .nav-link, .nav-profile, .dock-link, .you-row,
 .practice-tile, .practice-row, .practice-mode,
 .settings-nav-item, .settings-thumb, .settings-swatch, .shortcuts summary,
 .word-reset, .meaning-this, .meaning-use, .wallet-folder-tag,
 .home-word-open, .home-backup-btn, .home-card-link {
   min-height: var(--tap);
 }
-.speak-btn, .icon-btn, .backup-dismiss, .mine-del,
+.speak-btn, .icon-btn, .mine-del,
 .settings-thumb, .settings-swatch,
 .word-reset, .meaning-this, .meaning-use, .word-hear, .wallet-folder-tag { min-width: var(--tap); }
 .skip-link:focus { min-height: var(--tap); display: inline-flex; align-items: center; }
 .brand { min-height: var(--tap); display: inline-flex; align-items: center; }
 
 /* Inline links that stay small to the eye: the touch area grows invisibly around them. */
-.tag, .hint a, .word-row-flag, .quick-wallet a, .you-edit {
+.tag, .hint a, .word-row-flag, .you-edit {
   position: relative;
 }
-.tag::after, .quick-wallet a::after, .you-edit::after {
+.tag::after, .you-edit::after {
   content: ""; position: absolute; inset: 50% auto auto 50%;
   width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%);
 }
