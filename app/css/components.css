@@ -217,7 +217,7 @@
 .switch:disabled { opacity: .55; }
 .switch-track {
   position: relative; flex: none; width: 52px; height: 28px;
-  border-radius: var(--r-md); background: var(--ink-3); border: 1px solid var(--line-strong);
+  border-radius: var(--r-md); background: var(--switch-off); border: 1px solid var(--line-strong);
   transition: background-color var(--fast) var(--ease);
 }
 .switch[aria-checked="true"] .switch-track { background: var(--brand-fill); }
@@ -327,6 +327,7 @@
 }
 .empty h1, .empty h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; color: var(--ink); margin-bottom: var(--s-2); }
 .empty .btn { margin-top: var(--s-4); }
+.empty p { margin-inline: auto; }   /* the 70ch reading cap stays centred under the heading */
 .empty p + p { margin-top: var(--s-2); }
 .empty-actions { justify-content: center; }
 .empty-actions .btn { margin-top: var(--s-3); }

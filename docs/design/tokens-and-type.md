@@ -8,19 +8,21 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | --- | --- | --- |
 | `--paper` | `#f3f5f9` | page background |
 | `--surface` | `#ffffff` | cards |
+| Night surfaces and ink | `--paper` `#15171c` → `--surface` `#1c1f25` → `--surface-2` `#24272e` → `--surface-3` `#2d3038`; lines `#2e323a` / `#4c525d`; ink `#e6e3dc` / `#b8b4ac` / `#a3a097` | the lamplit night desk (tokens.css → Night; DESIGN.md → Direction) |
 | `--ink` / `--ink-2` / `--ink-3` | `#141b2d` / `#465066` / `#56617a` | text, secondary, hints |
-| `--brand` | `#2b48d6` | actions as text/links/rings (night: a muted slate tint, `#a1aace`) |
-| `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3653de` / `#526be3`, white label); every accent defines its own pair at night |
+| `--brand` | `#2b48d6` | actions as text/links/rings (night: a quiet slate-blue tint, `#aab6dd`) |
+| `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3a54cf` / `#4a63d6`, white label); every accent defines its own pair at night |
 | `--logo-blue` / `--logo-yellow` / `--logo-white` | `#2b48d6` / `#ffe066` / `#ffffff` | logo primitives sampled from `favicon.svg` + `icon-192.png` — never accent/theme-overridden (in `:root` only); the stage, brand mark and boot mark pin to these so the in-app logo always matches the favicon |
 | `--logo-track` | `.02em` | the wordmark's tracking at every size; used only with `--font-brand` (`docs/BRAND.md`) |
-| `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: dark maroon on the salmon) |
+| `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: `#2e1512`, dark maroon on the salmon) |
 | accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
-| `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned, the count that is due, and New/Learning word-row bands |
+| `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned, the count that is due, and New/Learning word-row bands (night: lamp gold `#dcb562`, for small solid marks only) |
+| `--mark-band` / `--on-mark-band` | `var(--mark)` / `var(--on-mark)` | the highlighter behind words being read (`.mark`, New/Learning rows, the typed word, the summary number); night: a lamplit glow, `rgb(242 189 76 / .36)` with cream ink `#fff3d6` (≥ 5.5:1 on every surface) |
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
-| `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
+| `--paper-card` | mark-soft 38% over surface (night: `#24211c`, a warm charcoal — the pool of lamplight, never a gold wash) | cream paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
+| `--surface-3` | `#eaeef5` (night `#2d3038`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--reading-max` / `--narrow-max` / `--start-panel-max` | `860px` / `900px` / `700px` / `560px` | Match + Pairs / Articles / reset + first-run tablet page / the first-run panel's measure beside the stage |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
@@ -28,6 +30,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--word-page-max` / `--word-pad` / `--word-ar-w` | `1120px` / `40px` (20px ≤599px) / `240px` | the word page canvas, the phone's side padding (the page is full-bleed there), and the hero's Arabic column from 1200px |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
+| `--switch-off` | `var(--ink-3)` (night `#6b727e`) | an off switch's track: ≥ 3:1 on its surface in both themes, never a pale pill at night |
 | `--rail-w` / `--rail-offset` | `15rem` / `0px` (→ `15rem` from 1024px) | the rail's width and the layout shift it causes on `#view`; splash/start force the offset back to 0 |
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field in both themes; current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
 | `--dock-h` / `--dock-clear` / `--dock-label` | `60px` (`64px` from 600px) / dock + 18px + safe area (0 from 1024px) / `var(--text-2xs)` | the dock's height, the offset pages and messages keep above it, and the stop label's size; an activity or the studio can zero the clearance |

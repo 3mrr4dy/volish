@@ -49,19 +49,38 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   its folder is gone, then falls back silently.
 ### Paths (`#/paths`, `#/paths/<id>`, `#/today`)
 
-- **Browse is a chooser, read-only.** Title, hint, filter chips (All,
-  the five level routes, Exams, Work), then — when the learner's
-  Settings level has a roadmap and the filter admits it — one featured
-  stage card, and the grid of the rest (the featured roadmap never
-  appears twice). Choosing happens on the detail page, where the plan
-  is already on screen; there is no level picker here, because the
-  level already lives in Settings. Cards carry the level badge (or a
-  plain badge for exams/work), the promise, its week count at 45
-  minutes, a neutral **Free** label and one "View roadmap" link. No
-  skill bar on browse cards: a bar with no legend is decoration, and
-  the split earns its place on the detail page instead.
+- **Browse is a chooser, read-only.** Title and description, then one
+  pinned stage: **Continue** — the active roadmap's day, phase, streak
+  and finish, with "Go to today" as the page's one primary and a quiet
+  "See your plan" text link — or, with no active roadmap, the
+  **recommended** roadmap for the Settings level (C2 gets C1 → C2),
+  with its promise and "See the plan". Then "How Paths work" (choose,
+  set your daily time, follow Today; three numbered steps on the phase
+  node), the filter chips (All, the five level routes, Exams, Work),
+  and the rest in two groups, "Level roadmaps" and "Roadmaps for a
+  goal" (the stage roadmap never appears twice). With an active
+  roadmap the how-it-works card moves below the groups. Choosing
+  happens on the detail page, where the plan is already on screen;
+  there is no level picker here, because the level already lives in
+  Settings. Cards carry the level badge (or a plain badge for
+  exams/work), one neutral tag when it applies (Your level, In
+  progress, Paused), the promise, where to start ("Start at A2" /
+  "Best from B1") with the week count at 45 minutes, a neutral
+  **Free** tag and one "See the plan" link. No skill bar on browse
+  cards: a bar with no legend is decoration.
+- **Detail tells the learner whether it fits and how to follow it.**
+  Under the promise a quiet fit line compares the roadmap with the
+  Settings level and links the roadmap that fits; it never blocks. The
+  sections are: By the end you can; How you follow it (open Today, mark
+  each task done, close the week on Sunday, move through the phases —
+  only what the app really does); the phases with week ranges at the
+  selected minutes, their lead skill and "you are here"; where the time
+  goes; and Free resources, two columns from 600px, each a link that
+  opens in a new tab (`rel="noopener"`) with its use and its host. Links
+  come only from the checked `SOURCES` table in `core/paths.js`.
 - **Colour contract.** Green is completion only — a done task, a done
-  day, a finished phase. **Free is neutral ink on `--note-soft`**, never
+  day, a finished phase. **Free, Your level, In progress and Paused are neutral ink on
+  `--note-soft`** (`.paths-tag`), never
   green (it is a property of the roadmap, not a reward). No yellow
   anywhere: yellow stays memory, and a roadmap is the app talking. Blue
   is never a tint: solid `--brand-fill`/`--logo-blue` only for the one
@@ -70,8 +89,8 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   `--note-soft` neutrals. The featured card is the pinned stage
   (`--hero-bg`, `--r-hero`, white button on blue) — the one stage spend
   on the page.
-- **One primary per state.** Browse: the featured card's button (grid
-  links stay quiet text links). Detail: the plan card's single action —
+- **One primary per state.** Browse: the stage's button (Go to today
+  or See the plan; grid links stay quiet text links). Detail: the plan card's single action —
   "Go to today's roadmap", "Start this roadmap" or "Resume this
   roadmap". Today: the current task's Start, and only once all four
   tasks are done does "Finish today" take the primary (the finish
