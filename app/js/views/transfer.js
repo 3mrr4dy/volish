@@ -200,12 +200,12 @@
   function chooseMarkup() {
     return html`
       <div class="transfer-choose">
-        <button class="card transfer-pick" type="button" data-action="qr-send">
+        <button class="transfer-pick" type="button" data-action="qr-send">
           ${icon("qr", "icon-lg")}
           <b>Send from this device</b>
           <span class="hint">Shows a moving QR code with your ${VS.plural(VS.allWords().length, "word")} and all your progress.</span>
         </button>
-        <button class="card transfer-pick" type="button" data-action="qr-receive">
+        <button class="transfer-pick" type="button" data-action="qr-receive">
           ${icon("camera", "icon-lg")}
           <b>Receive on this device</b>
           <span class="hint">Uses the camera to read the code on the other device, then merges it here.</span>
@@ -270,7 +270,7 @@
       <section class="card transfer-card">
         ${s.error ? html`<div class="transfer-error" role="alert"><p>${s.error}</p>
           <div class="row"><button class="btn" type="button" data-action="qr-stop">Try again</button>
-          <a class="btn btn-quiet" href="#/backup">Use a backup file</a></div></div>`
+          <a class="btn btn-quiet" href="#/backup?section=keep">Use a backup file</a></div></div>`
           : s.mode === "send" ? sendMarkup() : s.mode === "receive" ? receiveMarkup() : chooseMarkup()}
       </section>`;
   }

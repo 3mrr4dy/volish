@@ -125,6 +125,8 @@ called passed.
 | [design/practice-page.md](design/practice-page.md) | The Practice page |
 | [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Articles, Votube, The card studio, Confirmations, Mixed direction |
 | [design/settings-page.md](design/settings-page.md) | The Settings page |
+| [design/backup-page.md](design/backup-page.md) | The Backup & move page |
+| [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Articles, Votube, The card studio, Confirmations, Settings, Mixed direction |
 | [design/motion-and-celebrations.md](design/motion-and-celebrations.md) | Motion, Celebrations |
 
 Brand artwork rules live in [BRAND.md](BRAND.md) and boot timing in

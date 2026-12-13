@@ -20,6 +20,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   from 1200px, the side index) follow the section you are reading. The
   side index no longer squeezes the page at 1024-1199px, and Start again
   sits in a card edged in red.
+- Backup & move rebuilt so it always says where your words are: an "On
+  this device" card with your words, studied words, notes and last
+  backup, and Save backup file right with them. Restoring now shows what a
+  backup file holds (when it was saved, its words and notes) before you
+  choose Merge or Replace. Moving and spreadsheets each have their own
+  section.
 - Recall is now a full page rather than a box: the sheet stays at the top
   (showing the answer no longer makes the page jump on a phone), runs edge
   to edge on phones, and each answer button says what it does to the word

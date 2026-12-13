@@ -72,6 +72,11 @@ the remaining Gate 1 work: screen by screen, in this priority order.
     Gate 1.
 11. **Backup** [11]. Make the page easy and clear so a learner always
     knows where their data is, how to back it up, restore it and move it.
+    **Done 2026-12-13 (in review):** four sections in the learner's order
+    (On this device with Save, Restore with a read-first file card, Move,
+    Words as a spreadsheet); spec in
+    [design/backup-page.md](../design/backup-page.md). Checked by code,
+    the build and tests only; the screenshot baseline is owed.
 12. **Profile popup (level and country change)** [12]. Improve the popup
     that changes level and country until it is genuinely easy to use.
 13. **Progress** [13]. Show the truly important things first, organized:
