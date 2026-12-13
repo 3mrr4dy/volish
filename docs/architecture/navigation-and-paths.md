@@ -63,13 +63,14 @@ stop for them, so its You stop stands in there too. The dock's You stop
 owns `#/more` and every page with no dock stop of its own (Settings,
 Share, Backup & move, Progress, Paths, Today, Pairs, Add, Articles and
 Votube); the rail's profile card does the same for the stopless pages
-except on Settings and Add, where their own rows are current — so only
+except on Settings, Pairs and Add, where their own rows are current — so only
 one thing is filled at a time.
 
 Redirects keep old addresses working: `#/data` → `#/backup` and
 `#/transfer` → `#/backup?section=move`. Reachability is in the open:
-Share, Backup & move, Settings, Progress, Articles and Votube are rail
-items and You rows, and Recall and Learn new words are Study-group items
+Share, Backup & move, Settings, Progress, Articles, Votube and Words you
+mix up (`#/pairs`) are rail items and You rows (Words you mix up also has
+a door in the word page's More actions), and Recall and Learn new words are Study-group items
 on the rail (on Home and the Practice page below 1024px). The visual
 contract is [design/margin-and-practice.md](../design/margin-and-practice.md) → The margin.
 

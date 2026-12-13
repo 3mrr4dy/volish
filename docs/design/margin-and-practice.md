@@ -60,7 +60,7 @@ rendered without `aria-current`:
   the rail's profile card. Its `h1` is You; it opens with the learner's
   identity (level, country), three numbers (words, due today, day streak)
   and the one primary Add words action, then the places the margin does not
-  hold as grouped index cards — Plan (Paths, Progress), Explore (Articles,
+  hold as grouped index cards — Your words (Words you mix up), Plan (Paths, Progress), Explore (Articles,
   Votube), App (Settings, Share, Backup & move) and VOLISH (Community,
   About, external) — from each item's `youGroup`. Rows are at least 56px:
   icon tile, label, count where the item has one, and a chevron (the
@@ -74,8 +74,9 @@ rendered without `aria-current`:
   there, exactly as it stands in for every other page with no dock stop of
   its own — Settings, Share, Backup & move, Progress, Paths, Today, Pairs
   and Add. On the rail the profile card owns `#/more` and those same
-  stopless pages, with one exception: Settings keeps its own row current
-  and the card stands down, so only one thing is ever filled.
+  stopless pages, with two exceptions: Settings and Words you mix up keep
+  their own rows current and the card stands down, so only one thing is
+  ever filled.
 - **Counts** ride on five items: Recall shows `totals().due` in the
   highlighter (yellow means memory); Learn new words shows today's
   allowance left, capped at the unlearned queue; Library shows
@@ -88,9 +89,11 @@ rendered without `aria-current`:
   visible one, and leaves `#view` focused if the item has no counterpart.
   Focus survives a re-render by `data-nav-id` (capture/restore), so a live
   count updating never drops the keyboard.
-- Print & PDF stays in the Library's More actions, and Tricky words / Words
-  you mix up stay on the Practice page — neither moves into the rail foot
-  or the You groups.
+- Print & PDF stays in the Library's More actions, and Tricky words stays
+  on the Practice page. Words you mix up keeps its Practice Focus row and,
+  since screen rebuild 10 (2026-12-13), also has a rail row in Your words
+  and a You row in a Your words group, because one door was too hard to
+  find ([pairs-page.md](pairs-page.md)).
 
 The Practice page (`#/practice`) moved to its own file when it was
 rebuilt (2026-12-13): [practice-page.md](practice-page.md).
