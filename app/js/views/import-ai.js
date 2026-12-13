@@ -1,14 +1,14 @@
-/* views/import-ai.js — the With AI wizard for Add words (its three steps:
-   ask, paste, check). Split from views/import.js in the 2026-12-09
-   reorganization; the session object (st) and the field helper stay in
-   import.js and are reached via VS._importState()/_importField().
+/* views/import-ai.js — the With AI chapter for Add words: four steps
+   (start · ask · paste · check) on one quiet progress bar, one open panel
+   at a time, and a quiet Back link on each later step.
+   Split from views/import.js in the 2026-12-09 reorganization; the session
+   object (st) stays in import.js and is reached via VS._importState().
    Mount wiring and mode dispatch stay in import.js, which calls
    VS.importAi.* at render/action time. */
 (function () {
   "use strict";
   const { html, icon } = VS;
   const st = VS._importState();
-  const field = (...a) => VS._importField(...a);
 
   function aiWords() {
     const seen = new Set();
@@ -184,11 +184,9 @@
     const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i], r)).length;
     return html`
       <div class="ai-review-bar">
-        <label class="form-field ai-tags"><span>Tags for this batch <span class="hint">— optional, set only by you</span></span>
+        <label class="form-field ai-tags"><span>Tags for this batch <span class="hint">— optional</span></span>
           <input dir="auto" data-ai-tags value="${st.ai.tags}" placeholder="IELTS, work" list="tagList" autocomplete="off"></label>
         ${VS.ui.tagList()}
-        <button class="btn btn-primary ai-add-compact" type="button" data-action="ai-add" ${n ? "" : VS.raw("disabled")}
-          aria-label="Add the checked words">${icon("plus", "icon-sm")}<span data-add-label>Add ${n}</span></button>
       </div>
       <ul class="ai-rows">
         ${rows.map((r, i) => {
@@ -205,7 +203,6 @@
               </label>
               <details class="ai-row-details">
                 <summary class="ai-row-summary">
-                  <span class="ai-row-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
                   <span class="ai-row-title"><b lang="en">${VS.cap(r.word)}</b>
                     ${r.sense ? html`<i class="ai-row-sense">${r.sense}</i>` : ""}
                     <span class="ai-row-meta">${aiRowMeta(r)}</span></span>
@@ -215,37 +212,37 @@
                 <div class="ai-row-body">
                   ${r.context ? html`<p class="ai-row-context">${icon("book", "icon-sm")}<span ${VS.isArabicTyping(r.context) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>${r.context}</span></p>` : ""}
                   <div class="ai-row-fields">
-                    <label class="ai-field"><span>Arabic</span>
+                    <label class="form-field"><span>Arabic</span>
                       <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="Arabic meaning" aria-label="Arabic meaning of ${r.word}"></label>
-                    <label class="ai-field"><span>Sense</span>
+                    <label class="form-field"><span>Sense</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="sense" value="${r.sense || ""}" placeholder="music" aria-label="Sense label for ${r.word}"></label>
-                    <label class="ai-field is-wide"><span>Definition</span>
+                    <label class="form-field is-wide"><span>Definition</span>
                       <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="definition" placeholder="What it means, in simple English" aria-label="Definition of ${r.word}">${r.definition || ""}</textarea></label>
-                    <label class="ai-field is-wide"><span>Example</span>
+                    <label class="form-field is-wide"><span>Example</span>
                       <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="example" placeholder="A sentence that uses it" aria-label="Example for ${r.word}">${r.example || ""}</textarea></label>
-                    <label class="ai-field"><span>Type</span>
+                    <label class="form-field"><span>Type</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="type" value="${r.type || ""}" placeholder="Verb" aria-label="Type of ${r.word}"></label>
-                    <label class="ai-field"><span>Level</span>
+                    <label class="form-field"><span>Level</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="level" value="${r.level || ""}" placeholder="B1" aria-label="CEFR level of ${r.word}"></label>
-                    <label class="ai-field"><span>IPA</span>
+                    <label class="form-field"><span>IPA</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="ipa" value="${r.ipa || ""}" placeholder="/pleɪ/" aria-label="Pronunciation of ${r.word}"></label>
-                    <p class="ai-row-divide is-wide">More of the card</p>
-                    <label class="ai-field"><span>Similar</span>
+                    <p class="ai-row-divide">More of the card</p>
+                    <label class="form-field"><span>Similar</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="synonyms" value="${r.synonyms || ""}" placeholder="perform, compete" aria-label="Similar words to ${r.word}"></label>
-                    <label class="ai-field"><span>Opposite</span>
+                    <label class="form-field"><span>Opposite</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="antonyms" value="${r.antonyms || ""}" placeholder="stop, finish" aria-label="Opposites of ${r.word}"></label>
-                    <label class="ai-field is-wide"><span>Goes with</span>
+                    <label class="form-field is-wide"><span>Goes with</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="goes" value="${r.goes || ""}" placeholder="play the piano, play football" aria-label="Word partners of ${r.word}"></label>
-                    <label class="ai-field is-wide"><span>Memory hook</span>
+                    <label class="form-field is-wide"><span>Memory hook</span>
                       <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="memory" placeholder="A short memory hook in English" aria-label="Memory hook for ${r.word}">${r.memory || ""}</textarea></label>
-                    <fieldset class="ai-mistake is-wide">
+                    <fieldset class="ai-mistake">
                       <legend>Mistake to avoid <span class="hint">— leave it blank if none</span></legend>
                       <div class="ai-mistake-grid">
-                        <label class="ai-field"><span>Wrong</span>
+                        <label class="form-field"><span>Wrong</span>
                           <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeWrong" placeholder="What a learner may say" aria-label="A mistake with ${r.word}">${r.mistakeWrong || ""}</textarea></label>
-                        <label class="ai-field"><span>Right</span>
+                        <label class="form-field"><span>Right</span>
                           <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeRight" placeholder="The correct sentence" aria-label="The fix for that mistake">${r.mistakeRight || ""}</textarea></label>
-                        <label class="ai-field is-wide"><span>Why</span>
+                        <label class="form-field is-wide"><span>Why</span>
                           <input dir="auto" data-ai-row="${i}" data-ai-k="mistakeWhy" value="${r.mistakeWhy || ""}" placeholder="One short line — the rule" aria-label="Why that is the rule"></label>
                       </div>
                     </fieldset>
@@ -259,7 +256,7 @@
       <div class="ai-add-bar">
         <span class="ai-add-ready"><b data-add-count>${n}</b> ${n === 1 ? "word" : "words"} ready</span>
         <button class="btn btn-primary btn-lg ai-add-btn" type="button" data-action="ai-add" aria-label="Add the checked words" ${n ? "" : VS.raw("disabled")}>
-          ${icon("plus", "icon-sm")}<span data-add-label>Add ${n}</span></button>
+          ${icon("plus", "icon-sm")}<span data-add-label>${n ? "Add " + n : "Add words"}</span></button>
       </div>`;
   }
 
@@ -290,18 +287,15 @@
     VS.$$('[data-action="ai-add"]', review).forEach((btn) => {
       btn.disabled = !n;
       const label = btn.querySelector("[data-add-label]");
-      if (label) label.textContent = "Add " + n;
+      if (label) label.textContent = n ? "Add " + n : "Add words";
     });
-    const receipt = VS.$('[data-ai-receipt="3"]');
-    if (receipt) receipt.textContent = aiReceipt(3);
   }
 
-  /* ── The three AI tabs: With AI (your words) · By topic · From Arabic ──
-     Same four steps on each — what to start from, ask the AI (open a chat with
-     the prompt typed, or copy it), paste its answer, check a card per word —
-     so learning one teaches all three. */
+  /* ── The three AI sources: your words · a topic · Arabic ──────────
+     Same four stops on each — what to start from, ask, paste, check — so
+     learning one teaches all three. */
   const AI_TAB_MODE = { ai: "words", "ai-topic": "topic", "ai-ar": "arabic" };
-  const AI_MODES = [["ai", "English words"], ["ai-topic", "A topic"], ["ai-ar", "Arabic words"]];
+  const AI_MODES = [["ai", "Words"], ["ai-topic", "Topic"], ["ai-ar", "Arabic"]];
   const aiArabic = () => st.ai.ar.split(/[\n,،;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
   function aiReady() {
     const m = st.ai.mode;
@@ -340,20 +334,22 @@
     const m = st.ai.mode;
     if (m === "topic") return html`
       <div class="ai-in-row">
-        <label class="ai-in ai-in-wide"><span class="sr-only">Topic</span>
+        <label class="form-field"><span>Topic</span>
           <input dir="auto" data-ai-in="topic" value="${st.ai.topic}" placeholder="a job interview, football, travel…" autocomplete="off"></label>
-        <label class="ai-in"><span>How many</span>${aiSelect("count", [5, 10, 15, 20], st.ai.count)}</label>
+        <label class="form-field ai-count"><span>How many</span>${aiSelect("count", [5, 10, 15, 20], st.ai.count)}</label>
       </div>`;
     if (m === "arabic") return html`
-      <label class="ai-add-words"><span class="sr-only">Arabic words</span>
+      <label class="form-field">
+        <span>Arabic words <span class="hint">one per line</span></span>
         <textarea rows="3" dir="rtl" lang="ar" data-ai-in="ar" placeholder="Arabic words, one per line">${st.ai.ar}</textarea></label>`;
     return html`
-      <label class="ai-add-words"><span class="sr-only">English words</span>
+      <label class="form-field">
+        <span>English words <span class="hint">one per line, or separated by commas</span></span>
         <textarea id="aiWords" rows="3" dir="auto" data-ai-words spellcheck="false" autocapitalize="off"
           placeholder="resilient, deadline, take off">${st.ai.words}</textarea></label>`;
   }
   const AI_ONE = {
-    words: ["Which words?", "One word, or many — one per line or separated by commas. Every common meaning comes back as its own card."],
+    words: ["Which words?", "One word or several. Every common meaning comes back as its own card."],
     topic: ["Which topic?", "The AI picks the most useful words about it, at your level."],
     arabic: ["Which Arabic words?", "The AI finds the natural English for each one."],
   };
@@ -361,56 +357,25 @@
   const AI_STEP_DESCS = {
     2: "Open a chat with the prompt already typed — one complete card per meaning.",
     3: "Copy the AI's reply and paste it here — no tags needed.",
-    4: "Change anything, or untick one to skip it. Tags are yours alone — the batch field is above.",
+    4: "Change anything, or untick a word to skip it. Then add the rest.",
   };
   const aiStepTitle = (n) => (n === 1 ? AI_ONE[st.ai.mode][0] : AI_STEP_TITLES[n]);
   const aiStepDesc = (n) => (n === 1 ? AI_ONE[st.ai.mode][1] : AI_STEP_DESCS[n]);
-  const aiList = (list, sep, max) => {
-    const shown = list.slice(0, max).join(sep);
-    return shown + (list.length > max ? ` +${list.length - max}` : "");
-  };
-  /** A one-line receipt under a completed step: what was entered or done. */
-  function aiReceipt(n) {
-    if (n === 1) {
-      if (st.ai.mode === "topic") {
-        const t = st.ai.topic.trim();
-        return t ? `${t} · ${st.ai.count} words` : "No topic yet";
-      }
-      if (st.ai.mode === "arabic") {
-        const a = aiArabic();
-        return a.length ? aiList(a, "، ", 3) : "No Arabic yet";
-      }
-      const w = aiWords();
-      return w.length ? aiList(w, ", ", 3) : "No words yet";
-    }
-    if (n === 2) return st.ai.via || "Prompt ready";
-    if (n === 3) {
-      if (st.ai.rows.length) return VS.plural(st.ai.rows.length, "word") + " pasted";
-      return st.ai.answer.trim() ? "Answer pasted" : "No answer yet";
-    }
-    return "";
-  }
-  function aiStepHead(n, step) {
-    const done = n < step;
-    const id = "aiStepTitle" + n;
-    const receipt = aiReceipt(n);
+  function aiStepHead(n) {
     return html`
-      <div class="ai-flow-head">
-        <span class="ai-flow-n" aria-hidden="true">${done ? icon("check", "icon-sm") : n}</span>
-        <div class="ai-flow-headtext">
-          <h3 class="ai-flow-title" id="${id}" tabindex="-1">${aiStepTitle(n)}</h3>
-          <p class="ai-flow-desc">${aiStepDesc(n)}</p>
-          <p class="ai-flow-receipt" data-ai-receipt="${n}" ${VS.isArabicTyping(receipt) ? VS.raw('lang="ar" dir="rtl"') : ""}>${receipt}</p>
-        </div>
-        ${n < 4 ? html`<button class="ai-flow-edit" type="button" data-action="ai-step" data-step="${n}"
-          aria-label="Edit step ${n}: ${aiStepTitle(n)}">Edit</button>` : ""}
+      <div class="ai-panel-head">
+        <h3 class="ai-panel-title" id="aiStepTitle${n}" tabindex="-1">${aiStepTitle(n)}</h3>
+        <p class="ai-panel-desc">${aiStepDesc(n)}</p>
       </div>`;
   }
+  /** The one way back: a quiet text button under the primary action. */
+  const aiBack = (n, label) => html`
+    <button class="link-btn ai-back" type="button" data-action="ai-step" data-step="${n}">${label}</button>`;
   function aiStepBody(n, ready) {
     if (n === 1) return html`
       ${aiStepOne()}
-      <div class="ai-flow-actions">
-        <button class="btn btn-primary ai-flow-next" type="button" data-action="ai-next" data-next="2">
+      <div class="ai-next-row">
+        <button class="btn btn-primary" type="button" data-action="ai-next" data-next="2">
           <span>Next: ask the AI</span>${icon("arrow-right", "icon-sm")}
         </button>
       </div>`;
@@ -418,25 +383,29 @@
       const title = ready ? "" : VS.profileSet() ? "Fill in step 1 first" : "Choose your level and Arabic first";
       return html`
         ${VS.aiAsk({ openAction: "ai-open", copyAction: "add-ai-copy", disabled: !ready, title })}
-        <p class="ai-flow-alt">Already have the answer?
-          <button class="link-btn" type="button" data-action="ai-step" data-step="3" data-via="paste">Paste it</button></p>`;
+        <p class="ai-alt">Already have the answer?
+          <button class="link-btn" type="button" data-action="ai-step" data-step="3" data-via="paste">Paste it</button></p>
+        <div class="ai-next-row">${aiBack(1, "Change the words")}</div>`;
     }
     if (n === 3) return html`
-      <div class="ai-fill">
+      <div class="ai-fill ai-paste">
         <textarea class="ai-fill-input" rows="4" dir="auto" data-ai-add aria-label="The AI's answer"
           placeholder="word: …&#10;arabic: …&#10;definition: …">${st.ai.answer}</textarea>
         <p class="ai-fill-status" aria-live="polite" hidden></p>
       </div>
-      <div class="ai-flow-actions">
-        <button class="btn btn-primary ai-flow-next" type="button" data-action="ai-next" data-next="4">
+      <div class="ai-next-row">
+        <button class="btn btn-primary" type="button" data-action="ai-next" data-next="4">
           <span>Check the words</span>${icon("arrow-right", "icon-sm")}
         </button>
+        ${aiBack(2, "Back to the prompt")}
       </div>`;
-    return html`<div class="ai-review" id="aiReview">${aiReview()}</div>`;
+    return html`
+      <div class="ai-review" id="aiReview">${aiReview()}</div>
+      <div class="ai-next-row">${aiBack(3, "Back to the answer")}</div>`;
   }
   /** Move the wizard to step n in place: no re-render, so every typed value
       survives, the open panel is the only one in the tab order, and focus
-      lands on the new step's heading (or the paste box). */
+      lands on the new stop's heading (or the paste box). */
   function showStep(n, opts) {
     opts = opts || {};
     const root = VS.$("#aiFlow");
@@ -452,23 +421,14 @@
     }
     if (!root) return;
     root.dataset.aiStep = String(n);
-    VS.$$(".ai-flow-step", root).forEach((li) => {
-      const i = Number(li.dataset.aiStep);
-      const current = i === n;
-      li.classList.toggle("is-current", current);
-      li.classList.toggle("is-done", i < n);
-      li.classList.toggle("is-next", i > n);
-      if (current) li.setAttribute("aria-current", "step");
-      else li.removeAttribute("aria-current");
-      const panel = li.querySelector(".ai-flow-panel");
-      if (panel) panel.hidden = !current;
-      const receipt = li.querySelector("[data-ai-receipt]");
-      if (receipt && i < n) {
-        const txt = aiReceipt(i);
-        receipt.textContent = txt;
-        if (VS.isArabicTyping(txt)) { receipt.setAttribute("lang", "ar"); receipt.setAttribute("dir", "rtl"); }
-        else { receipt.removeAttribute("lang"); receipt.removeAttribute("dir"); }
-      }
+    VS.$$(".ai-progress-seg", root).forEach((seg, i) => {
+      seg.classList.toggle("is-done", i + 1 < n);
+      seg.classList.toggle("is-current", i + 1 === n);
+    });
+    const caption = VS.$(".ai-caption", root);
+    if (caption) caption.textContent = "Step " + n + " of 4";
+    VS.$$(".ai-panel", root).forEach((panel) => {
+      panel.hidden = Number(panel.id.replace("aiStepPanel", "")) !== n;
     });
     const live = VS.$("[data-ai-live]", root);
     if (live && n !== prev) {
@@ -500,31 +460,33 @@
     st.ai.step = Math.min(4, Math.max(1, Number(st.ai.step) || 1));
     const step = st.ai.step;
     const ready = aiReady();
+    const segState = (n) => (n < step ? "is-done" : n === step ? "is-current" : "");
     return html`
-      <div class="seg ai-modes" role="group" aria-label="What the AI starts from">
-        ${AI_MODES.map(([v, label]) => html`<button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${label}</button>`)}
-      </div>
-      <div class="ai-add" id="aiFlow" data-ai-step="${step}">
-        ${VS.levelPick()}
-        <p class="sr-only" data-ai-live aria-live="polite"></p>
-        <ol class="ai-flow-list" aria-label="Adding words with AI">
-          ${[1, 2, 3, 4].map((n) => {
-            const state = n < step ? "is-done" : n === step ? "is-current" : "is-next";
-            return html`
-            <li class="ai-flow-step ${state}"
-                data-ai-step="${n}" ${n === step ? VS.raw('aria-current="step"') : ""}>
-              ${aiStepHead(n, step)}
-              <div class="ai-flow-panel" id="aiStepPanel${n}" role="group" aria-labelledby="aiStepTitle${n}" ${n === step ? "" : VS.raw("hidden")}>
+      <div class="ai-work">
+        <div class="ai-start">
+          <div class="ai-profile">${VS.levelPick()}</div>
+          <div class="seg ai-source-list" role="group" aria-label="What the AI starts from">
+            ${AI_MODES.map(([v, label]) => html`
+              <button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${label}</button>`)}
+          </div>
+        </div>
+
+        <div class="card add-card ai-add" id="aiFlow" data-ai-step="${step}">
+          <p class="sr-only" data-ai-live aria-live="polite"></p>
+          <div class="ai-progress" aria-hidden="true">
+            ${[1, 2, 3, 4].map((n) => html`<span class="ai-progress-seg ${segState(n)}"></span>`)}
+          </div>
+          <p class="ai-caption">Step ${step} of 4</p>
+          <div class="ai-panels">
+            ${[1, 2, 3, 4].map((n) => html`
+              <div class="ai-panel" id="aiStepPanel${n}" role="group" aria-labelledby="aiStepTitle${n}" ${n === step ? "" : VS.raw("hidden")}>
+                ${aiStepHead(n)}
                 ${aiStepBody(n, ready)}
-              </div>
-            </li>`;
-          })}
-        </ol>
+              </div>`)}
+          </div>
+        </div>
       </div>`;
   }
-
-  /* The newest words, so this screen shows your shelf even in a fresh
-     session — not only the words added since the last reload. */
 
   VS.importAi = { aiTab, aiPromptNow, aiReady, aiWhy, aiReview, refreshAiReview,
                   aiRowInfo, showStep, aiWords, aiRowBlocked, aiStepNote, AI_MODES, AI_TAB_MODE,

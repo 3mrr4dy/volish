@@ -91,7 +91,7 @@
   animation: menu-in var(--fast) var(--ease) both;
 }
 .lib-more.is-up[open] .lib-more-menu { transform-origin: bottom center; }
-.add-more[open] .word-form { animation: open-in var(--base) var(--ease) both; }
+.write-more[open] .write-more-grid { animation: open-in var(--base) var(--ease) both; }
 
 /* A deleted row leaves before the list closes the gap: one short fade,
    so the eye follows the word out instead of seeing it vanish. */
@@ -104,9 +104,14 @@
 .ai-row { animation: ai-row-in var(--base) var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 24ms); }
 @keyframes ai-fields-in { from { opacity: 0; transform: translateY(-4px); } }
 .ai-row-details[open] .ai-row-body { animation: ai-fields-in var(--fast) var(--ease) both; }
-/* The Add bar rises once and then stays: it is a promise, not decoration. */
-@keyframes ai-bar-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+/* The Add bar rises once and then stays: it is a promise, not decoration.
+   Inline on a wide screen; a centred fixed bar below 1024px. */
+@keyframes ai-bar-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ai-bar-in-fixed { from { opacity: 0; transform: translate(-50%, 8px); } }
 .ai-add-bar { animation: ai-bar-in var(--base) var(--ease) both; }
+@media (max-width: 1023px) {
+  .ai-add-bar { animation-name: ai-bar-in-fixed; }
+}
 
 /* 4. Study sheets leave in the direction of your answer. */
 @keyframes fly-right { to { transform: translateX(42%) rotate(6deg); opacity: 0; } }

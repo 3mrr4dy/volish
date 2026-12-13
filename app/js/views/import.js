@@ -1,20 +1,24 @@
-/* views/import.js — "Add words": one clear door, then the optional ways in.
-   ------------------------------------------------------------------
-   Add a word     the page's one job: type it, press Enter. The app fills in
-                  the rest (core/autofill.js). "More details" lets you type
-                  any field yourself — your typing always wins.
-   From text      paste a paragraph (an article, subtitles, an email) and tap
-                  the words you don't know; each keeps the sentence it came
-                  from. Shared text lands here too: Share → VOLISH on a
-                  phone, or the bookmarks-bar button on a computer.
-   With AI        a guided batch: your words → ask ChatGPT / Claude → paste
-                  its answer → check the cards → add. Kept folded away until
-                  asked for, because most visits add one word.
+/* views/import.js — "Add words": one quiet page, three ways in.
+   ----------------------------------------------------------------
+   The page opens on its title and lede, then the app's segmented control
+   picks one open chapter: Write · From text · With AI. Each chapter is the
+   page's whole working area — its own title and description above one
+   shared .card, never a grid of tiles. From 1024px the working column sits
+   beside a "Your words" rail; below it the rail follows the chapter.
 
-   The library holds each word once: words already in it are marked
-   "In your library" and skipped. Everything is saved on this device.
-   A spreadsheet is imported in Backup & move (views/data.js), not here.
-   core/importer.js parses tables; core/store.js keeps the words.
+   01 Write      one field, the page's one job. Type it and press Enter; the
+                 app fills the rest in (core/autofill.js). "Add details
+                 yourself" lets you type any field — your typing always wins.
+   02 From text  paste a paragraph (an article, subtitles, an email) and tap
+                 the words you don't know; each keeps the sentence it came
+                 from. Shared text lands here too.
+   03 With AI    a guided batch: what the AI starts from → ask ChatGPT /
+                 Claude → paste its answer → check the cards → add.
+
+   The library holds each word once: words already in it are marked and
+   skipped. Everything is saved on this device. A spreadsheet is imported in
+   Backup & move (views/data.js), not here. core/importer.js parses tables;
+   core/store.js keeps the words.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -105,7 +109,7 @@
     return t;
   };
 
-  /* ── The one-word form (always on screen) ─────────────────────── */
+  /* ── The one-word form ────────────────────────────────────────── */
   function field(name, label, opts) {
     const o = opts || {};
     const value = st.form[name] || "";
@@ -117,53 +121,101 @@
     return html`<label class="form-field ${o.wide ? "is-wide" : ""}"><span>${label}</span>${control}</label>`;
   }
 
+  /* ── The three doors and the open chapter ──────────────────────── */
+  const CHAPTERS = [
+    { tab: "type", name: "Write" },
+    { tab: "text", name: "From text" },
+    { tab: "ai", name: "With AI" },
+  ];
+  const isAiTab = (t) => t in VS.importAi.AI_TAB_MODE;
+  const chapterOf = (tab) => (tab in { ai: 1, "ai-topic": 1, "ai-ar": 1 } ? "ai" : tab);
+
+  const chapterCopy = {
+    type: () => ({
+      title: "Add one word",
+      hint: VS.autofill.enabled()
+        ? "Type it and press Add word — the Arabic meaning, a definition and an example come with it."
+        : "Type it and press Add word. Auto-fill is off, so the details are yours to add.",
+    }),
+    text: () => ({
+      title: "Learn from a text",
+      hint: "Paste a passage, then tap the words you don't know. Each one keeps the sentence it came from.",
+    }),
+    ai: () => ({
+      title: "Make cards with AI",
+      hint: "Ask ChatGPT or Claude for complete cards, then check every word before adding it.",
+    }),
+  };
+
+  function chapterNav() {
+    const current = chapterOf(st.tab);
+    return html`
+      <div class="seg add-tabs" role="group" aria-label="Ways to add words">
+        ${CHAPTERS.map((c) => html`
+          <button type="button" data-action="add-chapter" data-value="${c.tab}"
+            aria-pressed="${current === c.tab ? "true" : "false"}">${c.name}</button>`)}
+      </div>`;
+  }
+
+  function chapterHead() {
+    const key = chapterOf(st.tab);
+    const copy = chapterCopy[key]();
+    return html`
+      <div class="add-chapter-head">
+        <h2 class="add-h2" id="addModeTitle" tabindex="-1">${copy.title}</h2>
+        <p class="add-intro">${copy.hint}</p>
+      </div>`;
+  }
+
+  /* ── 01 Write: one field, one button, the details on request ──── */
   function typeTab() {
     const auto = VS.autofill.enabled();
     const filled = DETAILS.some((k) => st.form[k]);
     return html`
-      <form class="add-form" data-form="one-word" autocomplete="off">
-        <div class="add-line">
-          <label class="field field-xl">
-            <span class="sr-only">English word or phrase</span>
-            <input data-form-field="word" id="addWord" dir="auto" value="${st.form.word || ""}" placeholder="Word or phrase" aria-label="English word or phrase"
-                   spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
-          </label>
-          <button class="btn btn-primary btn-lg" type="submit" aria-label="Add this word">${icon("plus", "icon-sm")}<span class="add-label">Add</span></button>
-        </div>
-        <p class="hint">${auto
-          ? (navigator.onLine
-            ? "Enter fills in the Arabic meaning and definition."
-            : "Saved now. Its meaning fills in when you're back online.")
-          : html`Auto-fill is off (Settings), so nothing leaves this device. Add the details below.`}</p>
-        <details class="add-more" ${!auto || filled || st.openDetails ? VS.raw("open") : ""}>
-          <summary>${icon("chevron-right", "icon-sm")} More details <span class="hint">(optional)</span></summary>
-          <div class="word-form">
-            ${field("arabic", "Arabic meaning", { ar: true, placeholder: "e.g. exploit, benefit from" })}
-            ${field("tags", "Tags", { placeholder: "IELTS, work", list: "tagList" })}
-            ${field("context", "The sentence you met it in", { wide: true, long: true, placeholder: "The sentence you saw it in — it's the best reminder there is" })}
-            ${field("source", "Where you met it", { placeholder: "A series, a book, an email…" })}
-            ${field("type", "Type", { options: VS.importer.TYPES, empty: auto ? "Auto" : "—" })}
-            ${field("level", "Level (CEFR)", { options: VS.importer.LEVELS, empty: "—" })}
-            ${field("definition", "Definition (English)", { wide: true, long: true, placeholder: "What it means, in simple English" })}
-            ${field("example", "Example sentence", { wide: true, long: true, placeholder: "A sentence that uses the word" })}
-            ${field("ipa", "Pronunciation (IPA)", { placeholder: "/ˈhæbɪt/" })}
-            ${field("sense", "Sense", { placeholder: "e.g. tool — only if the word has two meanings" })}
+      <div class="card add-card">
+        <form class="add-write-form" data-form="one-word" autocomplete="off">
+          <div class="add-line write-line">
+            <label class="form-field write-field">
+              <span>Word or phrase</span>
+              <input class="write-input" data-form-field="word" id="addWord" dir="auto" value="${st.form.word || ""}" placeholder="e.g. resilient"
+                     spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
+            </label>
           </div>
-          ${VS.ui.tagList()}
-        </details>
-      </form>`;
+          <p class="write-help">${auto
+            ? (navigator.onLine
+              ? "Press Enter to add it."
+              : "Saved on this device. Its meaning fills in when you're back online.")
+            : "Nothing leaves this device."}</p>
+          <button class="btn btn-primary btn-lg write-submit" type="submit">Add word</button>
+          <details class="write-more" ${!auto || filled || st.openDetails ? VS.raw("open") : ""}>
+            <summary>
+              <span class="write-more-title">Add details yourself</span>
+              <span class="write-more-hint">Optional</span>
+              <span class="write-more-chev" aria-hidden="true">${icon("chevron-down", "icon-sm")}</span>
+            </summary>
+            <div class="write-more-grid">
+              ${field("arabic", "Arabic meaning", { ar: true, placeholder: "Write the meaning in Arabic" })}
+              ${field("tags", "Tags", { placeholder: "IELTS, work", list: "tagList" })}
+              ${field("context", "The sentence you met it in", { wide: true, long: true, placeholder: "The sentence you saw it in — it's the best reminder there is" })}
+              ${field("source", "Where you met it", { wide: true, placeholder: "A series, a book, an email…" })}
+              ${field("type", "Type", { options: VS.importer.TYPES, empty: auto ? "Auto" : "—" })}
+              ${field("level", "Level (CEFR)", { options: VS.importer.LEVELS, empty: "—" })}
+              ${field("definition", "Definition (English)", { wide: true, long: true, placeholder: "What it means, in simple English" })}
+              ${field("example", "Example sentence", { wide: true, long: true, placeholder: "A sentence that uses the word" })}
+              ${field("ipa", "Pronunciation (IPA)", { placeholder: "/ˈhæbɪt/" })}
+              ${field("sense", "Sense", { placeholder: "e.g. tool — only if the word has two meanings" })}
+            </div>
+            ${VS.ui.tagList()}
+          </details>
+        </form>
+      </div>`;
   }
 
-  /* ── Tab 5: with AI — the word, the prompt, the answer, a review, Add ──
-     Any AI chat (ChatGPT, Claude, Gemini) fills the details; the learner
-     checks them in plain fields and adds the word. Nothing is added before Add. */
-  /** The words typed in step 1: one per line or separated by commas, no repeats. */
   /* Internal surface for the split import files (views/import-ai.js and
      views/import-text.js): the one session object and the field helper.
      The view and its mount wiring stay here and call VS.importAi.* /
      VS.importText.* at render and action time. */
   VS._importState = () => st;
-  VS._importField = field;
   VS.importAi = {};
   VS.importText = {};
 
@@ -490,6 +542,7 @@
     }).catch(() => { /* a lost draft loses nothing else */ });
   }
 
+  /* ── Recent words: a plain list of real words, not a ledger ───── */
   function recent() {
     const seen = new Set();
     const words = [];
@@ -497,42 +550,42 @@
     st.recent.map((id) => VS.byId[id]).forEach(push);
     if (words.length < 6) VS.allWords().slice().reverse().forEach(push);
     if (!words.length) return html`
-      <section class="card import-next" id="recentBox" aria-label="What happens after your first word">
-        <details class="next-fold">
-          <summary class="next-summary"><b>What happens after your first word</b>${icon("chevron-right", "icon-sm recent-chev")}</summary>
-          <ol class="import-next-list">
-            <li><span class="import-next-when">Today</span><p>The meaning, Arabic and example fill in for you.</p></li>
-            <li><span class="import-next-when">Tomorrow</span><p>It comes back in Recall — say how well you remembered it.</p></li>
-            <li><span class="import-next-when">Then</span><p>3 days, 1 week, 2 weeks. Each return makes it harder to forget.</p></li>
-          </ol>
-        </details>
+      <section class="add-sec" id="recentBox" aria-label="Your words">
+        <div class="add-sec-head"><h2>Your words</h2></div>
+        <div class="card add-empty">
+          <p><b>No words yet.</b> Your first word starts the chain — it comes back tomorrow, then after 3 days and a week.</p>
+        </div>
       </section>`;
     return html`
-      <section class="card recent-card" id="recentBox" aria-labelledby="recent-title">
-        <div class="recent-head">
+      <section class="add-sec" id="recentBox" aria-labelledby="recent-title">
+        <div class="add-sec-head">
           <h2 id="recent-title">${st.recent.length ? "Just added" : "Newest words"}</h2>
-          <span class="recent-count">${VS.plural(VS.allWords().length, "word")}</span>
+          <a class="add-sec-link" href="#/library">All words</a>
         </div>
-        <ul class="recent-list">
-          ${words.slice(0, 6).map((w) => {
+        <ul class="card add-list">
+          ${words.slice(0, 5).map((w) => {
             const waiting = VS.autofill.pending(w.id);
             const s = VS.store.status(w.id);
-            return html`<li class="${VS.justAdded.has(w.id) ? "just-added" : ""}">
-              <a class="recent-row" href="#/library?q=${encodeURIComponent(w.word)}">
-                <span class="recent-word"><i class="recent-dot" data-s="${s}" aria-hidden="true"></i><b lang="en" title="${w.word}">${VS.cap(w.word)}</b></span>
-                <span class="recent-meta">${waiting ? html`<span>Filling in…</span>` : html`<span class="recent-state" data-s="${s}">${s === "new" ? "New" : s === "learning" ? "Learning" : "Mastered"}</span>`}${[w.type, w.level].filter(Boolean).map((x) => " · " + x).join("")}</span>
+            const meta = [w.type, w.level].filter(Boolean).join(", ");
+            const state = waiting ? "Adding…" : s === "new" ? "New" : s === "learning" ? "Learning" : "Mastered";
+            return html`<li>
+              <a class="add-row" href="#/library?q=${encodeURIComponent(w.word)}">
+                <span class="add-row-main">
+                  <b class="add-row-word" lang="en">${VS.cap(w.word)}</b>
+                  <small class="add-row-meta">${meta || "Word"}</small>
+                </span>
+                <span class="badge">${state}</span>
+                <span class="add-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
               </a>
             </li>`;
           })}
         </ul>
-        <div class="recent-foot">
-          ${VS.newLeftToday() && VS.store.newWords().length ? html`<a class="btn btn-tonal recent-learn" href="#/new/cards">${icon("cards", "icon-sm")} Learn the new ones</a>` : ""}
-          <a class="recent-all" href="#/library">All words ${icon("arrow-right", "icon-sm")}</a>
-        </div>
+        ${VS.newLeftToday() && VS.store.newWords().length ? html`
+          <div class="add-learn-row">
+            <a class="btn btn-tonal" href="#/new/cards">${icon("cards", "icon-sm")} Learn the new ones</a>
+          </div>` : ""}
       </section>`;
   }
-
-  /* ── From text — tap the words you don't know ─────────────────── */
 
   /** "It depends on you." → [{ text: "It", word: true, at: 0 }, { text: " " }, …] */
   function takeCapture() {
@@ -617,24 +670,11 @@
     return all.find((c) => c.id === key) || all.find((c) => c.context && VS.findIn({ word }, c.context)) || null;
   }
 
-  const isAiTab = (t) => t in VS.importAi.AI_TAB_MODE;
-
-  /** A secondary way in takes the desk for itself, with one clear way back. */
-  function modePanel(open) {
-    const text = open === "text";
-    return html`
-      <section class="add-mode" aria-labelledby="addModeTitle">
-        <button class="add-back" type="button" data-action="add-back">${icon("arrow-left", "icon-sm")} Add a word</button>
-        <div class="add-mode-body">
-          <div class="add-mode-head">
-            <h2 id="addModeTitle" tabindex="-1">${text ? "From text" : "With AI"}</h2>
-            <p class="hint">${text
-              ? "Paste a paragraph, then tap the words you don't know. Each keeps the sentence it came from."
-              : "The AI writes the cards. You check every one before anything is added."}</p>
-          </div>
-          ${text ? VS.importText.textTab() : VS.importAi.aiTab()}
-        </div>
-      </section>`;
+  /* ── The view ─────────────────────────────────────────────────── */
+  function chapterBody() {
+    if (st.tab === "text") return VS.importText.textTab();
+    if (isAiTab(st.tab)) return VS.importAi.aiTab();
+    return typeTab();
   }
 
   VS.views.import = {
@@ -679,56 +719,54 @@
 
     render() {
       if (isAiTab(st.tab)) st.ai.mode = VS.importAi.AI_TAB_MODE[st.tab];
-      const open = st.tab === "text" ? "text" : isAiTab(st.tab) ? "ai" : "";
       const total = VS.allWords().length;
       return html`
         <div class="page add-page view-enter">
-          <header class="page-head add-head"><div>
-            <h1>Add words</h1>
-            <p class="hint">${VS.plural(total, "word")} · saved on this device</p>
-          </div></header>
+          <header class="add-head">
+            <h1 class="add-title">Add words</h1>
+            <p class="add-lede">${total
+              ? VS.plural(total, "word") + " in your library."
+              : "Every word you keep comes back tomorrow."}</p>
+          </header>
 
-          <div class="add-layout">
+          <div class="add-grid">
             <div class="add-main">
-              ${open ? modePanel(open) : html`
-              <section class="add-slip" aria-label="Add a word">
-                ${typeTab()}
-                <div class="add-divide"><span>More than one word?</span></div>
-                <div class="way-list">
-                  <button class="way-row" type="button" data-action="add-mode" data-value="text">
-                    <span class="way-ico" aria-hidden="true">${icon("text")}</span>
-                    <span class="way-copy"><b>From text</b><small>Paste text, tap unknown words.</small></span>
-                    ${icon("chevron-right", "icon-sm way-chev")}
-                  </button>
-                  <button class="way-row" type="button" data-action="add-mode" data-value="ai">
-                    <span class="way-ico" aria-hidden="true">${icon("bolt")}</span>
-                    <span class="way-copy"><b>With AI</b><small>Full cards, from any AI chat.</small></span>
-                    ${icon("chevron-right", "icon-sm way-chev")}
-                  </button>
-                </div>
-              </section>`}
+              ${chapterNav()}
+              ${chapterHead()}
+              ${chapterBody()}
             </div>
 
-            <aside class="add-rail">${recent()}</aside>
-          </div>
-
-          <div class="add-foot">
-            <a class="add-file-link" href="#/backup">${icon("folder", "icon-sm")} Have a spreadsheet? Import a .csv or .tsv</a>
-            <p class="add-privacy">${icon("lock", "icon-sm")} Only the English word is looked up online.</p>
+            <aside class="add-aside">
+              ${recent()}
+              <footer class="add-foot">
+                <a class="add-foot-link" href="#/backup">${icon("folder", "icon-sm")} Import a spreadsheet</a>
+                <p class="add-privacy">${icon("lock", "icon-sm")} Only the English word is looked up online.</p>
+              </footer>
+            </aside>
           </div>
         </div>`;
     },
 
     mount(root) {
       const collect = VS.$("#collectText", root);
-      if (collect) collect.addEventListener("input", () => {
-        st.collect.text = collect.value;
-        st.collect.picked = new Set();
-        st.collect.done = "";
-        saveTextDraft();
-        const box = VS.$("#collectPick");
-        if (box) box.innerHTML = String(VS.importText.collectPick());
-      });
+      if (collect) {
+        collect.addEventListener("input", () => {
+          st.collect.text = collect.value;
+          st.collect.picked = new Set();
+          st.collect.done = "";
+          saveTextDraft();
+          const box = VS.$("#collectPick");
+          if (box) box.innerHTML = String(VS.importText.collectPick());
+        });
+        // A pasted passage is the thing to work on now: fold the source box
+        // away so the words to tap are not pushed below a copy of themselves.
+        collect.addEventListener("paste", () => {
+          setTimeout(() => {
+            const source = collect.closest(".text-source");
+            if (source) source.open = false;
+          }, 0);
+        });
+      }
       // The source field is re-created with the picks box, so listen at the
       // root (delegation survives the box being redrawn under it). mount()
       // runs on every render, so bind once per root.
@@ -749,18 +787,19 @@
         if (box) box.innerHTML = String(VS.importText.collectPick());
         VS.importText.definitionPicked();
       });
-      // Esc leaves a secondary mode and puts focus back on the door that opened it.
+      // Esc leaves a secondary chapter and puts the page back on writing.
       // It works wherever focus is, unless a sheet or dialog owns the key.
       root.addEventListener("keydown", (e) => {
         if (e.key !== "Escape" || st.tab === "type") return;
         if (e.target.closest && e.target.closest("dialog[open], .sheet")) return;
         e.preventDefault();
-        const was = isAiTab(st.tab) ? "ai" : "text";
         tabLocked = true; userChoseTab = true;
         st.tab = "type";
         VS.app.render();
-        const back = VS.$(`[data-action="add-mode"][data-value="${was}"]`);
-        if (back) back.focus();
+        if (!matchMedia("(hover: hover)").matches) {
+          const write = VS.$('[data-action="add-chapter"][data-value="type"]');
+          if (write) write.focus();
+        }
       });
       VS.$$("[data-form-field]", root).forEach((el) => {
         el.addEventListener("input", () => {
@@ -769,7 +808,7 @@
           if (el.dataset.formField === "word") VS.spelling.cancel();
         });
       });
-      const addMore = VS.$(".add-more", root);
+      const addMore = VS.$(".write-more", root);
       if (addMore) addMore.addEventListener("toggle", () => {
         st.openDetails = !!addMore.open;
         saveTypeDraft();
@@ -919,25 +958,36 @@
       },
       "ai-step"(el) {
         const n = Number(el.dataset.step) || 1;
+        // The progress bar is always on screen, so step 4 only opens once
+        // there is an answer to check (the same rule as Next on step 3).
+        if (n === 4 && !st.ai.rows.length) {
+          VS.toast("Paste the AI's answer first.");
+          VS.importAi.showStep(3, { focus: "paste" });
+          const box = VS.$("[data-ai-add]");
+          if (box) box.focus();
+          return;
+        }
         if (el.dataset.via === "paste") st.ai.via = "Pasted directly";
         VS.importAi.showStep(n, { focus: n === 1 ? "words" : n === 3 ? "paste" : "title" });
       },
-      /* The two optional doors on the slip. */
-      "add-mode"(el) {
+      /* Chapter switch: one open chapter at a time. */
+      "add-chapter"(el) {
+        const v = el.dataset.value;
         tabLocked = true; userChoseTab = true;
-        st.tab = el.dataset.value === "ai" ? st.lastAi || "ai" : "text";
-        if (isAiTab(st.tab)) { aiModeAligned = true; loadAiSlotForMode(VS.importAi.AI_TAB_MODE[st.tab]); }
+        if (v === "ai") {
+          st.tab = st.lastAi || "ai";
+          if (isAiTab(st.tab)) { aiModeAligned = true; loadAiSlotForMode(VS.importAi.AI_TAB_MODE[st.tab]); }
+        } else {
+          st.tab = v === "text" ? "text" : "type";
+        }
         VS.app.render();
-        const title = VS.$("#addModeTitle");
-        if (title) title.focus({ preventScroll: true });
-      },
-      "add-back"() {
-        const was = isAiTab(st.tab) ? "ai" : "text";
-        tabLocked = true; userChoseTab = true;
-        st.tab = "type";
-        VS.app.render();
-        const door = VS.$(`[data-action="add-mode"][data-value="${was}"]`);
-        if (door) door.focus();
+        if (st.tab === "type") {
+          const input = VS.$("#addWord");
+          if (input) input.focus({ preventScroll: true });
+        } else {
+          const title = VS.$("#addModeTitle");
+          if (title) title.focus({ preventScroll: true });
+        }
       },
       /* With AI starts from your words, a topic or Arabic. One mode at a
          time on screen; switching stashes this mode's slot (flushed) and
@@ -1080,10 +1130,11 @@
   };
 
   // Each filled word updates "Just added" while you're on this screen.
-  // Only the list is redrawn, so typing the next word isn't interrupted.
+  // Only the shelf is redrawn, so typing the next word isn't interrupted.
   VS.autofill.onFill((id, oldId) => {
     if (oldId && oldId !== id) st.recent = st.recent.map((r) => (r === oldId ? id : r));
-    const box = VS.app.current() === "import" && (st.tab === "type" || isAiTab(st.tab)) && VS.$("#recentBox");
+    if (VS.app.current() !== "import") return;
+    const box = VS.$("#recentBox");
     if (box) box.outerHTML = String(recent());
   });
 })();

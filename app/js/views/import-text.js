@@ -1,13 +1,12 @@
-/* views/import-text.js — From text for Add words: paste a paragraph, tap
-   the words you don't know, each keeps the sentence it came from.
-   Split from views/import.js in the 2026-12-09 reorganization; the session
-   object (st) and the field helper stay in import.js and are reached via
-   VS._importState()/_importField(). */
+/* views/import-text.js — the From text chapter for Add words: paste a
+   passage, tap the words you don't know, each keeps the sentence it came
+   from. Split from views/import.js in the 2026-12-09 reorganization; the
+   session object (st) stays in import.js and is reached via
+   VS._importState(). */
 (function () {
   "use strict";
   const { html, icon } = VS;
   const st = VS._importState();
-  const field = (...a) => VS._importField(...a);
 
   function tokens(text) {
     const out = [];
@@ -84,7 +83,6 @@
     return base ? [base].concat(parts.slice(1)).join(" ") : text;
   }
 
-  /** Picked words; neighbours become one phrase ("run" + "out" + "of" → "run out of"). */
   /** Are two picked words next to each other (only a space or hyphen between)? */
   function adjacentPicks() {
     const list = tokens(st.collect.text);
@@ -140,38 +138,54 @@
     const chips = VS.$(".collect-chips");
     if (chips) chips.outerHTML = String(chipsMarkup(pickedPhrases()));
   }
-  const chipsMarkup = (phrases) => html`<p class="row collect-chips">${phrases.map((p) => {
+  const chipsMarkup = (phrases) => html`<div class="collect-chips">${phrases.map((p) => {
     const known = VS.findWord(p.word);
     const def = known ? (known.definition || known.sense) : defs[p.word];
     return html`<span class="${known ? "collect-chip is-known" : "collect-chip"}"><b lang="en">${p.word}</b>${def ? html`<span class="collect-chip-def">${def}</span>` : ""}</span>`;
-  })}</p>`;
+  })}</div>`;
 
   function collectPick() {
     const c = st.collect;
     const list = tokens(c.text);
     if (!list.some((t) => t.word)) return "";
     const phrases = pickedPhrases();
+    const fresh = phrases.filter((p) => !VS.findWord(p.word)).length;
+    const total = list.filter((t) => t.word).length;
+    const known = list.some((t) => t.word && VS.findWord(t.text));
     return html`
-      <p class="collect-text" lang="en">${list.map((t, i) => {
-        if (!t.word) return i > 0 && list[i - 1].word ? t.text.replace(/^[^\s]+/, "") : t.text;   // its leading punctuation went with the word before
-        // A word keeps the punctuation right after it ("sick.") on its line.
-        const tail = ((list[i + 1] && !list[i + 1].word && list[i + 1].text.match(/^[^\s]+/)) || [""])[0];
-        return html`<span class="tok-wrap"><button type="button" class="${VS.findWord(t.text) ? "tok is-known" : "tok"}" data-action="collect-tok" data-i="${i}" aria-pressed="${c.picked.has(i)}">${t.text}</button>${tail}</span>`;
-      })}</p>
-      ${adjacentPicks() ? html`<label class="check collect-join"><input type="checkbox" data-collect-join ${st.collect.join ? VS.raw("checked") : ""}>
-        <span>Join words next to each other into one phrase</span></label>` : ""}
-      ${list.some((t) => t.word && VS.findWord(t.text)) ? html`<p class="hint">Dotted words are already in your library.</p>` : ""}
-      ${phrases.length ? html`
-        <div class="collect-picked">
-          ${chipsMarkup(phrases)}
-          <label class="form-field"><span>Where you met it (optional)</span>
-            <input dir="auto" id="collectSource" value="${c.source}" placeholder="A series, an article, an email…" autocomplete="off"></label>
-          <div class="row">
-            <button class="btn btn-primary btn-lg" type="button" data-action="collect-save">${icon("plus", "icon-sm")}
-              Add ${VS.plural(phrases.filter((p) => !VS.findWord(p.word)).length, "word")}</button>
-            <button class="btn btn-quiet" type="button" data-action="collect-clear">Clear picks</button>
+      <div class="text-parts">
+        <section class="card text-passage" aria-label="The passage">
+          <div class="text-passage-head">
+            <p class="text-passage-label">Tap the words you don't know</p>
+            <span class="text-passage-count">${VS.plural(total, "word")}</span>
           </div>
-        </div>` : ""}`;
+          <p class="collect-text" lang="en">${list.map((t, i) => {
+            if (!t.word) return i > 0 && list[i - 1].word ? t.text.replace(/^[^\s]+/, "") : t.text;   // its leading punctuation went with the word before
+            // A word keeps the punctuation right after it ("sick.") on its line.
+            const tail = ((list[i + 1] && !list[i + 1].word && list[i + 1].text.match(/^[^\s]+/)) || [""])[0];
+            return html`<span class="tok-wrap"><button type="button" class="${VS.findWord(t.text) ? "tok is-known" : "tok"}" data-action="collect-tok" data-i="${i}" aria-pressed="${c.picked.has(i)}">${t.text}</button>${tail}</span>`;
+          })}</p>
+          ${adjacentPicks() ? html`<label class="check collect-join"><input type="checkbox" data-collect-join ${st.collect.join ? VS.raw("checked") : ""}>
+            <span>Join words next to each other into one phrase</span></label>` : ""}
+          ${known ? html`<p class="text-known">Dotted words are already in your library.</p>` : ""}
+        </section>
+
+        <aside class="card text-picks" aria-label="Picked words">
+          <div class="text-picks-head">
+            <h3 class="text-picks-title">Picked words${phrases.length ? html` <span class="pill">${phrases.length}</span>` : ""}</h3>
+            ${phrases.length ? html`<button class="link-btn text-picks-clear" type="button" data-action="collect-clear">Clear</button>` : ""}
+          </div>
+          ${phrases.length ? html`
+            ${chipsMarkup(phrases)}
+            <label class="form-field collect-source"><span>Where you met it <span class="hint">(optional)</span></span>
+              <input dir="auto" id="collectSource" value="${c.source}" placeholder="A series, an article, an email…" autocomplete="off"></label>
+            <div class="collect-actions">
+              <button class="btn btn-primary" type="button" data-action="collect-save" ${fresh ? "" : VS.raw("disabled")}>
+                ${fresh ? `Add ${VS.plural(fresh, "word")}` : "Already in your library"}</button>
+            </div>`
+          : html`<p class="text-picks-hint">Tap a word in the passage. It keeps the sentence around it, so the card remembers where you met it.</p>`}
+        </aside>
+      </div>`;
   }
 
   /* On a computer: a bookmark that sends the selected words of any page here. */
@@ -183,27 +197,39 @@
       + "window.open('" + app + "?share-text='+encodeURIComponent(s)+'&share-context='+encodeURIComponent(c)"
       + "+'&share-title='+encodeURIComponent(document.title)+'&share-url='+encodeURIComponent(location.href),'volish');})()";
     return html`
-      <details class="capture-help">
-        <summary>${icon("bulb", "icon-sm")} Add words from any website, in one tap</summary>
+      <details class="text-capture">
+        <summary>${icon("bulb", "icon-sm")} Add words from any website</summary>
         <p><b>On a phone:</b> install VOLISH (Settings → Install), then select a word in Chrome or any app and tap <b>Share → VOLISH</b>.</p>
         <p><b>On a computer:</b> drag this button to your bookmarks bar. Select a word on any page — an article, YouTube subtitles, an email — and click it.</p>
-        <p><a class="btn btn-tonal bookmarklet" href="${VS.raw(VS.escape(code))}" draggable="true" data-action="bookmarklet-tip">${icon("plus", "icon-sm")} Add to VOLISH</a></p>
+        <p><a class="btn btn-tonal text-bookmarklet" href="${VS.raw(VS.escape(code))}" draggable="true" data-action="bookmarklet-tip">${icon("plus", "icon-sm")} Add to VOLISH</a></p>
       </details>`;
   }
 
   function textTab() {
     const c = st.collect;
     return html`
-      <label class="form-field"><span class="sr-only">English text</span>
-        <textarea dir="auto" id="collectText" class="collect-input" rows="${c.text ? 2 : 4}" spellcheck="false" lang="en" placeholder="Paste or type some English here">${c.text}</textarea></label>
-      ${c.source ? html`<p class="hint">From <span ${VS.isArabicTyping(c.source) ? VS.raw('lang="ar" dir="rtl"') : ""}>${c.source}</span></p>` : ""}
-      <div id="collectPick">${collectPick()}</div>
-      ${c.done ? html`<p class="import-done" role="status">${icon("check", "icon-sm")} ${c.done} <a href="#/new/cards">Learn them</a></p>` : ""}
-      ${matchMedia("(min-width: 600px)").matches ? bookmarklet() : ""}`;
+      <div class="text-work">
+        <details class="text-source" ${c.text ? "" : VS.raw("open")}>
+          <summary>
+            <span class="text-source-title">${c.text ? "Edit the text" : "Paste or type some English"}</span>
+            ${c.source ? html`<span class="text-source-meta">${c.source}</span>` : ""}
+            <span class="text-source-chev" aria-hidden="true">${icon("chevron-down", "icon-sm")}</span>
+          </summary>
+          <div class="text-source-body">
+            <label class="form-field">
+              <span class="sr-only">English text</span>
+              <textarea dir="auto" id="collectText" rows="${c.text ? 2 : 5}" spellcheck="false" lang="en" placeholder="An article, subtitles, an email…">${c.text}</textarea>
+            </label>
+          </div>
+        </details>
+        <div id="collectPick">${collectPick()}</div>
+        ${c.done ? html`<p class="text-done" role="status">${icon("check", "icon-sm")}<span>${c.done}</span><a href="#/new/cards">Learn them</a></p>` : ""}
+        ${matchMedia("(min-width: 600px)").matches ? bookmarklet() : ""}
+      </div>`;
   }
 
   /* Text shared to the app (core: VS.capture, read at start-up in app.js):
-     a word or two goes to "Type" with its sentence; more goes to "From text". */
+     a word or two goes to "Write" with its sentence; more goes to "From text". */
 
   VS.importText = { tokens, sentenceAt, textTab, collectPick, definitionPicked, pickedPhrases, defs, pickedArabic,
                     validateCollectData, _collectDraftApply, collectDraftData };
