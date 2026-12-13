@@ -60,7 +60,12 @@ the remaining Gate 1 work: screen by screen, in this priority order.
    page so a video page feels like a real video page — a pleasure to
    browse and watch, on every screen.
 9. **Settings** [9]. Fully usable and aligned with the app's current
-   identity everywhere.
+   identity everywhere. **Done 2026-12-13 (in review):** rebuilt on the
+   shared page head and section titles, sticky section chips below 1200px
+   and the summary index from 1200px, both following the section being
+   read; spec in [design/settings-page.md](../design/settings-page.md).
+   Checked by code and the build only; the screenshot baseline at the four
+   widths in Light and Night is owed.
 10. **Pairs - the words you mix up** [10]. Fix discoverability first (the
     page is hard to reach today), then redesign it professionally on
     every screen. This pulls the queued Mixed Words redo forward into
