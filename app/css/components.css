@@ -327,6 +327,7 @@
 }
 .empty h1, .empty h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; color: var(--ink); margin-bottom: var(--s-2); }
 .empty .btn { margin-top: var(--s-4); }
+.empty p { margin-inline: auto; }   /* the 70ch reading cap stays centred under the heading */
 .empty p + p { margin-top: var(--s-2); }
 .empty-actions { justify-content: center; }
 .empty-actions .btn { margin-top: var(--s-3); }
