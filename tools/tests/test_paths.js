@@ -210,8 +210,16 @@ runCase("generateDay deterministic tasks (literal skills/minutes)", () => {
   ok("Mon phase0 vocabulary first", mon.tasks[0].skill === "vocabulary");
   ok("Mon phase0 vocabulary kind", mon.tasks[0].kind === "vocabulary");
   ok("Mon phase0 other kinds resource", mon.tasks.slice(1).every((t) => t.kind === "resource"));
-  ok("Mon phase0 urls always empty", mon.tasks.every((t) => t.url === ""));
-  eq("Mon phase0 vocabulary resource", mon.tasks[0].resourceName, "Cambridge Dictionary");
+  ok("Mon phase0 urls are checked https sources", mon.tasks.every((t) => /^https:\/\//.test(t.url)));
+  /* Resources rotate by epoch day: 2026-09-07 is epoch 20703, odd, so
+     each two-source skill takes its second source. */
+  eq("Mon phase0 vocabulary resource", mon.tasks[0].resourceName, "Tatoeba");
+  eq("Tue phase0 vocabulary resource rotates back",
+    P.generateDay(a1, 0, "2026-09-08", 45).tasks[0].resourceName, "Cambridge Dictionary");
+  ok("Mon phase0 task url matches its resource", mon.tasks.every((t) => {
+    const list = a1.resources[t.skill];
+    return list.some((r) => r.name === t.resourceName && r.url === t.url);
+  }));
   eq("Mon phase0 labels", mon.tasks.map((t) => t.label), ["Vocabulary", "Listening", "Writing", "Reading"]);
   ok("Mon phase0 ids equal skills", mon.tasks.every((t) => t.id === t.skill));
 
@@ -264,7 +272,7 @@ runCase("generateDay properties across catalog", () => {
           ok(tag + ": distinct skills", new Set(skills).size === 4);
           eq(tag + ": minutes sum", day.tasks.reduce((s, t) => s + t.minutes, 0), mins);
           ok(tag + ": every task >=5 min", day.tasks.every((t) => t.minutes >= 5));
-          ok(tag + ": urls empty", day.tasks.every((t) => t.url === ""));
+          ok(tag + ": urls are https", day.tasks.every((t) => /^https:\/\/[^/?#]+\.[a-z]{2,}(\/|$)/.test(t.url)));
           ok(tag + ": resources present", day.tasks.every((t) => typeof t.resourceName === "string" && t.resourceName.length > 0));
         });
       });
@@ -561,7 +569,8 @@ runCase("roadmap catalog data", () => {
     skillIds.forEach((sk) => {
       const list = r.resources[sk];
       ok(tag + "/" + sk + ": exactly 2 resources", Array.isArray(list) && list.length === 2);
-      ok(tag + "/" + sk + ": urls always empty", list.every((x) => x.url === ""));
+      ok(tag + "/" + sk + ": urls come from SOURCES", list.every((x) =>
+        Object.keys(P.SOURCES).some((k) => P.SOURCES[k].url === x.url && P.SOURCES[k].name === x.name)));
       ok(tag + "/" + sk + ": name/note present", list.every((x) => x.name && x.note));
     });
   });
@@ -570,9 +579,9 @@ runCase("roadmap catalog data", () => {
 
   /* Spot-checked resource names (transcribed catalog). */
   eq("a1-a2 listening resources", P.byId("a1-a2").resources.listening.map((x) => x.name),
-    ["VOA Learning English", "StorylineOnline"]);
+    ["Storyline Online", "Randall's ESL Cyber Listening Lab"]);
   eq("a2-b1 listening resources", P.byId("a2-b1").resources.listening.map((x) => x.name),
-    ["VOA Learning English", "Randall's ESL Cyber Listening Lab"]);
+    ["Randall's ESL Cyber Listening Lab", "ELLLO"]);
   eq("b1-b2 listening resources", P.byId("b1-b2").resources.listening.map((x) => x.name),
     ["BBC Learning English", "TED Talks"]);
   eq("ielts speaking resources", P.byId("ielts").resources.speaking.map((x) => x.name),
@@ -580,9 +589,25 @@ runCase("roadmap catalog data", () => {
   eq("work vocabulary resources", P.byId("work").resources.vocabulary.map((x) => x.name),
     ["Cambridge Dictionary", "Tatoeba"]);
 
-  /* A1-A2 is American-only: no BBC anywhere in its resources. */
+  /* A1-A2 is American-only: no BBC or British Council in its resources. */
   ok("a1-a2 resources contain no BBC",
     JSON.stringify(P.byId("a1-a2").resources).indexOf("BBC") === -1);
+  ok("a1-a2 resources contain no British Council",
+    JSON.stringify(P.byId("a1-a2").resources).indexOf("British Council") === -1);
+
+  /* The SOURCES table: https publisher pages only, no query strings,
+     fragments or redirectors, and every source used somewhere. */
+  Object.keys(P.SOURCES).forEach((k) => {
+    const s = P.SOURCES[k];
+    ok("source " + k + ": https", /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^?#]*)?$/.test(s.url));
+    ok("source " + k + ": name", typeof s.name === "string" && s.name.length > 0);
+    ok("source " + k + ": used", P.ROADMAPS.some((r) =>
+      Object.keys(r.resources).some((sk) => r.resources[sk].some((x) => x.url === s.url))));
+  });
+  eq("hostOf strips www", P.hostOf("https://www.ted.com/talks"), "ted.com");
+  eq("hostOf keeps subdomain", P.hostOf("https://learnenglish.britishcouncil.org/free-resources/grammar"),
+    "learnenglish.britishcouncil.org");
+  eq("hostOf empty for http", P.hostOf("http://example.com/"), "");
 
   /* Promises transcribed from the spec. */
   eq("a1-a2 promise", P.byId("a1-a2").promise,

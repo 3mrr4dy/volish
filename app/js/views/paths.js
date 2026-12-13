@@ -3,8 +3,9 @@
    Browse is read-only on purpose: it only helps the learner choose.
    Starting, switching and resuming all happen on the detail page,
    where the plan (daily minutes, weeks, phases) is already on screen
-   when the learner commits. The featured card follows the level in
-   Settings (VS.myLevel) because that is the learner's own answer to
+   when the learner commits. Browse's one stage is the active roadmap
+   to continue (straight to Today) or, with none active, the roadmap
+   for the level in Settings (VS.myLevel), the learner's own answer to
    "where do I start?"; there is no level picker here — changing level
    belongs to Settings, and a picker here would silently fight it.
 
@@ -86,34 +87,123 @@
     return rm.id === f;
   };
 
+  const skillLabel = (id) => {
+    const s = VS.paths.SKILLS.find((x) => x.id === id);
+    return s ? s.label : id;
+  };
+
   const weeksAt = (rm, mins) => VS.paths.durationWeeks(rm.estimatedHours, mins);
 
   const roadmapName = (rm) => (rm.kind === "level" ? rm.badge + " roadmap" : rm.title);
 
+  const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const levelRank = (code) => LEVEL_ORDER.indexOf(String(code || "").toUpperCase());
+
+  /* The roadmap that starts at the learner's Settings level. C2 has no
+     roadmap of its own, so it gets the top route (C1 → C2) to keep it. */
+  function recommendedFor(level) {
+    if (!level || !VS.paths) return null;
+    return VS.paths.forLevel(level) || (level === "C2" ? VS.paths.byId("c1-c2") : null);
+  }
+
+  /* "In progress", "Paused" or "" for one roadmap, from the chain. */
+  function stateOf(rm, progress) {
+    if (!progress) return "";
+    if (progress.roadmapId === rm.id) return "active";
+    return findInChain(progress, rm.id) ? "paused" : "";
+  }
+
   /* ── Browse (#/paths) ─────────────────────────────────────────── */
+
+  /* The pinned stage: the learner's own roadmap to continue when one
+     is active (its one primary goes straight to Today), otherwise the
+     roadmap for their Settings level. Never both — one stage, one spend. */
+  function continueStage(rm, progress) {
+    const today = VS.paths.todayKey();
+    const s = VS.paths.summary(progress, today);
+    const phase = rm.phases[Math.min(Math.max(s.phaseIndex, 0), rm.phases.length - 1)] || {};
+    const finish = s.finishKey ? VS.paths.formatKey(s.finishKey) : "";
+    return html`
+      <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
+        <p class="paths-featured-top"><span class="badge paths-featured-badge">Your roadmap · day ${s.dayNumber} of ${s.totalDays}</span></p>
+        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${rm.kind === "level" ? rm.title + " roadmap" : rm.title}</span></h2>
+        <p class="paths-featured-line">Phase ${Math.min(s.phaseIndex, 3) + 1} of 4: ${phase.name}${s.streak ? " · " + VS.plural(s.streak, "day") + " streak" : ""}${finish ? " · finish around " + finish : ""}</p>
+        <div class="paths-featured-actions">
+          <a class="btn paths-featured-btn" href="#/today">Go to today</a>
+          <a class="paths-featured-link" href="#/paths/${rm.id}">See your plan</a>
+        </div>
+      </section>`;
+  }
 
   function featuredCard(rm, level) {
     return html`
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
         <p class="paths-featured-top"><span class="badge paths-featured-badge">Recommended · your level is ${level}</span></p>
         <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${rm.title} roadmap</span></h2>
-        <p class="paths-featured-line">About ${weeksAt(rm, 45)} weeks · 45 min a day · all six skills</p>
-        <a class="btn paths-featured-btn" href="#/paths/${rm.id}">View roadmap</a>
+        <p class="paths-featured-promise">${rm.promise}</p>
+        <p class="paths-featured-line">About ${weeksAt(rm, 45)} weeks at 45 min a day · all six skills · free</p>
+        <div class="paths-featured-actions">
+          <a class="btn paths-featured-btn" href="#/paths/${rm.id}">See the plan</a>
+        </div>
       </section>`;
   }
 
-  function roadmapCard(rm) {
+  /* How Paths work, in three steps, so choosing is not a guess. */
+  function howItWorks(level) {
+    const steps = [
+      ["Choose a roadmap", level
+        ? "Level roadmaps start at your level in Settings (" + level + "). Exams and Work are for a goal."
+        : "Level roadmaps start at a CEFR level. Exams and Work are for a goal."],
+      ["Set your daily time", "30, 45 or 60 minutes a day. The plan shows your weeks and finish date."],
+      ["Follow Today", "Four short tasks a day, each with a free resource, and a check-in on Sunday."],
+    ];
+    return html`
+      <section class="card paths-how" aria-labelledby="pathsHowTitle">
+        <h2 class="paths-section-title" id="pathsHowTitle">How Paths work</h2>
+        <ol class="paths-how-list">
+          ${steps.map(([title, text], i) => html`
+            <li class="paths-how-step">
+              <span class="paths-phase-node" aria-hidden="true">${i + 1}</span>
+              <div class="paths-how-copy">
+                <p class="paths-how-name">${title}</p>
+                <p class="paths-muted paths-how-text">${text}</p>
+              </div>
+            </li>`)}
+        </ol>
+      </section>`;
+  }
+
+  function roadmapCard(rm, progress, recommendedId) {
+    const state = stateOf(rm, progress);
+    const tag = state === "active" ? "In progress"
+      : state === "paused" ? "Paused"
+      : rm.id === recommendedId ? "Your level" : "";
+    const startLine = rm.kind === "level"
+      ? "Start at " + rm.fromLevel
+      : "Best from " + rm.fromLevel;
     return html`
       <article class="paths-card card">
-        <p class="paths-card-badge"><span class="badge ${lvlClass(rm)}">${rm.badge}</span></p>
+        <p class="paths-card-badge">
+          <span class="badge ${lvlClass(rm)}">${rm.badge}</span>
+          ${tag ? html`<span class="paths-tag">${tag}</span>` : ""}
+        </p>
         <h3 class="paths-card-title">${rm.title}</h3>
         <p class="paths-card-promise">${rm.promise}</p>
-        <p class="paths-muted paths-card-line">About ${weeksAt(rm, 45)} weeks · 45 min a day</p>
+        <p class="paths-muted paths-card-line">${startLine} · about ${weeksAt(rm, 45)} weeks at 45 min a day</p>
         <footer class="paths-card-foot">
-          <span class="paths-free">Free</span>
-          <a class="paths-card-link" href="#/paths/${rm.id}" aria-label="View roadmap: ${rm.title}, ${rm.badge}"><span>View roadmap</span>${icon("chevron-right", "icon-sm")}</a>
+          <span class="paths-tag">Free</span>
+          <a class="paths-card-link" href="#/paths/${rm.id}" aria-label="See the plan: ${rm.title}, ${rm.badge}"><span>See the plan</span>${icon("chevron-right", "icon-sm")}</a>
         </footer>
       </article>`;
+  }
+
+  function cardGroup(id, title, list, progress, recommendedId) {
+    if (!list.length) return "";
+    return html`
+      <section class="paths-group" aria-labelledby="${id}">
+        <h2 class="paths-section-title paths-group-title" id="${id}">${title}</h2>
+        <div class="paths-grid">${list.map((rm) => roadmapCard(rm, progress, recommendedId))}</div>
+      </section>`;
   }
 
   VS.views.paths = {
@@ -125,36 +215,46 @@
 
     render() {
       const level = typeof VS.myLevel === "function" ? VS.myLevel() : "";
-      const featured = level && VS.paths && typeof VS.paths.forLevel === "function"
-        ? VS.paths.forLevel(level) : null;
-      const showFeatured = !!(featured && matchesFilter(featured, filter));
-      const list = VS.paths.ROADMAPS.filter((rm) => matchesFilter(rm, filter) &&
-        !(showFeatured && rm.id === featured.id));
-      /* The empty state belongs only to a filter with literally nothing
-         to show: when the featured card is the whole result (filter ==
-         the featured roadmap), it stands alone with its one button. */
+      const progress = readProgress();
+      const activeRm = progress ? VS.paths.byId(progress.roadmapId) : null;
+      const recommended = recommendedFor(level);
+      /* The stage: continue the active roadmap, else the recommended one
+         (only while the filter admits it). The stage roadmap is left out
+         of the grid so no roadmap appears twice. */
+      const stageRm = activeRm || (recommended && matchesFilter(recommended, filter) ? recommended : null);
+      const rest = VS.paths.ROADMAPS.filter((rm) => matchesFilter(rm, filter) &&
+        !(stageRm && rm.id === stageRm.id));
+      const levels = rest.filter((rm) => rm.kind === "level");
+      const goals = rest.filter((rm) => rm.kind !== "level");
+      const recommendedId = recommended ? recommended.id : "";
+      const nothing = !rest.length && !stageRm;
+      const levelsTitle = stageRm && stageRm.kind === "level" ? "Other level roadmaps" : "Level roadmaps";
+      const goalsTitle = stageRm && stageRm.kind !== "level" ? "Other roadmaps for a goal" : "Roadmaps for a goal";
       return html`
         <div class="page view-enter">
           <header class="page-head">
-            <div>
+            <div class="page-head-copy">
               <h1>Paths</h1>
-              <p class="hint">Pick a roadmap and follow it one day at a time. Every resource is free.</p>
+              <p class="page-desc">Choose a roadmap for your level or goal, set your daily time, and follow it one day at a time. Every resource is free.</p>
             </div>
           </header>
+          ${activeRm ? continueStage(activeRm, progress) : stageRm ? featuredCard(stageRm, level) : ""}
+          ${activeRm ? "" : howItWorks(level)}
           <div class="chip-row paths-filters" role="group" aria-label="Filter roadmaps">
             ${FILTERS.map(([value, label]) => html`
               <button class="chip" type="button" data-action="paths-filter" data-filter="${value}" aria-pressed="${filter === value}">${label}</button>`)}
           </div>
-          ${showFeatured ? featuredCard(featured, level) : ""}
-          ${list.length ? html`
-            <div class="paths-grid">${list.map(roadmapCard)}</div>` : showFeatured ? "" : html`
+          ${nothing ? html`
             <div class="empty system-state paths-empty">
               <h2>No roadmaps here</h2>
               <p>Nothing matches this filter yet.</p>
               <div class="empty-actions">
-                <button class="btn btn-primary" type="button" data-action="paths-filter" data-filter="all">Show all roadmaps</button>
+                <button class="btn" type="button" data-action="paths-filter" data-filter="all">Show all roadmaps</button>
               </div>
-            </div>`}
+            </div>` : html`
+            ${cardGroup("pathsLevelsTitle", levelsTitle, levels, progress, recommendedId)}
+            ${cardGroup("pathsGoalsTitle", goalsTitle, goals, progress, recommendedId)}`}
+          ${activeRm ? howItWorks(level) : ""}
         </div>`;
     },
 
@@ -212,7 +312,9 @@
         <p class="paths-plan-finish">${sessions} sessions${finishLong ? " · finish around " + finishLong : ""}</p>
         <p class="paths-muted paths-plan-note">Hours are estimates. Your pace may differ.</p>
         ${action}
-        ${mutedLine ? html`<p class="paths-muted paths-plan-muted">${mutedLine}</p>` : ""}
+        <p class="paths-muted paths-plan-muted">${mutedLine || (previousThis
+          ? "Your days on it are kept. Resume and Today picks up where you left off."
+          : "You start today. Each day opens in Today with four short tasks.")}</p>
         <p class="paths-muted paths-plan-muted">Pause or switch anytime. Your progress stays on this device.</p>
         <span class="sr-only" role="status" aria-live="polite">${liveText}</span>
       </aside>`;
@@ -245,9 +347,8 @@
                 <span class="paths-phase-node ${stateCls}" aria-hidden="true">${done ? icon("check", "icon-sm") : i + 1}</span>
                 <div class="paths-phase-copy">
                   <p class="paths-phase-name">${phase.name}</p>
-                  <p class="paths-muted paths-phase-meta">Weeks ${a}–${b}</p>
+                  <p class="paths-muted paths-phase-meta">Weeks ${a}–${b} · more ${String(skillLabel(phase.leadSkill)).toLowerCase()}${current ? " · you are here" : done ? " · done" : ""}</p>
                   <p class="paths-muted paths-phase-focus">${phase.focus}</p>
-                  ${current ? html`<span class="sr-only">Current phase</span>` : done ? html`<span class="sr-only">Done</span>` : ""}
                 </div>
               </li>`;
           })}
@@ -255,12 +356,82 @@
       </section>`;
   }
 
-  function detailBody(rm, progress) {
+  /* Does this roadmap fit the learner's Settings level? A quiet note
+     with a link to the one that does, never a block: the learner may
+     choose a different roadmap on purpose. */
+  function fitNote(rm, level) {
+    const lr = levelRank(level);
+    const fr = levelRank(rm.fromLevel);
+    if (lr < 0 || fr < 0) return "";
+    if (rm.kind === "level") {
+      const better = recommendedFor(level);
+      if (!better || better.id === rm.id) return html`
+        <p class="paths-fit">${icon("check", "icon-sm")}<span>Made for your level (${level}).</span></p>`;
+      return html`
+        <p class="paths-fit">${icon("info", "icon-sm")}<span>Your level in Settings is ${level}; this roadmap starts at ${rm.fromLevel}.
+          <a class="paths-fit-link" href="#/paths/${better.id}">See the ${better.badge} roadmap</a></span></p>`;
+    }
+    if (lr < fr) {
+      const first = recommendedFor(level);
+      return html`
+        <p class="paths-fit">${icon("info", "icon-sm")}<span>Best from ${rm.fromLevel}; your level in Settings is ${level}.${first ? html`
+          <a class="paths-fit-link" href="#/paths/${first.id}">Start with the ${first.badge} roadmap</a>` : ""}</span></p>`;
+    }
+    return html`
+      <p class="paths-fit">${icon("check", "icon-sm")}<span>Fits your level (${level}).</span></p>`;
+  }
+
+  function followSteps() {
     const steps = [
-      ["clock", "Daily session", "About " + minutes + " min, split into 4 short tasks across skills."],
-      ["check", "Weekly check-in", "A short check-in every Sunday, then a new week."],
-      ["target", "Phase checkpoint", "A real task that proves you are ready to move on."],
+      ["Open Today each day", "Four short tasks, about " + minutes + " minutes in all: vocabulary review in VOLISH plus three skills, each with a free resource."],
+      ["Mark each task done", "Open the resource, do the task, come back and tap Mark done. Finish today banks the day and your streak."],
+      ["Close the week on Sunday", "Sunday has no tasks, only a short check-in. You can also take one rest day a week."],
+      ["Move through the phases", "Each phase is about a quarter of your study days. The next one starts as you bank days."],
     ];
+    return html`
+      <section class="card paths-section" aria-labelledby="pathFollowTitle">
+        <h2 class="paths-section-title" id="pathFollowTitle">How you follow it</h2>
+        <ol class="paths-how-list paths-how-list-stack">
+          ${steps.map(([title, text], i) => html`
+            <li class="paths-how-step">
+              <span class="paths-phase-node" aria-hidden="true">${i + 1}</span>
+              <div class="paths-how-copy">
+                <p class="paths-how-name">${title}</p>
+                <p class="paths-muted paths-how-text">${text}</p>
+              </div>
+            </li>`)}
+        </ol>
+      </section>`;
+  }
+
+  function resourcesCard(rm) {
+    return html`
+      <section class="card paths-section" aria-labelledby="pathResourcesTitle">
+        <h2 class="paths-section-title" id="pathResourcesTitle">Free resources</h2>
+        <p class="paths-muted paths-section-lead">Today picks from these. Every one is free to use; some offer an optional account. Links open in a new tab.</p>
+        <div class="paths-resource-groups">
+          ${VS.paths.SKILLS.map((s) => {
+            const list = (rm.resources && rm.resources[s.id]) || [];
+            if (!list.length) return "";
+            return html`
+              <div class="paths-resource-group">
+                <h3 class="paths-resource-title">${s.label}</h3>
+                <ul class="paths-resource-list">
+                  ${list.map((r) => html`
+                    <li class="paths-resource-item">
+                      ${r.url
+                        ? html`<a class="paths-resource-link" href="${r.url}" target="_blank" rel="noopener"><span>${r.name}</span>${icon("external", "icon-sm")}<span class="sr-only">(opens in a new tab)</span></a>`
+                        : html`<span class="paths-resource-name">${r.name}</span>`}
+                      <span class="paths-muted paths-resource-note">${r.note}${r.url ? " · " + VS.paths.hostOf(r.url) : ""}</span>
+                    </li>`)}
+                </ul>
+              </div>`;
+          })}
+        </div>
+      </section>`;
+  }
+
+  function detailBody(rm, progress) {
     return html`
       <section class="card paths-section" aria-labelledby="pathOutcomesTitle">
         <h2 class="paths-section-title" id="pathOutcomesTitle">By the end you can</h2>
@@ -268,14 +439,7 @@
           ${rm.outcomes.map((o) => html`<li>${o}</li>`)}
         </ul>
       </section>
-      <div class="paths-steps">
-        ${steps.map(([ico, title, text]) => html`
-          <section class="card paths-step" aria-label="${title}">
-            <span class="paths-step-ico" aria-hidden="true">${icon(ico)}</span>
-            <h3 class="paths-step-title">${title}</h3>
-            <p class="paths-muted paths-step-text">${text}</p>
-          </section>`)}
-      </div>
+      ${followSteps()}
       ${phasesCard(rm, progress)}
       <section class="card paths-section" aria-labelledby="pathSkillsTitle">
         <h2 class="paths-section-title" id="pathSkillsTitle">Where your time goes</h2>
@@ -292,26 +456,7 @@
         </ul>
         <p class="paths-muted paths-section-note">Estimated split of your study time.</p>
       </section>
-      <section class="card paths-section" aria-labelledby="pathResourcesTitle">
-        <h2 class="paths-section-title" id="pathResourcesTitle">Free resources</h2>
-        ${VS.paths.SKILLS.map((s) => {
-          const list = (rm.resources && rm.resources[s.id]) || [];
-          if (!list.length) return "";
-          return html`
-            <div class="paths-resource-group">
-              <h3 class="paths-resource-title">${s.label}</h3>
-              <ul class="paths-resource-list">
-                ${list.map((r) => html`
-                  <li class="paths-resource-item">
-                    ${r.url
-                      ? html`<a class="paths-resource-link" href="${r.url}" target="_blank" rel="noopener">${r.name}</a>`
-                      : html`<span class="paths-resource-name">${r.name}</span>`}
-                    <span class="paths-muted paths-resource-note">${r.note}</span>
-                  </li>`)}
-              </ul>
-            </div>`;
-        })}
-      </section>`;
+      ${resourcesCard(rm)}`;
   }
 
   VS.views.path = {
@@ -355,6 +500,7 @@
               <p class="paths-badge-row"><span class="badge ${lvlClass(rm)}">${rm.badge}</span></p>
               <h1>${heading}</h1>
               <p class="paths-detail-promise">${rm.promise}</p>
+              ${fitNote(rm, typeof VS.myLevel === "function" ? VS.myLevel() : "")}
             </div>
           </header>
           <div class="paths-detail">

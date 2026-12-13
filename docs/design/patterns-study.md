@@ -91,8 +91,8 @@ exception says so in its own comment where it happens.
 ### System states: loading, offline, not found
 
 - Boot is a true splash, not a blank page and not a screen you must get
-  through (`app/page.html` + `.boot` in shell.css; full contract and
-  constants in [SPLASH.md](../SPLASH.md)). It is a fixed, opaque overlay
+  through (`app/page.html` + `.boot` in shell.css; full contract in
+  [SPLASH.md](../SPLASH.md), constants in [splash/timing.md](../splash/timing.md)). It is a fixed, opaque overlay
   above the app: no CTA, no skip, and the app underneath is inert until
   release. It never fakes progress — the 1·3·7·14·30·60 timeline is a
   one-shot brand motif built from the real review days, while the status

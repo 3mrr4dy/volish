@@ -358,11 +358,7 @@ html[data-boot="warm"] .boot-status {
 }
 
 /* 10. Small, direct presses: the page answers the thumb without moving
-   layout, and the one arrow on the hero leans forward on hover. */
-.today-cta .today-cta-ico { transition: transform var(--fast) var(--ease); }
-@media (hover: hover) {
-  .today-cta:hover .today-cta-ico { transform: translateX(2px); }
-}
+   layout. */
 .option:active:not(:disabled), .tile:active:not(:disabled) { transform: scale(.985); }
 .nav-ico, .dock-ico, .nav-link .icon, .dock-link .icon {
   transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease);
@@ -433,9 +429,9 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
   background-size: 0% 100%; padding: 0 .08em;
 }
 .added-pop.is-on .added-word { animation: added-mark 520ms var(--ease) 520ms forwards; }
-/* Night: no sweep under dark letters — the gold band is simply there. */
+/* Night: no sweep — the lamplit glow is simply there behind the word. */
 :root[data-theme="night"] .added-word {
-  background-image: linear-gradient(var(--mark), var(--mark)); background-size: 100% 100%; color: var(--on-mark);
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); background-size: 100% 100%; color: var(--on-mark-band);
 }
 :root[data-theme="night"] .added-pop.is-on .added-word { animation: none; }
 @keyframes added-mark { to { background-size: 100% 100%; } }
