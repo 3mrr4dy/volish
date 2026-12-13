@@ -14,21 +14,6 @@
    arrive first, the actions sit on the same line, then status tabs and
    the tools narrow the table below. */
 .lib-page { display: grid; gap: var(--s-5); container-type: inline-size; }
-.lib-page-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: var(--s-4) var(--s-5); flex-wrap: wrap;
-}
-.lib-page-title { display: grid; gap: 2px; min-width: 0; }
-.lib-page-title h1 {
-  margin: 0; font-family: var(--font-body); font-weight: 700;
-  font-size: var(--text-3xl); line-height: 1.1; letter-spacing: 0;
-}
-.lib-subtitle {
-  margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 500; line-height: 1.45;
-}
-.lib-subtitle b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.lib-page-actions { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .lib-add { min-height: 44px; padding-inline: var(--s-4); white-space: nowrap; }
 
 .lib-section { display: grid; gap: var(--s-4); min-width: 0; }
@@ -205,8 +190,6 @@
 
 @media (max-width: 599px) {
   .lib-page { gap: var(--s-4); }
-  .lib-page-head { align-items: flex-start; gap: var(--s-3); }
-  .lib-page-title h1 { font-size: var(--text-2xl); }
   .lib-page-actions { width: 100%; justify-content: space-between; }
   .lib-page-actions #libActions { flex: 1; min-width: 0; }
   .lib-page-actions .lib-actions { justify-content: flex-start; }

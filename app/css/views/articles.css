@@ -16,19 +16,6 @@
 /* ── The index ──────────────────────────────────────────────────── */
 .articles-page { padding-bottom: var(--s-7); }
 
-.articles-head { padding-bottom: var(--s-4); }
-.articles-head h1 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(var(--text-2xl), calc(var(--text-xl) + 2.2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
-  overflow-wrap: break-word;
-}
-.articles-deck {
-  max-width: 54ch; margin: var(--s-3) 0 0;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-  text-wrap: pretty;
-}
 
 .articles-controls {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
@@ -604,8 +591,6 @@
    Size choices below are the reader's own settings; the Normal setting
    gets a small lift on a phone, larger choices stay untouched. */
 @media (max-width: 599px) {
-  .articles-head h1 { font-size: var(--text-2xl); }
-  .articles-deck { font-size: var(--text-sm); line-height: 1.6; }
   .article-slip { padding: var(--s-4) 0; }
   .article-slip-title { font-size: var(--text-lg); line-height: 1.30; }
   .article-slip-deck { font-size: var(--text-sm); line-height: 1.55; }
