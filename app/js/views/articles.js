@@ -73,7 +73,7 @@
         .then(() => { dataPromise = null; return true; })
         .catch(() => { dataPromise = null; dataFailed = true; return false; })
         .then((ok) => {
-          // The sidebar's Articles pill reads the shelf size: redraw the
+          // The rail's Articles row reads the shelf size: redraw the
           // bars now it has landed, instead of at the next navigation.
           if (ok && VS.app && VS.app.bar) VS.app.bar();
           const here = VS.app && VS.app.current && VS.app.current();

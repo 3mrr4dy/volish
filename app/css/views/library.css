@@ -290,12 +290,14 @@
 .lib-actions .lib-more-btn { padding: 0 var(--s-3); }
 .lib-more { position: relative; }
 .lib-practise-more, .lib-more-actions { position: relative; }
-/* A menu is a small focused moment: everything behind it dims, the menu
+/* A menu is a small focused moment: the page behind it dims, the menu
    stays the only paper in the light. The dimmer is the details' own
-   ::before, so it exists only while the menu does. */
+   ::before, so it exists only while the menu does. It sits under the
+   rail and the dock (--z-bar), so the margin stays one tap away and a
+   menu never traps the learner. */
 .lib-more[open]::before {
   content: ""; position: fixed; inset: 0;
-  z-index: calc(var(--z-bar) + 1);
+  z-index: var(--z-scrim);
   background: rgb(10 14 25 / .28);
   animation: fade-in var(--fast) var(--ease) both;
 }
@@ -311,6 +313,10 @@
   overflow-y: auto; overscroll-behavior: contain;
   background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2);
 }
+/* The Practise menu grows from the page's start edge. The More actions
+   menu is at the end of the row and grows back from it; sharing one
+   right-aligned edge would push the Practise menu off a phone screen. */
+.lib-practise-more .lib-more-menu { inset-inline-start: 0; inset-inline-end: auto; }
 /* Not enough room below (landscape phones): open upwards instead. */
 .lib-more.is-up .lib-more-menu { top: auto; bottom: calc(100% + 4px); }
 .lib-more-menu .btn { justify-content: flex-start; }
@@ -684,15 +690,15 @@
 .filter-more[open] .filter-more-chev { transform: rotate(90deg); }
 .filter-more .lib-panel-grid { margin-top: var(--s-2); }
 
-/* A row reached by search scrolls clear of the app bar. */
-.word-row { scroll-margin-top: calc(var(--bar-h) + var(--s-2)); }
-/* ≤1023px the bottom edge must also clear the sticky hero clone (tab bar
-   + Add protrusion clearance + sticky height + gap — the same reserve
-   html scroll-padding-bottom carries in home.css; margin and padding
-   add, so a searched or focused row clears the clone with air to spare). */
+/* A row reached by search scrolls clear of the page's top edge. */
+.word-row { scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-2)); }
+/* ≤1023px the bottom edge must also clear the sticky hero clone (dock
+   + sticky height + gap — the same reserve html scroll-padding-bottom
+   carries in base.css; margin and padding add, so a searched or focused
+   row clears the clone with air to spare). */
 @media (max-width: 1023px) {
   .word-row, .word-list > .btn {
-    scroll-margin-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-6) + var(--s-2) + 52px + var(--s-3));
+    scroll-margin-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--s-6) + var(--s-2) + 52px + var(--s-3));
   }
 }
 

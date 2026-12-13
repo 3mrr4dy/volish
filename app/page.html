@@ -159,27 +159,10 @@ html[data-theme="night"] .boot{background:#0a0c11;color:#eef1f8}
 <a class="skip-link" href="#view">Skip to content</a>
 <!-- One crawlable h1 for search and AI; the app screens have no visible footer. -->
 <h1 class="sr-only" id="shellTitle">VOLISH — a free app for Arabic speakers learning English</h1>
-<header class="app-bar">
-  <div class="app-bar-inner">
-    <a class="brand bar-brand" id="brandLink" href="#/" aria-label="VOLISH — home"></a>
-    <button class="bar-country" id="barCountry" type="button" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile" hidden></button>
-    <form class="bar-search" id="barSearchForm" role="search" aria-label="Search your words">
-      <label class="bar-search-field" for="barSearch">
-        <span class="bar-search-ico" id="barSearchIco" aria-hidden="true"></span>
-        <input id="barSearch" type="search" dir="auto" placeholder="Search your words" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <kbd class="bar-search-key" aria-hidden="true">/</kbd>
-      </label>
-    </form>
-    <div class="bar-actions">
-      <a class="bar-streak" id="barStreak" href="#/progress" hidden><span class="bar-streak-ico" id="barStreakIco" aria-hidden="true"></span><span id="barStreakText"></span></a>
-      <button class="bar-avatar" id="barAvatar" type="button" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile" aria-label="Your profile"></button>
-    </div>
-  </div>
-</header>
-<aside class="app-rail" id="appRail">
-  <div class="rail-brand" id="railBrand"></div>
-  <nav class="rail-nav" id="railNav" aria-label="Main"></nav>
-</aside>
+<div class="nav-rail" id="navRail">
+  <div class="nav-rail-head" id="railBrand"></div>
+  <nav class="nav-rail-nav" id="railNav" aria-label="Main"></nav>
+</div>
 <!-- The boot splash: a fixed, opaque overlay above the whole app. The
      first screen renders and lays itself out underneath while the brand
      sequence plays, so the reveal never shows a blank frame. The inline
@@ -223,7 +206,7 @@ html[data-theme="night"] .boot{background:#0a0c11;color:#eef1f8}
   </div>
   <noscript><div class="page app-loading"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><p>VOLISH, formerly VocabStudy, is a free, open-source English learning workspace for Arabic speakers by Mahmoud Elnagdy (@nagdista). Learners add words they meet, get Arabic meanings and 112 usage traps, write personal sentences, and recall words after 1, 3, 7, 14, 30 and 60 days — offline, with no account or ads.</p><div class="empty-actions"><a class="btn btn-primary" href="/ar/">Read in Arabic</a><a class="btn btn-tonal" href="/en/">Read in English</a><a class="btn btn-tonal" href="/about.html">About VOLISH</a></div></div></div></noscript>
 </main>
-<nav class="tab-bar" id="tabBar" aria-label="Main"></nav>
+<nav class="nav-dock" id="dockNav" aria-label="Main"></nav>
 <div class="sr-only" id="notifyLive" dir="auto" aria-live="polite" aria-atomic="true"></div>
 <div class="sr-only" id="notifyAlert" dir="auto" role="alert" aria-atomic="true"></div>
 <div class="toast" id="toast" role="region" aria-label="Notifications"></div>
@@ -281,7 +264,7 @@ window.VS_BOOT = (function () {
   /* The app is inert under the overlay: no focus or click can reach a
      screen that is still being prepared. The fallback (JS off) never
      gets these attributes, so its links stay usable. */
-  var held = [".skip-link", ".app-bar", ".app-rail", ".tab-bar", "#view"];
+  var held = [".skip-link", ".nav-rail", ".nav-dock", "#view"];
   held.forEach(function (sel) {
     var el = document.querySelector(sel);
     if (el) { el.setAttribute("inert", ""); el.__volishBootInert = true; }

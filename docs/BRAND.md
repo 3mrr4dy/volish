@@ -2,7 +2,7 @@
 
 The VOLISH logo is **the marked V**: a white V over a gold highlighter
 underline on the logo-blue tile. It is the same mark at every size — the
-favicon, the app bar, the launch film and the printed page all show this
+favicon, the rail, the launch film and the printed page all show this
 one drawing. The wordmark is written beside it, and on launch the name is
 written on screen.
 
@@ -48,7 +48,7 @@ the mark plus the wordmark.
 `--logo-track` (`.02em`), no other styling.
 
 Bricolage is the display companion: a contemporary grotesque with a
-slightly flared, cut-in skeleton, compact enough for the app bar and
+slightly flared, cut-in skeleton, compact enough for the rail and
 confident at film sizes. It is **not** a reading face — Atkinson
 Hyperlegible Next stays the product's voice for every word, label and
 paragraph. Bricolage is reserved for the wordmark, the launch film's
@@ -56,8 +56,8 @@ name, and (in future) brand display only.
 
 | Context | Mark | Wordmark | Gap |
 | --- | --- | --- | --- |
-| App bar (phone and desktop) | 30px | 18px | 8px |
-| Desktop rail | 32px | 18px | 8px |
+| Home masthead (below 1024px) | 30px | 18px | 8px |
+| Rail (≥1024px) | 32px | 18px | 8px |
 | Launch film | `clamp(76px, 16.5cqmin, 116px)` | `clamp(34px, 9.5cqmin, 58px)` | `clamp(12px, 2.6cqmin, 22px)` |
 | Website header | 32px | 1.15rem | 9px |
 | Website footer | 32px | 17px | 10px |
@@ -103,7 +103,7 @@ line remains the only loading truth (`docs/SPLASH.md`).
   motif or visible status; 300–560ms total.
 - **Reduced motion:** the finished lockup and the real status line, one
   160ms fade. No draw, no write, no loops.
-- **Hover:** the app bar mark is still. The film is a launch moment, not
+- **Hover:** the rail mark is still. The film is a launch moment, not
   an ambient effect; nothing loops (the splash's status dots are the
   documented status exception and stop on release).
 - The pen tip and all decorative motion are `aria-hidden`. The SVG is
@@ -131,7 +131,7 @@ line remains the only loading truth (`docs/SPLASH.md`).
 | `app/icons/maskable-512.png`, `apple-touch-icon.png` | full-bleed maskable / iOS |
 | `app/icons/og.png` | shared-link card |
 | `app/page.html` | launch film + app loading mark |
-| `app/js/core/icons.js` | `VS.brandMark` (app bar, rail, stage, print, install) |
+| `app/js/core/icons.js` | `VS.brandMark` (rail, Home masthead, stage, print, install) |
 | `app/404.html`, `app/offline.html` | system pages (inline, must render without assets) |
 | `website/about.html`, `website/guide.html` | static site header/footer |
 | `app/fonts/bricolage-grotesque-*.woff2` | the wordmark face (self-hosted, OFL) |

@@ -100,7 +100,7 @@
   .paths-plan {
     grid-column: 2; grid-row: 1;
     position: sticky;
-    top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+    top: calc(env(safe-area-inset-top) + var(--s-4));
   }
   .paths-detail-main { grid-column: 1; grid-row: 1; }
 }
@@ -214,7 +214,7 @@
   .paths-today-grid { grid-template-columns: 340px minmax(0, 1fr); }
   .paths-week {
     position: sticky;
-    top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+    top: calc(env(safe-area-inset-top) + var(--s-4));
   }
 }
 

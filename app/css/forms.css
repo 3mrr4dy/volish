@@ -254,13 +254,13 @@
 .word-pop-state.is-new .icon { color: var(--good); }
 .word-pop-state a { font-weight: 600; }
 
-/* Phones: the footer choice sticks above the tab bar (the same
-   --tab-clear offset the word page's toast uses, word-card.css), so Keep
+/* Phones: the footer choice sticks above the dock (the same
+   --dock-clear offset the word page's toast uses, word-card.css), so Keep
    is always in thumb reach while the meaning scrolls. */
 @media (max-width: 599px) {
   .word-pop-foot {
     position: sticky;
-    bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
+    bottom: calc(var(--dock-clear) + var(--s-2));
     background: var(--paper);
     padding-top: var(--s-2);
   }

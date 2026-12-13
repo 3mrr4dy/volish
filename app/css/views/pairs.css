@@ -390,18 +390,6 @@
   .pairs-empty-slip { gap: 6px; padding: 10px; font-size: var(--text-md); }
 }
 
-/* On one saved pair, the raised Add would sit over the trap while reading.
-   Keep the same Add in the bar, at bar height: the comparison is the job. */
-@media (max-width: 1023px) {
-  body.is-pairs-one .tab-add .tab-ico {
-    width: 48px; height: 28px; margin-top: 0;
-    background: transparent; box-shadow: none; color: var(--ink-3);
-  }
-  body.is-pairs-one .tab-add .tab-ico .icon { width: 22px; height: 22px; color: var(--ink-3); }
-  body.is-pairs-one .tab-add[aria-current="page"] .tab-ico { background: var(--brand-soft); color: var(--brand); box-shadow: none; }
-  body.is-pairs-one .tab-add[aria-current="page"] .tab-ico .icon { color: var(--brand); }
-}
-
 /* Night: the empty art's slips are dark paper too, and the seam tag sits
    on the page rather than a bright chip. Tokens do the rest. */
 :root[data-theme="night"] .pairs-empty-vs { background: var(--surface-2); }

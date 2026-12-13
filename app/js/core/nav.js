@@ -1,27 +1,33 @@
 /* core/nav.js — the one list of destinations (VS.NAV).
    ------------------------------------------------------------------
-   The sidebar (app.js railMarkup), the phone tab bar and the More page
-   (views/more.js) all draw from this list, so a place has exactly one
-   label, icon, href rule, count and active rule. Runtime only: counts
-   and last-context doors read VS.store / VS.sessions when drawn, never
-   at load, so the file may load before the store is ready.
+   Navigation is the margin of the study desk, not a strip over the page.
+   The same list draws two projections:
+
+     · the paper rail from 1024px (brand, Add, search, the Study /
+       Your words / Explore groups, Settings and the profile card)
+     · the dock below 1024px (Home, Library, Practice, Wallet, You)
+
+   The You page (#/more) draws the rest of the places at every width.
+   A destination has exactly one label, icon, href rule, count and active
+   rule. Runtime only: counts and last-context doors read VS.store /
+   VS.sessions when drawn, never at load, so this file may load before
+   the store is ready.
 
    Shape per item:
-     id        stable key (also data-nav-id in the markup)
-     label     visible label
-     icon      core/icons.js name
-     route     base href, or a function resolving it (Community)
-     count     null | "due" | "learnReady" | "library" | "wallet" | "articles"
-     group     sidebar group: "cta" | "top" | "Study" | "Your words" |
-               "Explore" | "pinned" | "external"
-     moreGroup group on the phone More page: "Explore" | "You" | "VOLISH"
-     external  opens in a new tab
-     mobile    "tab" (bottom bar) | "more" (More page) | "none"
+     id         stable key (also data-nav-id in the markup)
+     label      visible label
+     icon       core/icons.js name
+     route      base href, or a function resolving it (Community)
+     count      null | "due" | "learnReady" | "library" | "wallet" | "articles"
+     group      rail group: "action" | "top" | "Study" | "Your words" |
+                "Explore" | "pinned"
+     youGroup   You page group: "Plan" | "Explore" | "App" | "VOLISH"
+     external   opens in a new tab
+     dock       "home" | "library" | "practice" | "wallet" | "you" | null
 
-   Dynamic hrefs: library/wallet/progress/articles/votube reopen the
-   last context the learner stood in (VS.sessions.lastUrl), exactly as
-   the old rail tabs and Menu did. Counts hide at zero; the aria label
-   always spells the exact count out in words. */
+   Dynamic hrefs: library/wallet/progress/articles/votube reopen the last
+   context the learner stood in (VS.sessions.lastUrl). Counts hide at zero;
+   the aria label always spells the exact count out in words. */
 (function () {
   "use strict";
 
@@ -30,22 +36,23 @@
   };
 
   VS.NAV = [
-    { id: "add", label: "Add words", icon: "plus", route: "#/add", count: null, group: "cta", mobile: "none" },
-    { id: "home", label: "Home", icon: "home", route: "#/", count: null, group: "top", mobile: "tab" },
-    { id: "recall", label: "Recall", icon: "review", route: "#/recall", count: "due", group: "Study", mobile: "none" },
-    { id: "learn", label: "Learn new words", icon: "cards-new", route: "#/new/cards", count: "learnReady", group: "Study", mobile: "none" },
-    { id: "practice", label: "Practice", icon: "bolt", route: "#/practice", count: null, group: "Study", mobile: "tab" },
-    { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", count: null, group: "Study", moreGroup: "You", mobile: "more" },
-    { id: "progress", label: "Progress", icon: "chart", route: "#/progress", count: null, group: "Study", moreGroup: "You", mobile: "more" },
-    { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", mobile: "tab" },
-    { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", mobile: "tab" },
-    { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", moreGroup: "Explore", mobile: "more" },
-    { id: "votube", label: "Votube", icon: "screen", route: "#/votube", count: null, group: "Explore", moreGroup: "Explore", mobile: "more" },
-    { id: "share", label: "Share", icon: "share", route: "#/share", count: null, group: "pinned", moreGroup: "You", mobile: "more" },
-    { id: "backup", label: "Backup & move", icon: "download", route: "#/backup", count: null, group: "pinned", moreGroup: "You", mobile: "more" },
-    { id: "settings", label: "Settings", icon: "gear", route: "#/settings", count: null, group: "pinned", moreGroup: "You", mobile: "more" },
-    { id: "community", label: "Community", icon: "whatsapp", route: () => VS.COMMUNITY_URL, count: null, group: "external", moreGroup: "VOLISH", external: true, mobile: "more" },
-    { id: "about", label: "About", icon: "info", route: "about.html", count: null, group: "external", moreGroup: "VOLISH", external: true, mobile: "more" },
+    { id: "add", label: "Add words", icon: "plus", route: "#/add", count: null, group: "action", dock: null },
+    { id: "you", label: "You", icon: "user", route: "#/more", count: null, dock: "you" },
+    { id: "home", label: "Home", icon: "home", route: "#/", count: null, group: "top", dock: "home" },
+    { id: "practice", label: "Practice", icon: "bolt", route: "#/practice", count: null, group: "Study", dock: "practice" },
+    { id: "recall", label: "Recall", icon: "review", route: "#/recall", count: "due", group: "Study" },
+    { id: "learn", label: "Learn new words", icon: "cards-new", route: "#/new/cards", count: "learnReady", group: "Study" },
+    { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", dock: "library" },
+    { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", dock: "wallet" },
+    { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
+    { id: "votube", label: "Votube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
+    { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", youGroup: "Plan" },
+    { id: "progress", label: "Progress", icon: "chart", route: "#/progress", youGroup: "Plan" },
+    { id: "settings", label: "Settings", icon: "gear", route: "#/settings", group: "pinned", youGroup: "App" },
+    { id: "share", label: "Share", icon: "share", route: "#/share", youGroup: "App" },
+    { id: "backup", label: "Backup & move", icon: "download", route: "#/backup", youGroup: "App" },
+    { id: "community", label: "Community", icon: "whatsapp", route: () => VS.COMMUNITY_URL, youGroup: "VOLISH", external: true },
+    { id: "about", label: "About", icon: "info", route: "about.html", youGroup: "VOLISH", external: true },
   ];
 
   const byId = (item) => (typeof item === "string" ? VS.NAV.find((n) => n.id === item) : item) || null;
@@ -68,9 +75,9 @@
     }
   };
 
-  /* The exact count behind a pill or a More row (0 hides it). learnReady
-     is Home's own formula (views/home.js shortcuts): today's allowance
-     left, capped by the unlearned queue. */
+  /* The exact count behind a badge or a You row (0 hides it). learnReady
+     is Home's own formula: today's allowance left, capped by the unlearned
+     queue. */
   VS.navCount = (item) => {
     const n = byId(item);
     if (!n || !n.count) return 0;
@@ -88,10 +95,17 @@
     } catch (e) { return 0; }
   };
 
+  /* The five You-stack pages: the dock's You stop owns them because the
+     dock has no stop of its own for them. Settings keeps its own rail row
+     (the profile card stands down there), so this predicate is broader
+     than the rail's profile-card current rule. */
+  const YOU_STACK = ["more", "settings", "share", "shared", "backup", "data", "transfer", "progress",
+    "paths", "path", "today", "pairs", "import"];
+
   /* Is this place the screen on show? Read through VS.app (app.js owns
-     the router state), the way the old Menu and rail did. Practice
-     owns its activities; Recall owns due review (not the quick round,
-     which Practice owns); Learn owns the new-words cards. */
+     the router state). Practice owns its activities; Recall owns due
+     review (not the quick round, which Practice owns); Learn owns the
+     new-words cards. */
   VS.navOn = (item) => {
     const n = byId(item);
     if (!n || !VS.app || !VS.app.current) return false;
@@ -115,6 +129,7 @@
       case "share": return c === "share" || c === "shared";
       case "backup": return ["backup", "data", "transfer"].includes(c);
       case "settings": return c === "settings";
+      case "you": return YOU_STACK.includes(c);
       default: return false;
     }
   };

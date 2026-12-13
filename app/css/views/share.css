@@ -126,7 +126,7 @@
 .share-dock { display: none; }
 @media (max-width: 1023px) {
   .share-dock {
-    position: fixed; z-index: var(--z-float); left: 0; right: 0; bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
+    position: fixed; z-index: var(--z-float); left: 0; right: 0; bottom: calc(var(--dock-clear) + var(--s-2));
     display: block; padding: var(--s-2) var(--gutter);
     background: linear-gradient(to top, var(--paper) 70%, transparent);
     transform: translateY(120%); opacity: 0; pointer-events: none;
@@ -134,7 +134,7 @@
   }
   .share-dock.is-on { transform: none; opacity: 1; pointer-events: auto; }
   .share-dock .btn { min-height: 48px; gap: var(--s-2); box-shadow: var(--shadow-2); }
-  .share-page { padding-bottom: calc(var(--s-8) + var(--tab-clear) + env(safe-area-inset-bottom)); }
+  .share-page { padding-bottom: calc(var(--s-8) + var(--dock-clear)); }
 }
 @media (max-width: 599px) {
   .share-row { padding-inline: var(--s-3); }
@@ -145,15 +145,15 @@
 @media print { .share-dock, .share-side { display: none; } }
 
 /* Hooks the script also reads, each with its own job here. */
-.share-list { scroll-margin-top: calc(var(--bar-h) + var(--s-4)); }
-.share-send { scroll-margin-top: calc(var(--bar-h) + var(--s-4)); }
+.share-list { scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4)); }
+.share-send { scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4)); }
 .share-send h2 span { color: var(--ink-3); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; }
 .share-status.is-idle { color: var(--ink-3); }
 @media (min-width: 1024px) { .share-grid.is-receive { grid-template-columns: minmax(0, 1fr) 340px; } }
 
 /* ── Share the app itself ──────────────────────────────────────────
-   Two doors to the same sheet: the app-bar button (always in reach) and
-   the invitation slip on Today. The sheet is the learner's own Arabic,
+   Two doors to the same sheet: the You page row and the invitation slip
+   on Today. The sheet is the learner's own Arabic,
    then one row of channels — no account, no tracking, nothing about them
    in the link. */
 

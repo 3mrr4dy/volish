@@ -549,7 +549,7 @@
   });
 
   /* Open the menu upwards when the button is near the bottom of a short
-     screen (landscape phones), so it never runs under the tab bar. If even
+     screen (landscape phones), so it never runs under the dock. If even
      that side is too short, cap the menu and let it scroll. */
   document.addEventListener("toggle", (e) => {
     const d = e.target;
@@ -564,13 +564,11 @@
     menu.style.maxHeight = "";
     const head = d.getBoundingClientRect();
     const height = menu.getBoundingClientRect().height;
-    const bar = document.querySelector(".app-bar");
-    const tabs = document.querySelector(".tab-bar");
-    const topEdge = bar ? bar.getBoundingClientRect().bottom : 0;
-    const tabBox = tabs ? tabs.getBoundingClientRect() : null;
-    const bottomEdge = tabBox && tabBox.height > 0 && tabBox.top < innerHeight ? tabBox.top : innerHeight;
+    const dock = document.querySelector(".nav-dock");
+    const dockBox = dock ? dock.getBoundingClientRect() : null;
+    const bottomEdge = dockBox && dockBox.height > 0 && dockBox.top < innerHeight ? dockBox.top : innerHeight;
     const roomBelow = bottomEdge - head.bottom - 12;
-    const roomAbove = head.top - topEdge - 12;
+    const roomAbove = head.top - 12;
     const up = height > roomBelow && roomAbove > roomBelow;
     d.classList.toggle("is-up", up);
     const room = up ? roomAbove : roomBelow;

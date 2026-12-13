@@ -588,15 +588,18 @@
         <div class="page home-page view-enter">
           <div class="home-intro">
             <header class="home-head">
-              <div class="home-head-copy">
-                <p class="home-hello">${greeting()}.</p>
-                <p class="home-date"><time datetime="${VS.todayKey()}">${dateText()}</time></p>
+              <a class="brand home-brand" href="${VS.homeHref}" aria-label="VOLISH — home">${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span></a>
+              <div class="home-head-row">
+                <div class="home-head-copy">
+                  <p class="home-hello">${greeting()}.</p>
+                  <p class="home-date"><time datetime="${VS.todayKey()}">${dateText()}</time></p>
+                </div>
+                ${streak ? html`
+                  <span class="home-streak ${streakFresh ? "is-fresh" : ""}" aria-label="Streak: ${VS.plural(streak, "day")}">
+                    <span class="home-streak-ico" aria-hidden="true">${icon("flame")}</span>
+                    <span class="home-streak-copy"><b>${streak}</b><span>${streak === 1 ? "day" : "days"}<br>streak</span></span>
+                  </span>` : ""}
               </div>
-              ${streak ? html`
-                <span class="home-streak ${streakFresh ? "is-fresh" : ""}" aria-label="Streak: ${VS.plural(streak, "day")}">
-                  <span class="home-streak-ico" aria-hidden="true">${icon("flame")}</span>
-                  <span class="home-streak-copy"><b>${streak}</b><span>${streak === 1 ? "day" : "days"}<br>streak</span></span>
-                </span>` : ""}
             </header>
 
             <div class="home-hero ${g.markup ? "" : "no-goal"}">

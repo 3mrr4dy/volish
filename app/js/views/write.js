@@ -428,7 +428,8 @@
       if (next) next.focus({ preventScroll: true });
       // A fresh verdict brings the sheet's top edge into view at every
       // width: aligning the verdict instead tucked the sheet under the
-      // sticky head (phone) or app bar (desktop), red top edge and all.
+      // sticky head (phone) or the page's top edge on a desk, red top
+      // edge and all.
       // scroll-padding-top (base.css) keeps the edge clear of both.
       // Verdict-present renders only — mount runs once per render, and
       // the editor state never scrolls.

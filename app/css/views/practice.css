@@ -35,10 +35,10 @@
   .practice-focus-section {
     grid-column: 2;
     position: sticky;
-    top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+    top: calc(env(safe-area-inset-top) + var(--s-4));
     /* A sticky rail taller than a short viewport scrolls its own
        height instead of trapping its lower rows below the fold. */
-    max-height: calc(100dvh - var(--bar-h) - env(safe-area-inset-top) - var(--s-6));
+    max-height: calc(100dvh - env(safe-area-inset-top) - var(--s-6));
     overflow-y: auto;
   }
 }

@@ -228,19 +228,22 @@
   --provider-openai: #0b7a5c;      --provider-openai-soft: #e4f5ef;
   --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
   --state-max: 560px;      /* system states (404, load failure) */
-  --bar-h: 64px;
-  /* The rail: aliases over the surface ladder, so night follows for
-     free. --rail-offset is the layout shift the rail causes: 0 on a
-     phone, the full labelled 240px from 600px (shell.css); splash/start
-     force it back to 0. --rail-current is logo blue: the current place
-     shares the stage's material in every accent, its foregrounds ride
-     --hero-ink. */
-  --rail-w: 240px;
+  /* The margin: navigation is the paper edge of the desk, never a strip
+     over the page. The rail is 15rem so it widens with the learner's text
+     scale; --rail-offset is the layout shift it causes (0 below 1024).
+     --rail-current is logo blue: the current place is the one index card
+     pulled out of the stack, in every accent, its ink rides --hero-ink. */
+  --rail-w: 15rem;
   --rail-offset: 0px;
-  --rail-bg: var(--surface);
+  --rail-bg: var(--paper);
   --rail-line: var(--line);
   --rail-hover: var(--surface-2);
   --rail-current: var(--logo-blue);
+  --nav-row: 44px;             /* one row height at 1.0 scale */
+  --nav-card-edge: transparent;/* night: a hairline so the card reads on black */
+  --dock-h: 60px;              /* phones; 64px from 600 (below) */
+  --dock-clear: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
+  --dock-label: var(--text-2xs);
   /* Right-rail widths on two-column screens: :root defaults are the
      narrow values; the 1024 overrides below retune them once the labelled
      rail takes its 240px (main columns keep their measure). */
@@ -250,31 +253,33 @@
   --print-side-w: 340px;
   --votube-rail-w: 320px;
   --practice-rail-w: 300px; /* the Practice page's Focus rail (≥1200px two-column layout) */
-  --tab-h: 69px;        /* the phone tab bar summed: 6px pad + 56px links + 6px pad + 1px line */
-  --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar plus thumb room */
   --tap: 44px;             /* minimum touch target */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
   --z-base: 1;             /* raised bits inside a card */
   --z-sticky: 10;          /* sticky headers and action bars inside a page */
-  --z-bar: 20;             /* the app bar and the phone tab bar */
+  --z-scrim: 15;           /* the dimmer behind a menu: above the page, under the margin */
+  --z-bar: 20;             /* the navigation rail and the dock */
   --z-float: 30;           /* update bar, install card, break card: above the page, below messages */
   --z-sheet: 40;           /* side sheets that are not modal */
   --z-toast: 50;           /* toasts, the Undo — above every bar */
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
 }
 
-/* The rail is the frame at every width from 600px: the full labelled
-   sidebar. It takes its width from the layout; the right rails give
-   back what it takes. The phone keeps the bottom tabs. */
+/* One nav list, two projections: the dock below 1024 and the labelled
+   paper rail from 1024. A 240px rail at 600 left only 360px of content,
+   so tablets keep the dock. --dock-h is 60 on phones, 64 on tablets. */
 @media (min-width: 600px) {
-  :root { --rail-offset: var(--rail-w); }
+  :root { --dock-h: 64px; }
 }
 @media (max-width: 599px) {
   :root { --word-pad: 20px; }
 }
 @media (min-width: 1024px) {
   :root {
+    --rail-offset: var(--rail-w);
+    --dock-h: 0px;
+    --dock-clear: 0px;
     --home-rail-w: 300px;
     --home-side-w: 232px;
     --add-shelf-w: 320px;
@@ -385,6 +390,7 @@
 
     --shadow-1: 0 1px 2px rgb(10 13 20 / .35);
     --shadow-2: 0 12px 32px -12px rgb(10 13 20 / .55), 0 2px 6px rgb(10 13 20 / .28);
+    --nav-card-edge: rgb(255 255 255 / .10);
   }
   /* Every accent, at night: --brand is its light tint (text on surface
      and on its own soft both pass AA), --brand-fill its saturated

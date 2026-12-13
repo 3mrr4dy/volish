@@ -18,8 +18,8 @@
    SVG is paper geometry only: no gradients, no mascot, no Arabic, and
    aria-hidden — the stage line and the real card carry the meaning. */
 
-body[data-mode="start"] .app-bar,
-body[data-mode="start"] .tab-bar,
+body[data-mode="start"] .nav-rail,
+body[data-mode="start"] .nav-dock,
 body[data-mode="start"] .update-bar,
 body[data-mode="start"] .install-nudge { display: none; }
 body[data-mode="start"] main {

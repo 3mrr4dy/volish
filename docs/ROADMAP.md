@@ -73,7 +73,7 @@ dialect, then "Hello". Four candidates, all in **Latin script**:
 ### Country flags
 
 - Every country shows its flag next to its name, in the picker and on the
-  learner card (the app bar already shows flag + name).
+  learner card (the You page already shows flag + name).
 - **Do not use emoji flags.** Windows does not render them (it shows letters
   such as "EG"), and the product is used on laptops for long sessions. Ship
   self-hosted SVG flags (no CDN: local-first rule), one per supported country.

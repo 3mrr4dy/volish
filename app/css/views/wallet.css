@@ -190,7 +190,7 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
 .wallet-slips { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
 /* The tools stay in reach while the slips scroll under them. */
 .wallet-tools-wrap {
-  position: sticky; top: calc(var(--bar-h) + var(--s-2)); z-index: var(--z-sticky);
+  position: sticky; top: calc(env(safe-area-inset-top) + var(--s-2)); z-index: var(--z-sticky);
   padding-block: var(--s-2);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
@@ -371,7 +371,7 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
 .wallet-none-btn[hidden] { display: none; }
 
 /* The bulk bar: the ticked slips' actions, one Undo each. Sticky at the
-   foot of the slips column; fixed above the tab bar on a phone. */
+   foot of the slips column; fixed above the dock on a phone. */
 .wallet-bulkbar {
   position: sticky; bottom: var(--s-3); z-index: var(--z-sticky);
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
@@ -508,13 +508,13 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
   .wallet-folder-tag { max-width: 9rem; }
 }
 
-/* Phones: the bulk bar floats above the tab bar, and the page leaves room
+/* Phones: the bulk bar floats above the dock, and the page leaves room
    for it under the slips. */
 @media (max-width: 599px) {
   .wallet-bulkbar {
     position: fixed;
     left: var(--gutter); right: var(--gutter);
-    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-2));
+    bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--s-2));
     z-index: var(--z-float);
   }
   .wallet-bulk-actions {
@@ -524,6 +524,6 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
   .wallet-bulk-actions .btn { flex: none; }
   .wallet-bulk-actions::-webkit-scrollbar { display: none; }
   /* Only while the bar is on screen: shell.css already pads main by
-     --tab-clear in browse mode, so this adds just the bar's own height. */
+     --dock-clear in browse mode, so this adds just the bar's own height. */
   .wallet-page:has(.wallet-bulkbar) { padding-bottom: 124px; }
 }

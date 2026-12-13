@@ -133,10 +133,10 @@
     if (!el) return true;
     if (closestOf(el, "[data-no-lookup]")) return true;
     /* Selections inside the lookup page are suppressed (the page is the
-       answer, not a new question); bar-internal text is covered by the
-       button rule below + the bar's pointerdown guard. */
+       answer, not a new question); navigation chrome is covered by this
+       rule too. */
     if (closestOf(el, ".word-pop, .lookup-page")) return true;
-    if (closestOf(el, ".app-bar, .tab-bar, nav")) return true;
+    if (closestOf(el, ".nav-rail, .nav-dock, nav")) return true;
     if (closestOf(el, "dialog.sheet")) return true;
     if (userSelectNone(el)) return true;
     const interactive = closestOf(el, "button, a");

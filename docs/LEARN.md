@@ -57,12 +57,12 @@ Read in exactly this order — it is the load order:
 
 1. `app/css/tokens.css` — every colour and size in one place (CSS
    variables). **Try:** change `--brand` to `#0f766e`: actions, links and
-   focus rings change. The logo, the first-run stage and the sidebar keep the
+   focus rings change. The logo, the first-run stage and the rail keep the
    logo blue on purpose (`--logo-blue` is never overridden).
 2. `base.css` — reset + fonts + `:focus-visible` + respecting reduced motion.
 3. The component files — `shell.css`, `components.css`, `overlays.css`,
-   `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`. (The
-   settings page, confirm and sheet styling lives in `overlays.css`.)
+   `forms.css`, `word-bits.css`, `ai-bits.css`. (The settings page,
+   confirm and sheet styling lives in `overlays.css`.)
    Every component uses tokens only and is defined once.
 4. `views/*.css` — each screen assembles components; it does not redefine them.
 5. `motion.css` and `celebrate.css` — all animation. Start with `mark-draw`.
@@ -83,8 +83,8 @@ user's service.
    and `VS.findInExample` (a regex that finds "brought" when the word is
    "bring").
 4. `core/nav.js` — `VS.NAV`, the one navigation list (route, icon, live
-   count, sidebar group, More-page group) that the sidebar, the phone
-   bottom bar and the More page all render from.
+   count, rail group, You-page group, dock stop) that the rail, the dock
+   and the You page all render from.
 5. `core/speech.js` — the Web Speech API in 40 lines.
 
 **You learned:** closures, the namespace pattern, IndexedDB, regex, Web APIs.
@@ -99,8 +99,8 @@ user's service.
    `start`, `render`, `mount`, `leave`, `actions`, `keys`
    (see [ARCHITECTURE.md](ARCHITECTURE.md) → A view).
 4. `views/cards.js` — find `swipe()`: Pointer Events for mobile.
-5. `views/more.js` — the phone More page (`#/more`): how one page renders
-   three groups straight from `VS.NAV` (compare `views/practice.js`).
+5. `views/more.js` — the You page (`#/more`): how one page adds identity
+   and numbers to the groups it reads from `VS.NAV` (compare `views/practice.js`).
 
 **You learned:** hash-based SPA routing, per-view state, re-rendering after
 every change, keyboard shortcuts, touch gestures.

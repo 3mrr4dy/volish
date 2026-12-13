@@ -11,7 +11,7 @@
    fine-pointer screens, where the browser's own install affordance lives. */
 .install-nudge {
   position: fixed; top: auto; z-index: var(--z-float); inset-inline: 12px;
-  bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
+  bottom: calc(var(--dock-clear) + var(--s-2));
   width: min(var(--sheet-narrow), calc(100vw - 24px));
   margin-inline: auto;
   padding: 14px 16px 16px;
@@ -115,15 +115,15 @@ body.has-notice .update-bar { visibility: hidden; }
 /* In an activity the answers are the primary actions: the update waits for the round to end. */
 body:has(.activity) .update-bar { display: none; }       /* one bar at a time at the bottom: the Undo wins */
 body:has(.studio-canvas) .update-bar { display: none; }
-/* Phones and tablets both have the fixed tab bar: a toast sits above it,
-   never over the tabs. */
-@media (max-width: 1023px) { .toast { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); } }
+/* Phones and tablets both have the fixed dock: a toast sits above it,
+   never over the stops. */
+@media (max-width: 1023px) { .toast { bottom: calc(var(--dock-clear) + var(--s-2)); } }
 /* Cold Ctrl+P (before the lazily-loaded print.css ever arrives) must not
    print the card; print.css keeps its own entry too — belt and braces. */
 @media print { .toast { display: none !important; } }
-/* Activity anchoring at the stacked-bar tier: the tab bar is hidden in
+/* Activity anchoring at the stacked-bar tier: the dock is hidden in
    activities (shell.css) but the ≤374px answer bar stacks ~121px tall
-   (measured live), overrunning the tab-clearance offset. Sit above the
+   (measured live), overrunning the dock-clearance offset. Sit above the
    same 150px reserve components.css gives .activity padding. */
 @media (max-width: 374px) {
   body[data-mode="activity"] .toast { bottom: calc(150px + var(--s-2) + env(safe-area-inset-bottom)); }
@@ -246,7 +246,7 @@ kbd {
   .settings-page { grid-template-columns: var(--rail-w) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
   .settings-rail {
     display: grid; gap: var(--s-1);
-    position: sticky; top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+    position: sticky; top: calc(env(safe-area-inset-top) + var(--s-4));
   }
   .settings-chips { display: none; }
 }
@@ -266,7 +266,7 @@ kbd {
 .settings-sec-head { margin-bottom: var(--s-3); }
 .settings-sec-head h2 {
   font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em;
-  scroll-margin-top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4));
 }
 .settings-sec-head p { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; margin-top: var(--s-1); }
 .settings-card {
@@ -351,21 +351,21 @@ kbd {
 /* ── Entrance: one quiet fade when a screen changes ──────────────
    No fill mode: once the animation ends, the page must return to
    `transform: none`. A retained identity transform would create a stacking
-   context and trap the More actions scrim below the app bar and tab bar. */
+   context and trap the More actions scrim below the rail and the dock. */
 .view-enter { animation: view-in var(--slow) var(--ease); }
 
 /* "A new version is ready" (app.js, after a deploy) */
 .update-bar {
-  position: fixed; z-index: var(--z-float); left: 50%; top: calc(var(--bar-h) + var(--s-3)); transform: translateX(-50%);
+  position: fixed; z-index: var(--z-float); left: 50%; top: calc(env(safe-area-inset-top) + var(--s-3)); transform: translateX(-50%);
   display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
   background: var(--ink); color: var(--paper); border-radius: var(--r-md); box-shadow: var(--shadow-2);
   font-size: var(--text-sm); font-weight: 500; animation: view-in var(--slow) var(--ease);
   max-width: calc(100vw - 32px);
 }
-/* Phones: a card above the tab bar instead of a narrow pill over the title. */
+/* Phones: a card above the dock instead of a narrow pill over the title. */
 @media (max-width: 599px) {
   .update-bar {
-    top: auto; bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
+    top: auto; bottom: calc(var(--dock-clear) + var(--s-2));
     left: var(--gutter); right: var(--gutter); transform: none; max-width: none;
     border-radius: var(--r-lg); padding: var(--s-3) var(--s-4); line-height: 1.4;
   }
@@ -387,8 +387,8 @@ kbd {
 .break-card[hidden] { display: none; }
 .break-card p { color: var(--ink-2); font-size: var(--text-sm); }
 .break-card .row { margin-top: var(--s-2); }
-@media (max-width: 599px) { .break-card { right: 16px; bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); } }
-@media (min-width: 600px) and (max-width: 1023px) { .break-card { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); } }
+@media (max-width: 599px) { .break-card { right: 16px; bottom: calc(var(--dock-clear) + var(--s-2)); } }
+@media (min-width: 600px) and (max-width: 1023px) { .break-card { bottom: calc(var(--dock-clear) + var(--s-2)); } }
 
 /* Sound traps (core/sound-traps.js): what an Arabic speaker should listen for.
    Quiet ink, never a colour of its own — it's advice, not right/wrong. */

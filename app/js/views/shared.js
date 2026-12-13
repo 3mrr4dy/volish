@@ -1167,7 +1167,7 @@
   };
 
   /* A note on the word page itself: speech errors and AI updates need to be
-     seen exactly where they happen, above the tab bar. Off the word page
+     seen exactly where they happen, above the dock. Off the word page
      it returns false and the caller falls back to the global toast. */
   VS.cardNote = (message, action, kind) => {
     const root = onWordPage() && cardEl();
@@ -1352,8 +1352,10 @@
     if (mini && hero) {
       wordMiniObs = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
-          const bar = document.querySelector(".app-bar");
-          const line = (bar ? bar.offsetHeight : 64) + 8;
+          // The mini bar is the only fixed thing above the sheet, so the
+          // reveal line is its own height plus its offset from the top.
+          const bar = mini.querySelector(".word-mini-bar");
+          const line = (bar ? bar.offsetHeight : 48) + 20;
           setWordMini(mini, en.boundingClientRect.bottom <= line);
         });
       }, { threshold: 0 });

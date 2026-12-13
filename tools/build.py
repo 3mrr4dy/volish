@@ -38,7 +38,6 @@ STYLES = [
     "app/css/word-bits.css",         # traps, memory, stress, frequency labels
     "app/css/ai-bits.css",           # Fill-it-in-with-AI pieces
     "app/css/profile-sheet.css",     # Your level & Arabic: level scale, tabs, dialect picker
-    "app/css/desktop.css",           # the wordmark + desktop bar line
     "app/css/views/home.css",
     "app/css/views/practice.css",   # the Practice page (#/practice)
     "app/css/views/paths.css",      # Paths + one roadmap + Today (#/paths, #/today)
@@ -50,7 +49,7 @@ STYLES = [
     "app/css/views/import.css",
     "app/css/views/data.css",
     "app/css/views/wallet.css",
-    "app/css/views/more.css",      # More (#/more): the phone full-page map
+    "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/reset.css",
     "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
@@ -93,7 +92,7 @@ SCRIPTS = [
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "app/js/core/paths.js",         # guided roadmaps: catalog + pure progress math (VS.paths)
-    "app/js/core/nav.js",             # the one nav list: sidebar, phone tabs and More read it
+    "app/js/core/nav.js",             # the one nav list: rail, dock and You read it
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "app/js/views/shared.js",
     "app/js/views/word-pop.js",       # the lookup page for a tapped/selected word (D-019)
@@ -121,7 +120,7 @@ SCRIPTS = [
     "app/js/views/wallet.js",
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
     "app/js/views/data.js",
-    "app/js/views/more.js",        # More (#/more): every place outside the phone tab bar
+    "app/js/views/more.js",        # You (#/more): profile, numbers and every other place
     "app/js/views/reset.js",
     "app/js/shell-settings.js", # Settings page + markup (extracted from app.js)
     "app/js/shell-install.js",    # PWA registration + install invitation (extracted from app.js)

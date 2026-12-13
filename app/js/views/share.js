@@ -650,7 +650,7 @@
     return r.list.words.filter((w, i) => r.picked.has(i) && !mine(w));
   }
 
-  /* The phone's bottom bar lives on <body>: inside the page, the entrance
+  /* The share action bar lives on <body>: inside the page, the entrance
      animation's transform would pin a fixed bar to the page, not the screen.
      It shows only while the send panel is out of sight; leaving the screen removes it. */
   function dockUp(root) {

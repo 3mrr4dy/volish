@@ -489,7 +489,7 @@
           if (bar) bar.scrollIntoView({ block: "start" });
         } else if (opts.focus === "paste") {
           // The box is the task now: center it rather than leaving its bottom
-          // under the tab bar (and the phone keyboard about to open).
+          // under the dock (and the phone keyboard about to open).
           target.focus({ preventScroll: true });
           target.scrollIntoView({ block: "center" });
         } else target.focus();

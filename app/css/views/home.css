@@ -18,10 +18,17 @@
 .home-intro { display: grid; gap: clamp(18px, 3vw, 28px); }
 
 /* ── Masthead ─────────────────────────────────────────────────── */
-.home-head {
+/* Below 1024 there is no rail: Home carries the wordmark, then the
+   greeting and the streak on one line. From 1024 the rail owns the
+   brand, so the masthead starts at the greeting. */
+.home-head { display: grid; gap: var(--s-3); min-width: 0; }
+.home-head-row {
   display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s-3) var(--s-5); flex-wrap: wrap;
+  gap: var(--s-3) var(--s-5); flex-wrap: wrap; min-width: 0;
 }
+.home-brand { justify-self: start; padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2)); }
+.home-brand:hover { background: var(--surface-2); }
+@media (min-width: 1024px) { .home-head .home-brand { display: none; } }
 .home-head-copy { display: grid; gap: 2px; min-width: 0; }
 .home-hello {
   margin: 0; color: var(--ink);
@@ -528,12 +535,10 @@
 
 /* ── Tablet ──────────────────────────────────────────────────── */
 @media (min-width: 600px) {
-  /* The shell's bar already carries the streak: no second ticket. */
-  .home-streak { display: none; }
-  .home-head-copy {
-    display: flex; align-items: baseline; justify-content: space-between;
-    width: 100%; gap: var(--s-4);
-  }
+  /* The streak is Home's own ticket at every width now that no bar
+     carries it. The greeting and date stay stacked at the row's start;
+     the streak holds the end. */
+  .home-head-copy { flex: 1 1 auto; min-width: 0; }
   .home-hello { font-size: var(--text-md); }
   .home-date { letter-spacing: .07em; text-transform: uppercase; }
 

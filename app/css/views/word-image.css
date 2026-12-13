@@ -478,18 +478,18 @@ html.studio-busy { overflow: hidden; }
 /* ── Phones and tablets: the thumb's own door ──────────────────── */
 .studio-dock { display: none; }
 @media (max-width: 1023px) {
-  /* The studio is a task with one sheet on the table. The tab bar and
-     its raised Add would sit on the card's footer and steal the height
-     the Story preview needs; the back link, brand and menu still carry
-     navigation. The studio dock takes the bar's place when it is needed. */
-  body:has(.studio-canvas) .tab-bar { display: none; }
-  body:has(.studio-canvas) { --tab-clear: 0px; }
+  /* The studio is a task with one sheet on the table. The dock would
+     sit on the card's footer and steal the height the Story preview
+     needs; the back link, brand and menu still carry navigation. The
+     studio dock takes its place when it is needed. */
+  body:has(.studio-canvas) .nav-dock { display: none; }
+  body:has(.studio-canvas) { --dock-clear: 0px; }
   .studio-canvas { max-height: min(62dvh, 560px); }
-  .studio-page { padding-bottom: calc(var(--s-8) + var(--tab-clear) + env(safe-area-inset-bottom)); }
+  .studio-page { padding-bottom: calc(var(--s-8) + var(--dock-clear)); }
   .studio-dock {
     display: block;
     position: fixed; z-index: var(--z-float); left: 0; right: 0;
-    bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
+    bottom: calc(var(--dock-clear) + var(--s-2));
     padding: var(--s-2) var(--gutter);
     background: linear-gradient(to top, var(--paper) 72%, transparent);
     opacity: 0; transform: translateY(120%); pointer-events: none;
@@ -530,7 +530,7 @@ html.studio-busy { overflow: hidden; }
 }
 @media (max-width: 374px) {
   /* At 320 the page is all preview: the deck would push the stage under
-     the tab bar, and the word card is the thing to see. */
+     the dock, and the word card is the thing to see. */
   .studio-deck { display: none; }
   .studio-page { gap: var(--s-3); padding-top: var(--s-3); }
   .studio-stage { padding: 10px; gap: 6px; }

@@ -9,10 +9,10 @@ html {
      sticky bars keep working). Wide things scroll inside their own box. */
   overflow-x: clip;
   /* A focused element scrolled into view (Tab, arrows, find) must never land
-     under the sticky bar or the fixed tab/answer bars (WCAG 2.4.11).
-     Browse: the app bar above, a small foot reserve below. Mode-aware
-     rules follow; ≤1023px browse adds the tab-bar clearance. */
-  scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top));
+     under the dock or the fixed answer bars (WCAG 2.4.11). There is no bar
+     over the page; the top reserve is the safe area plus one small step.
+     Browse adds the dock's own clearance below. */
+  scroll-padding-top: calc(var(--s-2) + env(safe-area-inset-top));
   scroll-padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom));
   accent-color: var(--brand-fill);  /* native checks, radios and ranges take the action blue */
   -webkit-text-size-adjust: 100%;
@@ -76,14 +76,15 @@ a { color: var(--brand); text-underline-offset: 3px; }
 html, * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
-/* Mode-aware scroll padding (≤1023px overlaps the bars):
-   browse keeps the tab bar's clearance at the foot; an activity raises the
-   top to its sticky head (~96px incl. margins) and the bottom to the phone
-   answer-bar reserve (96px, 150px when the bar stacks ≤374px — the same
-   reserves components.css gives .activity). */
+/* Mode-aware scroll padding (≤1023px overlaps the dock):
+   browse and read keep the dock's clearance at the foot; an activity raises
+   the top to its sticky head (~96px incl. margins) and the bottom to the
+   phone answer-bar reserve (96px, 150px when the bar stacks ≤374px — the
+   same reserves components.css gives .activity). */
 @media (max-width: 1023px) {
-  html:has(body[data-mode="browse"]) {
-    scroll-padding-bottom: calc(var(--tab-clear) + env(safe-area-inset-bottom));
+  html:has(body[data-mode="browse"]),
+  html:has(body[data-mode="read"]) {
+    scroll-padding-bottom: var(--dock-clear);
   }
   html:has(body[data-mode="activity"]) {
     scroll-padding-top: calc(96px + env(safe-area-inset-top));

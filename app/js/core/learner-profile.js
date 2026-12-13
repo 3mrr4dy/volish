@@ -570,11 +570,11 @@
     dlg.addEventListener("pointercancel", (e) => { if (swipe && e.pointerId === swipe.id) endSwipe(false); });
   }
 
-  /* Every opener of this sheet (the bar country stamp, the bar avatar and
-     each .me-chip) toggles aria-expanded with it, like the Menu trigger —
-     they can be on screen together, so all of them move at once. */
+  /* Every opener of this sheet (a .me-chip on a page, or You's Change)
+     toggles aria-expanded with it — they can be on screen together, so
+     all of them move at once. */
   const syncProfileExpanded = (open) => {
-    document.querySelectorAll("#barCountry, #barAvatar, .me-chip").forEach((el) => {
+    document.querySelectorAll(".me-chip, .you-edit").forEach((el) => {
       el.setAttribute("aria-expanded", String(open));
     });
   };
