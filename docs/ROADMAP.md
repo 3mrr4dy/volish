@@ -31,6 +31,15 @@ audit at 375/768/1024/1280 in both themes with a saved screenshot
 baseline. Error hunting was applied during the Articles rebuild and its
 reviews; no standing error log exists yet.
 
+**Screen rebuild sequence (founder-queued 2026-12-13).** The remaining
+Gate 1 work runs screen by screen in priority order: Home, Library,
+Practice, Recall, round-complete, Wallet, Articles with easier reading
+sources, VoTube, Settings, Pairs (mixed-up words), Backup, the profile
+popup, Progress, Add, Share, then the Spell/Quiz/Match/Recall activities
+— under three governing rules: pages not boxes, any broken UI/UX fixed
+as encountered, and first-time mobile ease as the acceptance test.
+Detail: [roadmap/screen-rebuilds.md](roadmap/screen-rebuilds.md).
+
 Error hunting is continuous, not a phase: in every audit and improvement
 round, look for logic errors, broken flows, design defects, overflow or
 clipping, dead ends and accessibility faults; fix the small ones in the

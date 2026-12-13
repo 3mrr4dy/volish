@@ -22,9 +22,9 @@ Queued by the founder on 2026-12-13, after the gates:
   page. This supersedes the R2 idea of a mere notes index inside the
   Library; per-word notes stay as they are. Still to decide: formatting
   scope, navigation placement, and storage shape (on-device, local-first).
-- **Mixed Words page, redone professionally.** Rebuild the words-you-mix-up
-  practice (Pairs) as a polished dedicated page, to the same standard as
-  the other practice screens.
+- **Mixed Words page, redone professionally.** Pulled forward into
+  Gate 1: discoverability fix plus professional redesign, item 10 in
+  [screen-rebuilds.md](screen-rebuilds.md).
 - **Paths completion.** Finish everything still missing from Paths,
   course and resource links included, and present browsing and following
   a path professionally for every level, so a learner can pick a path
