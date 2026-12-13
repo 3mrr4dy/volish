@@ -456,6 +456,14 @@
   min-width: 0; padding-top: var(--s-5);
   border-top: 1px solid var(--line-strong);
 }
+/* Every grid inside the margin gets a constrained column: an implicit
+   auto column sizes to the longest line (a kept sentence) and spills
+   past the margin track. */
+.reading-margin, .reading-margin-head, .reading-kept-list,
+.reading-kept-item, .reading-contents, .reading-contents-list,
+.reading-lookup {
+  grid-template-columns: minmax(0, 1fr);
+}
 @media (min-width: 1200px) {
   .reading-margin { padding-top: 0; border-top: 0; padding-left: var(--s-5); border-left: 1px solid var(--hairline); }
 }
@@ -470,7 +478,7 @@
 }
 .reading-kept-item {
   display: grid; gap: 2px;
-  width: 100%; min-height: var(--tap); padding: var(--s-2) var(--s-3);
+  width: 100%; min-width: 0; min-height: var(--tap); padding: var(--s-2) var(--s-3);
   border: 1px solid transparent; border-radius: var(--r-md);
   background: transparent; color: var(--ink);
   font: inherit; text-align: left; cursor: pointer;
