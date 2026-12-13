@@ -22,6 +22,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   word lists sit beside the score. A round that offers "Stop for now" no
   longer shows a second "Done" button.
 - Library rebuilt for finding words at every width: search first, every active filter shown as a removable chip, a results line with the count and Sort, the rail search filtering live on the Library, the tabs and Filters pinned while the list scrolls on a computer, the words set on the page (one card per word on a phone), and empty results that name the search or tab and offer the way back.
+- Wallet rebuilt as one page: the keep line sits on the page, words are a
+  ruled list with Add to words as the main door, search and filters show
+  only from two words, ticks appear only in Select mode, and a new wallet
+  explains the three ways a word lands there.
 
 ### Fixed
 

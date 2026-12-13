@@ -41,6 +41,11 @@ the remaining Gate 1 work: screen by screen, in this priority order.
    (item 16).
 6. **Wallet** [6]. Rebuild and redesign professionally for every screen.
    It is not usable today and its design must be redone, not patched.
+   **Done 2026-12-13 (in review):** rebuilt as one page — keep line on the
+   paper, folder chips, a ruled list of words, tools only from two words,
+   select mode on demand; spec in
+   [design/patterns-add-wallet-paths.md](../design/patterns-add-wallet-paths.md).
+   Checked by code and the build only; the screenshot baseline is owed.
 7. **Articles and reading sources** [7]. Add more reading sources suited
    to lower-level students (below the current B2-C2 band, licences
    verified), and make the Articles pages more attractive still on top
