@@ -208,13 +208,29 @@
   const normSource = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ");
   const headOf = (a) => normSource(a.title).slice(0, 48);
 
-  /** Wallet slips kept from this article, with the sentence each word was
-      met in. Matching follows keptMap: the wallet stores the full title,
-      so the opening words are the stable key. */
+  /** Words kept from this article, wallet slips and library words alike,
+      each with the sentence it was met in. Matching follows keptMap: the
+      stored source is the full title, so the opening words are the stable
+      key. Deduped by word + sentence so the margin, the chips and the
+      count always agree. */
   function keptEntries(a) {
     const head = headOf(a);
     if (!head) return [];
-    return VS.store.wallet().filter((e) => normSource(e.source).startsWith(head));
+    const seen = new Set();
+    const out = [];
+    const push = (word, sentence) => {
+      const key = String(word || "").toLowerCase() + "|" + String(sentence || "");
+      if (!word || seen.has(key)) return;
+      seen.add(key);
+      out.push({ word, sentence: sentence || "" });
+    };
+    VS.store.wallet().forEach((e) => {
+      if (normSource(e.source).startsWith(head)) push(e.word, e.sentence);
+    });
+    VS.allWords().forEach((w) => {
+      if (normSource(w.source).startsWith(head)) push(w.word, w.context || w.example || "");
+    });
+    return out;
   }
 
   /** Every word this learner kept from the article, wallet or library,
@@ -717,10 +733,10 @@
         <div class="reading-lookup">
           <label class="reading-lookup-label" for="readingLookupInput">Look up a word</label>
           <div class="reading-lookup-row">
-            <input class="reading-lookup-input" id="readingLookupInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word">
+            <input class="reading-lookup-input" id="readingLookupInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a word" aria-describedby="readingLookupNote">
             <button class="btn btn-tonal" type="button" data-action="reading-lookup">Look up</button>
           </div>
-          <p class="reading-lookup-note">For keyboard readers: type a word from the text to hear it and open its meaning.</p>
+          <p class="reading-lookup-note" id="readingLookupNote">For keyboard readers: type a word from the text to hear it and open its meaning.</p>
         </div>
         <div class="reading-margin-foot">${credit(a)}</div>
       </aside>`;
@@ -755,8 +771,8 @@
           </div>`;
       }
       const read = VS.store.articleIsRead(a.id);
-      const kept = keptMap()[a.id] || 0;
       const entries = keptEntries(a);
+      const kept = entries.length;
       const next = nextIn(a);
       const prefs = readPrefs();
       const shelfLabel = topic === "saved" ? "Saved articles"
@@ -772,7 +788,7 @@
                 <span class="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
                 <span class="reading-progress-text" aria-hidden="true">0%</span>
               </span>
-              <button class="reading-aa" type="button" data-action="reading-prefs-open" aria-label="Reading settings" aria-haspopup="dialog" aria-controls="readingPrefs" title="Reading settings">
+              <button class="reading-aa" type="button" data-action="reading-prefs-open" aria-label="Aa Text: reading settings" aria-haspopup="dialog" aria-controls="readingPrefs" title="Reading settings">
                 <span class="reading-aa-mark" aria-hidden="true">Aa</span>
                 <span class="reading-aa-label">Text</span>
               </button>
@@ -978,6 +994,20 @@
             prefScroll = null;
             window.scrollTo(0, to);
           }
+        });
+      }
+
+      /* Enter in the margin lookup field is its natural submit: run the
+         same hear-first flow as the Look up button. Guarded like the
+         other root bindings, because mount re-runs on re-renders. */
+      const lookupInput = root.querySelector("#readingLookupInput");
+      if (lookupInput && !lookupInput.dataset.enterBound) {
+        lookupInput.dataset.enterBound = "true";
+        lookupInput.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          const btn = lookupInput.parentElement && lookupInput.parentElement.querySelector('[data-action="reading-lookup"]');
+          if (btn) btn.click();
         });
       }
     },

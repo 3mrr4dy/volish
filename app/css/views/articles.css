@@ -217,7 +217,7 @@
 }
 .articles-saved-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; margin-bottom: var(--s-2);
+  width: var(--tap); height: var(--tap); margin-bottom: var(--s-2);
   border-radius: var(--r-md); background: var(--brand-soft); color: var(--brand);
 }
 
@@ -425,6 +425,10 @@
   border-radius: var(--r-xs);
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
+/* Single letters (a, I) get the global 24px floor in forms.css for form
+   fields; in running prose that floor reads as doubled gaps. Height
+   still comes from the padding-block above. */
+.reading-body .tap-word.is-single { min-width: 0; }
 .reading-body .tap-word:hover, .reading-body .tap-word:focus-visible {
   text-decoration-line: underline; text-decoration-style: solid;
   text-decoration-thickness: 1px; text-underline-offset: 3px;
@@ -621,6 +625,7 @@
   }
   .reading-body { padding-top: var(--s-5); }
   .reading-end h2 { font-size: var(--text-lg); }
+  .reading-actions .reading-mark { flex-basis: 100%; }
   .reading-next-title { font-size: var(--text-md); }
 }
 @media (max-width: 374px) {
