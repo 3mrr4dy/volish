@@ -57,8 +57,9 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   type floor 13px; one 3px focus ring. See the touch-floor and focus rules
   in [design/system.md](design/system.md) → The system.
 - Improvements land token first, round by round, in the owning DESIGN.md
-  subfile — never as screen-local values. Until the planned Night rebuild
-  ships, use the existing Night tokens only and test both themes.
+  subfile — never as screen-local values. Night lives in the token layer
+  (tokens.css → Night); use its tokens, never a screen-local night colour,
+  and test both themes.
 
 ## Layout and page patterns
 

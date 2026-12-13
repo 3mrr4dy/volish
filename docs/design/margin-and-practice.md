@@ -44,7 +44,8 @@ rendered without `aria-current`:
   owns the screen (Settings) or the Add row does (Add).
 - **The search.** It lives only in the rail from 1024px and mirrors the
   Library's `q`: typing and submitting opens `#/library?q=…`, and the field
-  shows the current query. `/` focuses it (or the Library's own field when
+  shows the current query. On the Library itself it filters the list as
+  you type, like the Library's own field below 1024px. `/` focuses it (or the Library's own field when
   one is on screen); below 1024px `/` opens the Library and focuses its
   search after the render.
 - **The dock (<1024px).** Five stops — Home, Library, Practice, Wallet, You
@@ -54,7 +55,7 @@ rendered without `aria-current`:
   `aria-current`; never colour alone. The only badge is Practice's due
   count, in highlighter yellow, because yellow means memory. There is no
   floating action button and no raised stop: Add lives in the rail, Home's
-  capture strip and the Library.
+  Add words door and the Library.
 - **You (`#/more`).** A real page at every width, the dock's fifth stop and
   the rail's profile card. Its `h1` is You; it opens with the learner's
   identity (level, country), three numbers (words, due today, day streak)
@@ -90,57 +91,6 @@ rendered without `aria-current`:
 - Print & PDF stays in the Library's More actions, and Tricky words / Words
   you mix up stay on the Practice page — neither moves into the rail foot
   or the You groups.
-### The Practice page (`#/practice`)
 
-- Practice is a **page**, not a popup: the rail's and the dock's Practice
-  doors are ordinary links to `#/practice`, carrying `aria-current`
-  while the learner is on the page (and during the activities, as
-  before). Back leaves it like every other page; there is no scrim,
-  no dialog and nothing to dismiss. The Library's list-scoped
-  "Practise" menu and Home's shortcuts keep their own direct links
-  unchanged. The rail's Study group links Recall and Learn new
-  words directly; this page remains the door to today's modes and
-  scopes.
-- A full-frame page on the standard `.page` frame (content-max +
-  gutter, so its edges sit on the same lines as every other page —
-  a centred narrow column read as inset content) on the page's own
-  `--paper`; every card inside it is `--surface` with a `--line` edge
-  and `--r-lg` corners (`--r-hero` never appears here). From 1200px
-  the next step spans the frame and Focus on becomes a sticky
-  `--practice-rail-w` right rail beside the tiles (Home's two-column
-  pattern); below that everything stacks in order. It scrolls with
-  the window and arrives with the shared `.view-enter` lift.
-- Built from live store data on every render (`practiceData()` in
-  `views/practice.js`): the header says
-  `"{due} due · {learnable today} new words left today"`, where the
-  learnable count is today's allowance left, capped at the unlearned
-  queue — never the bare allowance.
-- **One primary action, in a fixed chain.** The "Next step" card
-  spends the page's one solid blue button: recall what's due
-  ("You have **9 words** to recall." with `.mark` under the due count —
-  the page's only yellow), then learn today's new words, then
-  practise today's words, then "You're done for today" with no button
-  at all. Its quiet line names whatever follows ("Then learn 4 new
-  words and practise today's 6 words."). Two tiles follow — Quick 5 and
-  Learn new words (`"{n} left today"`) — stacked with chevrons on a
-  phone, two columns without chevrons from 600px.
-- **"Practise today's words"** is a tile grid (2 columns on a phone,
-  3 from 1024px): Quiz, Spell, Match, Use it, Speak. Each tile carries
-  one honest status — "Up next" for the first unfinished Quiz → Spell
-  → Match step (never two), "Done today ✓" when `doneToday` says so
-  for today's words, otherwise a short hint ("Write a sentence",
-  "Say it aloud"). Match hides below two of today's words and Speak
-  hides where Speak is off or the browser cannot listen. Statuses
-  stay ink, never green: green is right/wrong only.
-- **Focus on** is one card of hairline-separated rows (Tricky words,
-  Words you mix up, Your whole library) with plain-ink counts — never
-  yellow. Tricky words and Your whole library name a scope, so their
-  rows open the mode choice in place (`#/tricky/<mode>` /
-  `#/all/<mode>`, the same five modes filtered per scope); Words you
-  mix up links straight to Pairs (`#/pairs`).
-- An **empty library** folds every section away into one compact card
-  (Add a word / Get 5 starter words, the Library empty card's doors).
-- Motion: the shared page lift only; tiles and rows sink 1.5% while
-  pressed, landing instantly under reduced motion (the global 1ms
-  collapse). The primary action's
-  accessible name carries its count.
+The Practice page (`#/practice`) moved to its own file when it was
+rebuilt (2026-12-13): [practice-page.md](practice-page.md).

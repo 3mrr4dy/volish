@@ -121,7 +121,6 @@
   const STEPS = ["country", "level", "ready"];
   const hasWords = () => VS.allWords().length > 0;
   const countryOf = () => COUNTRIES.find((c) => c.value === country) || COUNTRIES[0];
-  const levelOf = () => LEVELS.find((l) => l[0] === level) || LEVELS[1];
   const validCountry = (v) => COUNTRIES.some((c) => c.value === v);
   const validLevel = (v) => LEVELS.some((l) => l[0] === v);
 

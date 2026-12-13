@@ -45,7 +45,7 @@ rail holding the learner's saved titles and the topic index.
   the sentence each was met in (tapping one returns to that sentence,
   pulsed), a contents list for long pieces, a keyboard "look up a word"
   field with the same hear-first flow, and the source/licence credit at
-  its foot. From 1024px it is a sticky column beside the text; below that
+  its foot. From 1200px it is a sticky column beside the text; below that
   it stacks after the body. Word buttons are not tab stops — a
   novel-length article would be a thousand stops — the margin buttons and
   lookup field are the keyboard path.
@@ -107,18 +107,7 @@ rail holding the learner's saved titles and the topic index.
   never over a primary button, and never inside an activity or on Add.
 ### Settings (`#/settings`)
 
-- A study-desk index: every section open in a white hairline card, rows
-  label-left / control-right. From 1024px a sticky rail carries a live
-  one-line summary per section (`aria-current="location"` on the current
-  one); below it a horizontal chip strip jumps instead (`aria-pressed`).
-  A jump scrolls to and focuses the section heading — no re-render.
-- Binary prefs are switches (`.switch`); multi-way prefs and tri-state
-  ones (Grammar check, Votube feed: ask / on / off) stay segmented.
-- Sound opens with a full-width hear preview (a speak button, so the
-  current voice, speed and recorded choice are heard before changed).
-  Look opens with the study-surface preview (`.mark` word; the IPA line
-  only while Pronunciation is on), theme thumbnail cards, and the accent
-  circle swatches.
+- See [settings-page.md](settings-page.md) (rebuilt 2026-12-13).
 ### Mixed direction
 
 - The interface is English/LTR built on logical properties; learning is

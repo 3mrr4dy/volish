@@ -34,7 +34,7 @@ Library, Practice, Wallet, You — 60px tall on phones and 64px on
 tablets (inner row capped at 520px). Active is a solid blue icon tile
 and a heavier ink label plus `aria-current`, never colour alone. Its
 only badge is Practice's due count in highlighter yellow. Add words is
-never a stop: it is Home's capture strip, the Library's "Add words", the
+never a stop: it is Home's Add words door, the Library's "Add words", the
 rail's outline action and the You page's primary action. Activities hide
 the dock below 1024px; the rail stays. Read/article keeps the dock.
 
