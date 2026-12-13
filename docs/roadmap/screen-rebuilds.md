@@ -26,9 +26,14 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 3. **Practice page** [3]. Restyle and rebuild its layout and design for
    every screen, keeping the one-next-step chain.
 4. **Recall page** [4]. Design it as a full page, not a box, built
-   professionally for phone, tablet and desktop.
+   professionally for phone, tablet and desktop. Built 2026-12-13
+   ([design/patterns-study.md](../design/patterns-study.md)); awaits
+   its screenshot baseline at 375/768/1024/1280, Light and Night.
 5. **Round-complete page** [5]. Rebuild professionally for every screen:
-   the summary moment after learning/practice rounds.
+   the summary moment after learning/practice rounds. Built 2026-12-13
+   ([design/patterns-study.md](../design/patterns-study.md)); awaits
+   its screenshot baseline. Other activities can pass `score` later
+   (item 16).
 6. **Wallet** [6]. Rebuild and redesign professionally for every screen.
    It is not usable today and its design must be redone, not patched.
 7. **Articles and reading sources** [7]. Add more reading sources suited
