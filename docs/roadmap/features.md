@@ -29,11 +29,16 @@ Queued by the founder on 2026-12-13, after the gates:
   course and resource links included, and present browsing and following
   a path professionally for every level, so a learner can pick a path
   and walk it to raise their level. The shipped catalog and Today flow
-  are the base this builds on.
+  are the base this builds on. **Status 2026-12-13:** browse and detail
+  redesigned (how-it-works steps, continue card, level and goal groups,
+  fit note, honest follow-it steps) and every resource linked to a
+  checked free source; Today opens the real links. Still missing: a
+  phase checkpoint task and an on-device screenshot pass.
 - **Resources page.** A curated source library for Arab learners:
   websites, YouTube channels, podcasts and more, categorized by type,
   need and level, with many verified sources to choose from. Still to
-  decide: who curates and adds sources, and how links are checked.
+  decide: who curates and adds sources, and how links are checked (for
+  Paths only, settled 2026-12-13 in [DECISIONS.md](../DECISIONS.md)).
 - **Word lookup popup.** Tapping a word while reading opens a
   professional translation popup in place — a bottom sheet on phones, an
   anchored popover on desktop — instead of navigating to a separate
