@@ -21,47 +21,99 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   into the learner's answer box. The install invitation never appears here.
 ### The wallet (`#/wallet`)
 
+Rebuilt 2026-12-13 (screen rebuild item 6) as one page, not a stack of
+boxes. What was wrong before: the capture bar was a card holding five
+controls; under it came the folder chips and search, then a sticky tool
+layer (sort, count, select-all and five quick-filter chips) that stayed
+over the list while it scrolled; and every word was a boxed card with a
+tick, an index number, a folder tag, copy, speak, a "Meaning" label, a
+"No meaning yet" chip and three doors. On a phone the first word sat well
+below the fold, and an Arabic word showed two doors that opened the same
+step.
+
 - Words saved for later — typed here or kept while reading — are unscheduled
   and never mixed into recall scopes or counts.
-- A capture bar across the top (the word slot, the "Saving to" picker and
-  Save in one grid row from 1024px; stacked rows below, so the field is
-  never starved at phone or 600px widths), then the folder chips sharing a
-  row with the wallet search. The current folder is the solid logo-blue
-  reversal, like every other current place.
-- One slip per word in a two-column grid from 1024px (one column below):
-  its number and folder tag on a top row, the word large with copy and
-  speak, its English "Meaning" (definition) when known, the
-  where-you-met-it sentence in a mark-soft block with the word marked
-  (long sentences clamp to three lines behind "Show full sentence"), its
-  source lead and saved day; two doors (Make with AI, Add now) and remove.
-  Add now carries the tonal brand treatment; Make with AI is the plain
-  secondary door, and the bulk AI actions (the bar's and the capture
-  foot's) stay tonal, never the page's primary.
-- English is looked up only when Auto-fill is on (and online). Clear asks in
-  the confirm sheet, names its scope in the title, and clears only what is
-  on screen.
-- Search is always visible in a non-empty folder (`/` focuses it, Esc or the
-  clear button empties it at once); sort and the quick-filter chips are
-  in-memory only — never in the URL, and sessions' browse-signature base is
-  untouched (the wallet appends sort and filter locally).
-- Tick slips to act on them together from the bulk bar, one Undo per action;
-  the capture bar's "Saving to" picker overrides the folder on screen until
-  its folder is gone, then falls back silently.
+- **Top of the page.** The shared page head (Wallet, one line with the
+  count, and "Make all with AI" as the tonal head action from two words).
+  Then the keep line written on the paper, with no card around it: a
+  visible label ("Keep a word for later"), the field and Save on one row at
+  every width (Save is the page's one primary), and under them a quiet
+  "Saves to" picker (the library's labelled-select shape) and the "Add the
+  sentence where you met it" door. The picker overrides the folder on
+  screen until its folder is gone, then falls back silently.
+- **Folders.** The shared `.chip-row` of links (All, each folder with its
+  count, New folder). One scrolling line with the edge fade on a phone,
+  wrapping from 600px. The current folder is the solid logo-blue reversal,
+  like every other current place. Hidden on a brand-new wallet (nothing to
+  file yet), shown once a word or a third folder exists.
+- **Tools only when they help.** From two words: search on its own row,
+  then "Show:" (All words, English, Arabic, With a sentence, With a
+  meaning — each with its count), "Sort:" (Newest, Oldest, A to Z) and
+  Select. From 1024px search and the pickers share one row. Nothing is
+  sticky. Show and Sort are in-memory only, never in the URL, and the
+  browse signature's base is untouched (the wallet appends them locally).
+  `/` focuses the search; Esc or the clear button empties it at once.
+- **The list is ruled, not boxed.** One `<ol>` on the paper, a hairline
+  above every word. Each word reads top to bottom: the word (with the
+  speaker for English), its English definition when known (no label), the
+  where-you-met-it sentence on `--mark-soft` with the word marked (clamped
+  to three lines behind "Show full sentence"), and one meta line — the
+  folder as a quiet button that opens the move sheet, the source lead, the
+  saved day. Then the doors: an English word has **Add to words** (tonal,
+  the main door) and **Make with AI** (plain); an Arabic word has one door,
+  **Find the English** (tonal), because both doors opened From Arabic.
+  Remove is a quiet trash icon at the far end. On a phone the doors share
+  the row in equal halves; from 1024px they sit to the right of the word.
+  No index number, no copy button, no "No meaning yet" chip.
+- **Select mode on demand.** Select shows a tick before every word, hides
+  the per-word doors, and docks the bulk bar (Add to words when Auto-fill
+  is on, Make with AI, Move, Remove, Done) at the foot of the list — fixed
+  above the dock on a phone. The bar is visible from the first moment of
+  select mode, its actions disabled until something is ticked. One Undo per
+  action; a bulk action ends select mode.
+- **First time.** No dashed empty box: under the keep line, "Three ways a
+  word lands here" — type it above, keep it while reading (Keep in wallet),
+  open a friend's link (Shared) — numbered in note-soft discs, with "Read an
+  article" as the way to go and find one. An empty folder keeps the app's
+  `.empty` state with "Show all words".
+- English is looked up only when Auto-fill is on (and online). Clear sits at
+  the end of the list beside "Saved on this device, and inside your
+  backup", asks in the confirm sheet, names its scope in the title, and
+  clears only what is on screen.
 ### Paths (`#/paths`, `#/paths/<id>`, `#/today`)
 
-- **Browse is a chooser, read-only.** Title, hint, filter chips (All,
-  the five level routes, Exams, Work), then — when the learner's
-  Settings level has a roadmap and the filter admits it — one featured
-  stage card, and the grid of the rest (the featured roadmap never
-  appears twice). Choosing happens on the detail page, where the plan
-  is already on screen; there is no level picker here, because the
-  level already lives in Settings. Cards carry the level badge (or a
-  plain badge for exams/work), the promise, its week count at 45
-  minutes, a neutral **Free** label and one "View roadmap" link. No
-  skill bar on browse cards: a bar with no legend is decoration, and
-  the split earns its place on the detail page instead.
+- **Browse is a chooser, read-only.** Title and description, then one
+  pinned stage: **Continue** — the active roadmap's day, phase, streak
+  and finish, with "Go to today" as the page's one primary and a quiet
+  "See your plan" text link — or, with no active roadmap, the
+  **recommended** roadmap for the Settings level (C2 gets C1 → C2),
+  with its promise and "See the plan". Then "How Paths work" (choose,
+  set your daily time, follow Today; three numbered steps on the phase
+  node), the filter chips (All, the five level routes, Exams, Work),
+  and the rest in two groups, "Level roadmaps" and "Roadmaps for a
+  goal" (the stage roadmap never appears twice). With an active
+  roadmap the how-it-works card moves below the groups. Choosing
+  happens on the detail page, where the plan is already on screen;
+  there is no level picker here, because the level already lives in
+  Settings. Cards carry the level badge (or a plain badge for
+  exams/work), one neutral tag when it applies (Your level, In
+  progress, Paused), the promise, where to start ("Start at A2" /
+  "Best from B1") with the week count at 45 minutes, a neutral
+  **Free** tag and one "See the plan" link. No skill bar on browse
+  cards: a bar with no legend is decoration.
+- **Detail tells the learner whether it fits and how to follow it.**
+  Under the promise a quiet fit line compares the roadmap with the
+  Settings level and links the roadmap that fits; it never blocks. The
+  sections are: By the end you can; How you follow it (open Today, mark
+  each task done, close the week on Sunday, move through the phases —
+  only what the app really does); the phases with week ranges at the
+  selected minutes, their lead skill and "you are here"; where the time
+  goes; and Free resources, two columns from 600px, each a link that
+  opens in a new tab (`rel="noopener"`) with its use and its host. Links
+  come only from the checked `SOURCES` table in `core/paths.js`.
 - **Colour contract.** Green is completion only — a done task, a done
-  day, a finished phase. **Free is neutral ink on `--note-soft`**, never
+  day, a finished phase. **Free, Your level, In progress and Paused are neutral ink on
+  `--note-soft`** (`.paths-tag`), never
   green (it is a property of the roadmap, not a reward). No yellow
   anywhere: yellow stays memory, and a roadmap is the app talking. Blue
   is never a tint: solid `--brand-fill`/`--logo-blue` only for the one
@@ -70,8 +122,8 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   `--note-soft` neutrals. The featured card is the pinned stage
   (`--hero-bg`, `--r-hero`, white button on blue) — the one stage spend
   on the page.
-- **One primary per state.** Browse: the featured card's button (grid
-  links stay quiet text links). Detail: the plan card's single action —
+- **One primary per state.** Browse: the stage's button (Go to today
+  or See the plan; grid links stay quiet text links). Detail: the plan card's single action —
   "Go to today's roadmap", "Start this roadmap" or "Resume this
   roadmap". Today: the current task's Start, and only once all four
   tasks are done does "Finish today" take the primary (the finish

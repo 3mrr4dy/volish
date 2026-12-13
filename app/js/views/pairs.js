@@ -8,9 +8,14 @@
    progress, travels in a backup, and survives "Ask again". The same two words
    in either order are one pair, so effect / affect can never make a twin.
 
-     #/pairs        every pair, newest first
+     #/pairs        every pair, newest first (a find field from six)
      #/pairs/new    the two words → ask an AI → paste its answer → save
-     #/pairs/<id>   one comparison, at reading width
+     #/pairs/<id>   one comparison as a page, your other pairs beside it
+
+   Rebuilt as pages in screen rebuild 10 (docs/design/pairs-page.md): the
+   shared page head, no card around a whole page. The way in is the rail's
+   Your words row, the You page, the word page's More actions
+   (#/pairs/new?one=<word>) and the Practice page's Focus row.
 
    The AI hand-off is the app's own (VS.aiAsk / VS.aiOpen): no key, no account,
    no call from this page. The learner opens a chat, pastes the reply back here,
@@ -27,6 +32,7 @@
     answer: "",
     originId: "",   // the saved pair this form was opened from, if any
     busy: false,
+    q: "",          // the list's find field; kept while the learner moves between pairs
   };
 
   const clean = (v) => String(v || "").trim().replace(/\s+/g, " ");
@@ -210,10 +216,13 @@
       : saved;
   }
 
-  /** One pair as a slip on the list: two words, the difference, the day. */
-  function card(p) {
+  /** One pair as a slip on the list: two words, the difference, the day.
+      `data-words` is what the find field matches; a slip the find hides
+      keeps its place in the list. */
+  function card(p, q) {
+    const keys = (VS.wordKey(p.a) + " " + VS.wordKey(p.b)).toLowerCase();
     return html`
-      <li class="pairs-item">
+      <li class="pairs-item" data-words="${keys}" ${q && !keys.includes(q) ? VS.raw("hidden") : ""}>
         <a class="pairs-card" href="#/pairs/${encodeURIComponent(p.id)}">
           <span class="pairs-card-words${longPair(p) ? " is-long" : ""}">
             <span class="pairs-card-side is-a"><span class="pairs-tag" aria-hidden="true">A</span><span class="pairs-card-word" lang="en">${VS.cap(p.a)}</span></span>
@@ -230,37 +239,79 @@
       </li>`;
   }
 
+  /** The three beats of a comparison, said once on the empty page and
+      once beside the form on wide screens. */
+  const HOW = [
+    ["Write the two words", "The two you keep confusing, like affect and effect or borrow and lend."],
+    ["Ask an AI", "VOLISH writes the prompt for your level. Open a chat or copy it."],
+    ["Keep the answer", "Paste the reply back. The difference stays on this device."],
+  ];
+
   function emptyState() {
     return html`
-      <section class="empty pairs-empty" aria-labelledby="pairsEmptyTitle">
+      <section class="pairs-empty" aria-labelledby="pairsEmptyTitle">
         <div class="pairs-empty-art" aria-hidden="true">
           <span class="pairs-empty-slip is-a"><span class="pairs-empty-tag">A</span><span class="mark">affect</span></span>
           <span class="pairs-empty-vs">vs</span>
           <span class="pairs-empty-slip is-b"><span class="pairs-empty-tag">B</span>effect</span>
         </div>
-        <h2 id="pairsEmptyTitle">No pairs yet</h2>
-        <p>Start with two words you mix up, like affect and effect or borrow and lend. Keep the difference in plain English.</p>
-        <a class="btn btn-primary" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
-        <p class="pairs-empty-note">You ask an AI; the answer stays on this device.</p>
+        <div class="pairs-empty-copy">
+          <h2 id="pairsEmptyTitle">No pairs yet</h2>
+          <ol class="pairs-how">
+            ${HOW.map(([t, d], i) => html`<li><span class="step-n" aria-hidden="true">${i + 1}</span><span><b>${t}</b> ${d}</span></li>`)}
+          </ol>
+          <a class="btn btn-primary" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
+        </div>
       </section>`;
   }
 
-  function listPage() {
-    const list = VS.store.pairs().slice().sort((x, y) => {
+  /** The list, newest change first. */
+  function sortedPairs() {
+    return VS.store.pairs().slice().sort((x, y) => {
       const kx = x.updated || x.added, ky = y.updated || y.added;
       return kx === ky ? 0 : kx < ky ? 1 : -1;
     });
+  }
+
+  /* The find field appears once the list is long enough to look through. */
+  const FIND_FROM = 6;
+  const findQuery = () => VS.wordKey(st.q || "").toLowerCase();
+
+  /** The line that answers a find with no slip: the word is not in any
+      pair yet, so the next step is to compare it. */
+  function noneMarkup() {
+    const q = clean(st.q).slice(0, 60);
+    return html`No pair has “${q}”. <a href="#/pairs/new?one=${encodeURIComponent(q)}">Compare “${q}” with another word</a>`;
+  }
+
+  function listPage() {
+    const list = sortedPairs();
+    const n = list.length;
+    const q = n >= FIND_FROM ? findQuery() : "";
+    const shown = q ? list.filter((p) => (VS.wordKey(p.a) + " " + VS.wordKey(p.b)).toLowerCase().includes(q)).length : n;
     return html`
       <div class="page pairs-page view-enter">
-        <header class="page-head pairs-head">
-          <div>
+        <header class="page-head">
+          <div class="page-head-copy">
             <h1>Words you mix up</h1>
-            ${list.length ? html`<p class="hint"><b>${VS.plural(list.length, "pair")}</b>. Open one when you can't remember which is which.</p>` : ""}
+            <p class="page-desc">${n
+              ? html`<b>${VS.plural(n, "pair")}</b>, each with the difference explained once. Open one when you can't remember which is which.`
+              : "Two words you keep confusing, told apart once and kept on this device."}</p>
           </div>
-          ${list.length ? html`<a class="btn btn-primary pairs-new-btn" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>` : ""}
+          ${n ? html`<div class="page-head-actions">
+            <a class="btn btn-primary" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
+          </div>` : ""}
         </header>
-        ${list.length
-          ? html`<ul class="pairs-list">${list.map(card)}</ul>`
+        ${n ? html`
+          <section class="pairs-shelf" aria-labelledby="pairsListTitle">
+            <h2 class="sr-only" id="pairsListTitle">Your pairs</h2>
+            ${n >= FIND_FROM ? html`
+              <label class="field pairs-find">${icon("search", "icon-sm")}<span class="sr-only">Find a pair by word</span>
+                <input type="search" data-pairs-q maxlength="60" dir="ltr" lang="en" value="${st.q}" placeholder="Find a pair by word"
+                  autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"/></label>` : ""}
+            <ul class="pairs-list">${list.map((p) => card(p, q))}</ul>
+            <p class="pairs-none" data-pairs-none role="status" ${q && !shown ? "" : VS.raw("hidden")}>${q && !shown ? noneMarkup() : ""}</p>
+          </section>`
           : emptyState()}
       </div>`;
   }
@@ -279,6 +330,7 @@
     return html`
       <section class="pairs-use is-${side}" aria-labelledby="pairsUse${isA ? "A" : "B"}">
         <div class="pairs-use-head">
+          <span class="pairs-tag" aria-hidden="true">${isA ? "A" : "B"}</span>
           <h2 id="pairsUse${isA ? "A" : "B"}">When to use <span lang="en">“${VS.cap(word)}”</span></h2>
           ${VS.ui.speakButton(word, "Hear “" + word + "”")}
         </div>
@@ -305,6 +357,25 @@
     return lines.join("\n");
   }
 
+  /** The other saved pairs, newest first: the way on to the next one
+      without going back to the list. */
+  function othersSection(p) {
+    const others = sortedPairs().filter((o) => o.id !== p.id);
+    if (!others.length) return "";
+    const few = others.slice(0, 5);
+    return html`
+      <aside class="pairs-others" aria-labelledby="pairsOthersTitle">
+        <h2 id="pairsOthersTitle">Your other pairs</h2>
+        <ul>
+          ${few.map((o) => html`<li><a href="#/pairs/${encodeURIComponent(o.id)}">
+            <span lang="en">${VS.cap(o.a)}</span> <span class="pairs-vs">vs</span> <span lang="en">${VS.cap(o.b)}</span>
+            ${icon("chevron-right", "icon-sm")}</a></li>`)}
+        </ul>
+        ${others.length > few.length ? html`<a class="link-btn" href="#/pairs">See all ${VS.plural(others.length + 1, "pair")}</a>` : ""}
+        <a class="btn btn-tonal pairs-others-new" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
+      </aside>`;
+  }
+
   function pairPage(p) {
     if (!p) {
       return html`
@@ -319,82 +390,87 @@
     }
     const hasParts = structured(p);
     const hasUses = !!(p.aWhen || p.aExample || p.bWhen || p.bExample);
+    const again = "#/pairs/new?one=" + encodeURIComponent(p.a) + "&two=" + encodeURIComponent(p.b) + "&pair=" + encodeURIComponent(p.id);
     return html`
-      <div class="page pairs-page pairs-one view-enter">
+      <div class="page pairs-page view-enter">
         ${backLink()}
-        <article class="card pairs-sheet">
-          <h1 class="pairs-hero${longPair(p) ? " is-long" : ""}">
-            <span class="pairs-hero-side is-a">
-              <span class="pairs-tag" aria-hidden="true">A</span>
-              <span class="pairs-hero-word" lang="en">${VS.cap(p.a)}</span>
-            </span>
-            <span class="sr-only"> and </span>
-            <span class="pairs-vs" aria-hidden="true">vs</span>
-            <span class="pairs-hero-side is-b">
-              <span class="pairs-tag" aria-hidden="true">B</span>
-              <span class="pairs-hero-word" lang="en">${VS.cap(p.b)}</span>
-            </span>
-          </h1>
+        <header class="page-head pairs-one-head">
+          <div class="page-head-copy">
+            <h1 class="pairs-hero${longPair(p) ? " is-long" : ""}">
+              <span class="pairs-hero-side is-a">
+                <span class="pairs-tag" aria-hidden="true">A</span>
+                <span class="pairs-hero-word" lang="en">${VS.cap(p.a)}</span>
+              </span>
+              <span class="sr-only"> and </span>
+              <span class="pairs-vs" aria-hidden="true">vs</span>
+              <span class="pairs-hero-side is-b">
+                <span class="pairs-tag" aria-hidden="true">B</span>
+                <span class="pairs-hero-word" lang="en">${VS.cap(p.b)}</span>
+              </span>
+            </h1>
+            <p class="page-desc pairs-saved">${dateLine(p)}</p>
+          </div>
+          <div class="page-head-actions pairs-actions">
+            <a class="btn btn-tonal" href="${again}">${icon("sparkles", "icon-sm")} Ask again with AI</a>
+            <button class="btn btn-quiet" type="button" data-action="pair-copy" data-id="${p.id}">
+              ${icon("copy", "icon-sm")} Copy</button>
+            <a class="btn btn-quiet" href="${again}&edit=1">${icon("pen", "icon-sm")} Edit</a>
+          </div>
+        </header>
 
-          ${p.difference ? html`
-            <section class="pairs-difference" aria-labelledby="pairsDiffTitle">
-              <h2 id="pairsDiffTitle">The difference</h2>
-              <p dir="auto" ${VS.isWhollyArabic(p.difference) ? VS.raw('lang="ar"') : ""}>${p.difference}</p>
-            </section>` : ""}
+        <div class="pairs-one-grid">
+          <article class="pairs-read" aria-label="${VS.cap(p.a) + " and " + VS.cap(p.b)}">
+            ${p.difference ? html`
+              <section class="pairs-difference" aria-labelledby="pairsDiffTitle">
+                <h2 id="pairsDiffTitle">The difference</h2>
+                <p dir="auto" ${VS.isWhollyArabic(p.difference) ? VS.raw('lang="ar"') : ""}>${p.difference}</p>
+              </section>` : ""}
 
-          ${!hasParts && p.answer ? html`
-            <section class="pairs-difference" aria-labelledby="pairsAnswerTitle">
-              <h2 id="pairsAnswerTitle">The AI's answer</h2>
-              <div class="pairs-prose" dir="auto">${rawAnswer(p)}</div>
-            </section>` : ""}
+            ${!hasParts && p.answer ? html`
+              <section class="pairs-difference" aria-labelledby="pairsAnswerTitle">
+                <h2 id="pairsAnswerTitle">The AI's answer</h2>
+                <div class="pairs-prose" dir="auto">${rawAnswer(p)}</div>
+              </section>` : ""}
 
-          ${hasUses ? html`<div class="pairs-uses">${useSection(p, "a")}${useSection(p, "b")}</div>` : ""}
+            ${p.memory ? html`
+              <p class="pairs-memory">${icon("bulb", "icon-sm")}<span dir="auto"><b>Remember it:</b> ${p.memory}</span></p>` : ""}
 
-          ${(p.trap || p.wrong || p.right) ? html`
-            <section class="pairs-trap" aria-labelledby="pairsTrapTitle">
-              <h2 id="pairsTrapTitle">${icon("info", "icon-sm")} The trap</h2>
-              ${p.trap ? html`<p dir="auto" ${VS.isWhollyArabic(p.trap) ? VS.raw('lang="ar"') : ""}>${p.trap}</p>` : ""}
-              ${(p.wrong || p.right) ? html`
-                <div class="pairs-wrong-right">
-                  ${p.wrong ? html`<p class="pairs-wrong" dir="auto">${icon("x", "icon-sm")}<span class="pen-wrong"><span class="sr-only">Wrong: </span>${p.wrong}</span></p>` : ""}
-                  ${p.right ? html`<p class="pairs-right" dir="auto">${icon("check", "icon-sm")}<span><span class="sr-only">Right: </span>${p.right}</span></p>` : ""}
-                </div>` : ""}
-            </section>` : ""}
+            ${hasUses ? html`<div class="pairs-uses">${useSection(p, "a")}${useSection(p, "b")}</div>` : ""}
 
-          ${p.memory ? html`
-            <p class="pairs-memory">${icon("bulb", "icon-sm")}<span dir="auto"><b>Remember it:</b> ${p.memory}</span></p>` : ""}
+            ${(p.trap || p.wrong || p.right) ? html`
+              <section class="pairs-trap" aria-labelledby="pairsTrapTitle">
+                <h2 id="pairsTrapTitle">${icon("info", "icon-sm")} The trap</h2>
+                ${p.trap ? html`<p dir="auto" ${VS.isWhollyArabic(p.trap) ? VS.raw('lang="ar"') : ""}>${p.trap}</p>` : ""}
+                ${(p.wrong || p.right) ? html`
+                  <div class="pairs-wrong-right">
+                    ${p.wrong ? html`<p class="pairs-wrong" dir="auto">${icon("x", "icon-sm")}<span class="pen-wrong"><span class="sr-only">Wrong: </span>${p.wrong}</span></p>` : ""}
+                    ${p.right ? html`<p class="pairs-right" dir="auto">${icon("check", "icon-sm")}<span><span class="sr-only">Right: </span>${p.right}</span></p>` : ""}
+                  </div>` : ""}
+              </section>` : ""}
 
-          ${hasParts && p.answer ? html`
-            <details class="pairs-answer">
-              <summary>${icon("chat", "icon-sm")} The answer as you pasted it <span class="pairs-chev" aria-hidden="true">${icon("chevron-down", "icon-sm")}</span></summary>
-              <div class="pairs-prose" dir="auto">${rawAnswer(p)}</div>
-            </details>` : ""}
+            ${hasParts && p.answer ? html`
+              <details class="pairs-answer">
+                <summary>${icon("chat", "icon-sm")} The answer as you pasted it <span class="pairs-chev" aria-hidden="true">${icon("chevron-down", "icon-sm")}</span></summary>
+                <div class="pairs-prose" dir="auto">${rawAnswer(p)}</div>
+              </details>` : ""}
 
-          <footer class="pairs-foot">
-            <div class="pairs-foot-actions">
-              <a class="btn btn-tonal" href="#/pairs/new?one=${encodeURIComponent(p.a)}&two=${encodeURIComponent(p.b)}&pair=${encodeURIComponent(p.id)}">
-                ${icon("sparkles", "icon-sm")} Ask again with AI</a>
-              <button class="btn btn-quiet" type="button" data-action="pair-copy" data-id="${p.id}">
-                ${icon("copy", "icon-sm")} Copy</button>
-              <a class="btn btn-quiet" href="#/pairs/new?one=${encodeURIComponent(p.a)}&two=${encodeURIComponent(p.b)}&pair=${encodeURIComponent(p.id)}&edit=1">
-                ${icon("pen", "icon-sm")} Edit</a>
+            <footer class="pairs-foot">
+              <p class="hint">On this device. It travels in your backup.</p>
               <button class="btn btn-danger-quiet" type="button" data-action="pair-remove" data-id="${p.id}">
-                ${icon("trash", "icon-sm")} Remove</button>
-            </div>
-            <p class="hint">Saved ${VS.ui.dateText(p.added)}${p.updated && p.updated !== p.added ? " · updated " + VS.ui.dateText(p.updated) : ""}. On this device — it travels in your backup.</p>
-          </footer>
-        </article>
+                ${icon("trash", "icon-sm")} Remove pair</button>
+            </footer>
+          </article>
+          ${othersSection(p)}
+        </div>
       </div>`;
   }
 
   function stepHead(n, title, desc, id) {
     return html`
+      <span class="step-n" aria-hidden="true">${n}</span>
       <div class="pairs-step-head">
-        <span class="step-n" aria-hidden="true">${n}</span>
-        <div>
-          <h2 id="${id}">${title}</h2>
-          <p>${desc}</p>
-        </div>
+        <h2 id="${id}">${title}</h2>
+        <p>${desc}</p>
       </div>`;
   }
 
@@ -435,21 +511,36 @@
     return "The pair stays on this device — nothing is sent from here.";
   }
 
+  /** Beside the form on wide screens: what the saved page will hold, so
+      a first-time learner knows what the AI's answer turns into. */
+  function keepAside() {
+    const parts = ["The difference in one sentence", "When to use each word", "An example for each word",
+      "The trap, with a wrong and a right sentence", "A short memory hook"];
+    return html`
+      <aside class="pairs-keep" aria-labelledby="pairsKeepTitle">
+        <h2 id="pairsKeepTitle">What you keep</h2>
+        <ul>${parts.map((t) => html`<li>${icon("check", "icon-sm")}<span>${t}</span></li>`)}</ul>
+        <p class="hint">${icon("lock", "icon-sm")} Saved on this device and in your backup. Nothing is sent from this page.</p>
+      </aside>`;
+  }
+
   function newPage() {
     const issue = wordsIssue();
     return html`
-      <div class="page pairs-page pairs-new view-enter">
+      <div class="page pairs-page view-enter">
         ${backLink()}
-        <header class="page-head pairs-head">
-          <div>
+        <header class="page-head">
+          <div class="page-head-copy">
             <h1>Compare two words</h1>
-            <p class="hint">Ask an AI to explain the difference, then keep the answer here.</p>
+            <p class="page-desc">Ask an AI to explain the difference, then keep the answer here.</p>
           </div>
         </header>
 
-        <form class="card pairs-form" data-form="pairs-new" novalidate>
+        <div class="pairs-new-grid">
+        <form class="pairs-form" data-form="pairs-new" novalidate>
           <section class="pairs-step" aria-labelledby="pairsStep1">
             ${stepHead(1, "The two words", "Write both in English.", "pairsStep1")}
+            <div class="pairs-step-body">
             <div class="pairs-words">
               <label class="pairs-word-field is-a">
                 <span class="pairs-word-label"><span class="pairs-tag" aria-hidden="true">A</span> First word</span>
@@ -469,11 +560,12 @@
             <p class="pairs-error" id="pairsWordsError" data-pair-error="words" role="alert" hidden></p>
             <p class="pairs-note pairs-words-hint" id="pairsWordsHint" data-pair-words-hint ${issue ? "" : "hidden"}>${issue || ""}</p>
             <p class="pairs-note" data-pair-note ${showNote() ? "" : "hidden"}>${icon("info", "icon-sm")} <span data-pair-note-text>${noteText()}</span></p>
+            </div>
           </section>
 
           <section class="pairs-step" aria-labelledby="pairsStep2">
             ${stepHead(2, "Ask an AI", "Open a chat with the prompt already written, or copy it for Gemini or any chat.", "pairsStep2")}
-            <div class="pairs-ai">
+            <div class="pairs-step-body pairs-ai">
               ${VS.levelPick()}
               ${VS.aiAsk({ openAction: "pair-open", copyAction: "pair-copy-prompt", disabled: !!issue })}
               <details class="pairs-prompt">
@@ -485,6 +577,7 @@
 
           <section class="pairs-step" aria-labelledby="pairsStep3">
             ${stepHead(3, "Paste its answer", "Paste the whole reply. The labels are read for you, and nothing is saved yet.", "pairsStep3")}
+            <div class="pairs-step-body">
             <textarea class="pairs-paste" name="answer" data-pair-answer rows="8" dir="auto" spellcheck="false"
               maxlength="16000" aria-label="The AI's answer" aria-describedby="pairsAnswerError"
               placeholder="Paste the AI's answer here — labels and all.">${st.answer}</textarea>
@@ -500,8 +593,11 @@
               <a class="btn btn-quiet" href="#/pairs" data-pair-cancel>Cancel</a>
               <p class="hint pairs-save-hint" id="pairsSaveHint" data-pair-save-hint>${saveHint()}</p>
             </div>
+            </div>
           </section>
         </form>
+        ${keepAside()}
+        </div>
       </div>`;
   }
 
@@ -679,6 +775,30 @@
     }
   }
 
+  /** The list's find field filters the slips in place: no re-render, so
+      the caret and the keyboard stay where they are. */
+  function mountFind(root) {
+    const input = root.querySelector("[data-pairs-q]");
+    if (!input) return;
+    const items = Array.from(root.querySelectorAll(".pairs-item"));
+    const none = root.querySelector("[data-pairs-none]");
+    input.addEventListener("input", () => {
+      st.q = input.value;
+      const q = findQuery();
+      let shown = 0;
+      items.forEach((li) => {
+        const hit = !q || li.dataset.words.includes(q);
+        li.hidden = !hit;
+        if (hit) shown++;
+      });
+      if (none) {
+        const empty = !!q && !shown;
+        none.hidden = !empty;
+        none.innerHTML = empty ? String(noneMarkup()) : "";
+      }
+    });
+  }
+
   /* ── The view ──────────────────────────────────────────────────── */
   VS.views.pairs = {
     title(p) {
@@ -749,6 +869,7 @@
         const btn = root.querySelector('[data-action="pair-open-word"][data-id="' + CSS.escape(String(rid)) + '"]');
         if (btn) btn.focus({ preventScroll: true });
       }
+      if (p.mode === "list") { mountFind(root); return; }
       if (p.mode !== "new") return;
       rootEl = root;
       const form = root.querySelector("[data-form='pairs-new']");
@@ -814,6 +935,9 @@
       updateAsk();
       updateWordsHelp();
       updateSave();
+      // Opened from a word page ("Compare with a word you mix up"): the
+      // first word is written, so the keyboard waits on the second.
+      if (st.a && !st.b && b && new URLSearchParams(p.query || "").get("one")) b.focus({ preventScroll: true });
     },
 
     leave() {

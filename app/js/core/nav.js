@@ -21,7 +21,8 @@
      count      null | "due" | "learnReady" | "library" | "wallet" | "articles"
      group      rail group: "action" | "top" | "Study" | "Your words" |
                 "Explore" | "pinned"
-     youGroup   You page group: "Plan" | "Explore" | "App" | "VOLISH"
+     youGroup   You page group: "Your words" | "Plan" | "Explore" | "App" |
+                "VOLISH"
      external   opens in a new tab
      dock       "home" | "library" | "practice" | "wallet" | "you" | null
 
@@ -44,6 +45,7 @@
     { id: "learn", label: "Learn new words", icon: "cards-new", route: "#/new/cards", count: "learnReady", group: "Study" },
     { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", dock: "library" },
     { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", dock: "wallet" },
+    { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", group: "Your words", youGroup: "Your words" },
     { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
     { id: "votube", label: "Votube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
     { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", youGroup: "Plan" },
@@ -124,6 +126,7 @@
       case "progress": return c === "progress";
       case "library": return c === "library";
       case "wallet": return c === "wallet";
+      case "pairs": return c === "pairs";
       case "articles": return c === "articles" || c === "article";
       case "votube": return ["votube", "votubeChannels", "votubeChannel", "votubeWatch"].includes(c);
       case "share": return c === "share" || c === "shared";
