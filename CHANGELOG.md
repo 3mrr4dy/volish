@@ -26,6 +26,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   backup file holds (when it was saved, its words and notes) before you
   choose Merge or Replace. Moving and spreadsheets each have their own
   section.
+- Words you mix up is easier to find and rebuilt as pages: it now has a
+  row in the computer's side menu (under Library and Wallet), a row on
+  the You page, and a "Compare with a word you mix up" door in every
+  word's More actions. The list gains a find field from six pairs; one
+  pair reads as a page with the two words large, the difference first,
+  each word's use side by side and your other pairs beside it on a wide
+  screen; the compare form is three steps on the page instead of a box.
 - Recall is now a full page rather than a box: the sheet stays at the top
   (showing the answer no longer makes the page jump on a phone), runs edge
   to edge on phones, and each answer button says what it does to the word

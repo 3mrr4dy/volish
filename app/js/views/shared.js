@@ -2190,12 +2190,20 @@
               <span class="word-menu-ico">${icon(ico, "icon-sm")}</span><span class="word-menu-text"><b>${l}</b><small>${hint}</small></span></a>`)}
           </div>
         </details>`;
+      /* Words you mix up: a saved pair with this word opens it; otherwise
+         the compare form opens with this word already written. */
+      const mixPair = VS.store.pairs ? VS.store.pairs().find((p) => VS.wordKey(p.a) === VS.wordKey(w.word) || VS.wordKey(p.b) === VS.wordKey(w.word)) : null;
+      const mixOther = mixPair ? (VS.wordKey(mixPair.a) === VS.wordKey(w.word) ? mixPair.b : mixPair.a) : "";
+      const mixDoor = mixPair
+        ? html`<a class="btn btn-quiet word-menu-item" href="#/pairs/${encodeURIComponent(mixPair.id)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with “${mixOther}”</span></a>`
+        : html`<a class="btn btn-quiet word-menu-item" href="#/pairs/new?one=${encodeURIComponent(w.word)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with a word you mix up</span></a>`;
       const moreMenu = html`
         <details class="word-menu word-more">
           <summary class="icon-btn word-more-btn" aria-expanded="false" aria-label="More actions" title="More actions">${icon("more")}</summary>
           <div class="word-menu-panel word-more-panel">
             <button class="btn btn-quiet word-menu-item" type="button" data-action="word-image" data-id="${w.id}"><span class="word-menu-ico">${icon("image", "icon-sm")}</span><span class="word-menu-text">Card image</span></button>
             <a class="btn btn-quiet word-menu-item" href="#/share?ids=${encodeURIComponent(w.id)}"><span class="word-menu-ico">${icon("share", "icon-sm")}</span><span class="word-menu-text">Share</span></a>
+            ${mixDoor}
             <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="Delete “${w.word}”"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">Delete</span></button>
           </div>
         </details>`;

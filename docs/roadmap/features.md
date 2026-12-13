@@ -24,7 +24,8 @@ Queued by the founder on 2026-12-13, after the gates:
   scope, navigation placement, and storage shape (on-device, local-first).
 - **Mixed Words page, redone professionally.** Pulled forward into
   Gate 1: discoverability fix plus professional redesign, item 10 in
-  [screen-rebuilds.md](screen-rebuilds.md).
+  [screen-rebuilds.md](screen-rebuilds.md). **Status 2026-12-13:** built
+  (in review), [design/pairs-page.md](../design/pairs-page.md).
 - **Paths completion.** Finish everything still missing from Paths,
   course and resource links included, and present browsing and following
   a path professionally for every level, so a learner can pick a path

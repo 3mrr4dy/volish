@@ -511,8 +511,9 @@
   }
 
   /* The You place in the rail: its profile card stands down where a rail
-     row already owns the screen (Settings) or the Add row does (Add). */
-  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "import"].includes(current.name);
+     row already owns the screen (Settings, Words you mix up) or the Add
+     row does (Add). */
+  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import"].includes(current.name);
 
   function profileMarkup(ownCurrent) {
     const level = (VS.myLevel && VS.myLevel()) || "";

@@ -257,6 +257,7 @@
   --print-side-w: 340px;
   --votube-rail-w: 320px;
   --practice-rail-w: 300px; /* the Practice page's Focus rail (≥1200px two-column layout) */
+  --pairs-rail-w: 300px;    /* Words you mix up: the other-pairs / what-you-keep rail (≥1200px) */
   --tap: 44px;             /* minimum touch target */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */

@@ -126,6 +126,7 @@ called passed.
 | [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Articles, Votube, The card studio, Confirmations, Mixed direction |
 | [design/settings-page.md](design/settings-page.md) | The Settings page |
 | [design/backup-page.md](design/backup-page.md) | The Backup & move page |
+| [design/pairs-page.md](design/pairs-page.md) | Words you mix up (Pairs): how it is found, the list, one pair, the compare form |
 | [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Articles, Votube, The card studio, Confirmations, Settings, Mixed direction |
 | [design/motion-and-celebrations.md](design/motion-and-celebrations.md) | Motion, Celebrations |
 

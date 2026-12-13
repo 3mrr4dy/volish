@@ -69,7 +69,12 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 10. **Pairs - the words you mix up** [10]. Fix discoverability first (the
     page is hard to reach today), then redesign it professionally on
     every screen. This pulls the queued Mixed Words redo forward into
-    Gate 1.
+    Gate 1. **Done 2026-12-13 (in review):** a rail row in Your words, a
+    You row, a word-page door and a find field make it reachable; the
+    list, one pair and the compare form are rebuilt as pages (no card
+    holds a page; a 300px rail from 1200px); spec in
+    [design/pairs-page.md](../design/pairs-page.md). Checked by code and
+    the build only; the screenshot baseline is owed.
 11. **Backup** [11]. Make the page easy and clear so a learner always
     knows where their data is, how to back it up, restore it and move it.
     **Done 2026-12-13 (in review):** four sections in the learner's order
