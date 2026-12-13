@@ -1,173 +1,60 @@
-/* views/wallet.css — words saved for later, as a pocket of slips.
+/* views/wallet.css — words saved for later, on one page.
    ------------------------------------------------------------------
-   The wallet's shape: a capture bar across the top (keep a word, choose
-   where it lands, the bulk AI action under it), then folder chips with the
-   search beside them, then the slips. It is still the same notebook — the
-   same paper, ink, hairlines, 6/8/12px rectangles and one accent — but the
-   slips are loose index cards, not the library's bound list.
+   Rebuilt as a page, not a stack of boxes (screen rebuild item 6). Top
+   to bottom: the shared page head, the keep line written straight on the
+   paper (label, field and Save, then where it saves to and the sentence
+   door), the folder chips, then the words as one ruled list — a hairline
+   between words, the way a vocabulary notebook is ruled. Nothing sticks
+   over the page while it scrolls; the bulk bar exists only in select mode.
 
-     .wallet-pocket      the capture bar card at the top of the page
-     .wallet-slip        one saved word: folder tag row, word, Arabic,
-                         sentence, where it came from, and the two doors
-     .wallet-keep        the capture line inside the bar
-     .field / .btn       the app's own field and buttons
-     .empty              the app's empty state, with the wallet mark
+     .wallet-keep        the keep line under the head
+     .wallet-folders     the shared .chip-row of folders (links)
+     .wallet-tools       search, Show, Sort and Select (two words or more)
+     .wallet-slip        one kept word: word and sound, meaning, sentence,
+                         one meta line, the doors
+     .wallet-start       the first-time page: three ways a word lands here
 
    Tokens only. The highlighter stays for the word inside its sentence. */
 
-.wallet-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
+.wallet-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-content: start; }
 .wallet-head { margin-bottom: 0; }
-.wallet-head .hint b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* ── The folder row ───────────────────────────────────────────────
-   The chips and (in a non-empty folder) the search share one row: stacked
-   on a phone, side by side from 600px with the search at the end. Chips
-   are links: the folder lives in the address, so a refresh or a shared
-   link opens the same folder. (div, so the folder sheet's li rows of the
-   same class name keep their own rules below.) */
-div.wallet-folder-row {
-  display: flex; flex-direction: column; gap: var(--s-3); min-width: 0;
-}
-div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
-.wallet-folders {
-  display: flex; align-items: center; gap: 6px;
-  overflow-x: auto; scrollbar-width: none; padding: 1px;
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
-  scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
-}
-.wallet-folders::-webkit-scrollbar { display: none; }
-/* A half-visible chip at the edge says "scroll me"; the fade clears at the
-   end, where "New folder" sits. Desktop wraps, so it never needs the fade. */
-.wallet-folders.is-overflow {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-          mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-}
-.wallet-folders.is-overflow.is-end { -webkit-mask-image: none; mask-image: none; }
-.wallet-folder-chip { scroll-snap-align: start; text-decoration: none; }
-.wallet-folder-chip .wallet-folder-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
-/* The count is a small tab, so it reads as a number, not a footnote. */
-.wallet-folder-chip .chip-n {
-  display: inline-grid; place-items: center;
-  min-width: 19px; height: 19px; padding: 0 5px;
-  border-radius: var(--r-sm); background: var(--surface-2);
-  color: var(--ink-3); font-size: var(--text-badge); line-height: 1;
-}
-.wallet-folder-chip[aria-current="true"] {
-  background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); font-weight: 600;
-}
-.wallet-folder-chip[aria-current="true"] .chip-n {
-  background: var(--logo-white); color: var(--logo-blue);
-}
-.wallet-folder-new { border-style: dashed; color: var(--brand); }
-.wallet-folder-new:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
-@media (min-width: 600px) {
-  div.wallet-folder-row { flex-direction: row; align-items: flex-start; }
-  div.wallet-folder-row .wallet-folders { flex: 1; min-width: 0; }
-  div.wallet-folder-row .wallet-search { width: auto; flex: 0 1 15rem; margin-inline-start: auto; }
-  .wallet-folders {
-    flex-wrap: wrap; overflow: visible;
-    margin-inline: 0; padding-inline: 0;
-    scroll-snap-type: none;
-  }
-}
-
-/* Where the next save lands: the bar says it before you type, and the
-   picker lets the learner send it somewhere else without a folder switch.
-   It is a grid cell of .wallet-keep (area "dest"), stretched to the row. */
-.wallet-dest {
-  display: flex; align-items: center; gap: var(--s-2); min-width: 0;
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
-}
-.wallet-dest-select {
-  flex: 1; min-width: 0; height: 100%; min-height: var(--tap); max-width: 100%; padding: 0 var(--s-2);
-  border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--surface); color: var(--ink);
-  font: inherit; font-size: var(--text-sm); font-weight: 600;
-}
-
-/* ── The pocket: the capture bar ──────────────────────────────────
-   A plain card across the top: the word slot, where it lands, and Save in
-   one grid, with the bulk AI action as a slim row under it. The heading is
-   screen-reader only — the placeholder and the Save button say the job. */
-.wallet-pocket { min-width: 0; }
-.wallet-pocket-in {
-  position: relative;
-  display: grid; gap: var(--s-3);
-  padding: var(--s-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-}
-@media (min-width: 600px) {
-  .wallet-pocket-in { padding: var(--s-4); }
-}
-
-/* One capture grid: the slot, the destination, Save, and under them the
-   sentence door (or the sentence itself) and the hint. Cells stretch, so
-   field, picker and Save share one height. The field sits on the page
-   paper inside the bar, like an opening cut into the card. */
-.wallet-keep {
-  display: grid; align-items: stretch; margin: 0;
-  gap: var(--s-2) var(--s-3);
-  grid-template-columns: minmax(0, 1fr) auto;
-  /* The destination and the sentence door each take a full row under
-     the field row: sharing the Save column would let the door's words
-     starve the field (and sharing a row, the picker). */
-  grid-template-areas:
-    "field save"
-    "dest dest"
-    "more more"
-    "hint hint";
-}
-.wallet-keep:has(.wallet-keep-sentence) {
-  grid-template-areas:
-    "field save"
-    "dest dest"
-    "sentence sentence"
-    "hint hint";
-}
-/* One row for field, destination and Save only once the content column
-   is wide enough to feed all three (at 1024 it still leaves the field
-   over 300px; at 600 the picker and Save would crush it). */
-@media (min-width: 1024px) {
-  .wallet-keep {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "field dest save"
-      "more hint hint";
-  }
-  .wallet-keep:has(.wallet-keep-sentence) {
-    grid-template-areas:
-      "field dest save"
-      "sentence sentence sentence"
-      "hint hint hint";
-  }
-}
-.wallet-keep-field { grid-area: field; background: var(--paper); min-width: 0; }
-.wallet-dest { grid-area: dest; }
-.wallet-keep-btn { grid-area: save; }
-.wallet-keep-sentence { grid-area: sentence; }
-.wallet-keep-more { grid-area: more; }
-.wallet-keep-hint { grid-area: hint; margin: 0; }
-.wallet-keep-field input { background: none; font-size: var(--text-md); }
+/* ── The keep line ────────────────────────────────────────────────
+   A labelled field on the paper itself — no card around it — so it reads
+   as the page's first instruction. The field and Save share one row at
+   every width; the destination and the sentence door sit under them. */
+.wallet-keep { display: grid; gap: var(--s-2); max-width: var(--card-max); min-width: 0; margin: 0; }
+.wallet-keep-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.4; }
+.wallet-keep-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); min-width: 0; }
+.wallet-keep-field { min-width: 0; }
+.wallet-keep-field input { font-size: var(--text-md); }
 .wallet-keep-field input:dir(rtl) {
   font-family: var(--font-arabic);
   font-size: calc(var(--text-md) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0;
 }
-.wallet-keep-btn { flex: none; gap: 6px; padding-inline: var(--s-3); white-space: nowrap; }
-.wallet-keep-hint { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5; }
-
-.wallet-keep-more {
-  display: inline-flex; align-items: center; gap: 6px;
-  justify-self: start; min-height: var(--tap); padding: 0;
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
-  text-decoration: none;
+.wallet-keep-btn { gap: 6px; min-height: 46px; padding-inline: var(--s-4); white-space: nowrap; }
+.wallet-keep-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); min-width: 0;
 }
-.wallet-keep-more:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.wallet-keep-more .icon { width: 14px; height: 14px; }
-.wallet-keep-sentence { align-items: stretch; padding: 0; background: var(--paper); }
+.wallet-keep-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5; }
+.wallet-keep-more { min-height: var(--tap); font-size: var(--text-sm); }
+
+/* Where the next save lands: a quiet labelled picker, the library's
+   "Sort:" field shape at text size. */
+.wallet-dest, .wallet-pick {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  min-height: var(--tap); padding: 0 var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
+}
+.wallet-dest:focus-within, .wallet-pick:focus-within { border-color: var(--brand); }
+.wallet-dest select, .wallet-pick select {
+  min-width: 0; max-width: 12rem; border: 0; background: transparent;
+  color: var(--ink); font: 600 var(--text-sm)/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.wallet-keep-sentence { align-items: stretch; padding: 0; }
 .wallet-keep-sentence textarea {
   flex: 1; width: 100%; min-height: 64px; padding: var(--s-2) var(--s-3);
   border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-md); line-height: 1.6;
@@ -178,78 +65,63 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
 }
 .wallet-keep-sentence textarea:focus-visible { outline: none; }   /* the field around it carries the ring */
 
-/* The bulk AI action is a second-level action, kept inside the bar as a
-   slim row under the capture grid. */
-.wallet-pocket-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
-.wallet-all { width: auto; justify-content: center; gap: var(--s-2); }
-.wallet-pocket-foot .hint { margin: 0; font-size: var(--text-xs); font-weight: 500; line-height: 1.5; }
-
-/* ── The slips ────────────────────────────────────────────────────
-   Loose cards with room to breathe: white surface, one hairline, a soft
-   shadow. The number is a quiet index, not an order to work through. */
-.wallet-slips { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
-/* The tools stay in reach while the slips scroll under them. */
-.wallet-tools-wrap {
-  position: sticky; top: calc(env(safe-area-inset-top) + var(--s-2)); z-index: var(--z-sticky);
-  padding-block: var(--s-2);
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+/* ── The folder chips ─────────────────────────────────────────────
+   The shared .chip-row: one scrolling line on a phone (with its edge
+   fade), wrapping from 600px. Chips are links, so the folder lives in the
+   address; the current one is the solid logo-blue reversal. */
+.wallet-folders { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+.wallet-folder-chip { text-decoration: none; }
+.wallet-folder-chip .wallet-folder-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wallet-folder-chip[aria-current="true"] {
+  background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); font-weight: 600;
 }
-.wallet-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
-/* The search lives in the folder row now (see div.wallet-folder-row). */
+.wallet-folder-chip[aria-current="true"] .chip-n { color: inherit; }
+.wallet-folder-new { border-style: dashed; color: var(--brand); }
+.wallet-folder-new:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+@media (min-width: 600px) {
+  .wallet-folders { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+
+/* ── The tools: find, show, sort, select ──────────────────────────
+   Plain controls above the list, never sticky: on a phone the search has
+   its own row and the three pickers share the next; from 1024px all four
+   sit in one row. */
+.wallet-slips { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
+.wallet-tools { display: grid; gap: var(--s-2); min-width: 0; }
 .wallet-search { background: var(--surface); }
 .wallet-search input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .wallet-search-clear { flex: none; }
 .wallet-search-clear[hidden] { display: none; }
-.wallet-sort { display: inline-flex; align-items: center; flex: none; min-height: var(--tap); }
-.wallet-sort-select {
-  min-height: var(--tap); max-width: 100%; padding: 0 var(--s-2);
-  border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--surface); color: var(--ink);
-  font: inherit; font-size: var(--text-sm); font-weight: 600;
-}
+.wallet-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+.wallet-select-btn { gap: 6px; margin-inline-start: auto; }
+.wallet-select-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+.wallet-tools-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); min-height: 0; }
+.wallet-tools-line:not(:has(.wallet-select-shown)):has(.wallet-count:empty) { display: none; }
 .wallet-count { margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wallet-select-shown { margin-inline-start: auto; white-space: nowrap; }
 .wallet-select-shown[hidden] { display: none; }
-.wallet-qf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s-2); }
-.wallet-qf-chip { text-decoration: none; }
-.wallet-qf::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) {
+  .wallet-tools { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .wallet-tools-line { grid-column: 1 / -1; }
+}
 
-.wallet-slip-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+/* ── The list ─────────────────────────────────────────────────────
+   One ruled list on the paper: a hairline above every word, generous
+   space inside, no card per word. From 1024px the doors move to the
+   right of the word so the eye reads down the words, not around boxes. */
+.wallet-slip-list {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  margin: 0; padding: 0; list-style: none;
+  border-bottom: 1px solid var(--line);
+}
 .wallet-slip {
-  display: flex; flex-direction: column; gap: var(--s-3); min-width: 0;
-  padding: var(--s-4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0;
+  padding-block: var(--s-4);
+  border-top: 1px solid var(--line);
 }
 .wallet-slip[hidden] { display: none; }
-@media (hover: hover) {
-  .wallet-slip:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
-}
-
-/* Top row: the tick, the number, and the folder tag at the far end — where
-   the slip lives, said before the word itself. */
-.wallet-slip-top { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.wallet-slip-body { display: grid; gap: var(--s-2); min-width: 0; }
 .wallet-slip-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
-/* The tick is a full tap target; the box inside it stays the usual size. */
-.wallet-select-label {
-  display: inline-grid; place-items: center; flex: none;
-  width: var(--tap); height: var(--tap); margin-inline-start: calc(var(--s-3) * -1);
-  cursor: pointer;
-}
-.wallet-select { width: 18px; height: 18px; margin: 0; accent-color: var(--brand-fill); cursor: pointer; }
-/* Copy pushes itself and the speaker to the end, in both languages. */
-.wallet-copy { flex: none; margin-inline-start: auto; color: var(--ink-3); }
-/* The number is a margin index, not a badge: plain figures on the card. */
-.wallet-slip-n {
-  flex: none; min-width: 2ch;
-  color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
 .wallet-word {
   margin: 0; min-width: 0; overflow-wrap: anywhere;
   font-family: var(--font-body); font-size: var(--text-xl); font-weight: 700; line-height: 1.25; letter-spacing: 0;
@@ -261,50 +133,29 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
   font-size: calc(var(--text-xl) * var(--arabic-scale));
   font-weight: 600; line-height: 1.7; letter-spacing: 0;
 }
-/* The slip's speaker is the shared .speak-btn at the shared 44px size; copy
-   (before it) carries the auto margin, so the pair sits together at the end. */
-.wallet-slip-head .speak-btn { margin-inline-start: 0; }
-/* The looked-up English meaning, labelled, under the headword. */
-.wallet-meaning { display: grid; gap: 3px; }
-.wallet-def-label {
-  margin: 0;
-  color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600;
-  letter-spacing: .06em; text-transform: uppercase; line-height: 1.3;
-}
 .wallet-def {
-  margin: 0; justify-self: start;
-  font-family: var(--font-body);
-  color: var(--ink-2); font-size: var(--text-md);
-  font-weight: 500; line-height: 1.5; letter-spacing: 0;
+  margin: 0; max-width: 62ch;
+  color: var(--ink-2); font-size: var(--text-md); font-weight: 400; line-height: 1.5;
   overflow-wrap: anywhere;
 }
-/* An Arabic slip has no English yet: the next step, said quietly under it. */
-.wallet-next {
-  display: flex; align-items: center; gap: 5px; margin: 0;
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
+.wallet-next { margin: 0; color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: 1.5; }
+
+/* The where-you-met-it sentence on the highlighter's soft fill, the word
+   marked inside it. The quote sits in a plain block wrap carrying the fill
+   and padding, so the quote itself is never a flex or grid item (that
+   would kill the line clamp) and carries no padding of its own. */
+.wallet-sentence-wrap {
+  justify-self: start; max-width: 62ch; min-width: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md); background: var(--mark-soft);
 }
-.wallet-next .icon { flex: none; width: 14px; height: 14px; }
-/* The where-you-met-it sentence on the highlighter's soft fill: a marked
-   note to self, easier to spot on a long slip than a rule in the margin. */
 .wallet-sentence {
-  margin: 0; padding: 0;
-  border: 0;
+  margin: 0; padding: 0; border: 0;
   background: transparent; color: var(--on-mark-soft);
   font-family: var(--font-ipa); font-size: var(--text-md); font-style: italic; font-weight: 400; line-height: 1.6;
   overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
-/* The quote sits in a plain block wrap carrying the soft fill and
-   padding, so the quote itself is never a flex or grid item (blockifying
-   -webkit-box would kill the line clamp) and carries no padding of its
-   own (a clamped fourth line would paint into the bottom padding). */
-.wallet-sentence-wrap {
-  min-width: 0; padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md); background: var(--mark-soft);
-}
-.wallet-sentence-toggle { align-self: flex-start; }
-/* An Arabic sentence is not an English example: Plex, roman, scaled.
-   (E8 emits lang="ar" on .wallet-sentence.) */
 .wallet-sentence[lang="ar"] {
   font-family: var(--font-arabic);
   font-size: calc(var(--text-md) * var(--arabic-scale));
@@ -312,34 +163,19 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
 }
 .wallet-slip.is-open .wallet-sentence { -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; display: block; }
 .wallet-sentence-toggle { justify-self: start; }
-.wallet-status-chip {
-  display: inline-flex; align-items: center; flex: none;
-  min-height: 24px; padding: 2px 7px; border-radius: var(--r-sm);
-  background: var(--surface-2); color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600; white-space: nowrap;
-}
+
+/* One meta line: the folder (a quiet button that moves the word), where
+   it came from, and the day. */
 .wallet-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); margin: 0; min-width: 0;
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
 }
-.wallet-meta-text { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; min-width: 0; }
 .wallet-meta b { color: var(--ink-2); font-weight: 600; }
+.wallet-from { min-width: 0; overflow-wrap: anywhere; }
 .wallet-sep { color: var(--line-strong); }
-
-/* No rule above the doors: the space is the separation, and auto top
-   margin pins them to the foot so paired slips line up. */
-.wallet-actions {
-  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
-  margin-top: auto;
-}
-.wallet-actions .btn { gap: var(--s-2); font-size: var(--text-sm); white-space: nowrap; }
-.wallet-actions .btn .icon { width: 15px; height: 15px; }
-.wallet-ai, .wallet-add { min-width: 0; }
-/* The slip's folder, and the door to move it. A quiet text control at the
-   end of the top row, not a third button: the two doors keep the accent. */
 .wallet-folder-tag {
   display: inline-flex; align-items: center; gap: 5px;
-  max-width: 12rem; min-height: var(--tap); margin-inline-start: auto; padding: 0 6px;
+  max-width: 12rem; min-height: var(--tap); margin-inline-start: -6px; padding: 0 6px;
   border: 0; border-radius: var(--r-sm);
   background: transparent; color: var(--ink-2);
   font: inherit; font-size: var(--text-xs); font-weight: 600;
@@ -349,29 +185,57 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
 .wallet-folder-tag .icon { flex: none; width: 14px; height: 14px; color: var(--ink-3); }
 .wallet-folder-tag span { overflow: hidden; text-overflow: ellipsis; }
 .wallet-folder-tag:hover { background: var(--surface-2); color: var(--ink); }
-.wallet-folder-tag:hover .icon { color: var(--ink-2); }
+
+/* The doors: the main door first (tonal), the AI door plain, remove at
+   the far end. On a phone the two doors share the row in equal halves. */
+.wallet-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
+.wallet-actions .btn { gap: var(--s-2); font-size: var(--text-sm); white-space: nowrap; }
+.wallet-actions .btn .icon { width: 15px; height: 15px; }
 .wallet-remove { margin-inline-start: auto; color: var(--ink-3); }
 .wallet-remove:hover, .wallet-remove:focus-visible { color: var(--bad); background: var(--bad-soft); }
-@media (pointer: coarse) {
-  .wallet-actions .btn { min-height: var(--tap); }
+@media (max-width: 599px) {
+  .wallet-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .wallet-slip.is-arabic .wallet-actions { grid-template-columns: minmax(0, 1fr) auto; }
+  .wallet-actions .btn { justify-content: center; padding-inline: var(--s-2); }
+  .wallet-actions .wallet-remove { margin-inline-start: 0; }
+}
+@media (min-width: 1024px) {
+  .wallet-slip { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s-5); padding-block: var(--s-5); }
+  .wallet-word { font-size: var(--text-2xl); }
+  .wallet-word.is-arabic { font-size: calc(var(--text-2xl) * var(--arabic-scale)); }
+  .wallet-actions { justify-content: flex-end; padding-top: 2px; }
 }
 
-/* Just saved: the slip arrives on the accent's soft fill, then settles. */
+/* Select mode: the tick leads the row, a ticked word takes the accent's
+   soft fill, and the doors step back to the bulk bar. */
+.wallet-page.is-selecting .wallet-slip {
+  grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2);
+  padding-inline: var(--s-2); border-radius: var(--r-md);
+}
+.wallet-select-label {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--tap); height: var(--tap); margin-inline-start: calc(var(--s-2) * -1);
+  cursor: pointer;
+}
+.wallet-select { width: 20px; height: 20px; margin: 0; accent-color: var(--brand-fill); cursor: pointer; }
+.wallet-slip.is-picked { background: var(--brand-soft); }
+
+/* Just saved: the word arrives on the accent's soft fill, then settles. */
 .wallet-slip.is-new { animation: wallet-new 1.2s var(--ease) both; }
 @keyframes wallet-new { from { background: var(--brand-soft); } }
 @media (prefers-reduced-motion: reduce) { .wallet-slip.is-new { animation: none; } }
 
-.wallet-none { margin: 0; padding: var(--s-4) 0; text-align: center; }
-.wallet-none b { color: var(--ink); }
+.wallet-none { display: grid; gap: var(--s-3); justify-items: center; padding: var(--s-5) 0; text-align: center; }
 .wallet-none[hidden] { display: none; }
-.wallet-none-msg { display: block; }
+.wallet-none-msg { margin: 0; color: var(--ink-2); font-size: var(--text-md); line-height: 1.5; }
+.wallet-none-msg b { color: var(--ink); }
 .wallet-none-termwrap[hidden], .wallet-none-filterwrap[hidden] { display: none; }
-.wallet-none-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); margin-top: var(--s-3); }
-.wallet-none-btn { gap: 6px; }
+.wallet-none-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
 .wallet-none-btn[hidden] { display: none; }
 
-/* The bulk bar: the ticked slips' actions, one Undo each. Sticky at the
-   foot of the slips column; fixed above the dock on a phone. */
+/* The bulk bar: select mode only. It sits at the foot of the list and
+   stays in view while the learner ticks; on a phone it floats above the
+   dock. Each action is one Undo. */
 .wallet-bulkbar {
   position: sticky; bottom: var(--s-3); z-index: var(--z-sticky);
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
@@ -379,34 +243,45 @@ div.wallet-folder-row .wallet-search { width: 100%; flex: none; }
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
   box-shadow: var(--shadow-2);
 }
-.wallet-bulk-count {
-  margin: 0; white-space: nowrap;
-  color: var(--ink); font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums;
-}
+.wallet-bulk-count { margin: 0; white-space: nowrap; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; }
+.wallet-bulk-count b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .wallet-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-inline-start: auto; }
+.wallet-bulk-actions .btn { gap: 6px; }
 
-/* The empty wallet: the app's empty state. */
-.wallet-empty { padding-top: var(--s-4); }
-.wallet-empty h2 { margin-bottom: var(--s-2); }
-.wallet-empty p { max-width: 52ch; margin-inline: auto; }
-/* An empty folder keeps the app's mark: the wallet is
-   not empty, this shelf is. */
-.wallet-empty-mark {
-  display: inline-grid; place-items: center;
-  width: 48px; height: 48px; margin-bottom: var(--s-2);
-  border-radius: var(--r-lg); background: var(--surface-2); color: var(--ink-3);
-}
-.wallet-folder-empty { padding-top: var(--s-5); }
-
-/* The end: where it lives, and Clear — a real button, clearly dangerous,
-   never a red line floating at the foot of the page. */
+/* The end: where the wallet lives, then Clear — a real button, clearly
+   dangerous, never a red line floating at the foot of the page. */
 .wallet-end {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
-  gap: var(--s-3) var(--s-4); margin-top: var(--s-2);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--s-3) var(--s-4); padding-top: var(--s-2);
 }
-.wallet-end .hint { margin: 0; font-size: var(--text-xs); font-weight: 500; line-height: 1.5; }
-.wallet-clear { gap: 6px; font-size: var(--text-sm); }   /* height: the shared .btn --tap */
+.wallet-end-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5; }
+.wallet-clear { gap: 6px; font-size: var(--text-sm); }
 .wallet-clear .icon { width: 15px; height: 15px; }
+
+/* ── The first-time page ──────────────────────────────────────────
+   No dashed box and no "empty": a short page that says how words arrive,
+   numbered in the margin the way a teacher numbers points on the board,
+   with one way to go and find one. */
+.wallet-start { display: grid; gap: var(--s-4); justify-items: start; max-width: var(--card-max); padding-top: var(--s-2); border-top: 1px solid var(--line); }
+.wallet-start h2 { margin: var(--s-3) 0 0; font-size: var(--text-lg); font-weight: 600; line-height: 1.3; color: var(--ink); }
+.wallet-ways { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; counter-reset: way; }
+.wallet-ways li {
+  position: relative; padding-inline-start: calc(var(--s-5) + var(--s-2));
+  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
+  counter-increment: way;
+}
+.wallet-ways li::before {
+  content: counter(way);
+  position: absolute; inset-inline-start: 0; top: 0;
+  display: inline-grid; place-items: center; width: var(--s-5); height: var(--s-5);
+  border-radius: var(--r-pill); background: var(--note-soft); color: var(--ink);
+  font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.wallet-ways b { color: var(--ink); font-weight: 600; }
+.wallet-start .btn { gap: var(--s-2); }
+
+/* An empty folder: the app's empty state. */
+.wallet-empty p { max-width: 52ch; }
 
 /* ── The folder sheet ─────────────────────────────────────────────
    Create, rename and delete in one place. It lives in the body, not in
@@ -467,50 +342,13 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
 @media (pointer: coarse) { .wallet-move-row { min-height: var(--tap); } }
 @media (max-width: 599px) { .wallet-sheet { width: 100%; } }
 
-/* ── Wider screens: the slips pair up on the desk ── */
-@media (min-width: 1024px) {
-  .wallet-page { gap: var(--s-5); }
-  .wallet-slip-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wallet-slip { padding: var(--s-5); }
-  .wallet-word { font-size: var(--text-2xl); }
-  .wallet-word.is-arabic { font-size: calc(var(--text-2xl) * var(--arabic-scale)); }
-}
-
-/* Phones: the capture bar is the top of the page, then the slips. The two
-   doors keep their words; the icons make room for them at 320px. */
-@media (max-width: 1023px) {
-  .wallet-keep .field { min-height: 46px; }
-  .wallet-keep-btn { min-height: 46px; }
-}
+/* ── Phones ── */
 @media (max-width: 599px) {
-  /* The two doors share one line, the trash keeps its own end. The folder
-     tag lives in the slip's top row, so the footer stays quiet. */
-  .wallet-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    gap: var(--s-2);
-  }
-  .wallet-actions .wallet-remove { margin-inline-start: 0; }
-  .wallet-actions .btn { justify-content: center; padding-inline: var(--s-2); }
-  .wallet-actions .btn .icon { display: none; }
-  /* The bulk AI action takes the whole slim row on a phone, and its hint
-     folds away; the capture hint ("Arabic is saved exactly…") stays. */
-  .wallet-all { flex: 1 1 100%; }
-  .wallet-pocket-foot .hint { display: none; }
-  .wallet-qf { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
-}
-@media (max-width: 374px) {
-  .wallet-pocket-in { padding: var(--s-3); }
-  .wallet-keep-btn { padding-inline: 10px; }
-  .wallet-slip { padding: var(--s-3); }
-  .wallet-actions { gap: 6px; }
-  .wallet-actions .btn { padding-inline: 6px; font-size: var(--text-xs); }
-  .wallet-folder-tag { max-width: 9rem; }
-}
-
-/* Phones: the bulk bar floats above the dock, and the page leaves room
-   for it under the slips. */
-@media (max-width: 599px) {
+  .wallet-page { gap: var(--s-4); }
+  .wallet-keep-btn { padding-inline: var(--s-3); }
+  .wallet-tools-row .wallet-pick { flex: 1 1 0; }
+  .wallet-tools-row .wallet-pick select { flex: 1; max-width: none; }
+  .wallet-select-btn { margin-inline-start: 0; }
   .wallet-bulkbar {
     position: fixed;
     left: var(--gutter); right: var(--gutter);
@@ -526,4 +364,10 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
   /* Only while the bar is on screen: shell.css already pads main by
      --dock-clear in browse mode, so this adds just the bar's own height. */
   .wallet-page:has(.wallet-bulkbar) { padding-bottom: 124px; }
+  .wallet-end { justify-content: flex-start; }
+}
+@media (max-width: 374px) {
+  .wallet-actions .btn { padding-inline: 6px; font-size: var(--text-xs); }
+  .wallet-actions .btn .icon { display: none; }
+  .wallet-folder-tag { max-width: 9rem; }
 }

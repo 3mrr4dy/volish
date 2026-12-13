@@ -9,37 +9,15 @@
 .you-page { display: grid; gap: var(--s-5); align-content: start; }
 
 /* ── Identity ─────────────────────────────────────────────────── */
-.you-head { display: grid; gap: var(--s-4); min-width: 0; }
-.you-id { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-.you-avatar {
-  display: grid; place-items: center; flex: none;
-  width: 52px; height: 52px; border-radius: var(--r-md);
-  background: var(--rail-current); color: var(--hero-ink);
-  font-size: var(--text-md); font-weight: 700; line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.you-avatar .icon { width: 24px; height: 24px; }
-.you-id-copy { display: grid; gap: 2px; min-width: 0; }
-.you-id h1 { font-size: var(--text-2xl); line-height: 1.15; }
-.you-meta-row { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; min-width: 0; }
-.you-meta {
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 500; line-height: 1.4;
-}
-/* Quiet text, a full 44px hit area (system.css); the sheet it opens is the
-   one place to change level and Arabic. */
+/* The head is the shared .page-head (shell.css); only the quiet
+   "Change" link that opens the profile sheet lives here. */
 .you-edit {
   padding: 0; border: 0; background: none; color: var(--brand);
-  font: 600 var(--text-2xs)/1.4 var(--font-body);
+  font: 600 inherit/inherit var(--font-body); font-size: inherit;
   text-decoration: underline; text-decoration-thickness: 1px;
   text-underline-offset: 3px; cursor: pointer;
 }
 .you-edit:hover { color: var(--brand-hover); }
-.you-add { width: 100%; }
-@media (min-width: 600px) {
-  .you-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .you-add { width: auto; }
-}
 
 /* ── The day, at a glance: three numbers on one white card ────── */
 .you-summary {
@@ -111,6 +89,7 @@
 /* The end of the drawer: one quiet line under a hairline, so it reads
    as the page's colophon rather than as a caption for the last card. */
 .you-privacy {
+  max-width: none;   /* the hairline spans the page, not the 70ch reading cap */
   margin: var(--s-2) 0 0; padding-top: var(--s-4);
   border-top: 1px solid var(--line);
   color: var(--ink-3);

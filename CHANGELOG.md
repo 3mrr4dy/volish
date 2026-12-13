@@ -12,6 +12,11 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Wallet rebuilt as one page: the keep line sits on the page, words are a
+  ruled list with Add to words as the main door, search and filters show
+  only from two words, ticks appear only in Select mode, and a new wallet
+  explains the three ways a word lands there.
+
 ### Fixed
 
 ### Removed
