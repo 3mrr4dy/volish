@@ -73,7 +73,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
-| `#/backup[?section=move]` | Backup & move: backup, restore and export, with the Move-to-another-device QR section embedded (the `views/data.js` view; QR component from `views/transfer.js`) | — |
+| `#/backup[?section=keep\|restore\|move\|sheet]` | Backup & move: backup, restore and export, with the Move-to-another-device QR section embedded (the `views/data.js` view; QR component from `views/transfer.js`) | — |
 | `#/data` | redirect → `#/backup` (the old address keeps working) | — |
 | `#/progress[?start=YYYY-MM-DD]` (old `#/stats`, `#/week` land here) | your week, Saturday to Friday, then charts and memory boxes | history |
 | `#/transfer` | redirect → `#/backup?section=move` (the old address keeps working) | everything |

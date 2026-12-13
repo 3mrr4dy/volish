@@ -1,17 +1,21 @@
 /* views/data.js — "Backup & move": your data, in your hands.
    ------------------------------------------------------------------
-   Everything lives in this browser, so this screen makes it easy to
-   keep a copy, move to another device, or take your words elsewhere:
+   Everything lives in this browser, so this screen answers four
+   questions in order (screen rebuild item 11, 2026-12-13):
 
-     Full backup (.json)   choose where to save: progress, settings, notes, words
-     Restore               replace everything, or merge with this device
-     Move to another       the QR transfer card (views/transfer.js),
-       device              loaded lazily and embedded below
-     Export words          CSV for Excel / Sheets, with your progress
-     Copy as table         tab-separated, ready to paste into a sheet
+     On this device        where the words are, what is there, when they
+                           were last copied, and Save backup file (.json)
+     Restore a backup      choose a file, see what it holds (core/backup.js
+                           describe), then Merge or Replace
+     Move to another       send the file, or the QR transfer card
+       device              (views/transfer.js, loaded lazily, embedded)
+     Words as a            Export (CSV, or copy as a table) and Import
+       spreadsheet         (CSV/TSV) words
+   and the quiet Start over strip at the end.
 
    #/backup is the canonical route; app.js rewrites the old #/data and
    #/transfer addresses here, and VS.views.data stays as an alias.
+   #/backup?section=keep|restore|move|sheet lands on that section.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -51,19 +55,31 @@
     download("volish-" + (name || "words") + "-" + VS.todayKey() + ".csv", lines.join("\r\n"), "text/csv");
   };
 
-  function lastBackupText() {
+  /* How old the last backup is, in days (null: never on this device). */
+  function backupAge() {
     const last = VS.store.lastBackup();
-    if (!last) return html`<b class="never-backed">Never backed up on this device.</b> If this browser's data is cleared, your words go with it.`;
-    const days = Math.round((new Date(VS.todayKey()) - new Date(last)) / 864e5);
-    return "Last backup: " + (days === 0 ? "today" : days === 1 ? "yesterday" : days + " days ago") + ".";
+    if (!last) return null;
+    return Math.max(0, Math.round((new Date(VS.todayKey()) - new Date(last)) / 864e5));
   }
+  const ageText = (days) => (days === 0 ? "Today" : days === 1 ? "Yesterday" : days + " days ago");
+  // From two weeks the copy no longer holds this fortnight's recalls.
+  const STALE_DAYS = 14;
+
+  const longDate = (key) => new Date(key + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  /* A backup file picked for Restore, read before anything changes:
+     { name, text, info } once read, { name, bad: true } when the file is
+     not a VOLISH backup, null when no file is waiting. Cleared on every
+     entry, so a file never waits across visits. */
+  let picked = null;
 
   // The embedded QR transfer (views/transfer.js), loaded on first
   // mount: started once per entry, mounted on every render, left on
   // the way out — the same lifecycle the standalone page runs.
   let transferReady = false;
   let transferStarted = false;
-  let moveFocused = false;
+  let jumped = false;          // the ?section= jump runs once per entry
+  let focusPicked = false;     // move focus to the read file after a pick
 
   const transferActions = {};
   ["qr-send", "qr-receive", "qr-speed", "qr-stop", "qr-merge", "qr-replace"].forEach((name) => {
@@ -72,96 +88,206 @@
     };
   });
 
+  /* ?section= on #/backup lands on a section heading: keep (this
+     device and Save), restore, move (#/transfer lands here), sheet. */
+  const SECTIONS = { keep: "data-here-title", restore: "data-restore-title", move: "backup-move-title", sheet: "data-sheet-title" };
+
+  /* 1 · On this device: where the words are, what is there, when they
+     were last copied, and the one primary action — save a copy. */
+  function hereCard() {
+    const t = VS.store.totals();
+    const notes = Object.keys(VS.store.notesAll()).length;
+    const age = backupAge();
+    const warn = age === null
+      ? html`<b>No copy yet.</b> If this browser's data is cleared, your words go with it.`
+      : age >= STALE_DAYS
+        ? html`<b>Your last copy is ${age} days old.</b> Save a new one so it holds what you've learned since.`
+        : "";
+    return html`
+      <section class="card data-here" aria-labelledby="data-here-title">
+        <div class="data-here-head">
+          <span class="data-here-ico" aria-hidden="true">${icon("folder")}</span>
+          <div class="data-here-copy">
+            <h2 id="data-here-title" tabindex="-1">On this device</h2>
+            <p>Saved in this browser only. Another browser or device starts empty, and clearing this site's data erases it.</p>
+          </div>
+        </div>
+        <dl class="data-facts">
+          <div><dt>Words</dt><dd>${VS.allWords().length}</dd></div>
+          <div><dt>Studied</dt><dd>${t.started}</dd></div>
+          <div><dt>Notes</dt><dd>${notes}</dd></div>
+          <div><dt>Last backup</dt><dd>${age === null ? "Never" : ageText(age)}</dd></div>
+        </dl>
+        ${warn ? html`<p class="data-warn">${warn}</p>` : ""}
+        <div class="data-save">
+          <button class="btn btn-primary" type="button" data-action="data-backup">${icon("download")} <span>Save backup file</span></button>
+          <p class="data-save-file">One file with your words, progress, notes, history and settings:
+            <code class="data-file-name">${VS.backup.fileName()}</code></p>
+        </div>
+      </section>`;
+  }
+
+  /* 2 · Restore: one way in (choose the file), then what the file holds
+     and the two ways to use it, each explained beside its button. */
+  function restoreBody() {
+    if (picked && picked.bad) {
+      return html`
+        <div class="data-picked" role="alert">
+          <p class="data-picked-name"><code>${picked.name}</code></p>
+          <p class="data-picked-bad">This isn't a VOLISH backup. Choose the <code>.json</code> file you saved with <b>Save backup file</b>.</p>
+          <div class="row data-actions">
+            <button class="btn" type="button" data-pick="restore">Choose another file</button>
+          </div>
+        </div>`;
+    }
+    if (picked) {
+      const i = picked.info;
+      const facts = [
+        i.exported ? "Saved " + longDate(i.exported) : "",
+        VS.plural(i.words, "word"),
+        i.studied + " studied",
+        VS.plural(i.notes, "note"),
+      ].filter(Boolean).join(" · ");
+      return html`
+        <div class="data-picked" role="group" aria-labelledby="data-picked-name">
+          <div class="data-picked-head">
+            <p class="data-picked-name" id="data-picked-name" tabindex="-1"><code>${picked.name}</code></p>
+            <p class="data-picked-facts">${facts}</p>
+          </div>
+          <div class="data-choices">
+            <div class="data-choice">
+              <button class="btn" type="button" data-action="data-merge">Merge with this device</button>
+              <p>Keeps the words from both. For every word, the stronger memory wins.</p>
+            </div>
+            <div class="data-choice">
+              <button class="btn btn-danger-quiet" type="button" data-action="data-replace">Replace this device</button>
+              <p>This device takes the file's words and progress. Anything only here is lost.</p>
+            </div>
+          </div>
+          <button class="btn btn-quiet data-picked-cancel" type="button" data-action="data-unpick">Cancel</button>
+        </div>`;
+    }
+    return html`
+      <div class="row data-actions">
+        <button class="btn" type="button" data-pick="restore">Choose a backup file</button>
+      </div>`;
+  }
+
+  /* 4 · Words as a spreadsheet: out (export) and in (import). */
+  function sheetRows() {
+    return html`
+      <div class="data-rows">
+        <div class="data-row">
+          <div class="data-row-head">
+            <h3>Export words</h3>
+            <p>Status, place on the ruler, next recall, right and wrong answers, and your notes. ${VS.plural(wordsFor(exportOpts.which).length, "word")}.</p>
+          </div>
+          <div class="row data-actions">
+            <div class="seg" role="group" aria-label="Which words">
+              ${[["all", "All words"], ["studied", "Studied"]].map(([v, l]) =>
+                html`<button type="button" data-action="data-which" data-value="${v}" aria-pressed="${exportOpts.which === v}">${l}</button>`)}
+            </div>
+            <button class="btn" type="button" data-action="data-csv">Download CSV</button>
+            <button class="btn btn-quiet" type="button" data-action="data-copy">Copy as table</button>
+          </div>
+        </div>
+        <div class="data-row">
+          <div class="data-row-head">
+            <h3>Import words</h3>
+            <p>A <code>.csv</code> or <code>.tsv</code> from this app, Excel, Google Sheets or Notion. Only the word is needed; the meaning, definition and example fill in.</p>
+          </div>
+          <div class="row data-actions">
+            <button class="btn" type="button" id="importWordsBtn" data-pick="import">Choose a file</button>
+            <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" data-import-words hidden>
+            <a class="btn btn-quiet" href="assets/sample-import.tsv" download>Sample table</a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* Restore, step two: the same merge/replace the page has always run
+     (core/store-library.js), the same reload once the database holds it. */
+  async function applyRestore(mode) {
+    if (!picked || !picked.text) return;
+    if (mode === "replace") {
+      const yes = await VS.confirm({
+        title: "Replace everything on this device?",
+        body: "Words and progress here that the backup doesn't have will be lost. This can't be undone.",
+        confirmLabel: "Replace",
+      });
+      if (!yes) return;
+    }
+    const text = picked.text;
+    const restored = mode === "merge" ? VS.store.mergeJSON(text) : VS.store.importJSON(text);
+    if (!restored) { VS.toast("That file is not a VOLISH backup."); return; }
+    picked = null;
+    VS.toast(mode === "merge" ? "Backup merged." : "Backup restored.");
+    // Reload so added words and settings apply everywhere — but only
+    // once the database holds them (writes are async now, core/db.js).
+    // A failed flush reloads back to the last saved state instead:
+    // that is coherent, and the toast says the restore didn't stick.
+    VS.store.flush().then(async (ok) => {
+      if (!ok) VS.toast("Couldn't save on this device — that restore didn't stick. Try again.");
+      // The merge/replace purge (core/store-library.js) started the
+      // deletes; await it again so they land before the reload can
+      // cut the page off mid-transaction. Idempotent. Merges purge
+      // sessions only (decision 16); only a replace purges all.
+      if (mode === "merge") {
+        if (VS.sessions && VS.sessions.purgeSessionsOnly) await VS.sessions.purgeSessionsOnly();
+      } else if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();
+      setTimeout(() => location.reload(), ok ? 0 : 6000);
+    });
+  }
+
   VS.views.backup = {
     title: () => "Backup & move",
 
-    start() { transferStarted = false; moveFocused = false; },
+    start() { transferStarted = false; jumped = false; picked = null; focusPicked = false; },
 
     render() {
-      const t = VS.store.totals();
-      const notes = Object.keys(VS.store.notesAll()).length;
       return html`
-        <div class="page data-page view-enter">
-          <header class="page-head"><div>
-            <h1>Backup &amp; move</h1>
-            <p class="hint">${VS.plural(VS.allWords().length, "word")} · ${VS.plural(notes, "note")} · ${t.started} studied. ${lastBackupText()}</p>
-          </div></header>
-
-          <section class="card file-card" aria-labelledby="backup-title">
-            <div class="file-head">
-              <span class="file-type" aria-hidden="true">${icon("download")}</span>
-              <div class="file-copy">
-                <h2 id="backup-title">Full backup</h2>
-                <p class="file-name">${VS.backup.fileName()}</p>
-              </div>
-              <button class="btn btn-primary" type="button" data-action="data-backup">Save backup file</button>
+        <div class="page view-enter">
+          <header class="page-head">
+            <div class="page-head-copy">
+              <h1>Backup &amp; move</h1>
+              <p class="page-desc">Your words live in this browser, on this device. Keep a copy, bring it back, or move it to another device.</p>
             </div>
-            <p class="file-meta">Recall schedule, notes, history and settings — one file, opened on any device.</p>
-          </section>
+          </header>
 
-          <section class="card data-list" aria-label="Restore and export">
-            <div class="data-row">
-              <div class="data-row-head">
-                <h2>Restore a backup</h2>
-                <p><b>Merge</b> keeps the stronger memory of each word from both. <b>Replace</b> erases what's on this device and puts the file's words in their place.</p>
-              </div>
-              <div class="row data-actions">
-                <button class="btn" type="button" data-pick="merge">Merge with this device</button>
-                <input type="file" accept=".json,application/json" data-restore="merge" hidden>
-                <button class="btn btn-danger-quiet" type="button" data-pick="replace">Replace everything</button>
-                <input type="file" accept=".json,application/json" data-restore="replace" hidden>
-              </div>
-            </div>
+          <div class="data-sections">
+            ${hereCard()}
 
-            <div class="data-row">
-              <div class="data-row-head">
-                <h2>Import words</h2>
-                <p>A <code>.csv</code> or <code>.tsv</code> from this app, Excel, Google Sheets or Notion. Only the word is required — the Arabic, definition and example fill in.</p>
-              </div>
-              <div class="row data-actions">
-                <button class="btn" type="button" id="importWordsBtn" data-pick="import">Choose a file</button>
-                <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" data-import-words hidden>
-                <a class="btn btn-quiet" href="assets/sample-import.tsv" download>Sample table</a>
-              </div>
-            </div>
+            <section class="data-sec" aria-labelledby="data-restore-title">
+              <div class="section-title data-sec-title"><h2 id="data-restore-title" tabindex="-1">Restore a backup</h2></div>
+              <p class="data-sec-hint">Open a backup file you saved, here or on another device. You'll see what's in it before anything changes.</p>
+              ${restoreBody()}
+              <input type="file" accept=".json,application/json" data-restore hidden>
+            </section>
 
-            <div class="data-row">
-              <div class="data-row-head">
-                <h2>Export words</h2>
-                <p>A spreadsheet with status, place on the ruler, next recall, right and wrong answers, and your notes.</p>
+            <section class="data-sec backup-move" aria-labelledby="backup-move-title">
+              <div class="section-title data-sec-title"><h2 id="backup-move-title" tabindex="-1">Move to another device</h2></div>
+              <p class="data-sec-hint">Send your backup file to the other device and restore it there, or use the moving QR code: no internet, no account.</p>
+              ${typeof VS.transferCard === "function"
+                ? VS.transferCard()
+                : html`<p class="hint">Loading the QR transfer…</p>`}
+            </section>
+
+            <section class="data-sec" aria-labelledby="data-sheet-title">
+              <div class="section-title data-sec-title"><h2 id="data-sheet-title" tabindex="-1">Your words as a spreadsheet</h2></div>
+              <p class="data-sec-hint">For Excel, Google Sheets or Notion. A spreadsheet carries your words, not the rest of your progress: to keep everything, save a backup file. Any filtered list in the <a href="#/library">Library</a> can be exported too.</p>
+              ${sheetRows()}
+            </section>
+
+            <section class="data-start" aria-labelledby="start-over-title">
+              <div>
+                <h2 id="start-over-title">Start over</h2>
+                <p>Delete every word, note and answer on this device and go back to the first day. You'll save a backup first.</p>
               </div>
-              <div class="row data-actions">
-                <div class="seg" role="group" aria-label="Which words">
-                  ${[["all", "All words"], ["studied", "Studied"]].map(([v, l]) =>
-                    html`<button type="button" data-action="data-which" data-value="${v}" aria-pressed="${exportOpts.which === v}">${l}</button>`)}
-                </div>
-                <button class="btn" type="button" data-action="data-csv">Download CSV</button>
-                <button class="btn btn-quiet" type="button" data-action="data-copy">Copy as table</button>
-              </div>
-              <p class="hint data-count">${VS.plural(wordsFor(exportOpts.which).length, "word")} · any filtered list can be exported from the <a href="#/library">library</a> too</p>
-            </div>
-          </section>
+              <a class="btn btn-danger-quiet" href="#/reset">Start over…</a>
+            </section>
 
-          <section class="backup-move" aria-labelledby="backup-move-title">
-            <div class="data-row-head">
-              <h2 id="backup-move-title" tabindex="-1">Move to another device</h2>
-              <p>Show a moving QR code here, read it on the other device. No internet, no account.</p>
-            </div>
-            ${typeof VS.transferCard === "function"
-              ? VS.transferCard()
-              : html`<p class="hint">Loading the QR transfer…</p>`}
-          </section>
-
-          <section class="data-start" aria-labelledby="start-over-title">
-            <div>
-              <h2 id="start-over-title">Start over</h2>
-              <p>Delete every word, note and answer on this device and go back to the first day. You'll save a backup first.</p>
-            </div>
-            <a class="btn btn-danger-quiet" href="#/reset">Start over…</a>
-          </section>
-
-          <p class="hint data-foot">Use <b>Import words</b> above to bring a CSV export back.
-            Word sheets and PDFs: <a href="#/print/pick">Print &amp; PDF</a>.</p>
+            <p class="hint data-foot">Word sheets and PDFs to print: <a href="#/print/pick">Print &amp; PDF</a>.</p>
+          </div>
         </div>`;
     },
 
@@ -177,18 +303,27 @@
         if (!transferStarted) { VS.transfer.start(); transferStarted = true; }
         VS.transfer.mount(root);
       }
-      // #/backup?section=move (where #/transfer lands): land on the
-      // move heading, once per entry, the settings-jump way. The
+      // #/backup?section=… (#/transfer lands on "move"): land on that
+      // section's heading, once per entry, the settings-jump way. The
       // router hands mount the raw query, so the section is read from
       // it (a parsed params.section would win the same way).
-      const moveSection = params && (params.section || new URLSearchParams(params.query || "").get("section"));
-      if (moveSection === "move" && !moveFocused) {
-        const heading = VS.$("#backup-move-title", root);
+      const section = params && (params.section || new URLSearchParams(params.query || "").get("section"));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (section && SECTIONS[section] && !jumped) {
+        const heading = VS.$("#" + SECTIONS[section], root);
         if (heading) {
-          moveFocused = true;
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          jumped = true;
           heading.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
           heading.focus({ preventScroll: true });
+        }
+      }
+      // A file was just read for Restore: keep the keyboard with it.
+      if (focusPicked) {
+        focusPicked = false;
+        const at = VS.$("#data-picked-name", root) || VS.$('[data-pick="restore"]', root);
+        if (at) {
+          at.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+          at.focus({ preventScroll: true });
         }
       }
       // The visible buttons open the hidden pickers: a hidden input inside a
@@ -196,7 +331,7 @@
       VS.$$("[data-pick]", root).forEach((btn) => btn.addEventListener("click", () => {
         const input = btn.dataset.pick === "import"
           ? VS.$("[data-import-words]", root)
-          : VS.$(`[data-restore="${btn.dataset.pick}"]`, root);
+          : VS.$("[data-restore]", root);
         if (input) input.click();
       }));
       const importWords = VS.$("[data-import-words]", root);
@@ -249,39 +384,20 @@
         const pick = VS.$("#importWordsBtn");      // keep the keyboard where the import began
         if (pick) pick.focus({ preventScroll: true });
       });
-      VS.$$("[data-restore]", root).forEach((input) => input.addEventListener("change", async () => {
-        const file = input.files[0];
+      // Restore, step one: read the chosen file and show what it holds.
+      // Nothing on this device changes until Merge or Replace.
+      const restoreInput = VS.$("[data-restore]", root);
+      if (restoreInput) restoreInput.addEventListener("change", async () => {
+        const file = restoreInput.files[0];
+        restoreInput.value = "";                   // the same file can be chosen again
         if (!file) return;
-        const mode = input.dataset.restore;
-        if (mode === "replace") {
-          const yes = await VS.confirm({
-            title: "Replace everything on this device?",
-            body: "Words and progress here that the backup doesn't have will be lost. This can't be undone.",
-            confirmLabel: "Replace",
-          });
-          if (!yes) { input.value = ""; return; }
-        }
-        file.text().then((text) => {
-          const ok = mode === "merge" ? VS.store.mergeJSON(text) : VS.store.importJSON(text);
-          if (!ok) { VS.toast("That file is not a VOLISH backup."); return; }
-          VS.toast(mode === "merge" ? "Backup merged." : "Backup restored.");
-          // Reload so added words and settings apply everywhere — but only
-          // once the database holds them (writes are async now, core/db.js).
-          // A failed flush reloads back to the last saved state instead:
-          // that is coherent, and the toast says the restore didn't stick.
-          VS.store.flush().then(async (ok) => {
-            if (!ok) VS.toast("Couldn't save on this device — that restore didn't stick. Try again.");
-            // The merge/replace purge (core/store-library.js) started the
-            // deletes; await it again so they land before the reload can
-            // cut the page off mid-transaction. Idempotent. Merges purge
-            // sessions only (decision 16); only a replace purges all.
-            if (mode === "merge") {
-              if (VS.sessions && VS.sessions.purgeSessionsOnly) await VS.sessions.purgeSessionsOnly();
-            } else if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();
-            setTimeout(() => location.reload(), ok ? 0 : 6000);
-          });
-        });
-      }));
+        let text = "";
+        try { text = await file.text(); } catch (e) { VS.toast("That file could not be read."); return; }
+        const info = VS.backup.describe(text);
+        picked = info ? { name: file.name, text, info } : { name: file.name, bad: true };
+        focusPicked = true;
+        VS.app.render();
+      });
     },
 
     leave() { if (VS.transfer) VS.transfer.leave(); },
@@ -300,6 +416,14 @@
           if (err && err.name === "AbortError") return;     // the learner closed the save dialog
           VS.toast(VS.backup.errorText(err));
         });
+      },
+      "data-merge"() { applyRestore("merge"); },
+      "data-replace"() { applyRestore("replace"); },
+      "data-unpick"() {
+        picked = null;
+        VS.app.render();
+        const again = VS.$('[data-pick="restore"]');
+        if (again) again.focus({ preventScroll: true });
       },
       "data-which"(el) { exportOpts.which = el.dataset.value; VS.app.render(); },
       "data-csv"() { VS.exportCSV(wordsFor(exportOpts.which)); },

@@ -102,7 +102,7 @@ rail holding the learner's saved titles and the topic index.
 - The profile chip (level + dialect) opens one sheet from the bar's
   country control (from 600px) and the avatar,
   Settings and first run alike — one place to change who the AI writes for.
-- Start over lives in Settings and Backup & export: backup first, then type
+- Start over lives in Settings and Backup & move ([backup-page.md](backup-page.md)): backup first, then type
   RESET. The install invitation and update bar float above the dock,
   never over a primary button, and never inside an activity or on Add.
 ### Settings (`#/settings`)
