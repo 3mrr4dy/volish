@@ -420,6 +420,18 @@
       return before;
     },
 
+    /**
+     * Read-only: the due date grade(id, grade) would give the word, without
+     * grading it (no meet mode). Recall prints it on each answer button so the
+     * learner sees what the choice does. Mirrors grade() above; change both together.
+     */
+    dueAfter(id, grade) {
+      const e = entry(id);
+      if (grade === "again") return addDays(1);
+      if (e.box === 0 || isDue(e)) return addDays(WAIT_DAYS[Math.min(6, e.box + (grade === "easy" ? 2 : 1))]);
+      return e.due;
+    },
+
     /** Take back the last answer (a mis-tap on a phone): the word and today's counts go back. */
     undo(token) {
       const t = token || lastUndo;

@@ -276,7 +276,7 @@ website/content/ar, website/content/en  the source fragments for the twelve read
 app/js/views/             one file per screen
 app/js/app.js             routing, navigation, settings, keyboard
 tools/                    build · check · seo_check · build_guides · indexnow · screenshots · tests/
-docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHITECTURE (+architecture/), DESIGN (+design/), AGENT-DESIGN, CONVENTIONS, CONTENT, DECISIONS, learning guide, sharing, SEO strategy and setup
+docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHITECTURE (+architecture/), DESIGN (+design/), AGENT-DESIGN, CONVENTIONS, CONTENT, DECISIONS, learning guide, sharing, splash (+splash/), brand (+brand/), SEO strategy (+seo-strategy/) and setup (+seo-setup/)
 ```
 
 | Read | to… |

@@ -188,7 +188,6 @@
 
   VS.installMarkup = installMarkup;
   VS.installNudgeSync = syncInstallNudge;
-  VS.installNudgeHide = hideNudge;
   VS.actions = VS.actions || {};
   Object.assign(VS.actions, {
     install() {

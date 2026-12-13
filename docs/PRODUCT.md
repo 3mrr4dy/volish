@@ -109,7 +109,8 @@ Success shows on the learner's own device, with no tracking:
   time), and sentences the learner writes pass Use it and return in Recall.
 - The weekly plan is completed and streaks continue.
 Quantitative targets are TBD (set by the founder). Being found and cited is
-measured separately in [SEO-STRATEGY.md](SEO-STRATEGY.md) §1 and §8; this
+measured separately in [seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §1 and
+[seo-strategy/measurement-and-plan.md](seo-strategy/measurement-and-plan.md) §8; this
 file does not duplicate those measures.
 
 ## Constraints
