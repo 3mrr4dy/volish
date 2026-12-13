@@ -14,7 +14,7 @@ and one easing, from `tokens.css`: `--fast` 140ms (hover, press),
 `--base` 240ms (opening, leaving, answering), `--slow` 320ms (a screen
 arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`.
 The splash is the one scripted exception: its beat sheet is the
-`--boot-*` group (see [SPLASH.md](../SPLASH.md)), and its fades are `linear`.
+`--boot-*` group (see [splash/timing.md](../splash/timing.md)), and its fades are `linear`.
 **Text you are about to read never fades in piece by piece** — the screen
 fades in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's

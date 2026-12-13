@@ -15,7 +15,7 @@ links to those owners instead of restating them.
 | Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
 
-Note: one line in [SEO-STRATEGY.md](SEO-STRATEGY.md) §3 still describes Arabic
+Note: one line in [seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §3 still describes Arabic
 appearing in traps and explanations. [PRODUCT.md](PRODUCT.md) (D-019) wins;
 fix the SEO line when those files are reviewed.
 
@@ -73,7 +73,7 @@ fix the SEO line when those files are reviewed.
 - State honest limits instead of hiding them: no built-in word lists or
   graded course beyond the 30 starter cards; no native iOS/Android app
   (installable PWA); no automatic sync (QR/file transfer by hand); a new,
-  small, open-source project ([SEO-STRATEGY.md](SEO-STRATEGY.md) §3).
+  small, open-source project ([seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §3).
 
 ## Welcome greeting (proposed, not shipped)
 
@@ -118,5 +118,5 @@ home (not recommended there). Until decided, the shipped first-run copy in
   `features.md`, `pricing.md`) are citable surfaces: keep their wording
   aligned with [PRODUCT.md](PRODUCT.md) and the README, with named numbers,
   dates and limits. AI crawlers are allowed on purpose; there is still no
-  analytics script ([SEO-STRATEGY.md](SEO-STRATEGY.md) §6–§7).
-- Full rules: [SEO-STRATEGY.md](SEO-STRATEGY.md) §5.
+  analytics script ([seo-strategy/technical-and-geo.md](seo-strategy/technical-and-geo.md) §6–§7).
+- Full rules: [seo-strategy/keywords-and-content.md](seo-strategy/keywords-and-content.md) §5.
