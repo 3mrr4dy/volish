@@ -742,7 +742,6 @@
     "open-settings"() {
       if (location.hash !== "#/settings") location.hash = "#/settings";
     },
-    "close-settings"() { VS.backOr("#/more"); },
     setting(el) {
       const raw = el.dataset.value;
       const value = raw === "true" ? true : raw === "false" ? false : isNaN(raw) ? raw : Number(raw);

@@ -12,6 +12,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Settings rebuilt to match the rest of the app: the same page title and
+  one-line description as every page, section titles like Practice's, the
+  Learning section's daily rhythm in one line under its title instead of a
+  box inside the card, and shorter Grammar check and Votube feed notes. The
+  section chips stay pinned at the top while you scroll, and the chips (or,
+  from 1200px, the side index) follow the section you are reading. The
+  side index no longer squeezes the page at 1024-1199px, and Start again
+  sits in a card edged in red.
 - Recall is now a full page rather than a box: the sheet stays at the top
   (showing the answer no longer makes the page jump on a phone), runs edge
   to edge on phones, and each answer button says what it does to the word

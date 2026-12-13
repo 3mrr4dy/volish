@@ -107,18 +107,7 @@ rail holding the learner's saved titles and the topic index.
   never over a primary button, and never inside an activity or on Add.
 ### Settings (`#/settings`)
 
-- A study-desk index: every section open in a white hairline card, rows
-  label-left / control-right. From 1024px a sticky rail carries a live
-  one-line summary per section (`aria-current="location"` on the current
-  one); below it a horizontal chip strip jumps instead (`aria-pressed`).
-  A jump scrolls to and focuses the section heading — no re-render.
-- Binary prefs are switches (`.switch`); multi-way prefs and tri-state
-  ones (Grammar check, Votube feed: ask / on / off) stay segmented.
-- Sound opens with a full-width hear preview (a speak button, so the
-  current voice, speed and recorded choice are heard before changed).
-  Look opens with the study-surface preview (`.mark` word; the IPA line
-  only while Pronunciation is on), theme thumbnail cards, and the accent
-  circle swatches.
+- See [settings-page.md](settings-page.md) (rebuilt 2026-12-13).
 ### Mixed direction
 
 - The interface is English/LTR built on logical properties; learning is
