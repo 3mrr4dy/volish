@@ -345,6 +345,18 @@ def check_arabic_gate(errors: list[str]) -> None:
             errors.append("test_arabic_gate.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_articles_tool(errors: list[str]) -> None:
+    """The Simple English Wikipedia shelf: offline fixture, no Arabic leaks."""
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "tests" / "test_articles.py")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_articles.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def check_pairs(errors: list[str]) -> None:
     """The AI comparison parser reads labelled answers and leaves odd input alone."""
     node = shutil.which("node")
@@ -1078,6 +1090,7 @@ def main(argv: list[str]) -> int:
     check_traps(errors)
     check_tapwords(errors)
     check_arabic_gate(errors)
+    check_articles_tool(errors)
     check_pairs(errors)
     check_votube(errors)
     check_worker(errors)

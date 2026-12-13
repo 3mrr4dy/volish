@@ -56,6 +56,12 @@ the remaining Gate 1 work: screen by screen, in this priority order.
    to lower-level students (below the current B2-C2 band, licences
    verified), and make the Articles pages more attractive still on top
    of the rebuilt reader base.
+   **Done 2026-12-13 (in review):** a second source, Simple English
+   Wikipedia (CC BY-SA 4.0, licence read on its Main Page; 36 hand-picked
+   pages checked live), an Easier shelf with a level-fit line for A1-B1
+   learners, per-source credit and source lines; spec in
+   [design/articles-page.md](../design/articles-page.md). Checked by code,
+   the build and an offline API fixture; the screenshot baseline is owed.
 8. **VoTube** [8]. Redesign the channel/video cards and every linked
    page so a video page feels like a real video page — a pleasure to
    browse and watch, on every screen.

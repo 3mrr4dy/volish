@@ -10,6 +10,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Easier reads in Articles: pages from Simple English Wikipedia, written
+  in simple words for people learning English, on everyday topics (the
+  Nile, camels, the water cycle, trains, money and more). An Easier
+  button opens them, and learners at A1-B1 see a line that points there
+  first. Each page names its source, its volunteer writers and its
+  licence (CC BY-SA 4.0), and says what was left out.
+
 ### Changed
 
 - Recall is now a full page rather than a box: the sheet stays at the top

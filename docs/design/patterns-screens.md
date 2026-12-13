@@ -24,39 +24,9 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   app-share sheet.
 ### Articles (`#/articles`) and the reader (`#/articles/<id>`)
 
-Rebuilt 2026-12-13 as the reader's own copy with a margin. The list is a
-daftar index: title and deck, three controls only (All, Saved with its
-count, Topics opening a sheet with per-topic counts), a count line, then
-contents slips — solid topic tab, title link whose overlay opens the whole
-slip, two-line deck, byline/date/minutes/level, Read state, a kept-words
-chip when the learner kept any, and the 44px Save icon. No folios, no
-feature plate, no chip wall. From 1200px the slips sit beside a sticky
-rail holding the learner's saved titles and the topic index.
-- The reader is clean page text directly on the paper — no sheet, no card
-  box. A slim mini-head carries the back door naming the shelf it came
-  from, the clamped title, a progress bar with its percent as visible
-  text, and Aa. The head opens with topic tab, level and Read state,
-  then title, deck and byline. Tap any word to hear it spoken at once,
-  then its lookup page opens (Arabic primary there, the only sanctioned
-  home beside the Library card); no Arabic ever appears in the reader.
-  Words are clean by default — the line shows on hover/focus only — and
-  words the learner kept wear the highlighter in the text.
-- The margin collects what was kept from this article: kept words with
-  the sentence each was met in (tapping one returns to that sentence,
-  pulsed), a contents list for long pieces, a keyboard "look up a word"
-  field with the same hear-first flow, and the source/licence credit at
-  its foot. From 1200px it is a sticky column beside the text; below that
-  it stacks after the body. Word buttons are not tab stops — a
-  novel-length article would be a thousand stops — the margin buttons and
-  lookup field are the keyboard path.
-- Size, face, lead and word marks are the learner's (`Aa` reading prefs);
-  hiding word marks hides the hover line, never the kept highlighting.
-- The finish is one primary action: kept words as highlight chips, then
-  Open your wallet (n) when any were kept, otherwise Back to the shelf;
-  Save and Mark as read stay quiet. Read is marked at 82% of the scroll
-  after 6 seconds, or when the closing block enters the screen, and the
-  heading says Finished. Print hides the mini-head, margin and foot, and
-  keeps the credit.
+Moved to [articles-page.md](articles-page.md) when the Articles pages and
+their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
+
 ### Votube (`#/votube`)
 
 - The Library stays the one word list. Votube is an Explore satellite like
