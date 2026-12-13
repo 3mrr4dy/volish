@@ -24,12 +24,14 @@ file. No new features start before this gate passes.
 
 ## Gate 2 - Rebuild Night from scratch
 
-The current Night theme is functional but not good enough visually (see
-the planned-rebuild note in [DESIGN.md](DESIGN.md)). Recreate it as a
-lamplit night desk with its own hierarchy, then open the app by the
-learner's saved preference (Light / Night / Auto) from the first paint.
-Paper and PDFs stay light. Until this ships, screens use the existing
-Night tokens only.
+Rebuilt on 2026-12-13 as a lamplit night desk with its own hierarchy
+(soft charcoal surfaces, lamplit ink, a warm study card, the highlighter
+as a glow); the app opens by the learner's saved preference (Light /
+Night / Auto) from the first paint. Paper and PDFs stay light. The rules
+now live in [DESIGN.md](DESIGN.md) (Direction) and
+[design/tokens-and-type.md](design/tokens-and-type.md). Exit still owed:
+the Night screenshot baseline at the four widths, with any defects it
+finds logged or fixed in the token layer.
 
 ## Parallel improvement tracks (after the gates start passing)
 

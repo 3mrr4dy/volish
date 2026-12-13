@@ -150,7 +150,7 @@ boots that arrive with time to play it.
 ## Deviations from the prototype, and why
 
 1. **Official brand tokens, not the brief's hexes.** `#2b48d6` blue,
-   `#ffe066` yellow, `#f3f5f9` paper, `#0a0c11` night, `#141b2d` ink —
+   `#ffe066` yellow, `#f3f5f9` paper, `#15171c` night, `#141b2d` ink —
    the repo's canonical logo tokens. The prototype's `#2d4bd8`,
    `#ffe07a`, `#f4f5f9`, `#0c1129`, `#111a33` are close but would make
    the app logo differ from `favicon.svg` / the installed icon.

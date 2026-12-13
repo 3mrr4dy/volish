@@ -447,15 +447,15 @@
    New and Learning rows); a mastered word only sweeps on hover/focus. */
 .word-row[data-status="new"] .word-row-head b,
 .word-row[data-status="learning"] .word-row-head b { background-size: 100% 100%; }
-/* Night: the sweep is a full gold band with dark letters, on hover only —
+/* Night: the sweep is the highlighter's full lamplit glow, on hover only —
    and permanently, for the same New/Learning rows. */
 :root[data-theme="night"] .word-row-open:hover .word-row-head b,
 :root[data-theme="night"] .word-row-open:focus-visible .word-row-head b {
-  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); color: var(--on-mark-band);
 }
 :root[data-theme="night"] .word-row[data-status="new"] .word-row-head b,
 :root[data-theme="night"] .word-row[data-status="learning"] .word-row-head b {
-  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); color: var(--on-mark-band);
 }
 /* The sense names the meaning. It gets one line of its own instead of
    clipping beside the word; the card holds the full text. No brackets: the
