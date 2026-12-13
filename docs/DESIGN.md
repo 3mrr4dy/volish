@@ -128,6 +128,8 @@ called passed.
 | [design/backup-page.md](design/backup-page.md) | The Backup & move page |
 | [design/pairs-page.md](design/pairs-page.md) | Words you mix up (Pairs): how it is found, the list, one pair, the compare form |
 | [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Articles, Votube, The card studio, Confirmations, Settings, Mixed direction |
+| [design/articles-page.md](design/articles-page.md) | Articles, the reader, reading sources and the Easier shelf |
+| [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, Votube, The card studio, Confirmations, Settings, Mixed direction |
 | [design/motion-and-celebrations.md](design/motion-and-celebrations.md) | Motion, Celebrations |
 
 Brand artwork rules live in [BRAND.md](BRAND.md) and boot timing in
