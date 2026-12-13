@@ -1,0 +1,65 @@
+# Roadmap - Screen rebuild sequence (Gate 1 detail)
+
+Part of [ROADMAP.md](../ROADMAP.md) - start there. Queued by the founder
+on 2026-12-13 with his numbering preserved in brackets. This sequence is
+the remaining Gate 1 work: screen by screen, in this priority order.
+
+## Governing rules for every screen below
+
+- **Pages, not boxes** [17]. Every destination is designed as a full
+  page with its own head, hierarchy and room to breathe. Cards are for
+  discrete items only, never containers that trap a whole page.
+- **Any broken UI/UX gets fixed as encountered** [16]. Review every page
+  and component touched for logic errors, design defects, overflow,
+  dead ends and accessibility faults (the Gate 1 error-hunting rule).
+- **First-time mobile ease** [14]. A new user on a phone must be able to
+  navigate and use every screen without difficulty; mobile is the priority
+  and tablet/desktop stay equally usable (Gate 1 widths and both themes,
+  identity test, screenshot baseline per screen).
+
+## The sequence
+
+1. **Home** [1]. The most important page: attractive and clear on every
+   screen size, one next step, today's plan obvious at a glance.
+   **Done 2026-12-13**: the stage card carries the one next step and, on
+   its cream side, today's plan with per-stage counts and the daily goal;
+   see [design/home-and-layout.md](../design/home-and-layout.md). The
+   four-width Light and Night screenshot baseline is still owed: the
+   rebuild was checked by code only.
+2. **Word Library** [2]. Easy, organized and easy to use on every screen:
+   find, filter and open words without friction at phone to desktop widths.
+3. **Practice page** [3]. Restyle and rebuild its layout and design for
+   every screen, keeping the one-next-step chain.
+4. **Recall page** [4]. Design it as a full page, not a box, built
+   professionally for phone, tablet and desktop.
+5. **Round-complete page** [5]. Rebuild professionally for every screen:
+   the summary moment after learning/practice rounds.
+6. **Wallet** [6]. Rebuild and redesign professionally for every screen.
+   It is not usable today and its design must be redone, not patched.
+7. **Articles and reading sources** [7]. Add more reading sources suited
+   to lower-level students (below the current B2-C2 band, licences
+   verified), and make the Articles pages more attractive still on top
+   of the rebuilt reader base.
+8. **VoTube** [8]. Redesign the channel/video cards and every linked
+   page so a video page feels like a real video page — a pleasure to
+   browse and watch, on every screen.
+9. **Settings** [9]. Fully usable and aligned with the app's current
+   identity everywhere.
+10. **Pairs - the words you mix up** [10]. Fix discoverability first (the
+    page is hard to reach today), then redesign it professionally on
+    every screen. This pulls the queued Mixed Words redo forward into
+    Gate 1.
+11. **Backup** [11]. Make the page easy and clear so a learner always
+    knows where their data is, how to back it up, restore it and move it.
+12. **Profile popup (level and country change)** [12]. Improve the popup
+    that changes level and country until it is genuinely easy to use.
+13. **Progress** [13]. Show the truly important things first, organized:
+    week, mastered growth, accuracy, streak — nothing else competing.
+14. **Add words** [14]. Use the page fully as the simple way in: remove
+    what is not important, and make adding with AI easy end to end.
+15. **Share words** [15]. Rebuild the share page professionally for
+    every screen: choose, title, send by link/QR/message/file.
+16. **Practice activities - Spell, Quiz, Match, Recall** [18]. Make each
+    activity better and beginner-proof from anywhere: a first-time
+    learner can start, answer, recover from mistakes and finish a round
+    on phone, tablet and desktop without help.

@@ -45,7 +45,7 @@ rail holding the learner's saved titles and the topic index.
   the sentence each was met in (tapping one returns to that sentence,
   pulsed), a contents list for long pieces, a keyboard "look up a word"
   field with the same hear-first flow, and the source/licence credit at
-  its foot. From 1024px it is a sticky column beside the text; below that
+  its foot. From 1200px it is a sticky column beside the text; below that
   it stacks after the body. Word buttons are not tab stops — a
   novel-length article would be a thousand stops — the margin buttons and
   lookup field are the keyboard path.
