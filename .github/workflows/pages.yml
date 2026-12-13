@@ -18,7 +18,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Never cancel a run whose Pages deployment may already be in progress:
+  # the orphaned deployment then blocks the next one ("deployment request
+  # failed due to in progress deployment"). Queue instead (the pending
+  # run is replaced by the newest push, the running one finishes).
+  cancel-in-progress: false
 
 jobs:
   build:

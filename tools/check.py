@@ -261,7 +261,7 @@ def check_brand(errors: list[str]) -> None:
             if needle not in text:
                 errors.append(
                     f"{rel}: brand mark drifted — {label} is not the canonical "
-                    f"{needle} (docs/BRAND.md §1)")
+                    f"{needle} (docs/brand/mark-and-wordmark.md §1)")
 
     retired = ("M6 21.5h20", "M9.5 8.5 16 23l6.5-14.5")
     for base in ("app", "website", "tools"):
@@ -276,12 +276,12 @@ def check_brand(errors: list[str]) -> None:
                     rel = path.relative_to(ROOT).as_posix()
                     errors.append(
                         f"{rel}: retired logo geometry {old!r} — replace it with "
-                        f"the canonical mark (docs/BRAND.md §1)")
+                        f"the canonical mark (docs/brand/mark-and-wordmark.md §1)")
 
     tokens = (ROOT / "app" / "css" / "tokens.css").read_text(encoding="utf-8")
     for token in ("--font-brand", "--logo-track"):
         if not re.search(rf"{re.escape(token)}\s*:", tokens):
-            errors.append(f"app/css/tokens.css: missing {token} (docs/BRAND.md §2)")
+            errors.append(f"app/css/tokens.css: missing {token} (docs/brand/mark-and-wordmark.md §2)")
     lockups = (
         ("app/css/shell.css", ".brand"),
         ("app/css/shell.css", ".boot-word"),
@@ -343,6 +343,18 @@ def check_arabic_gate(errors: list[str]) -> None:
         else:
             detail = (run.stderr or run.stdout).strip().splitlines()
             errors.append("test_arabic_gate.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
+def check_articles_tool(errors: list[str]) -> None:
+    """The Simple English Wikipedia shelf: offline fixture, no Arabic leaks."""
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "tests" / "test_articles.py")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_articles.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
 def check_pairs(errors: list[str]) -> None:
@@ -1078,6 +1090,7 @@ def main(argv: list[str]) -> int:
     check_traps(errors)
     check_tapwords(errors)
     check_arabic_gate(errors)
+    check_articles_tool(errors)
     check_pairs(errors)
     check_votube(errors)
     check_worker(errors)

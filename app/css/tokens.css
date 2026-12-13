@@ -84,6 +84,11 @@
   --note-ink:  #22344f;   /* text: 11.6:1 on --note-soft */
   --on-mark:   #4a3900;
   --on-mark-soft: #4a3900;   /* text on --mark-soft (light: the same brown; night differs) */
+  /* The highlighter as a band behind words being read (.mark and its kin).
+     By day it is the solid --mark with dark ink (drawn as a half band by
+     .mark); at night it turns into a lamplit glow with cream ink. */
+  --mark-band:    var(--mark);
+  --on-mark-band: var(--on-mark);
   --surface-hover: #fbfcfe;  /* a row under the pointer */
   --hairline: rgb(20 27 45 / .10);   /* a rule drawn on a tint */
   --shadow-rgb: 20 27 45;
@@ -237,6 +242,7 @@
   --rail-line: var(--line);
   --rail-hover: var(--surface-2);
   --rail-current: var(--logo-blue);
+  --switch-off: var(--ink-3);  /* an off switch's track: dark slate by day, a mid slate at night */
   --nav-row: 44px;             /* one row height at 1.0 scale */
   --nav-card-edge: transparent;/* night: a hairline so the card reads on black */
   --dock-h: 60px;              /* phones; 64px from 600 (below) */
@@ -292,7 +298,7 @@
 
 /* Theme thumbnails in Settings → Look: the Light and Night desk colours,
    constants in both themes — a thumbnail always previews the desk it picks. */
-:root { --thumb-light: #f3f5f9; --thumb-night: #0a0c11; --thumb-night-line: #2a3140; }
+:root { --thumb-light: #f3f5f9; --thumb-night: #15171c; --thumb-night-line: #2d3038; }
 
 /* Accent colours (Settings → Look). Only the action colour changes;
    the highlighter, right and wrong keep their meaning. All pass AA. */
@@ -305,110 +311,117 @@
 :root[data-accent="amber"]    { --brand: #8a5600; --brand-hover: #6f4600; --brand-soft: #fcecd4; }
 :root[data-accent="graphite"] { --brand: #3d4452; --brand-hover: #2f3541; --brand-soft: #e9ebef; }
 
-/* ── Night (V6) ──────────────────────────────────────────────────────
+/* ── Night (V6, rebuilt for Gate 2, 2026-12-13) ──────────────────────
    Settings → Look → Theme: Light, Night or Auto (follows the device).
    app.js sets data-theme="night" on <html>; the tiny script in <head>
-   (app/page.html) does it before the first paint from a
-   localStorage mirror of the setting, so a night page never flashes
-   white. A calm dark desk, rebuilt (2026-12): near-neutral layered
-   surfaces with a whisper of the ink-blue identity carry the hierarchy
-   (the old navy wash made every step the same blue), the highlighter is
-   a clean gold band with dark text, and the ACTION blue stays the deep
-   ink blue of the light theme as a button fill (--brand-fill, white
-   label) while links and icons take a light tint of the same blue
-   (--brand). Green and red stay right and wrong at ≥ 4.5:1. Every
-   accent keeps its own fill/tint pair; --brand-soft mixes 20% of the
-   saturated fill into --surface (a deep tinted panel, never a pale wash)
-   so hint ink keeps ≥ 5:1 on it, and the text tint itself is a muted
-   slate-blue — blue in the dark room is for buttons, the logo and
-   focus, not for every label. Screen only:
-   paper and PDFs are always light. */
+   (app/page.html) does it before the first paint from a localStorage
+   mirror of the setting, so the app opens in the learner's own theme and
+   a night page never flashes white.
+   A lamplit night desk. The room is a soft charcoal, never black (black
+   behind bright text is what made the old Night glare); four near-neutral
+   steps (paper → surface → quiet fill → raised) carry the hierarchy with
+   hairline borders doing the elevation work. Text is a soft warm ink, the
+   colour of paper under a lamp, not screen white. The study card is the
+   pool of lamplight: a warm charcoal (--paper-card), never a gold wash
+   (gold mixed into cool grey turned olive). The highlighter becomes a
+   glow: a translucent lamp-gold band behind the word with cream ink
+   (--mark-band / --on-mark-band) instead of a solid gold block; solid
+   --mark stays for small marks (due counts, the goal fill). The action
+   blue keeps the logo blue's family for fills with white labels, and a
+   quiet slate-blue tint for links, icons and focus. Green and red stay
+   right and wrong. Every pair is AA or better (ratios in the Gate 2 PR).
+   Screen only: paper and PDFs are always light. */
 @media screen {
   :root[data-theme="night"] {
     color-scheme: dark;
-    /* Surfaces: neutral slate ladder (paper → surface → quiet fill →
-       raised), hierarchy carried by the borders as much as the steps. */
-    --paper:      #0a0c11;
-    --surface:    #141821;
-    --surface-2:  #1e242f;
-    --surface-3:  #2a3140;  /* the raised toast / update panel at night */
-    --surface-hover: rgb(224 228 234 / .06);  /* a wash: lightens whatever it sits on */
-    --line:       #2b3344;
-    --line-strong:#525f76;
-    --hairline:   rgb(224 228 234 / .10);
-    --shadow-rgb: 10 13 20;
-    --scrim:      rgb(3 5 8 / .62);
+    /* Surfaces: soft charcoal ladder, a whisper cool so the ink blue sits
+       at home; the borders do as much as the steps. */
+    --paper:      #15171c;
+    --surface:    #1c1f25;
+    --surface-2:  #24272e;
+    --surface-3:  #2d3038;  /* the raised toast / update panel at night */
+    --surface-hover: rgb(230 227 220 / .05);  /* a wash: lightens whatever it sits on */
+    --line:       #2e323a;
+    --line-strong:#4c525d;
+    --hairline:   rgb(230 227 220 / .09);
+    --shadow-rgb: 6 7 10;
+    --scrim:      rgb(6 7 10 / .62);
 
-    --ink:   #e0e4ea;      /* 13.9:1 on --surface */
-    --ink-2: #acb6c6;      /* 8.7:1 */
-    --ink-3: #939fb2;      /* 6.6:1 on --surface, 5.8:1 on --surface-2, ≥5:1 on softs */
+    --ink:   #e6e3dc;      /* lamplit ink: 13.3:1 on --surface */
+    --ink-2: #b8b4ac;      /* 8.1:1 on --surface */
+    --ink-3: #a3a097;      /* 6.2:1 on --surface, ≥ 4.5:1 on every soft */
 
-    /* The action blue: #2b48d6's own family, lightened just enough that
-       white labels keep ≥ 4.5:1 on the fill and its hover. */
-    --brand:      #a1aace; /* muted slate-blue tint of the ink blue: text, links, rings — never candy lavender */
-    --brand-fill: #3653de;
-    --brand-fill-hover: #526be3;
+    /* The action blue: the logo blue's own family, a step deeper than the
+       old night fill so a full-width button glows less in a dark room;
+       white labels keep ≥ 5:1 on fill and hover. */
+    --brand:      #aab6dd; /* quiet slate-blue tint: links, icons, focus rings */
+    --brand-fill: #3a54cf;
+    --brand-fill-hover: #4a63d6;
     --on-brand:   #ffffff;
     --caret:        var(--ink);
+    --switch-off:   #6b727e;   /* ≥ 3:1 against the surface it sits on, no glare */
 
     /* The stage at night: the same pinned logo blue and white ink (one
        stage hex in both themes, logo parity). The hero key softens to the
-       night ink off-white (never pure white glare, never pale blue); the
-       capture field goes to the night paper it sits on. */
+       night ink (never pure white glare); the capture field goes to the
+       night paper it sits on. */
     --hero-btn-bg:    var(--ink);
     --hero-field-bg:  var(--paper);
 
-    --mark:      #e0b84f;  /* clean gold, not mustard */
-    --mark-soft: color-mix(in srgb, var(--mark) 20%, var(--surface));
-    --on-mark:   #241a00;  /* text ON the gold */
-    --on-mark-soft: #fbe9a7;  /* text on the soft gold */
-    /* The study card keeps its warm paper at night: the same cream,
-       lamplit. It is its own surface now, never the quiet-fill grey. */
-    --paper-card: color-mix(in srgb, var(--mark) 13%, var(--surface));
+    --mark:      #dcb562;  /* lamp gold for small solid marks */
+    --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
+    --on-mark:   #231900;  /* text ON the solid gold */
+    --on-mark-soft: #efdba4;  /* text on the soft gold */
+    --mark-band:    rgb(242 189 76 / .36);  /* the highlighter's glow behind a word */
+    --on-mark-band: #fff3d6;                /* cream ink on the glow: ≥ 5.5:1 on every surface */
+    /* The study card keeps its paper at night as the pool of lamplight: a
+       warm charcoal of its own, never the quiet-fill grey, never olive. */
+    --paper-card: #24211c;
 
-    --note:      #a2b0c6;
-    --note-soft: #212b3e;
-    --note-line: #42567a;
-    --note-ink:  #cddcf4;
+    --note:      #a9b4c6;
+    --note-soft: #20262f;
+    --note-line: #3e4a5c;
+    --note-ink:  #d5dce8;
 
-    --good:      #6fbf92;  --good-soft: #17362a;
-    --bad:       #e89a8a;  --bad-soft:  #3a2428;
-    --on-bad:    #33161a;  /* dark label on the salmon danger fill */
+    --good:      #7cc59d;  --good-soft: #19302a;
+    --bad:       #eaa293;  --bad-soft:  #38231f;
+    --on-bad:    #2e1512;  /* dark label on the salmon danger fill */
 
     --provider-openai: #74dfbb;  --provider-openai-soft: #12332b;
     --provider-claude: #f0a58a;  --provider-claude-soft: #3a251f;
 
-    --lvl-a: #67bfae;  --lvl-a-soft: #1b3630;
-    --lvl-b: #a8b2d2;  --lvl-b-soft: #242e4c; /* a step lighter than actions, information only */
-    --lvl-c: #bfa5e8;  --lvl-c-soft: #2e2640;
+    --lvl-a: #6fc3b2;  --lvl-a-soft: #1b322e;
+    --lvl-b: #aab4d6;  --lvl-b-soft: #242c44; /* a step lighter than actions, information only */
+    --lvl-c: #c3aaea;  --lvl-c-soft: #2d2640;
 
     /* Picker dots read at night: the day hexes go dim on a dark track. */
     --sw-blue: #5b76f0; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;
     --sw-plum: #c46aa8; --sw-rose: #dd7195; --sw-cocoa: #b08a5e; --sw-amber: #c48f2e; --sw-graphite: #8a97ab;
 
-    --shadow-1: 0 1px 2px rgb(10 13 20 / .35);
-    --shadow-2: 0 12px 32px -12px rgb(10 13 20 / .55), 0 2px 6px rgb(10 13 20 / .28);
-    --nav-card-edge: rgb(255 255 255 / .10);
+    --shadow-1: 0 1px 2px rgb(6 7 10 / .32);
+    --shadow-2: 0 12px 32px -12px rgb(6 7 10 / .5), 0 2px 6px rgb(6 7 10 / .24);
+    --nav-card-edge: rgb(230 227 220 / .10);
   }
   /* Every accent, at night: --brand is its light tint (text on surface
      and on its own soft both pass AA), --brand-fill its saturated
      button blue with a label that passes on fill and hover alike.
-     --brand-soft and the text-hover mix from the tint, so all nine stay
-     in step. */
+     --brand-soft mixes 20% of the fill into the surface (a deep tinted
+     panel, never a pale wash) and the text hover mixes from the tint, so
+     all nine stay in step. */
   :root[data-theme="night"],
   :root[data-theme="night"][data-accent] {
     --brand-soft:  color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
     --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
     --chart-brand: color-mix(in srgb, var(--brand-fill) 50%, var(--brand));
   }
-  :root[data-theme="night"][data-accent="teal"]     { --brand: #8cbab9; --brand-fill: #12907f; --brand-fill-hover: #33a091; --on-brand: #0d1017; }
-  :root[data-theme="night"][data-accent="sky"]      { --brand: #96b4c6; --brand-fill: #3590c4; --brand-fill-hover: #51a0cc; --on-brand: #0d1017; }
-  :root[data-theme="night"][data-accent="violet"]   { --brand: #aea7ce; --brand-fill: #664acb; --brand-fill-hover: #7b63d2; --on-brand: #ffffff; }
-  :root[data-theme="night"][data-accent="plum"]     { --brand: #bfa4ba; --brand-fill: #9a3c7d; --brand-fill-hover: #a8578f; --on-brand: #ffffff; }
-  :root[data-theme="night"][data-accent="rose"]     { --brand: #c8a4b4; --brand-fill: #b0325c; --brand-fill-hover: #bb4f73; --on-brand: #ffffff; }
-  :root[data-theme="night"][data-accent="cocoa"]    { --brand: #bca99a; --brand-fill: #a87848; --brand-fill-hover: #b48b62; --on-brand: #0d1017; }
-  :root[data-theme="night"][data-accent="amber"]    { --brand: #c4ab82; --brand-fill: #b97d16; --brand-fill-hover: #c38f37; --on-brand: #0d1017; }
-  :root[data-theme="night"][data-accent="graphite"] { --brand: #9ea9b8; --brand-fill: #7d8aa0; --brand-fill-hover: #8f9aad; --on-brand: #0d1017; }
+  :root[data-theme="night"][data-accent="teal"]     { --brand: #8cc2bf; --brand-fill: #12907f; --brand-fill-hover: #33a091; --on-brand: #0d1017; }
+  :root[data-theme="night"][data-accent="sky"]      { --brand: #98bad0; --brand-fill: #3590c4; --brand-fill-hover: #51a0cc; --on-brand: #0d1017; }
+  :root[data-theme="night"][data-accent="violet"]   { --brand: #b6addb; --brand-fill: #664acb; --brand-fill-hover: #7b63d2; --on-brand: #ffffff; }
+  :root[data-theme="night"][data-accent="plum"]     { --brand: #c9a9c3; --brand-fill: #9a3c7d; --brand-fill-hover: #a8578f; --on-brand: #ffffff; }
+  :root[data-theme="night"][data-accent="rose"]     { --brand: #d2a9b9; --brand-fill: #b0325c; --brand-fill-hover: #bb4f73; --on-brand: #ffffff; }
+  :root[data-theme="night"][data-accent="cocoa"]    { --brand: #c5b09f; --brand-fill: #a87848; --brand-fill-hover: #b48b62; --on-brand: #0d1017; }
+  :root[data-theme="night"][data-accent="amber"]    { --brand: #cdb185; --brand-fill: #b97d16; --brand-fill-hover: #c38f37; --on-brand: #0d1017; }
+  :root[data-theme="night"][data-accent="graphite"] { --brand: #a6b0be; --brand-fill: #7d8aa0; --brand-fill-hover: #8f9aad; --on-brand: #0d1017; }
 
   /* Messages and the update bar are a raised dark panel at night, not a
      bright block in a dark room. */
@@ -416,12 +429,13 @@
   :root[data-theme="night"] .update-bar { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); }
   :root[data-theme="night"] .update-bar .icon-btn { color: var(--ink-2); }
 
-  /* The highlighter at night: a full band behind the word with dark text —
-     a half band under light letters would cut every word in two. */
+  /* The highlighter at night: a full lamplit glow behind the word with
+     cream ink — a half band under light letters would cut every word in
+     two, and a solid gold block behind a 50px word is the glare we left. */
   :root[data-theme="night"] .mark {
-    background-image: linear-gradient(var(--mark), var(--mark));
-    color: var(--on-mark); border-radius: var(--r-xs);
-    animation: none !important;   /* dark letters before the band is drawn would vanish on the dark page */
+    background-image: linear-gradient(var(--mark-band), var(--mark-band));
+    color: var(--on-mark-band); border-radius: var(--r-xs);
+    animation: none !important;   /* the band is the mark at night: drawn at once, never letters before their glow */
     background-size: 100% 100% !important;
   }
 }

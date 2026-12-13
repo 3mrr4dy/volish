@@ -10,26 +10,9 @@
 /* ── Feed masthead and status ─────────────────────────────────── */
 .votube-page { padding-bottom: var(--s-7); }
 
-.votube-masthead {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  flex-wrap: wrap; gap: var(--s-4);
-  padding-bottom: var(--s-4); border-bottom: 2px solid var(--ink);
-}
-.votube-masthead-copy { min-width: 0; }
-.votube-masthead h1 {
-  margin: 0; font-family: var(--font-body);
-  font-size: clamp(var(--text-2xl), calc(var(--text-xl) + 2.2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1.25; letter-spacing: 0;
-  overflow-wrap: break-word;
-}
-.votube-deck {
-  max-width: 54ch; margin: var(--s-3) 0 0;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-  text-wrap: pretty;
-}
 .votube-masthead-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
 
-.votube-chips { margin: var(--s-4) 0 var(--s-3); }
+.votube-chips { margin-block: var(--s-4) var(--s-3); }   /* block only: phones keep .chip-row's gutter bleed, so All lines up with the page */
 .votube-chip-manage { flex: none; margin-inline-start: var(--s-1); }
 
 .votube-status {
@@ -114,10 +97,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.votube-fail {
-  margin: 0 0 var(--s-3); color: var(--ink-2);
-  font-size: var(--text-xs); line-height: 1.55;
-}
 .votube-section-note {
   margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.55;
 }
@@ -545,8 +524,6 @@
 
 /* ── Phones ───────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .votube-masthead h1 { font-size: var(--text-2xl); }
-  .votube-deck { font-size: var(--text-sm); line-height: 1.6; }
   .votube-masthead-actions .btn { flex: 1 1 auto; }
   .votube-channel-name { font-size: var(--text-md); flex: 1 1 60%; }
   /* Latest + More from wrap under the title row (More keeps its

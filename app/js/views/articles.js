@@ -1,15 +1,18 @@
 /* views/articles.js — Articles, and one article at a time.
    ------------------------------------------------------------------
    Real articles, not graded readers. The app does not write them: it
-   collects them from The Conversation (CC BY-ND 4.0) at build time, with
-   the author, the publication and a link back. The words are kept exactly
-   as published; only photographs are left out, because their licences are
-   separate.
+   collects them at build time from The Conversation (CC BY-ND 4.0, words
+   exactly as published) and, for lower-level readers, a hand-picked shelf
+   of Simple English Wikipedia pages (CC BY-SA 4.0, changes stated on each
+   page), with the credit and a link back. Photographs are left out,
+   because their licences are separate.
 
    The reader's own copy, with a margin:
 
      #/articles?cat=science   a daftar index: pick by interest, no folios,
-                              no feature plate, three controls only
+                              no feature plate, four controls at most
+     #/articles?cat=easy      the Easier shelf: pages written in simple
+                              words for learners, plus any piece rated A1-B1
      #/articles/<id>          clean page text on the desk; tap any word to
                               hear it first, then look it up and keep it.
                               Kept words stay highlighted in the text and
@@ -51,6 +54,16 @@
   const all = () => (Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES : []);
   const info = () => window.VS_ARTICLES_META || {};
   const find = (id) => all().find((a) => String(a.id) === String(id)) || null;
+
+  /* The Easier shelf (screen rebuild 7): pages a source wrote for people
+     learning English, plus anything the build rated A1-B1. The level badge
+     on each slip stays the build's estimate; the shelf is the door. */
+  const EASY_LEVELS = ["A1", "A2", "B1"];
+  const isSimple = (a) => a && a.sourceKey === "simplewiki";
+  const isEasier = (a) => !!a && (isSimple(a) || EASY_LEVELS.includes(a.level));
+  const easierList = () => all().filter(isEasier);
+  const shelfOk = (key) => key === "saved" || key === "all" || !articlesReady()
+    || (key === "easy" ? easierList().length > 0 : all().some((a) => a.category === key));
 
   /* The article list (403 KB) loads after the first screen, like the
      frequency list — it is no longer an eager <script>. It stays in the
@@ -148,6 +161,7 @@
   }
 
   function byline(a) {
+    if (isSimple(a)) return html`<div class="reading-byline">From ${a.source || "Simple English Wikipedia"}, written by volunteers</div>`;
     const people = String(a.author || "").split(";").map((s) => s.trim()).filter(Boolean);
     const names = people.map((p) => p.split(",")[0].trim()).filter(Boolean);
     /* The top byline is a signpost. A long affiliation belongs in the
@@ -322,6 +336,9 @@
           <button class="articles-topic-option" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">
             <span>All articles</span><span class="articles-topic-count">${all().length}</span>
           </button>
+          ${easierList().length ? html`<button class="articles-topic-option" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}">
+            <span>Easier reads</span><span class="articles-topic-count">${easierList().length}</span>
+          </button>` : ""}
           ${counts.map((c) => html`
             <button class="articles-topic-option" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">
               <span>${c.label}</span><span class="articles-topic-count">${tally[c.key] || 0}</span>
@@ -345,6 +362,7 @@
           <h2 class="articles-rail-title">Topics</h2>
           <div class="articles-rail-list">
             <button class="articles-topic-row" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}"><span>All articles</span><span class="articles-topic-count">${all().length}</span></button>
+            ${easierList().length ? html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}"><span>Easier reads</span><span class="articles-topic-count">${easierList().length}</span></button>` : ""}
             ${counts.map((c) => html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}"><span>${c.label}</span><span class="articles-topic-count">${tally[c.key] || 0}</span></button>`)}
           </div>
         </section>
@@ -403,11 +421,28 @@
     return VS.$$(".article-slip").find((el) => articleIdOf(el) === key) || null;
   }
 
+  /* A quiet line under the head when the learner's own level (the
+     profile popup) is A1-B1: the Easier shelf is the place to start. It
+     says nothing on that shelf itself, or above B1, or with no level. */
+  function fitNote(easierCount) {
+    const level = typeof VS.myLevel === "function" ? VS.myLevel() : "";
+    if (!easierCount || topic === "easy" || !EASY_LEVELS.includes(level)) return "";
+    return html`
+      <p class="articles-fit">${icon("info", "icon-sm")}<span>Your level is ${level}. Most articles here are harder;
+        <button class="articles-fit-link" type="button" data-action="article-topic" data-value="easy">start with ${VS.plural(easierCount, "easier read")}</button>.</span></p>`;
+  }
+
+  /** Who wrote it, as a signpost: a person for The Conversation, the
+      source itself for Simple English Wikipedia (written by volunteers). */
+  const signpost = (a) => isSimple(a) ? (a.source || "Simple English Wikipedia") : "By " + author(a);
+  /** A wiki page has no publication day, only its last change. */
+  const dated = (a) => isSimple(a) ? "Updated " + day(a.published) : day(a.published);
+
   function meta(a) {
     return html`
       <p class="article-meta">
-        <span class="article-byline">By ${author(a)}</span>
-        <span class="article-meta-item">${day(a.published)}</span>
+        <span class="article-byline">${signpost(a)}</span>
+        <span class="article-meta-item">${dated(a)}</span>
         <span class="article-meta-item">${a.minutes} min read</span>
         ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
       </p>`;
@@ -436,15 +471,26 @@
       </article>`;
   }
 
+  /* One line per source that is on the shelf: who wrote it, under which
+     licence, and what the app changed. An older data file without a
+     sources list still gets The Conversation's line. */
   function sourceLine() {
     const m = info();
+    const sources = (Array.isArray(m.sources) && m.sources.length ? m.sources : [{
+      name: m.source || "The Conversation", url: m.sourceUrl || "https://theconversation.com/us",
+      license: m.license || "CC BY-ND 4.0", licenseUrl: m.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/", count: 1,
+    }]).filter((x) => x && x.count);
+    const note = (x) => /wikipedia/i.test(x.name)
+      ? "Written in simple English by volunteers; pictures, tables and reference lists are left out."
+      : "The words are not changed.";
     return html`
-      <p class="articles-source">
+      <div class="articles-source">
         ${icon("read", "icon-sm")}
-        <span>Real articles from <a href="${m.sourceUrl || "https://theconversation.com/us"}" target="_blank" rel="noopener">${m.source || "The Conversation"}</a>,
-        republished under <a href="${m.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/"}" target="_blank" rel="noopener">${m.license || "CC BY-ND 4.0"}</a>.
-        The words are not changed.</span>
-      </p>`;
+        <ul class="articles-source-list">
+          ${sources.map((x) => html`<li>Articles from <a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>,
+            republished under <a href="${x.licenseUrl}" target="_blank" rel="noopener">${x.license}</a>. ${note(x)}</li>`)}
+        </ul>
+      </div>`;
   }
 
   function empty() {
@@ -496,8 +542,7 @@
 
     start(params) {
       const wanted = new URLSearchParams(params.query || "").get("cat") || "all";
-      const nextTopic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
-      topic = nextTopic;
+      topic = shelfOk(wanted) ? wanted : "all";
       listPendingRestore = !!browseRecord(listSig());
       restoreScroll = returningFromArticle ? listScroll : 0;
       returningFromArticle = false;
@@ -505,30 +550,40 @@
 
     render() {
       if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
-      if (topic !== "saved" && topic !== "all" && !all().some((a) => a.category === topic)) topic = "all";
+      if (!shelfOk(topic)) topic = "all";
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
       const counts = topics();
       const saved = savedList();
-      const filtered = topic === "saved" ? saved : topic === "all" ? list : list.filter((a) => a.category === topic);
-      const label = topic === "saved" ? "" : (counts.find((c) => c.key === topic) || { label: "" }).label;
+      const easier = easierList();
+      const filtered = topic === "saved" ? saved : topic === "all" ? list
+        : topic === "easy" ? easier : list.filter((a) => a.category === topic);
+      const label = topic === "saved" || topic === "easy" ? "" : (counts.find((c) => c.key === topic) || { label: "" }).label;
       const kept = keptMap();
       const count = filtered.length;
       const countLine = topic === "saved"
         ? `${count} saved ${count === 1 ? "article" : "articles"}`
+        : topic === "easy" ? `Easier reads — ${count} ${count === 1 ? "article" : "articles"}`
         : label ? `${label} — ${count} ${count === 1 ? "article" : "articles"}`
         : `${count} ${count === 1 ? "article" : "articles"}`;
 
       return html`
         <div class="page articles-page view-enter">
-          <header class="articles-head">
-            <h1>Articles</h1>
-            <p class="articles-deck">Choose by what you love. While you read, tap any word to hear it first, then look it up and keep it.</p>
+          <header class="page-head">
+            <div class="page-head-copy">
+              <h1>Articles</h1>
+              <p class="page-desc">Choose by what you love. While you read, tap any word to hear it first, then look it up and keep it.</p>
+            </div>
           </header>
+
+          ${fitNote(easier.length)}
 
           <div class="articles-controls" role="group" aria-label="Filter articles">
             <button class="articles-control" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All</button>
+            ${easier.length ? html`<button class="articles-control chip-easy" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}">
+              ${icon("book-open", "icon-sm")} Easier
+            </button>` : ""}
             <button class="articles-control chip-saved" type="button" data-action="article-topic" data-value="saved" aria-pressed="${topic === "saved"}">
               ${icon("bookmark", "icon-sm")} Saved${saved.length ? ` (${saved.length})` : ""}
             </button>
@@ -538,6 +593,7 @@
           </div>
 
           <p class="articles-countline">${countLine}</p>
+          ${topic === "easy" ? html`<p class="articles-shelf-note">Pages written in simple words for people learning English. The level on each one is an estimate.</p>` : ""}
 
           <div class="articles-layout">
             <div class="articles-entries">
@@ -682,19 +738,34 @@
       finished, offer the newest article instead of a dead end. */
   function nextIn(a) {
     const list = all().filter((x) => x.id !== a.id);
-    return list.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
+    /* An easier read leads to another easier read before the harder room. */
+    const easy = isEasier(a) ? list.filter(isEasier) : [];
+    return easy.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
+      || easy.find((x) => !VS.store.articleIsRead(x.id))
+      || list.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
       || list.find((x) => !VS.store.articleIsRead(x.id))
       || list[0] || null;
   }
 
   function credit(a) {
     const m = info();
+    const licenseUrl = a.licenseUrl || m.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/";
+    if (isSimple(a)) {
+      return html`
+        <details class="reading-credit">
+          <summary>Source and licence</summary>
+          <p><b>${a.title}</b> is from <a href="${a.url}" target="_blank" rel="noopener">${a.source}</a>,
+            written by <a href="${a.historyUrl || a.url}" target="_blank" rel="noopener">its volunteer editors</a>,
+            and republished under <a href="${licenseUrl}" target="_blank" rel="noopener">${a.license}</a>.</p>
+          <p>${a.changes || "Pictures, tables and reference lists are left out."}</p>
+        </details>`;
+    }
     return html`
       <details class="reading-credit">
         <summary>Source and licence</summary>
         <p><b>${a.title}</b> by ${a.author} is republished from
           <a href="${a.url}" target="_blank" rel="noopener">${a.source}</a> under
-          <a href="${m.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/"}" target="_blank" rel="noopener">${a.license}</a>.
+          <a href="${licenseUrl}" target="_blank" rel="noopener">${a.license}</a>.
           Read the <a href="${a.url}" target="_blank" rel="noopener">original article</a> at ${a.source}.</p>
         <p>Photographs are not included. The text is unchanged.</p>
       </details>`;
@@ -752,7 +823,7 @@
     start(p) {
       readerId = p && p.id != null ? String(p.id) : "";
       const wanted = new URLSearchParams((p && p.query) || "").get("cat") || "all";
-      topic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
+      topic = shelfOk(wanted) ? wanted : "all";
       if (readerCapture) readerCapture.reset();
       readerPendingRestore = !!browseRecord(readerSig());
     },
@@ -776,6 +847,7 @@
       const next = nextIn(a);
       const prefs = readPrefs();
       const shelfLabel = topic === "saved" ? "Saved articles"
+        : topic === "easy" ? "Easier reads"
         : topic === "all" ? "Articles"
         : ((topics().find((c) => c.key === topic) || {}).label || "Articles");
       return html`
@@ -803,13 +875,13 @@
                 ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} Read</span>` : ""}
               </div>
               <h1 class="reading-title">${a.title}</h1>
-              <p class="reading-deck">${a.summary}</p>
+              ${isSimple(a) ? "" : html`<p class="reading-deck">${a.summary}</p>`}
               ${byline(a)}
               <p class="reading-hint">${icon("volume", "icon-sm")} Tap any word to hear it first, then see its meaning and keep it.</p>
               <div class="reading-head-actions">
                 ${saveButton(a, "reader")}
                 ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.plural(kept, "word")} kept</span>` : ""}
-                <span class="reading-head-meta">${day(a.published)} · ${a.minutes} min read</span>
+                <span class="reading-head-meta">${dated(a)} · ${a.minutes} min read</span>
               </div>
             </header>
             <div class="reading-layout">

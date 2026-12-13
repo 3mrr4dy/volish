@@ -722,11 +722,13 @@
       const total = VS.allWords().length;
       return html`
         <div class="page add-page view-enter">
-          <header class="add-head">
-            <h1 class="add-title">Add words</h1>
-            <p class="add-lede">${total
+          <header class="page-head">
+            <div class="page-head-copy">
+            <h1>Add words</h1>
+            <p class="page-desc">${total
               ? VS.plural(total, "word") + " in your library."
               : "Every word you keep comes back tomorrow."}</p>
+            </div>
           </header>
 
           <div class="add-grid">

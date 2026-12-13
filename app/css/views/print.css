@@ -184,7 +184,9 @@
 .print-doc.pdf-render .p-cards:last-child { break-after: auto; page-break-after: auto; }
 
 /* ── Smaller screens: options above, preview below ───────────────── */
-@media (max-width: 1023px) {
+/* Up to 1199: beside the rail, a side-by-side sheet shrinks to about half
+   size and its text stops being readable, so the preview goes below. */
+@media (max-width: 1199px) {
   .print-page { grid-template-columns: 1fr; }
   .print-controls { position: static; max-height: none; overflow: visible; }
   .print-options { overflow: visible; }
