@@ -1,0 +1,102 @@
+# Design - Votube
+
+Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
+([roadmap/screen-rebuilds.md](../roadmap/screen-rebuilds.md)), rebuilt
+2026-12-13. Code: `app/js/views/votube.js`, `app/css/views/votube.css`.
+
+## Place and rules
+
+- The Library stays the one word list. Votube is an Explore satellite like
+  Articles: in the Explore group (rail and You page), never a dock stop,
+  no chrome count, never the hero stage or yellow.
+- It should feel like a real video site made calm: thumbnails carry the
+  frame and the words sit on the paper under them (pages, not boxes).
+  No recommendations, nothing from YouTube's home page, no autoplay.
+- Unwatched is a small blue dot (and "N new" in words); watched is the
+  word Watched plus a muted thumbnail. Colour never carries it alone.
+- Video and channel titles are remote strings: each sits in
+  `<bdi dir="auto">`, so an Arabic title reads right inside English UI.
+
+## The feed (`#/votube`)
+
+- The shared page head: Votube, one line on what it is for, and the
+  actions: Check for new videos (icon button), Your channels (quiet) and
+  Add a channel (tonal). With no channels the head carries no actions;
+  the empty state holds the one primary Add a channel.
+- The online ask (when `votubeOnline` is `ask`) is a note strip right
+  under the head, never inside it.
+- List chips (All + each list + Manage lists) show only when lists
+  exist; lists are made from Your channels.
+- The status line: last checked, offline, and how many channels could
+  not be checked.
+- The channel strip: one scrolling row of channel doors at every width
+  (tile, name on one line, state in words: "3 new", "Up to date",
+  "Checking…", "Couldn't check", "Not checked yet"), channels with new
+  videos first, ending with an All channels door. It reuses `.chip-row`
+  for the scroll, the edge fade and the phone gutter bleed.
+- New videos: every unwatched saved video of the channels in view,
+  newest first, as a grid (1 column below 600, 2 from 600, 3 from 1024),
+  12 at a time with Show more (focus moves to the first card revealed).
+  When all are watched the shelf says so in one line.
+- Watched: the watched videos, newest first, 6 at first, then 12 more
+  per Show more. Coming back from a channel or a video keeps the shelves
+  as long as they were, so the scroll lands on the same card.
+
+## Video cards
+
+- `.votube-card`: the 16:9 thumbnail (hairline border, `--r-lg`, soft
+  shadow, the duration on `--surface`/`--ink` at bottom-end), then the
+  words on the paper: on the feed the channel tile and name, then the
+  title (2 lines), then the meta line (new dot, when, Short, Watched).
+  The title link stretches over the card, so the whole card is one tap
+  target with one focus ring on the card.
+- `.votube-mini` (Up next): a row, the thumbnail then title, channel
+  (when another channel's) and the meta line.
+
+## Every channel (`#/votube/channels`)
+
+- Search, Manage lists (Make a list when none), Add a channel; one row
+  per channel with its lists, state, "N new", Retry and Remove.
+- Adding a channel by handle or link saves it at once on this device —
+  with Votube off or undecided too — and checks it in the background; a
+  pending handle moves to its UC id once resolved. Tiles show the
+  channel picture when fetched, the initial otherwise.
+
+## One channel (`#/votube/channel/<id>`)
+
+- Back to Votube, then the channel head: a large tile, the name as the
+  h1, the @handle, a facts line (videos, new, latest), and its actions:
+  Edit lists (Add to a list when in none), Check for new videos, On
+  YouTube (the channel's own page, only for a UC id or a valid handle)
+  and Remove channel at the far end.
+- Videos: an h2, then filter chips with counts (All, New, Watched, and
+  Shorts only when the channel has both kinds), then the grid. An empty
+  filter says why and offers Show all videos. The filter is kept when
+  you come back from one of the channel's videos.
+
+## Watch (`#/votube/watch/<id>`)
+
+- Back to the channel, then the player first: the facade (thumbnail and
+  a play tile), nothing plays until it is pressed; then the embed
+  (youtube-nocookie) with autoplay only on that press. Below 600 the
+  player runs edge to edge. When a video cannot play here, or Votube is
+  off, the same 16:9 stage holds the way out (Watch on YouTube).
+- The title (h1), then one row: the channel (tile, name, @handle and how
+  many videos, a door to the channel) and this video's actions (Mark
+  watched, Watch on YouTube).
+- The description box (`--surface-2` panel): when it was posted, then
+  the text; only safe http(s) links become links, timestamps are buttons
+  that restart the embed at that moment. A long text opens folded to
+  five lines with Show more, and unfolds when keyboard focus enters it.
+- Up next: this channel's next unwatched videos (or its other recent
+  ones once all are watched) with a link to all its videos, then the
+  newest video of each other channel. Beside the video from 1024px
+  (`--votube-rail-w`), two columns of rows under it from 600, one
+  column below.
+
+## Network
+
+- `votubeOnline` gates every check: `ask`, `on`, `off`. The owned reader
+  worker (`workers/votube/`, free plan) fetches the channel's public feed;
+  Settings says what it can see. Off shows only what is already saved,
+  and thumbnails and channel pictures load only while it is on.

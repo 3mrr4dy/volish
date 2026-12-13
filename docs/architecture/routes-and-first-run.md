@@ -67,7 +67,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Wallet | the learner's articles |
 | `#/share[?filters]` | choose words, say what they are, send by link, QR, message or CSV | the filtered library list |
 | `#/shared?d=<payload>` | open a received list, preview it, add or save for later | the words inside the link |
-| `#/votube[?list=<list id>]` | Votube feed: latest videos from the channels you added, one section per channel | saved channels and videos |
+| `#/votube[?list=<list id>]` | Votube feed: the channel strip, then new videos from the channels you added (newest first), then watched | saved channels and videos |
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
 | `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
 | `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |

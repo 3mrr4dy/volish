@@ -302,6 +302,16 @@
     return VIDEO_RE.test(videoId || "") ? "https://www.youtube-nocookie.com/embed/" + videoId : "";
   }
 
+  /* The channel's own page on YouTube: the UC id when resolved, the
+     @handle while a pasted handle is still pending, else nothing. */
+  function channelUrl(channel) {
+    const ref = refForChannel(channel);
+    if (!ref) return "";
+    if (ref.kind === "channelId") return "https://www.youtube.com/channel/" + ref.id;
+    if (ref.kind === "handle" && validHandle(ref.handle)) return "https://www.youtube.com/@" + encodeURIComponent(ref.handle);
+    return "";
+  }
+
   function thumbUrl(videoId) {
     return VIDEO_RE.test(videoId || "") ? "https://i1.ytimg.com/vi/" + videoId + "/hqdefault.jpg" : "";
   }
@@ -631,6 +641,7 @@
     undecided: () => votubeSetting() === "ask",
     thumbUrl,
     watchUrl,
+    channelUrl,
     embedUrl,
     refForChannel,
     classifyBody,
