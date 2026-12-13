@@ -2062,8 +2062,8 @@
       const answers = e.right + e.wrong;
       const nextRecall = s === "new" ? "not yet" : whenText(e.due);
       // The word's forms by type — mirrors formsHint in core/practice.js
-      // (private there): verbs inflect, a single noun takes its plural,
-      // anything else has nothing honest to list.
+      // (private there): verbs inflect, a single countable noun takes its
+      // plural, anything else has nothing honest to list.
       const formsFor = () => {
         const clean = String(w.word || "").trim();
         const headRaw = clean.split(/\s+/)[0] || "";
@@ -2084,7 +2084,10 @@
             : doubles ? head + head.slice(-1) + "ing" : head + "ing";
           return [headRaw + rest, third + rest, past + rest, ing + rest];
         }
-        if (w.type === "Noun" && !/\s/.test(clean)) {
+        // An uncountable noun (advice, information) has no plural to show:
+        // its own "Not countable" trap on this page says so.
+        const uncountable = VS.usageTraps && VS.usageTraps(w).some((t) => t.kind === "count");
+        if (w.type === "Noun" && !/\s/.test(clean) && !uncountable) {
           return [headRaw, /(s|x|z|ch|sh)$/.test(head) ? head + "es" : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + "ies" : head + "s"];
         }
         return [];

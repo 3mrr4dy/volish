@@ -108,8 +108,11 @@
 }
 .lib-table-head span { min-width: 0; }
 .lib-row {
+  /* The hear button keeps the header's gutter and end padding, so it lines
+     up under the head's last column instead of touching the sheet's edge. */
   display: grid; grid-template-columns: minmax(0, 1fr) 44px;
-  align-items: center; column-gap: var(--s-2);
+  align-items: center; column-gap: var(--s-4);
+  padding-inline-end: var(--s-5);
   border-top: 1px solid var(--line);
   transition: background var(--fast);
 }
@@ -218,7 +221,7 @@
 @container (max-width: 680px) {
   .lib-table { box-shadow: none; }
   .lib-table-head { display: none; }
-  .lib-row { grid-template-columns: minmax(0, 1fr) 40px; padding-inline: var(--s-4); }
+  .lib-row { grid-template-columns: minmax(0, 1fr) 40px; column-gap: var(--s-2); padding-inline: var(--s-4); }
   .lib-row-open {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
