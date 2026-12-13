@@ -88,17 +88,13 @@ removes the dead code of each screen it touches.
 
 **Status 2026-12-13: partially done.** Merged: dead-CSS and dead-JS
 removals (the chore PRs) and the generic tips file deletion. Still
-pending: a full unused-code sweep. Large-file splits are done for
-ARCHITECTURE, DESIGN and this roadmap; still over ~150 lines: SPLASH
-(223), BRAND (168), SEO-STRATEGY (265), SEO-SETUP (346), README (319),
-website/features (283).
+pending: a full unused-code sweep.
 
-In spare time: review and split the documentation still over ~150 lines
-([SPLASH.md](SPLASH.md), [BRAND.md](BRAND.md), [SEO-STRATEGY.md](SEO-STRATEGY.md),
-[SEO-SETUP.md](SEO-SETUP.md), `README.md`, `website/features.md`), each as
-an index pointing at subfiles or a recorded exception for published
-surfaces. The open owner decisions and code checks in
-[DOCS-AUDIT.md](DOCS-AUDIT.md) are worked through during these reviews.
+The long-doc split is done (2026-12-13, see [DECISIONS.md](DECISIONS.md)):
+SPLASH, BRAND, SEO-STRATEGY and SEO-SETUP became indexes over subfiles,
+and `README.md` and `website/features.md` are recorded exceptions as
+published surfaces. In spare time, the open owner decisions and code
+checks in [DOCS-AUDIT.md](DOCS-AUDIT.md) are worked through.
 
 ## Cross-cutting - consistency, fonts and a mobile experience people love
 
