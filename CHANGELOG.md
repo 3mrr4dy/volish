@@ -12,6 +12,33 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Backup & move rebuilt so it always says where your words are: an "On
+  this device" card with your words, studied words, notes and last
+  backup, and Save backup file right with them. Restoring now shows what a
+  backup file holds (when it was saved, its words and notes) before you
+  choose Merge or Replace. Moving and spreadsheets each have their own
+  section.
+- Recall is now a full page rather than a box: the sheet stays at the top
+  (showing the answer no longer makes the page jump on a phone), runs edge
+  to edge on phones, and each answer button says what it does to the word
+  ("back tomorrow", "back in 7 days"). The empty Recall and 5-minute review
+  pages explain how words come back.
+- The round-finished page is rebuilt: the score sits under a split line
+  for Recall, the numbers are larger from tablet up, and from 1200px the
+  word lists sit beside the score. A round that offers "Stop for now" no
+  longer shows a second "Done" button.
+- Library rebuilt for finding words at every width: search first, every active filter shown as a removable chip, a results line with the count and Sort, the rail search filtering live on the Library, the tabs and Filters pinned while the list scrolls on a computer, the words set on the page (one card per word on a phone), and empty results that name the search or tab and offer the way back.
+- Wallet rebuilt as one page: the keep line sits on the page, words are a
+  ruled list with Add to words as the main door, search and filters show
+  only from two words, ticks appear only in Select mode, and a new wallet
+  explains the three ways a word lands there.
+- Home rebuilt around one next step: the stage is one index card with the
+  next action and, on its cream margin, today's plan (each stage with what
+  it holds and Now / Done) with the daily goal as a bar at its foot. The
+  big goal dial is gone, Keep going shows only doors that lead somewhere
+  (Add words always), and from 1200px the week, roadmap and backup sit in a
+  side column the width of the plan.
+
 ### Fixed
 
 ### Removed

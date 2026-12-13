@@ -209,7 +209,8 @@
       const base = head.replace(/e$/, "");
       return [head + "s", base + "ed", base + "ing"].map((v) => v + rest).join(", ");
     }
-    if (w.type === "Noun" && !/\s/.test(word)) return word + ", " + (/(s|x|z|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s");
+    const uncountable = VS.usageTraps && VS.usageTraps(w).some((t) => t.kind === "count");
+    if (w.type === "Noun" && !/\s/.test(word) && !uncountable) return word + ", " + (/(s|x|z|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s");
     return "";
   }
 

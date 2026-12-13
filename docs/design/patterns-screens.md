@@ -45,7 +45,7 @@ rail holding the learner's saved titles and the topic index.
   the sentence each was met in (tapping one returns to that sentence,
   pulsed), a contents list for long pieces, a keyboard "look up a word"
   field with the same hear-first flow, and the source/licence credit at
-  its foot. From 1024px it is a sticky column beside the text; below that
+  its foot. From 1200px it is a sticky column beside the text; below that
   it stacks after the body. Word buttons are not tab stops — a
   novel-length article would be a thousand stops — the margin buttons and
   lookup field are the keyboard path.
@@ -102,7 +102,7 @@ rail holding the learner's saved titles and the topic index.
 - The profile chip (level + dialect) opens one sheet from the bar's
   country control (from 600px) and the avatar,
   Settings and first run alike — one place to change who the AI writes for.
-- Start over lives in Settings and Backup & export: backup first, then type
+- Start over lives in Settings and Backup & move ([backup-page.md](backup-page.md)): backup first, then type
   RESET. The install invitation and update bar float above the dock,
   never over a primary button, and never inside an activity or on Add.
 ### Settings (`#/settings`)

@@ -3,14 +3,16 @@
    Home answers one question — what do I do now? — and then gets out
    of the way. It is not a dashboard of widgets: it is today's page.
 
-     · a masthead: the date, a greeting, the streak
-     · the day's action, written as a sentence and carried by one large
-       blue tile, with the day's stages underneath
-     · the daily goal: a dial on cream paper, a bar slip on phones
-     · three ways to keep going
-     · the week and mastery in one report strip
+     · a masthead: the greeting, the date, the streak
+     · the stage, one white index card: the day's next step written as a
+       sentence and carried by one blue action, and on its cream margin
+       today's plan (every stage with what it holds and its state) with
+       the daily goal at its foot
+     · doors that lead somewhere today: Add words always, then new
+       words, Quick 5 and Mix-ups only when they hold something
      · the three newest words as index cards
-     · the roadmap and the backup nudge, when they apply
+     · the week and mastery in one report, the roadmap and the backup
+       nudge in a side column from 1200px, stacked below it
 
    English only. The two Arabic homes are the Library word card and the
    lookup page (D-019). Home keeps the same behaviour it always had:
@@ -31,17 +33,6 @@
 
   const minutes = (n) => Math.max(1, Math.round((n * 20) / 60));
   const est = (n) => "about " + VS.plural(minutes(n), "minute");
-
-  /* An empty shelf: two blank index cards and one blue plus. */
-  const EMPTY = VS.raw(`<svg class="home-empty-art" viewBox="0 0 180 124" aria-hidden="true" focusable="false">
-    <rect x="46" y="30" width="104" height="78" rx="6" fill="var(--paper-card)" stroke="var(--line-strong)" stroke-width="1.5"/>
-    <rect x="28" y="14" width="104" height="78" rx="6" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
-    <path d="M44 34h56M44 46h68M44 58h40" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
-    <rect x="42" y="41" width="44" height="10" rx="2" fill="var(--mark)"/>
-    <path d="M44 46h38" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="140" cy="92" r="21" fill="var(--brand-fill)"/>
-    <path d="M129 92h22M140 81v22" stroke="var(--on-brand)" stroke-width="2.4" stroke-linecap="round"/>
-  </svg>`);
 
   /* ── What is open today ───────────────────────────────────────── */
   function plan() {
@@ -156,38 +147,74 @@
     return html`<a class="home-cta" href="${act.href}">${inner}</a>`;
   }
 
-  /* ── The day's stages: a map, not three more doors ────────────── */
-  function stageMap(p) {
-    if (!VS.allWords().length) return "";
-    const remaining = VS.newLeftToday();
-    const practice = p.steps.filter((s) => s.key !== "recall" && s.key !== "learn");
-    const practiceDone = practice.length > 0 && practice.every((s) => s.done);
-    const stages = [{
-      label: "Recall",
-      done: !p.t.due && p.t.started > 0,
-      now: p.next ? p.next.key === "recall" : false,
-    }];
-    if (p.newLeft > 0 || p.t.newToday > 0) stages.push({
-      label: "Learn",
-      done: !p.next || (p.next.key !== "learn" && (p.newLeft === 0 || remaining === 0)),
-      now: p.next ? p.next.key === "learn" : false,
+  /* ── Today's plan: every stage with what it holds ─────────────── */
+  /* The plan is read, not pressed: one action lives on the CTA. Each
+     row names the stage, says what it holds today, and carries its
+     state in words ("Now", "Done"), never colour alone. */
+  function planRows(p) {
+    if (!VS.allWords().length) return [
+      { name: "Add a word", detail: "English or Arabic, one line", state: "now" },
+      { name: "Learn it", detail: "Meaning, example and sound", state: "" },
+      { name: "Recall it", detail: "Tomorrow, then on spaced days", state: "" },
+    ];
+    const t = p.t;
+    const nextKey = p.next ? p.next.key : "";
+    const rows = [];
+    const recallDone = !t.due && t.started > 0;
+    rows.push({
+      name: "Recall",
+      detail: t.due ? VS.plural(t.due, "word") + " due"
+        : t.started ? "Nothing left to recall"
+        : "Opens once you learn words",
+      state: nextKey === "recall" ? "now" : recallDone ? "done" : "",
     });
-    stages.push({
-      label: "Practise",
-      done: practiceDone && !p.next,
-      now: p.next ? p.next.key !== "recall" && p.next.key !== "learn" : false,
+    const learn = p.steps.find((s) => s.key === "learn");
+    if (learn) rows.push({
+      name: "Learn",
+      detail: learn.done
+        ? (t.newToday ? VS.plural(t.newToday, "new word") + " met" : "Done for today")
+        : VS.plural(learn.count, "new word"),
+      state: nextKey === "learn" ? "now" : learn.done ? "done" : "",
     });
-    return html`
-      <ol class="home-plan" aria-label="Today's plan">
-        ${stages.map((s, i) => html`
-          <li class="${s.done ? "is-done" : s.now ? "is-now" : ""}" ${s.now ? VS.raw('aria-current="step"') : ""}>
-            <span class="home-plan-node" aria-hidden="true">${s.done ? icon("check", "icon-sm") : i + 1}</span>
-            <span class="home-plan-label">${s.label}</span>
-          </li>`)}
-      </ol>`;
+    const rounds = p.steps.filter((s) => s.key !== "recall" && s.key !== "learn");
+    if (rounds.length) {
+      const doneN = rounds.filter((s) => s.done).length;
+      const allDone = doneN === rounds.length;
+      rows.push({
+        name: "Practise",
+        detail: allDone ? "Every round done"
+          : !p.learned ? "Opens after you learn today"
+          : doneN ? doneN + " of " + VS.plural(rounds.length, "round") + " done"
+          : VS.plural(rounds.length, "short round"),
+        state: rounds.some((s) => s.key === nextKey) ? "now" : allDone ? "done" : "",
+      });
+    }
+    return rows;
   }
 
-  /* ── The goal dial ────────────────────────────────────────────── */
+  function todayPlan(p, goalMarkup) {
+    const rows = planRows(p);
+    return html`
+      <aside class="home-today" aria-labelledby="homeTodayTitle">
+        <h2 class="home-today-title" id="homeTodayTitle">Today's plan</h2>
+        <ol class="home-steps">
+          ${rows.map((r, i) => html`
+            <li class="home-step ${r.state ? "is-" + r.state : ""}" ${r.state === "now" ? VS.raw('aria-current="step"') : ""}>
+              <span class="home-step-node" aria-hidden="true">${r.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
+              <span class="home-step-copy">
+                <span class="home-step-head">
+                  <span class="home-step-name">${r.name}</span>
+                  ${r.state ? html`<span class="home-step-state">${r.state === "now" ? "Now" : "Done"}</span>` : ""}
+                </span>
+                <span class="home-step-detail">${r.detail}</span>
+              </span>
+            </li>`)}
+        </ol>
+        ${goalMarkup}
+      </aside>`;
+  }
+
+  /* ── The daily goal: one line and a bar at the plan's foot ─────── */
   let prevGoalReached = null, prevStreak = null;
   let homeGoalJustDone = false;
 
@@ -200,38 +227,20 @@
     prevGoalReached = reached;
     const pct = Math.min(100, Math.round((done / target) * 100));
     const shown = Math.min(done, target);
-    const angle = (-90 + pct * 3.6) * Math.PI / 180;
-    const bx = (60 + 44 * Math.cos(angle)).toFixed(2);
-    const by = (60 + 44 * Math.sin(angle)).toFixed(2);
     const cls = `${reached ? "is-done" : ""} ${justDone ? "is-just-done" : ""}`.trim();
     const markup = html`
-      <aside class="home-goal ${cls}" aria-labelledby="homeGoalLabel">
-        <div class="home-goal-figure">
-          <div class="home-goal-disc">
-            <svg class="home-dial" viewBox="0 0 120 120" role="progressbar"
-                 aria-label="Daily goal: ${shown} of ${target} answers and new words met today"
-                 aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}">
-              <circle class="home-dial-ticks" cx="60" cy="60" r="55"></circle>
-              <circle class="home-dial-track" cx="60" cy="60" r="44"></circle>
-              <circle class="home-dial-fill" cx="60" cy="60" r="44" pathLength="100"
-                      transform="rotate(-90 60 60)" style="stroke-dashoffset:${100 - pct}"></circle>
-              ${pct > 0 ? html`<circle class="home-dial-bead" cx="${bx}" cy="${by}" r="4.5"></circle>` : ""}
-            </svg>
-            <span class="home-dial-center">
-              <span class="home-dial-num"><b>${shown}</b><span>/ ${target}</span></span>
-              <span class="home-dial-word">${reached ? "goal met" : "today"}</span>
-            </span>
-          </div>
-        </div>
-        <p class="home-goal-cap">
-          <span class="home-goal-head">
-            <span class="home-goal-label" id="homeGoalLabel">Daily goal</span>
-            <span class="home-goal-value" aria-hidden="true">${shown} / ${target}</span>
-          </span>
-          <span class="home-goal-unit">${reached ? "Goal met — well done." : Math.max(0, target - done) + " to go today"}</span>
-          <span class="home-goal-bar" aria-hidden="true"><i style="--w:${pct}%"></i></span>
+      <div class="home-goal ${cls}">
+        <p class="home-goal-head">
+          <span class="home-goal-label">Daily goal</span>
+          <span class="home-goal-value"><b>${shown}</b> / ${target}</span>
         </p>
-      </aside>`;
+        <span class="home-goal-bar" role="progressbar"
+              aria-label="Daily goal: ${shown} of ${target} answers and new words met today"
+              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--w:${pct}%"></i></span>
+        <p class="home-goal-unit">${reached
+          ? "Goal met. Well done."
+          : Math.max(0, target - done) + " to go. Answers and new words both count."}</p>
+      </div>`;
     homeGoalJustDone = false;
     return { markup };
   }
@@ -349,40 +358,36 @@
   };
 
   /* ── Ways to keep going ───────────────────────────────────────── */
-  function tools(p) {
+  /* Only doors that lead somewhere today. The stage's own step is never
+     repeated here, and Add words is always the first door: on a phone
+     the dock has no Add stop, so Home carries it. */
+  function tools(p, act) {
+    const nextKey = p.next ? p.next.key : "";
     const newCount = Math.min(VS.newLeftToday(), p.newLeft);
     const quickN = VS.store.quickWords(10).length;
     const trickyN = VS.store.trickyWords().length;
+    const doors = [
+      { href: "#/add", key: "add", ico: "plus", name: "Add words", note: "Write, paste text or use AI" },
+    ];
+    if (newCount && nextKey !== "learn") doors.push({ href: "#/new/cards", key: "new", ico: "cards-new", name: "New words", note: newCount + " ready to learn" });
+    if (quickN) doors.push({ href: "#/quick", key: "quick", ico: "bolt", name: "Quick 5", note: VS.plural(quickN, "word") + " to keep warm" });
+    if (trickyN) doors.push({ href: "#/tricky/quiz", key: "tricky", ico: "swap", name: "Mix-ups", note: VS.plural(trickyN, "word") + " to fix" });
+    const shown = doors.filter((d) => d.href !== act.href);
     return html`
       <section class="home-tools" aria-labelledby="homeToolsTitle">
         <header class="home-sec-head">
           <h2 id="homeToolsTitle">Keep going</h2>
         </header>
         <div class="home-tools-grid">
-          <a class="home-tool" href="#/new/cards" data-shortcut="new">
-            <span class="home-tool-top">
-              <span class="home-tool-ico" aria-hidden="true">${icon("cards-new")}</span>
+          ${shown.map((d) => html`
+            <a class="home-tool" href="${d.href}" data-shortcut="${d.key}">
+              <span class="home-tool-ico" aria-hidden="true">${icon(d.ico)}</span>
+              <span class="home-tool-copy">
+                <span class="home-tool-name">${d.name}</span>
+                <span class="home-tool-note">${d.note}</span>
+              </span>
               <span class="home-tool-go" aria-hidden="true">${icon("arrow-right", "icon-sm")}</span>
-            </span>
-            <span class="home-tool-name">New words</span>
-            <span class="home-tool-note">${newCount ? newCount + " ready to learn" : "None today"}</span>
-          </a>
-          <a class="home-tool" href="#/quick" data-shortcut="quick">
-            <span class="home-tool-top">
-              <span class="home-tool-ico" aria-hidden="true">${icon("bolt")}</span>
-              <span class="home-tool-go" aria-hidden="true">${icon("arrow-right", "icon-sm")}</span>
-            </span>
-            <span class="home-tool-name">Quick 5</span>
-            <span class="home-tool-note">${quickN ? VS.plural(quickN, "word") + " to review" : "Nothing yet"}</span>
-          </a>
-          <a class="home-tool" href="#/tricky/quiz" data-shortcut="tricky">
-            <span class="home-tool-top">
-              <span class="home-tool-ico" aria-hidden="true">${icon("swap")}</span>
-              <span class="home-tool-go" aria-hidden="true">${icon("arrow-right", "icon-sm")}</span>
-            </span>
-            <span class="home-tool-name">Mix-ups</span>
-            <span class="home-tool-note">${trickyN ? VS.plural(trickyN, "word") + " to fix" : "All clear"}</span>
-          </a>
+            </a>`)}
         </div>
       </section>`;
   }
@@ -450,17 +455,7 @@
   /* ── The three newest words, as index cards ───────────────────── */
   function recent() {
     const all = VS.allWords();
-    if (!all.length) return html`
-      <section class="home-recent-sec" aria-labelledby="homeRecentTitle">
-        ${secHead("homeRecentTitle", "Recently added", "#/library", "Open library")}
-        <div class="home-recent-empty">
-          <span class="home-recent-art" aria-hidden="true">${EMPTY}</span>
-          <div class="home-recent-empty-copy">
-            <p>No words yet. The first one is the hardest — and it's one line away.</p>
-            <a class="btn" href="#/library">Open library</a>
-          </div>
-        </div>
-      </section>`;
+    if (!all.length) return "";
     const newest = all.slice()
       .sort((a, b) => (a.added < b.added ? -1 : a.added > b.added ? 1 : 0))
       .slice(-3).reverse();
@@ -602,25 +597,32 @@
               </div>
             </header>
 
-            <div class="home-hero ${g.markup ? "" : "no-goal"}">
-              <div class="home-hero-copy">
+            <div class="home-stage">
+              <div class="home-stage-main">
                 <p class="home-kicker"><span class="home-kicker-dot" aria-hidden="true"></span>${c.kicker}</p>
                 <h1 id="home-title" tabindex="-1">${c.markup}</h1>
-                <p class="home-hero-line">${c.line}</p>
+                <p class="home-stage-line">${c.line}</p>
                 ${actionTile(act)}
                 ${cheer ? html`
                   <p class="home-cheer" role="status">${icon("flame", "icon-sm")}<span>${cheer}</span></p>` : ""}
               </div>
-              ${g.markup}
-              ${stageMap(p)}
+              ${todayPlan(p, g.markup)}
             </div>
           </div>
 
-          ${hasWords ? tools(p) : ""}
-          ${hasWords ? weekReport() : ""}
-          ${recent()}
-          ${(roadmapHtml || backupHtml) ? html`
-            <div class="home-bottom">${roadmapHtml}${backupHtml}</div>` : ""}
+          ${hasWords || roadmapHtml || backupHtml ? html`
+          <div class="home-more">
+            ${hasWords ? html`
+              <div class="home-main">
+                ${tools(p, act)}
+                ${recent()}
+              </div>` : ""}
+            ${(hasWords || roadmapHtml || backupHtml) ? html`
+              <div class="home-side">
+                ${hasWords ? weekReport() : ""}
+                ${roadmapHtml}${backupHtml}
+              </div>` : ""}
+          </div>` : ""}
         </div>`;
     },
 

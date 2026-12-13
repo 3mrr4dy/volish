@@ -522,9 +522,11 @@
 
       return html`
         <div class="page articles-page view-enter">
-          <header class="articles-head">
-            <h1>Articles</h1>
-            <p class="articles-deck">Choose by what you love. While you read, tap any word to hear it first, then look it up and keep it.</p>
+          <header class="page-head">
+            <div class="page-head-copy">
+              <h1>Articles</h1>
+              <p class="page-desc">Choose by what you love. While you read, tap any word to hear it first, then look it up and keep it.</p>
+            </div>
           </header>
 
           <div class="articles-controls" role="group" aria-label="Filter articles">

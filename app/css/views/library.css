@@ -9,40 +9,59 @@
   font-variant-numeric: tabular-nums; line-height: 1;
 }
 
-/* ── The page: one title, one set of actions ─────────────────────
-   The library is a place, not a panel on Home: the title and the numbers
-   arrive first, the actions sit on the same line, then status tabs and
-   the tools narrow the table below. */
+/* ── The page: one title, then finding, then the words ──────────
+   The library is a page, not a panel (screen-rebuilds rule: pages, not
+   boxes). The title and its actions arrive first; then the finding tools
+   in the order a learner reaches for them (search, Filters, status); then
+   one results line (how many, Sort) and the active filters as chips; then
+   the words, set straight on the page. */
 .lib-page { display: grid; gap: var(--s-5); container-type: inline-size; }
-.lib-page-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: var(--s-4) var(--s-5); flex-wrap: wrap;
-}
-.lib-page-title { display: grid; gap: 2px; min-width: 0; }
-.lib-page-title h1 {
-  margin: 0; font-family: var(--font-body); font-weight: 700;
-  font-size: var(--text-3xl); line-height: 1.1; letter-spacing: 0;
-}
-.lib-subtitle {
-  margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 500; line-height: 1.45;
-}
-.lib-subtitle b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.lib-page-actions { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .lib-add { min-height: 44px; padding-inline: var(--s-4); white-space: nowrap; }
 
-.lib-section { display: grid; gap: var(--s-4); min-width: 0; }
+.lib-section { display: grid; gap: var(--s-3); min-width: 0; }
 
-/* ── Status: one segmented row, the active tab on white ────────── */
+/* ── Finding: search, Filters, status tabs ───────────────────────
+   Below 1024px search leads the page with Filters beside it, the status
+   tabs under them. From 1024px the rail's search is the field (live on
+   this page), so the bar is tabs + Filters, and it stays in reach while
+   the list scrolls under it. */
+.lib-controls {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "search filter" "tabs tabs";
+  align-items: center; gap: var(--s-2); min-width: 0;
+}
+.lib-search-field {
+  grid-area: search; min-width: 0; min-height: 44px;
+  background: var(--surface); border-color: var(--line);
+}
+.lib-search-field .icon { flex: none; }
+.lib-search-field input { min-width: 0; min-height: 42px; font-size: max(16px, var(--text-sm)); letter-spacing: 0; }
+.lib-search-field input:dir(rtl) {
+  font-family: var(--font-arabic);
+  font-size: calc(var(--text-md) * var(--arabic-scale));
+  line-height: 1.7; letter-spacing: 0;
+}
+.lib-filter-btn {
+  grid-area: filter; position: relative;
+  gap: 6px; min-height: 44px; min-width: 44px; padding: 0 var(--s-3);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-weight: 600;
+}
+.lib-filter-btn:hover { background: var(--surface-hover); border-color: var(--line-strong); }
+.lib-filter-btn[aria-expanded="true"] { border-color: var(--line-strong); background: var(--surface-2); }
+.lib-filter-btn .pill { flex: none; }
+
+/* Status: one segmented row, the active tab on white. */
 .lib-tabs {
+  grid-area: tabs; justify-self: start;
   display: flex; align-items: center; gap: 2px;
   width: fit-content; max-width: 100%; padding: 4px;
-  overflow-x: auto; scrollbar-width: none;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
   border-radius: var(--r-lg); background: var(--surface-2);
 }
 .lib-tabs::-webkit-scrollbar { display: none; }
 .lib-tab {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 8px; flex: none;
   min-height: 40px; padding: 0 var(--s-4);
   border: 0; border-radius: var(--r-md); background: transparent;
   color: var(--ink-2); font: 600 var(--text-sm)/1.2 var(--font-body);
@@ -61,53 +80,49 @@
   .lib-tab[aria-pressed="true"]:hover { color: var(--ink); }
 }
 
-/* ── Tools: search, Filters, Sort ──────────────────────────────── */
-.lib-controls {
+/* ── The results line: how many, Sort, then the active filters ──── */
+.lib-summary {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-2) var(--s-3); flex-wrap: wrap; min-width: 0;
 }
-.lib-tools { display: flex; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; min-width: 0; }
-.lib-search-field {
-  flex: 1 1 18rem; max-width: 30rem; min-height: 44px;
-  background: var(--surface); border-color: var(--line);
+.lib-count {
+  margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
-.lib-search-field .icon { flex: none; }
-.lib-search-field input { min-height: 42px; font-size: max(16px, var(--text-sm)); letter-spacing: 0; }
-.lib-search-field input:dir(rtl) {
-  font-family: var(--font-arabic);
-  font-size: calc(var(--text-md) * var(--arabic-scale));
-  line-height: 1.7; letter-spacing: 0;
-}
-.lib-toolbar-end { display: flex; align-items: center; gap: var(--s-2); margin-inline-start: auto; min-width: 0; }
-.lib-filter-btn {
-  gap: 6px; min-height: 44px; min-width: 44px; padding: 0 var(--s-3);
-  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  font-weight: 600;
-}
-.lib-filter-btn:hover { background: var(--surface-hover); border-color: var(--line-strong); }
-.lib-filter-btn .pill { flex: none; }
+.lib-count b { color: var(--ink); font-weight: 700; }
 .lib-sort-field {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
   min-height: 44px; padding: 0 var(--s-3);
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
 }
 .lib-sort-field:focus-within { border-color: var(--brand); }
 .lib-sort-field select {
-  max-width: 12rem; border: 0; background: transparent;
+  min-width: 0; max-width: 12rem; border: 0; background: transparent;
   color: var(--ink); font: 600 var(--text-sm)/1.2 var(--font-body);
   cursor: pointer;
 }
+#libChips:empty { display: none; }
+.lib-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+/* A chip here is a filter that is on: ink on paper, its × the way out.
+   (Never the logo-blue "chosen" reversal: that marks a pick in a row.) */
+.lib-chip { max-width: 100%; padding-inline: 12px 8px; gap: 6px; color: var(--ink); cursor: pointer; }
+.lib-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lib-chip .icon { flex: none; color: var(--ink-3); }
+.lib-chip:hover .icon, .lib-chip:focus-visible .icon { color: var(--ink); }
+.lib-clear-all { padding-inline: var(--s-2); color: var(--brand); font-size: var(--text-xs); font-weight: 600; }
 
-/* ── The table: a white sheet of words ───────────────────────────
+/* ── The words: a list on the page ───────────────────────────────
+   Not a boxed sheet: a rule under the column names, hairlines between
+   the rows, and a row lifts to the card's white only under the pointer
+   or the keyboard. The list bleeds a small step past the page edge so
+   the words line up under the title while the lift has room.
    Desktop rows read across: word · meaning and example · level · type ·
-   frequency · status · hear. On a tablet Type and Frequency step out;
-   on a phone the header goes and each row becomes a small card. */
+   frequency · status · hear. From 1024 to 1199px Type and Frequency step
+   out; a page narrower than 680px turns each row into its own card. */
 .lib-table {
   display: grid; min-width: 0;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
-  overflow: clip;
+  margin-inline: calc(var(--s-3) * -1);
 }
 .lib-table-head,
 .lib-row-open {
@@ -117,31 +132,41 @@
 }
 .lib-table-head {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 64px minmax(0, .7fr) minmax(0, .9fr) 108px 44px;
-  padding: var(--s-3) var(--s-5);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line-strong);
   color: var(--ink-2);
   font-size: var(--text-2xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
 }
 .lib-table-head span { min-width: 0; }
 .lib-row {
+  /* The hear button keeps the header's gutter and end padding, so it lines
+     up under the head's last column. */
   display: grid; grid-template-columns: minmax(0, 1fr) 44px;
-  align-items: center; column-gap: var(--s-2);
+  align-items: center; column-gap: var(--s-4);
+  padding-inline-end: var(--s-3);
   border-top: 1px solid var(--line);
   transition: background var(--fast);
 }
+.lib-table-head + .lib-row { border-top: 0; }
 .lib-row-open {
   width: 100%; min-width: 0;
-  padding: var(--s-4) 0 var(--s-4) var(--s-5);
+  padding: var(--s-3) 0 var(--s-3) var(--s-3);
   border: 0; background: transparent; color: inherit;
   font: inherit; text-align: start; cursor: pointer;
 }
 .lib-row-open:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--r-md); }
 @media (hover: hover) {
-  .lib-row:hover { background: color-mix(in srgb, var(--surface-2) 58%, var(--surface)); }
+  .lib-row:hover { background: var(--surface); }
 }
-.lib-row:focus-within { background: color-mix(in srgb, var(--surface-2) 58%, var(--surface)); }
+.lib-row:focus-within { background: var(--surface); }
+/* A lifted row hides its hairlines, so it reads as one slip. */
+@media (hover: hover) {
+  .lib-row:hover, .lib-row:hover + .lib-row { border-top-color: transparent; }
+}
+.lib-row:focus-within, .lib-row:focus-within + .lib-row { border-top-color: transparent; }
 .lib-row .speak-btn {
-  justify-self: center; width: 40px; height: 40px;
-  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+  justify-self: center; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   color: var(--ink-2);
 }
 .lib-row .speak-btn:hover { border-color: var(--line-strong); color: var(--ink); }
@@ -178,19 +203,17 @@
 .lib-status[data-s="mastered"] i { background: var(--good); }
 .lib-status[data-s="learning"] { color: var(--ink); }
 
+/* More words below: one plain line and a real button, not a link. */
 .lib-table-foot {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4);
-  flex-wrap: wrap; padding: var(--s-3) var(--s-5);
+  flex-wrap: wrap; padding: var(--s-3) var(--s-3) 0;
   border-top: 1px solid var(--line);
   color: var(--ink-2); font-size: var(--text-xs); font-weight: 500;
 }
 .lib-table-foot p { margin: 0; font-variant-numeric: tabular-nums; }
 .lib-table-foot b { color: var(--ink); font-weight: 600; }
-.lib-load-more {
-  min-height: var(--tap); padding: 0; border: 0; background: none;
-  color: var(--brand); font: 600 var(--text-xs)/1.2 var(--font-body); cursor: pointer;
-}
-.lib-load-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lib-load-more { min-height: var(--tap); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; }
+.lib-load-more .hint { font-weight: 500; }
 .lib-empty { margin: var(--s-2) 0 0; }
 
 @media (max-width: 1199px) {
@@ -205,37 +228,53 @@
 
 @media (max-width: 599px) {
   .lib-page { gap: var(--s-4); }
-  .lib-page-head { align-items: flex-start; gap: var(--s-3); }
-  .lib-page-title h1 { font-size: var(--text-2xl); }
   .lib-page-actions { width: 100%; justify-content: space-between; }
-  .lib-page-actions #libActions { flex: 1; min-width: 0; }
+  /* Practise and More keep their size; Add words takes the rest of the
+     row. (Before: the shared head rule stretched Add and squeezed the ⋯
+     button down to a dot.) */
+  .lib-page-actions #libActions { flex: none; }
   .lib-page-actions .lib-actions { justify-content: flex-start; }
-  .lib-add { margin-inline-start: auto; }
-  .lib-tabs { width: 100%; }
-  .lib-tab { flex: 1; justify-content: center; padding: 0 var(--s-2); }
-  .lib-controls { gap: var(--s-2); }
-  .lib-tabs { flex: 1 1 100%; }
-  .lib-toolbar-end { width: 100%; margin-inline-start: 0; }
-  .lib-tools { display: flex; }
-  .lib-search-field { flex: 1 1 auto; max-width: none; }
-  .lib-sort-field { flex: 1; justify-content: space-between; }
-  .lib-sort-field select { flex: 1; max-width: none; }
+  .lib-actions > .lib-more { flex: none; }
+  .lib-actions .lib-more-btn { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; }
+  .lib-add { flex: 1 1 auto; justify-content: center; }
+  /* Five tabs share the row; a sixth would scroll, never squeeze. */
+  .lib-tabs { width: 100%; justify-self: stretch; }
+  .lib-tab { flex: 1 0 auto; justify-content: center; padding: 0 var(--s-2); }
   .lib-filter-label { display: none; }
-  .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; justify-content: center; position: relative; }
+  .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; justify-content: center; }
   .lib-filter-btn .pill {
     position: absolute; top: -6px; inset-inline-end: -4px;
     min-width: 18px; height: 18px; padding: 0 4px;
     border: 2px solid var(--paper); font-size: var(--text-badge);
   }
+  .lib-summary { flex-wrap: nowrap; }
+  .lib-sort-field { flex: 0 1 auto; }
+  .lib-sort-field select { max-width: 11rem; }
+  .lib-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .lib-chips::-webkit-scrollbar { display: none; }
+  .lib-chip { flex: none; max-width: 16rem; }
 }
 
-/* A narrow page reads the words as cards, not as a squeezed table: the
-   word, status and level stay, the example waits for the word page, and
-   nothing breaks mid-word. */
+/* A narrow page reads the words as cards, not as a squeezed table: each
+   word is its own small card (a discrete item, so a card is right here).
+   The word, status and level stay, the example waits for the word page,
+   and nothing breaks mid-word. */
 @container (max-width: 680px) {
-  .lib-table { box-shadow: none; }
+  .lib-table { margin-inline: 0; gap: var(--s-2); }
   .lib-table-head { display: none; }
-  .lib-row { grid-template-columns: minmax(0, 1fr) 40px; padding-inline: var(--s-4); }
+  .lib-row,
+  .lib-table-head + .lib-row {
+    grid-template-columns: minmax(0, 1fr) 44px; column-gap: var(--s-2);
+    padding-inline: var(--s-4) var(--s-1);
+    border: 1px solid var(--line); border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  @media (hover: hover) {
+    .lib-row:hover, .lib-row:hover + .lib-row { border-top-color: var(--line); }
+    .lib-row:hover { border-color: var(--line-strong); }
+  }
+  .lib-row:focus-within, .lib-row:focus-within + .lib-row { border-top-color: var(--line); }
+  .lib-row:focus-within { border-color: var(--line-strong); }
   .lib-row-open {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
@@ -248,19 +287,30 @@
   .lib-word { grid-area: word; }
   .lib-meaning { grid-area: meaning; }
   .lib-level { grid-area: level; }
-  .lib-type { grid-area: type; display: block; font-size: var(--text-xs); }
-  .lib-freq { grid-area: freq; display: block; justify-self: end; font-size: var(--text-xs); }
+  /* Type and Frequency come back on the card. (Before: the 1199px rule's
+     stronger selector kept them hidden, so a phone card showed the level only.) */
+  .lib-row-open .lib-type { grid-area: type; display: block; font-size: var(--text-xs); }
+  .lib-row-open .lib-freq { grid-area: freq; display: block; justify-self: end; font-size: var(--text-xs); }
   .lib-status { grid-area: status; justify-self: end; font-size: var(--text-xs); }
   .lib-sense { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .lib-ex { display: none; }
-  .lib-row .speak-btn { width: 40px; height: 40px; border: 0; background: transparent; }
-  .lib-table-foot { padding: var(--s-3) var(--s-4); }
+  .lib-row .speak-btn { border: 0; background: transparent; }
+  .lib-table-foot { justify-content: center; text-align: center; padding: var(--s-2) 0 0; border-top: 0; }
+  .lib-load-more { flex: 1 1 100%; }
 }
 
 @media (min-width: 1024px) {
-  /* The bar's search is the desktop door into the Library, so the page
-     keeps only the tabs, Filters and Sort above the words. */
-  .lib-tools { display: none; }
+  /* The rail's search is the desktop field (live here), so the bar keeps
+     the tabs and Filters, pinned while the list scrolls: changing what you
+     see never means scrolling back up. Paper behind it, one hairline under. */
+  .lib-controls {
+    grid-template-areas: "tabs filter";
+    position: sticky; top: 0; z-index: var(--z-sticky);
+    margin-inline: calc(var(--s-3) * -1); padding: var(--s-2) var(--s-3);
+    background: var(--paper);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .lib-search-field { display: none; }
 }
 @media (max-width: 374px) {
   .lib-tab { padding: 0 6px; gap: 5px; font-size: var(--text-xs); }
@@ -447,15 +497,15 @@
    New and Learning rows); a mastered word only sweeps on hover/focus. */
 .word-row[data-status="new"] .word-row-head b,
 .word-row[data-status="learning"] .word-row-head b { background-size: 100% 100%; }
-/* Night: the sweep is a full gold band with dark letters, on hover only —
+/* Night: the sweep is the highlighter's full lamplit glow, on hover only —
    and permanently, for the same New/Learning rows. */
 :root[data-theme="night"] .word-row-open:hover .word-row-head b,
 :root[data-theme="night"] .word-row-open:focus-visible .word-row-head b {
-  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); color: var(--on-mark-band);
 }
 :root[data-theme="night"] .word-row[data-status="new"] .word-row-head b,
 :root[data-theme="night"] .word-row[data-status="learning"] .word-row-head b {
-  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); color: var(--on-mark-band);
 }
 /* The sense names the meaning. It gets one line of its own instead of
    clipping beside the word; the card holds the full text. No brackets: the
@@ -528,14 +578,10 @@
 .word-row-sep { margin-inline: 3px; color: var(--line-strong); }
 
 /* ── The word's reading column ──────────────────────────────────
-   The card itself lives in views/word-card.css. These pieces are the
-   word's own: the meaning, the example, the memory line, the note and
-   the edit form — the same at every width. */
-.word-entry { display: grid; gap: var(--s-3); min-width: 0; text-align: start; overflow-wrap: anywhere; }
-/* Boxes span the card so every right edge lines up; only running text keeps a
+   The card itself lives in views/word-card.css.
+   Boxes span the card so every right edge lines up; only running text keeps a
    comfortable line length. */
 .word-definition, .word-example { max-width: 68ch; }
-.word-entry > * { min-width: 0; }
 
 /* Reset to new: a quiet icon at the end of the memory line. */
 .word-reset {
@@ -580,7 +626,6 @@
 .word-memory .ruler-mini.is-compact li { background: var(--surface); border-color: var(--line); }
 .word-memory .ruler-mini.is-compact li.is-past { background: var(--mark-soft); }
 .word-memory .ruler-mini.is-compact li.is-now { background: var(--mark); }
-.word-memory-score { margin-inline-start: auto; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .word-write { justify-self: start; }
 .word-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -638,9 +683,7 @@
   .lib-filter-label { display: none; }
   .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; position: relative; }
   .lib-filter-btn .pill { position: absolute; top: -6px; inset-inline-end: -4px; min-width: 18px; height: 18px; font-size: var(--text-badge); padding: 0 4px; border: 2px solid var(--paper); }
-  .lib-bar { gap: 6px; }
   .lib-actions .btn { min-height: 44px; }
-  .lib-more-label { display: none; }
   .lib-actions .lib-more-btn { width: 44px; padding: 0; justify-content: center; }
 
   .filter-sheet {
@@ -707,19 +750,6 @@
 /* Card polish (v11.3): flags never break mid-phrase; the memory line stays one line. */
 .word-row-flag { white-space: nowrap; display: inline-block; }
 .word-memory { flex-wrap: nowrap; justify-content: space-between; }
-.word-memory .word-memory-score { margin: 0; }
-@container word-entry (max-width: 420px) {
-  .word-memory .word-memory-score { display: none; }     /* the ruler says it; the numbers wait in the tooltip */
-}
-/* Nothing empty takes space in the card: the other-meanings slot and the
-   examples list only exist once they have something to show. */
-.word-entry > .meanings:empty { display: none; }
-.word-entry .met, .word-entry .word-check { max-width: none; width: 100%; }   /* every box ends on the card's edge */
-
-/* The word's parts never outgrow the card: long words and Arabic phrases
-   wrap, and the ruler steps aside on a narrow card. */
-.word-entry { container: word-entry / inline-size; gap: var(--s-4); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.word-entry > * { min-width: 0; max-width: 100%; }
 
 .word-other, .word-ex-tools .more-ex .link-btn {
   min-height: 32px; padding: 0; text-decoration: none;
