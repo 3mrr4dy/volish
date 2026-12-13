@@ -511,14 +511,10 @@
 .word-row-sep { margin-inline: 3px; color: var(--line-strong); }
 
 /* ── The word's reading column ──────────────────────────────────
-   The card itself lives in views/word-card.css. These pieces are the
-   word's own: the meaning, the example, the memory line, the note and
-   the edit form — the same at every width. */
-.word-entry { display: grid; gap: var(--s-3); min-width: 0; text-align: start; overflow-wrap: anywhere; }
-/* Boxes span the card so every right edge lines up; only running text keeps a
+   The card itself lives in views/word-card.css.
+   Boxes span the card so every right edge lines up; only running text keeps a
    comfortable line length. */
 .word-definition, .word-example { max-width: 68ch; }
-.word-entry > * { min-width: 0; }
 
 /* Reset to new: a quiet icon at the end of the memory line. */
 .word-reset {
@@ -563,7 +559,6 @@
 .word-memory .ruler-mini.is-compact li { background: var(--surface); border-color: var(--line); }
 .word-memory .ruler-mini.is-compact li.is-past { background: var(--mark-soft); }
 .word-memory .ruler-mini.is-compact li.is-now { background: var(--mark); }
-.word-memory-score { margin-inline-start: auto; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .word-write { justify-self: start; }
 .word-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -621,9 +616,7 @@
   .lib-filter-label { display: none; }
   .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; position: relative; }
   .lib-filter-btn .pill { position: absolute; top: -6px; inset-inline-end: -4px; min-width: 18px; height: 18px; font-size: var(--text-badge); padding: 0 4px; border: 2px solid var(--paper); }
-  .lib-bar { gap: 6px; }
   .lib-actions .btn { min-height: 44px; }
-  .lib-more-label { display: none; }
   .lib-actions .lib-more-btn { width: 44px; padding: 0; justify-content: center; }
 
   .filter-sheet {
@@ -690,19 +683,6 @@
 /* Card polish (v11.3): flags never break mid-phrase; the memory line stays one line. */
 .word-row-flag { white-space: nowrap; display: inline-block; }
 .word-memory { flex-wrap: nowrap; justify-content: space-between; }
-.word-memory .word-memory-score { margin: 0; }
-@container word-entry (max-width: 420px) {
-  .word-memory .word-memory-score { display: none; }     /* the ruler says it; the numbers wait in the tooltip */
-}
-/* Nothing empty takes space in the card: the other-meanings slot and the
-   examples list only exist once they have something to show. */
-.word-entry > .meanings:empty { display: none; }
-.word-entry .met, .word-entry .word-check { max-width: none; width: 100%; }   /* every box ends on the card's edge */
-
-/* The word's parts never outgrow the card: long words and Arabic phrases
-   wrap, and the ruler steps aside on a narrow card. */
-.word-entry { container: word-entry / inline-size; gap: var(--s-4); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.word-entry > * { min-width: 0; max-width: 100%; }
 
 .word-other, .word-ex-tools .more-ex .link-btn {
   min-height: 32px; padding: 0; text-decoration: none;

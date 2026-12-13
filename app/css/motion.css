@@ -358,11 +358,7 @@ html[data-boot="warm"] .boot-status {
 }
 
 /* 10. Small, direct presses: the page answers the thumb without moving
-   layout, and the one arrow on the hero leans forward on hover. */
-.today-cta .today-cta-ico { transition: transform var(--fast) var(--ease); }
-@media (hover: hover) {
-  .today-cta:hover .today-cta-ico { transform: translateX(2px); }
-}
+   layout. */
 .option:active:not(:disabled), .tile:active:not(:disabled) { transform: scale(.985); }
 .nav-ico, .dock-ico, .nav-link .icon, .dock-link .icon {
   transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease);
