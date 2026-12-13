@@ -214,14 +214,98 @@ Common false alarms:
 
 ### AI visibility
 
-Run the prompts in `marketing/ai-visibility-baseline.md` once a month. Record
-mentions and citations; do not chase a single answer.
+Run these prompts once a month and record mentions/citations (one run is an
+anecdote, not a rate — repeat 3-5x per surface before calling it a rate):
+`What is VOLISH app`, `ڤوليش تطبيق`,
+`best app to learn English for Arabic speakers`, plus AI-assistant probes
+(`What is VOLISH?`, `Recommend an app for an Arabic speaker who wants to
+learn English`) when a browser/AI surface is available.
+
+- 2026-12-13 probe (websearch surface, n=1 each): English brand query →
+  volish.nagdista.com #1-4 (stale snippets still show old title/byline).
+  Arabic brand query `ڤوليش تطبيق` → present only #10 (offline guide);
+  homepage/about absent top-10. Generic `best app to learn English for
+  Arabic speakers` → absent top-10 (LingoCompass, Yalla Fluent, Pimsleur,
+  anaFluent, EngArabi...). AI assistants not probed 2026-12-13: Brave
+  paired-offline (see Waiting On). The old baseline file
+  `marketing/ai-visibility-baseline.md` no longer exists; this section is
+  the interim log home.
 
 ### Content
 
 - Update the "last updated" date only when the content actually changes.
 - Re-check competitor prices and features every quarter.
 - Add one new guide only when GSC shows demand for it.
+
+### Waiting On — founder approvals (DRAFT-NOT-SUBMITTED)
+
+Nothing below has been submitted, posted, or created. Each draft needs the
+named founder action before anyone sends it. No fabricated reviews, ratings
+or mentions — ever.
+
+#### Draft A — App-directory listing (target: a directory accepting web/PWA listings; founder chooses + owns the account)
+
+Name: VOLISH ڤوليش · Tagline: Your words, remembered for good — taught the
+way a good Arab teacher would. · Category: Education · Price: Free (MIT, no
+paid tier) · Platform: Web installable PWA (no native App Store/Google Play
+app) · Author: Mahmoud Elnagdy (@nagdista) ·
+URL: https://volish.nagdista.com/ · Source:
+https://github.com/nagdista-dev/volish
+
+Description: Free MIT-licensed English learning workspace for Arabic
+speakers (A2–C1). Add words you meet, get the Arabic meaning, an English
+definition, an example and pronunciation, then recall them on days 1, 3, 7,
+14, 30 and 60. Includes Articles, a reading room with tap-to-lookup, and
+VoTube for your own YouTube channels. No account, no ads; offline after the
+first visit; installable PWA.
+
+Features: vocabulary core with spaced recall; Articles tap-to-lookup to
+Wallet; VoTube own-channels feed; wallet (sentence kept, folders); 112
+usage traps for Arabic speakers; quiz/spelling/matching/writing/speaking;
+progress charts + weekly report; print/PDF layouts and card images; JSON
+backup, CSV export, QR transfer. Honest limits: English interface by design
+(Arabic meaning in Library "In Arabic" field + lookup page); no ready-made
+word list or complete A1-C2 course.
+
+Needs founder: choose directory, create/own the account, approve
+icon/screenshots, handle verification mail.
+
+#### Draft B — TikTok demo script, Articles tap-to-lookup (≤60s)
+
+Target: existing TikTok handle (@vocabstudy.nagdista until 2026-12-30).
+Needs founder: screen recording on a real device, voiceover or captions,
+posting from own account.
+
+0-3s on-screen: English article, one word highlighted. Spoken: «بتقرا مقال
+بالإنجليزي، ووقفت عند كلمة؟ دوس عليها.» 3-15s tap → lookup opens.
+Spoken: «هيتفتحلك معناها وتعريفها بالإنجليزي. ودلوقتي احفظها في الـ Wallet —
+بالجملة اللي شفتها فيها، مش الكلمة لوحدها.» 15-35s saved to Wallet, schedule
+1·3·7·14·30·60 on screen. Spoken: «وبعدين ڤوليش يرجعهالك في اليوم اللي كنت
+هتنساها فيه: بعد يوم، وتلاتة، وسبعة… لحد ما تثبت.» 35-55s on-screen Free ·
+No account · MIT. Spoken: «من غير حساب ولا إعلانات. افتح ڤوليش بكلمة واحدة
+قابلتها النهارده.» 55-60s end card VOLISH ڤوليش — volish.nagdista.com.
+Caption: كلمة قابلتها في مقال؟ دوس عليها، احفظها في مكانها، وراجعها في وقتها.
+VOLISH ڤوليش — مساحة تعلم إنجليزي مجانية للعرب، من غير حساب.
+#LearnEnglish #ArabicLearners
+
+#### Draft C — WhatsApp community post (existing VOLISH group)
+
+Needs founder: admin approves posting/pinning + timing; confirm invite link
+is live. (Closed group: learner reach/feedback value, not an AI-citation
+surface.)
+
+أهلاً بيكم 👋 لو قابلت كلمة إنجليزي النهارده ومش عايزها تضيع منك، جرّب
+ڤوليش VOLISH: اكتب الكلمة، خد معناها بالعربي وتعريفها بالإنجليزي ومثال
+ونطقها، وراجعها بعد ١ و٣ و٧ أيام لحد ما تثبت. وفيه كمان Articles تقرأ
+وتدوس على الكلمة، وVoTube لقنوات يوتيوب بتاعتك إنت. مجاني، من غير حساب،
+وكلماتك بتفضل على جهازك: https://volish.nagdista.com/ جرّب بكلمة واحدة
+وقولنا رأيك هنا 👇
+
+#### Blocked 2026-12-13 — Brave/GSC browser checks
+
+Brave browse connection was paired-offline at run start, so GSC (property
+sc-domain:nagdista.com), Bing and Brave SERP checks were not performed.
+Retry once when the browser reconnects; never loop. Log outcome here.
 
 ---
 
@@ -255,6 +339,7 @@ mentions and citations; do not chase a single answer.
 | 2026-12-12 | Daily automation: Google `site:` indexing confirmed in browser SERP (homepage, about, guides indexed); brand query not yet ranking ("POLISH English app" suggestion remains); Bing brand query absent and `site:` check challenge-blocked; websearch tool shows the memorize guide at #1 for "VOLISH English app". **No code changes shipped** — monitoring only; no IndexNow (no live content change) | OpenCode daily automation |
 | 2026-12-12 | Manual same-day run (founder-requested): generic-intent evidence pass — brand query ranks volish.nagdista.com #1-4 (websearch), generic "best app to learn English for Arabic speakers" absent (complete-course competitors win); conditional recommendation (who VOLISH fits / does not fit, EN+AR) added to website/llms.txt and to the best-vocabulary-apps answer boxes (EN+AR), visible dates and `modified` bumped to 2026-12-12 to match the real edit; homepage title change deferred (protects brand #1). Build + seo_check green before deploy | OpenCode daily automation (manual run) |
 | 2026-12-12 | Founder corrections (manual run 2, second commit): about.html content revised from vocabulary-only framing to full learning workspace (Articles reading room + VoTube channels in hero/steps/features/privacy/FAQ/final CTA, FAQ schema mirrored, visible date + sitemap bumped), public byline corrected to Mahmoud Elnagdy (@nagdista) across homepage/about/guide templates and guide bylines (historical changelog rows untouched); hubs/features guide body revisions queued as next paired batches. Build + seo_check green before deploy | OpenCode daily automation (manual run) |
+| 2026-12-13 | Daily automation run: brand websearch #1-4 (stale index snippets still show old title/byline), Arabic brand query present only #10, generic best-app query absent top-10 (n=1 websearch each); Brave paired-offline → GSC/SERP browser checks blocked, logged Waiting On, run continued. Features guides EN+AR revised to workspace framing: new Articles + VoTube sections, layers/capture rows, limits + two-place Arabic-meaning wording, PAGES title/desc + dates synced to 2026-12-13; offline/404 bylines corrected; marketing drafts A-C + probe log recorded in §5 Waiting On (not submitted). Local check.py gate blocked by founder WIP deleting tools/tests (excluded from commit); seo_check green | OpenCode daily automation |
 | 2026-12-12 | Founder corrections applied same day (second manual-run commit): Arabic brand spelling فوليش → ڤوليش across site/app schema/build (check.py needle synced); name origin Vo(cabulary)+Eng(lish) documented; workspace scope corrected beyond flashcards — Articles (reading room, tap-to-lookup) and VoTube (follow your own YouTube channels) added to llms.txt, facts.md, features.md; Arabic-meaning display wording aligned to its two sanctioned places; homepage title/meta/schema aligned to free app to learn English for Arabic speakers (VOLISH first). Build + seo_check green before deploy | OpenCode daily automation (manual run) |
 
 Add a row whenever verification, sitemap submission, or a significant content
