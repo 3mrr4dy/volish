@@ -134,3 +134,12 @@ The queued pages in detail — Notes, Mixed Words redo, Paths completion,
 Resources, word lookup popup, app-identity SVG artwork, and the mobile
 bottom navigation reorder — live in
 [roadmap/features.md](roadmap/features.md).
+
+## After all of the above - keep expanding
+
+Once the gates, tracks and queued pages are done, the work does not
+stop: add more features, keep improving what exists, propose suitable
+new ideas for Arab learners, and implement the most fitting ones. Each
+major addition still gets a [DECISIONS.md](DECISIONS.md) entry and passes
+the Gate 1 and [AGENT-DESIGN.md](AGENT-DESIGN.md) checks. This expansion
+loop is permanent, not a final milestone.
