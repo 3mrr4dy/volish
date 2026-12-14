@@ -349,17 +349,72 @@ ok("off on false", votube.enabled() === false && votube.undecided() === false);
       global.fetch = workerStub(() => CHANNEL_JSON);
       eq("channelAvatar via worker only", await votube.channelAvatar({ kind: "channelId", id: UC }), AV);
       eq("channelAvatar worker touches ONLY the worker", order, ["worker"]);
+      eq("channelAvatar skips /resolve (one page hop)", workerReqs, ["/channel?id=" + UC]);
 
       order = []; workerReqs.length = 0;
       global.fetch = workerStub(() => ({ status: 403, body: "origin not allowed" }));
       eq("channelAvatar worker 403 is empty, no fallback attempted",
         await votube.channelAvatar({ kind: "channelId", id: UC }), "");
-      eq("channelAvatar worker 403 touched ONLY the worker (resolve then channel)", order, ["worker", "worker"]);
+      eq("channelAvatar 403 makes one page hop, not resolve + channel", workerReqs, ["/channel?id=" + UC]);
 
       order = []; workerReqs.length = 0;
       global.fetch = workerStub(() => JSON.stringify({ id: UC2v, avatar: AV }));
       eq("channelAvatar JSON id mismatch vs channelId ref is empty",
         await votube.channelAvatar({ kind: "channelId", id: UC }), "");
+
+      /* ── Batched feeds: one request for several channels ─────── */
+      const FEED_MINI2 = FEED_MINI.split(UC).join(UC2v);
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub((p) => {
+        if (p.pathname === "/feeds") {
+          return JSON.stringify({ feeds: [
+            { id: UC, status: 200, body: FEED_MINI, etag: '"a"' },
+            { id: UC2v, status: 200, body: FEED_MINI2, etag: '"b"' },
+          ] });
+        }
+        return { status: 404, body: YT404 };
+      });
+      let batch = await votube.fetchFeeds([UC, UC2v]);
+      eq("batch feeds: one request for two channels", workerReqs,
+        ["/feeds?ids=" + encodeURIComponent(UC + "," + UC2v)]);
+      eq("batch feeds: both channels parsed",
+        [batch.get(UC).result.channel.id, batch.get(UC).result.videos.length,
+          batch.get(UC2v).result.channel.id, batch.get(UC2v).result.videos.length],
+        [UC, 1, UC2v, 1]);
+
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub((p) => {
+        if (p.pathname === "/feeds") {
+          return JSON.stringify({ feeds: [
+            { id: UC, status: 200, body: FEED_MINI },
+            { id: UC2v, status: 404, body: YT404 },
+          ] });
+        }
+        return { status: 404, body: YT404 };
+      });
+      batch = await votube.fetchFeeds([UC, UC2v]);
+      eq("batch feeds: a 404 stays local to its channel",
+        [batch.get(UC).result.channel.id, batch.get(UC2v).error], [UC, "notfound"]);
+
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub((p) => {
+        if (p.pathname === "/feeds") return { status: 404, body: "not found" };
+        return FEED_MINI;
+      });
+      batch = await votube.fetchFeeds([UC]);
+      eq("batch on an older worker falls back to /feed",
+        [batch.get(UC).result.channel.id, workerReqs],
+        [UC, ["/feeds?ids=" + encodeURIComponent(UC), "/feed?id=" + UC]]);
+
+      order = []; workerReqs.length = 0;
+      global.fetch = async (url) => {
+        order.push("worker");
+        workerReqs.push(String(url));
+        throw new TypeError("Failed to fetch");
+      };
+      batch = await votube.fetchFeeds([UC, UC2v]);
+      eq("batch network failure marks every channel, no per-channel retry",
+        [batch.get(UC).error, batch.get(UC2v).error, workerReqs.length], ["failed", "failed", 1]);
     } finally {
       VS.votube.CONFIG.workerUrl = prevWorkerUrl;
     }

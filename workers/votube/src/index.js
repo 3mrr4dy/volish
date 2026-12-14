@@ -13,6 +13,17 @@
 
 const UC_RE = /^UC[0-9A-Za-z_-]{22}$/;
 const MAX_UPSTREAM_CHARS = 3 * 1024 * 1024;
+/* Feed cache policy, one home. A cached copy stays fresh for 15
+   minutes (the app itself does not re-check a channel for an hour);
+   after that one revalidation reaches YouTube. The copy lives for
+   six hours so a failing upstream can still be answered from the
+   last good feed instead of handing the learner an error. */
+const FEED_FRESH_MS = 15 * 60 * 1000;
+const FEED_CACHE_SECONDS = 6 * 60 * 60;
+/* One batched check may name this many channels: enough to turn a
+   thirty-channel first run into four requests, small enough that a
+   single slow feed cannot hold the whole answer for long. */
+const FEED_BATCH_MAX = 8;
 /* Browser-like headers: YouTube serves datacenter egress (this
    worker) a consent redirect that a browser-shaped request
    mostly avoids — and when it does redirect, the consent flow
@@ -106,6 +117,87 @@ async function storeInCache(request, response, ctx, maxAgeSeconds) {
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(put);
     else await put;
   } catch (e) { /* best-effort: the live response still goes out */ }
+}
+
+/* ── Feed cache, shared by /feed and /feeds ─────────────────────
+   One cache entry per channel, keyed by the same URL /feed uses,
+   so a batch and a single check never fetch the same channel
+   twice. Entries carry their ETag and the moment they were read;
+   "fresh" is 15 minutes, and a stale entry is revalidated once.
+   When YouTube itself fails (transport or 5xx), the last good copy
+   is served instead — an outage must not empty the learner's feed. */
+function feedUrl(id) {
+  return "https://www.youtube.com/feeds/videos.xml?channel_id=" + id;
+}
+
+function feedCacheKey(id, request) {
+  return new Request(new URL("/feed?id=" + encodeURIComponent(id), request.url).href, { method: "GET" });
+}
+
+function feedEtag(text) {
+  let a = 0x811c9dc5;
+  let b = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619);
+    b = (Math.imul(b, 31) + c) | 0;
+  }
+  return '"' + (a >>> 0).toString(16) + "-" + (b >>> 0).toString(16) + "-" + text.length.toString(16) + '"';
+}
+
+function feedHeaders(etag, contentType) {
+  const headers = {
+    ...CORS_HEADERS,
+    "content-type": contentType || "text/xml; charset=utf-8",
+    "cache-control": "public, max-age=900",
+    "x-volish-fetched-at": String(Date.now()),
+  };
+  if (etag) headers.etag = etag;
+  return headers;
+}
+
+/* Resolve one channel's feed through the cache. Returns
+   { status, text, contentType, etag } — the caller builds its own
+   response. A missing cache API simply means every call is live. */
+async function loadFeed(id, request, ctx, forceFresh) {
+  const key = feedCacheKey(id, request);
+  const hit = await cacheMatch(key);
+  let cached = "";
+  let cachedType = "";
+  let cachedEtag = "";
+  let cachedAt = 0;
+  if (hit) {
+    cached = await hit.text();
+    cachedType = hit.headers.get("content-type") || "";
+    cachedEtag = hit.headers.get("etag") || feedEtag(cached);
+    cachedAt = Number(hit.headers.get("x-volish-fetched-at") || "0");
+    if (!forceFresh && cachedAt && Date.now() - cachedAt < FEED_FRESH_MS) {
+      return { status: 200, text: cached, contentType: cachedType, etag: cachedEtag };
+    }
+  }
+
+  const result = await fetchUpstreamText(feedUrl(id));
+  if (result.error) {
+    if (cached) return { status: 200, text: cached, contentType: cachedType, etag: cachedEtag };
+    const text = await result.error.text();
+    return { status: result.error.status, text, contentType: "application/json", etag: "" };
+  }
+  if (result.status === 200) {
+    const etag = feedEtag(result.text);
+    const response = new Response(result.text, {
+      status: 200,
+      headers: feedHeaders(etag, result.contentType),
+    });
+    await storeInCache(key, response, ctx, FEED_CACHE_SECONDS);
+    return { status: 200, text: result.text, contentType: result.contentType, etag };
+  }
+  /* A 5xx is an outage, not evidence the feed is gone: serve the
+     last good copy when one exists. A genuine 404 still passes
+     through, so the app can say "not found" honestly. */
+  if (cached && result.status >= 500) {
+    return { status: 200, text: cached, contentType: cachedType, etag: cachedEtag };
+  }
+  return { status: result.status, text: result.text, contentType: result.contentType, etag: "" };
 }
 
 /* Upstream fetch with a redirect lockdown, plus one cooperating
@@ -374,7 +466,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const params = url.searchParams;
-    const gated = url.pathname === "/feed" || url.pathname === "/channel" || url.pathname === "/resolve";
+    const gated = url.pathname === "/feed" || url.pathname === "/feeds" ||
+      url.pathname === "/channel" || url.pathname === "/resolve";
     if (request.method === "OPTIONS") {
       if (gated && !originAllowed(request.headers.get("origin"))) {
         return jsonResponse(403, { error: "origin not allowed" });
@@ -392,39 +485,68 @@ export default {
       return jsonResponse(200, { ok: true, service: "volish-votube" });
     }
 
+    if (url.pathname === "/feeds") {
+      /* The batched check: one request for up to eight channels.
+         Each channel goes through the same cache entry /feed uses,
+         so mixing batch and single checks still reaches YouTube at
+         most once per fresh window. The answer names every channel
+         it was asked about, with its own status — one dead feed
+         never hides the others. */
+      const raw = params.get("ids") || "";
+      const ids = Array.from(new Set(raw.split(",").filter(Boolean)));
+      if (!ids.length || ids.length > FEED_BATCH_MAX) {
+        return jsonResponse(400, { error: "expected 1-" + FEED_BATCH_MAX + " channel ids" });
+      }
+      if (!ids.every((id) => UC_RE.test(id))) {
+        return jsonResponse(400, { error: "bad channel id" });
+      }
+      const forceFresh = params.get("fresh") === "1";
+      const feeds = await Promise.all(ids.map(async (id) => {
+        const feed = await loadFeed(id, request, ctx, forceFresh);
+        return { id, status: feed.status, body: feed.text, etag: feed.etag };
+      }));
+      return jsonResponse(200, { feeds });
+    }
+
     if (url.pathname === "/feed") {
-      /* Bare-name feed restored WITH a client-side identity check:
-         the app cross-verifies the first video's author (oEmbed)
-         against the requested handle before trusting this feed —
-         the worker alone cannot verify identity. */
-      let upstreamUrl;
-      let cacheable = false;
       if (params.has("id")) {
         const id = params.get("id") || "";
         if (!UC_RE.test(id)) return jsonResponse(400, { error: "bad channel id" });
-        upstreamUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + id;
-        cacheable = true;
-      } else if (params.has("user")) {
+        const feed = await loadFeed(id, request, ctx, params.get("fresh") === "1");
+        if (feed.status !== 200) {
+          return new Response(feed.text, {
+            status: feed.status,
+            headers: { ...CORS_HEADERS, "content-type": feed.contentType || "text/xml; charset=utf-8" },
+          });
+        }
+        const ifNoneMatch = request.headers.get("if-none-match");
+        if (ifNoneMatch && feed.etag && ifNoneMatch === feed.etag) {
+          return new Response(null, {
+            status: 304,
+            headers: { ...CORS_HEADERS, etag: feed.etag, "cache-control": "public, max-age=900" },
+          });
+        }
+        return new Response(feed.text, {
+          status: 200,
+          headers: feedHeaders(feed.etag, feed.contentType),
+        });
+      }
+      /* Legacy bare-name feed, kept for older installed builds. The
+         current app treats a bare name as a handle (a bare-name feed
+         can return a different channel sharing the display name). */
+      if (params.has("user")) {
         const name = params.get("user") || "";
         if (!validUserName(name)) return jsonResponse(400, { error: "bad channel name" });
-        upstreamUrl = "https://www.youtube.com/feeds/videos.xml?user=" + encodeURIComponent(name);
-        cacheable = true;
-      } else {
-        return jsonResponse(400, { error: "bad channel id" });
-      }
-
-      /* Cache is best-effort only (storeInCache/cacheMatch never
-         throw): a missing cache API must not break the response.
-         OK feeds only, 15 minutes — feeds change often. */
-      if (cacheable) {
+        const upstreamUrl = "https://www.youtube.com/feeds/videos.xml?user=" + encodeURIComponent(name);
         const hit = await cacheMatch(request);
         if (hit) return hit;
+        const response = await fetchUpstream(upstreamUrl, "text/xml; charset=utf-8");
+        if (response.status === 200) {
+          await storeInCache(request, response, ctx, 900);
+        }
+        return response;
       }
-      const response = await fetchUpstream(upstreamUrl, "text/xml; charset=utf-8");
-      if (cacheable && response.status === 200) {
-        await storeInCache(request, response, ctx, 900);
-      }
-      return response;
+      return jsonResponse(400, { error: "bad channel id" });
     }
 
     /* Handle resolution, keyless: the handle goes to YouTube's own

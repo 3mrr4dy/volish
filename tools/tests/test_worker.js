@@ -47,14 +47,21 @@ globalThis.fetch = async (url, opts) => {
   /* Fake request objects (method/url/headers.get) so Origin values
      can be set exactly — a real Request's headers guard may refuse
      the Origin header, and the worker only reads those fields. */
-  const makeReq = (rawUrl, method, origin) => ({
+  const makeReq = (rawUrl, method, origin, extra) => ({
     method: method || "GET",
     url: rawUrl,
-    headers: { get: (n) => (n.toLowerCase() === "origin" ? (origin ?? null) : null) },
+    headers: {
+      get: (n) => {
+        const key = n.toLowerCase();
+        if (key === "origin") return origin ?? null;
+        if (extra && Object.prototype.hasOwnProperty.call(extra, key)) return extra[key];
+        return null;
+      },
+    },
   });
-  const call = async (rawUrl, method, origin, ctx, env) => {
+  const call = async (rawUrl, method, origin, ctx, env, extra) => {
     calls = [];
-    const res = await worker.fetch(makeReq(rawUrl, method, origin), env || {}, ctx || {});
+    const res = await worker.fetch(makeReq(rawUrl, method, origin, extra), env || {}, ctx || {});
     return res;
   };
   const corsOk = (res) => res.headers.get("access-control-allow-origin") === "*";
@@ -207,8 +214,11 @@ globalThis.fetch = async (url, opts) => {
   const cacheMap = new Map();
   globalThis.caches = {
     default: {
-      match: async (req) => cacheMap.get(req.url) || null,
-      put: async (req, res2) => { cacheMap.set(req.url, res2); },
+      match: async (req) => {
+        const hit = cacheMap.get(req.url);
+        return hit ? hit.clone() : null;
+      },
+      put: async (req, res2) => { cacheMap.set(req.url, res2.clone()); },
     },
   };
   canned = { status: 200, body: CHANNEL_HTML, type: "text/html; charset=utf-8" };
@@ -221,6 +231,70 @@ globalThis.fetch = async (url, opts) => {
   eq("channel cache second request served from cache (0 upstream)", calls.length, 0);
   eq("channel cache second body is the JSON", await res.json(), { id: UC, avatar: CHAN_AV });
   ok("channel cache carries max-age=3600", (res.headers.get("cache-control") || "").includes("max-age=3600"));
+
+  /* ── Batched feeds: one request, shared cache, per-channel status ── */
+  const UC2w = "UCzzzzzzzzzzzzzzzzzzzzzz";
+  const FEED_A = "<feed><entry>A</entry></feed>";
+  const FEED_B = "<feed><entry>B</entry></feed>";
+  const cannedFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    calls.push({ url: String(url), opts: opts || {} });
+    const text = String(url).includes(UC2w) ? FEED_B : FEED_A;
+    return new Response(text, { status: 200, headers: { "content-type": "text/xml; charset=utf-8" } });
+  };
+
+  res = await call("https://worker.test/feeds?ids=" + UC + "," + UC2w);
+  const batchJson = await res.json();
+  eq("batch feeds status 200 + CORS", [res.status, corsOk(res)], [200, true]);
+  eq("batch names both channels with their bodies",
+    batchJson.feeds.map((f) => [f.id, f.status, f.body]),
+    [[UC, 200, FEED_A], [UC2w, 200, FEED_B]]);
+  eq("batch fetches one upstream feed per channel", calls.length, 2);
+  ok("batch entries carry etags", batchJson.feeds.every((f) => /^".+"$/.test(f.etag)));
+
+  res = await call("https://worker.test/feed?id=" + UC);
+  eq("batch filled the /feed cache (0 upstream)", [res.status, calls.length], [200, 0]);
+  eq("single feed body comes from the batch cache", await res.text(), FEED_A);
+  const etagA = res.headers.get("etag");
+  ok("single feed carries the etag", !!etagA);
+  res = await call("https://worker.test/feed?id=" + UC, "GET", null, null, null,
+    { "if-none-match": etagA });
+  eq("matching If-None-Match → 304", res.status, 304);
+  eq("304 has no body and no upstream call", [await res.text(), calls.length], ["", 0]);
+
+  /* a stale copy answers when YouTube itself is down */
+  const cacheKey = new URL("/feed?id=" + encodeURIComponent(UC), "https://worker.test").href;
+  const stored = cacheMap.get(cacheKey);
+  ok("batch stored a cache entry for the single route", !!stored);
+  if (stored) {
+    cacheMap.set(cacheKey, new Response(FEED_A, {
+      status: 200,
+      headers: {
+        ...Object.fromEntries(stored.headers.entries()),
+        "x-volish-fetched-at": String(Date.now() - 60 * 60 * 1000),
+      },
+    }));
+  }
+  globalThis.fetch = async (url, opts) => {
+    calls.push({ url: String(url), opts: opts || {} });
+    return new Response("upstream down", { status: 503 });
+  };
+  res = await call("https://worker.test/feed?id=" + UC);
+  eq("stale feed served when upstream fails", [res.status, await res.text()], [200, FEED_A]);
+
+  /* validation happens before any upstream call */
+  globalThis.fetch = async (url, opts) => {
+    calls.push({ url: String(url), opts: opts || {} });
+    return new Response(FEED_A, { status: 200 });
+  };
+  res = await call("https://worker.test/feeds?ids=bad");
+  eq("batch bad id → 400 with zero upstream calls", [res.status, calls.length], [400, 0]);
+  res = await call("https://worker.test/feeds");
+  eq("batch missing ids → 400 with zero upstream calls", [res.status, calls.length], [400, 0]);
+  const manyIds = Array.from({ length: 9 }, (_, i) => "UC" + "a".repeat(21) + String(i)).join(",");
+  res = await call("https://worker.test/feeds?ids=" + manyIds);
+  eq("batch over the limit → 400 with zero upstream calls", [res.status, calls.length], [400, 0]);
+  globalThis.fetch = cannedFetch;
 
   /* ── /resolve: keyless handle resolution, cached ─────────────── */
   const YTI_OK = JSON.stringify({

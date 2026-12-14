@@ -406,6 +406,84 @@
     } catch (e) { return null; }
   }
 
+  /* The batched answer from the worker's /feeds route: one request
+     for up to eight channels. Entries keep the worker's per-channel
+     status so one missing channel cannot hide the rest. */
+  function parseFeedBatch(text) {
+    try {
+      const data = JSON.parse(text);
+      if (!data || !Array.isArray(data.feeds)) return null;
+      const feeds = data.feeds.filter((f) => f && typeof f.id === "string");
+      return feeds.length ? feeds : null;
+    } catch (e) { return null; }
+  }
+
+  /* A parsed feed in the same shape fetchFeed returns, so the view
+     has one path for single and batched updates. */
+  function feedResult(parsed, id) {
+    return {
+      channel: { id, title: parsed.title || id, handle: "", avatar: "" },
+      videos: parsed.videos,
+    };
+  }
+
+  /* ── fetchFeeds — one request per eight channels ───────────────
+     Every id is validated here before it reaches the worker. The
+     caller gets a Map: id → { result } on success, or { error }
+     with the same codes fetchFeed uses. A worker that predates
+     /feeds answers 404; that alone falls back to the per-channel
+     route, so an older deployment keeps working. Network and
+     timeout failures do not double the requests with a fallback. */
+  async function fetchFeeds(ids, opts) {
+    const unique = Array.from(new Set((Array.isArray(ids) ? ids : []).filter((id) => UC_RE.test(id))));
+    const out = new Map();
+    const forceFresh = !!(opts && opts.fresh);
+    for (let i = 0; i < unique.length; i += 8) {
+      const chunk = unique.slice(i, i + 8);
+      const path = "/feeds?ids=" + encodeURIComponent(chunk.join(",")) + (forceFresh ? "&fresh=1" : "");
+      let body = "";
+      try {
+        const res = await fetchViaWorker(path, (t) => parseFeedBatch(t) !== null, []);
+        body = res.text;
+      } catch (e) {
+        const attempts = e && Array.isArray(e.attempts) ? e.attempts : [];
+        const oldWorker = attempts.length > 0 && attempts.every((a) => a.kind === "notfound");
+        if (oldWorker) {
+          for (const id of chunk) {
+            try {
+              out.set(id, { result: await fetchFeed({ kind: "channelId", id }) });
+            } catch (err) {
+              out.set(id, { error: (err && err.code) || "failed" });
+            }
+          }
+          continue;
+        }
+        const code = offlineNow() || attempts.some((a) => a.kind === "offline") ? "offline"
+          : attempts.some((a) => a.kind === "quota") ? "quota" : "failed";
+        for (const id of chunk) out.set(id, { error: code });
+        continue;
+      }
+      const entries = parseFeedBatch(body) || [];
+      const byId = new Map(entries.map((f) => [String(f.id), f]));
+      for (const id of chunk) {
+        const entry = byId.get(id);
+        if (!entry) { out.set(id, { error: "failed" }); continue; }
+        if (entry.status === 200) {
+          const parsed = parseFeedText(entry.body || "");
+          if (parsed && parsed.channelId === id) out.set(id, { result: feedResult(parsed, id) });
+          else out.set(id, { error: "failed" });
+        } else if (entry.status === 404) {
+          out.set(id, { error: "notfound" });
+        } else if (entry.status === 429) {
+          out.set(id, { error: "quota" });
+        } else {
+          out.set(id, { error: "failed" });
+        }
+      }
+    }
+    return out;
+  }
+
   async function fetchResolve(ref, sink) {
     try {
       const { text } = await fetchViaWorker(
@@ -443,20 +521,16 @@
   }
 
   /* Best-effort channel picture for a ref whose record has none.
-     The worker /resolve answer first; on transport failure — or a
-     resolve answer naming a different channel than a channelId ref
-     asked for — the /channel page hop. "" on any failure — an
-     avatar is decoration, never a reason to fail a lookup. */
+     One /channel page hop: it carries both the canonical id and the
+     avatar, and the worker caches the extracted JSON for an hour.
+     (/resolve is not used here — its answer has no picture, so it
+     would only add a second request.) "" on any failure — an avatar
+     is decoration, never a reason to fail a lookup. */
   async function channelAvatar(ref) {
     if (!ref || !["channelId", "handle", "user"].includes(ref.kind)) return "";
     if (ref.kind === "channelId" && !UC_RE.test(ref.id || "")) return "";
     if (ref.kind === "handle" && !validHandle(ref.handle || "")) return "";
     if (ref.kind === "user" && !validBareName(ref.name || "")) return "";
-    const resolved = await fetchResolve(ref, null);
-    if (resolved && resolved.avatar &&
-        (ref.kind !== "channelId" || resolved.id === ref.id)) {
-      return resolved.avatar;
-    }
     const page = await fetchChannelPage(ref, null);
     if (!page) return "";
     if (ref.kind === "channelId" && page.id !== ref.id) return "";
@@ -639,6 +713,7 @@
     parseFeedText,
     parseWorkerChannel,
     fetchFeed,
+    fetchFeeds,
     channelFromVideo,
     playable,
     enabled: () => votubeSetting() === true,

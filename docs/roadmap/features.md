@@ -16,6 +16,15 @@ each still needs its Decision-needed items resolved first.
 
 Queued by the founder on 2026-12-13, after the gates:
 
+- **Explore channels page (Votube).** A browsable catalog of many
+  English-teaching channels — famous Arab channels and famous English
+  ones — each with its picture and name and an Add button that puts it in
+  the learner's own channels and lists, so discovery does not depend on
+  already knowing a link. The catalog is checked and refreshed over time
+  and keeps growing; it replaces the dropped 15-Arab + 15-English bulk
+  starter seed. Queued by the founder on 2026-12-14. Still to decide: who
+  curates the catalog, and how each channel is checked before it is
+  listed.
 - **Notes pages.** A dedicated professional notes space: write a note
   while studying with a title, colour and formatting controls, edit and
   organize it, then browse and search all notes from a notes listing

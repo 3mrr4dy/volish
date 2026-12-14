@@ -98,8 +98,37 @@
     return String(name || "").toLocaleLowerCase();
   }
 
+  /* The starter shelves: a podcast shelf and the two groups the starter
+     channels fill — Arab teachers and English teachers. The learner can
+     rename or delete any of them like any other list; listsSeeded
+     remembers that this state has already met the defaults, so deleting
+     one never brings it back. */
+  const SEED_LISTS = Object.freeze([
+    { id: "podcasts", name: "Podcasts" },
+    { id: "arab", name: "Arab" },
+    { id: "english", name: "English" },
+  ]);
+
+  /* Starter channels: a shelf of well-known English-teaching channels
+     already on the device on the first Votube visit, so the feed is
+     useful before the learner adds anything. They are ordinary local
+     records — removable one by one with Undo, never restored after the
+     learner deletes them (channelsSeeded is the one-time mark). UC ids
+     are pre-resolved, so seeding sends no request; titles are English
+     until the first check replaces them with the channel's own title.
+     Two shelves start useful without filling the feed: one Arab teacher
+     and one English one. More channels are chosen by the learner (and,
+     later, an Explore channels page), never seeded in bulk. */
+  const SEED_CHANNELS = Object.freeze([
+    { id: "UCHrD4qdeQc1BbpG6EPqDBcA", title: "ZAmericanEnglish", handle: "ZAmericanEnglish", group: "arab" },
+    { id: "UCKgpamMlm872zkGDcBJHYDg", title: "Learn English With TV Series", handle: "LearnEnglishwithTVSeries", group: "english" },
+  ]);
+
   function defaultVotube() {
-    return { channels: [], lists: [], videos: {}, fetchedAt: {}, watched: {} };
+    return {
+      channels: [], lists: SEED_LISTS.map((l) => ({ ...l })), videos: {}, fetchedAt: {}, watched: {},
+      listsSeeded: true, channelsSeeded: false,
+    };
   }
 
   function cleanVideos(list) {
@@ -214,7 +243,11 @@
         });
       }
 
-      st.votube = { channels, lists, videos, fetchedAt, watched };
+      st.votube = {
+        channels, lists, videos, fetchedAt, watched,
+        listsSeeded: src.listsSeeded === true,
+        channelsSeeded: src.channelsSeeded === true,
+      };
       return st;
     } catch (e) {
       try { st.votube = defaultVotube(); } catch (ignore) { /* not ours to fix */ }
@@ -257,6 +290,69 @@
     votubeChannels: () => votube().channels,
     votubeChannel: (id) => votube().channels.find((c) => c.id === canonicalChannelId(id)) || null,
     votubeLists: () => votube().lists,
+
+    /* One-time migration for a state saved before the default lists
+       existed (and for a restored old backup): add Podcasts, Arab and
+       English once, then remember it. A learner who deletes one keeps
+       it deleted. */
+    votubeSeedLists() {
+      const vt = votube();
+      if (vt.listsSeeded) return false;
+      vt.listsSeeded = true;
+      SEED_LISTS.forEach((seed) => {
+        const named = vt.lists.some((l) => listNameKey(l.name) === listNameKey(seed.name));
+        if (named || vt.lists.length >= MAX_LISTS) return;
+        const id = vt.lists.some((l) => l.id === seed.id)
+          ? listSlug(seed.name, vt.lists) : seed.id;
+        vt.lists.push({ id, name: seed.name });
+      });
+      VS.store._save();
+      return true;
+    },
+
+    /* One-time starter shelf: the first Votube visit adds the curated
+       channels above as ordinary records, each in its Arab or English
+       list. Skips any channel already there by UC id or by handle (a
+       pending add must not become a duplicate), and remembers the visit
+       so deleting a starter later is final. No request is made here. */
+    votubeSeedChannels() {
+      const vt = votube();
+      if (vt.channelsSeeded) return false;
+      vt.channelsSeeded = true;
+      const haveIds = new Set(vt.channels.map((c) => c.id));
+      const haveHandles = new Set(
+        vt.channels.map((c) => cleanHandle(c.handle).toLowerCase()).filter(Boolean)
+      );
+      /* The list a seed belongs to keeps its seeded id unless that id is
+         taken; match on the name too so a renamed default still takes
+         its channels. A deleted default means the channel seeds into
+         All only — never silently recreate the list. */
+      const groupIds = {};
+      SEED_LISTS.forEach((seed) => {
+        const hit = vt.lists.find((l) => l.id === seed.id) ||
+          vt.lists.find((l) => listNameKey(l.name) === listNameKey(seed.name));
+        if (hit) groupIds[seed.id] = hit.id;
+      });
+      const today = VS.todayKey();
+      SEED_CHANNELS.forEach((seed) => {
+        if (vt.channels.length >= MAX_CHANNELS) return;
+        const handle = cleanHandle(seed.handle).toLowerCase();
+        if (haveIds.has(seed.id) || (handle && haveHandles.has(handle))) return;
+        const listId = groupIds[seed.group];
+        vt.channels.push({
+          id: seed.id,
+          title: seed.title,
+          handle: cleanHandle(seed.handle),
+          avatar: "",
+          lists: listId ? [listId] : [],
+          added: today,
+        });
+        haveIds.add(seed.id);
+        if (handle) haveHandles.add(handle);
+      });
+      VS.store._save();
+      return true;
+    },
 
     /* Add a channel instantly, or refresh the one already there:
        lists are unioned and only empty title/handle fields are

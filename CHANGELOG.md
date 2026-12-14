@@ -10,6 +10,11 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Votube starts useful: the first visit brings three lists (Podcasts,
+  Arab, English) and two teaching channels already on the device,
+  ZAmericanEnglish in Arab and Learn English With TV Series in English.
+  They are ordinary local records — keep, move or remove them; deleting
+  one never brings it back.
 - Easier reads in Articles: pages from Simple English Wikipedia, written
   in simple words for people learning English, on everyday topics (the
   Nile, camels, the water cycle, trains, money and more). An Easier
@@ -19,6 +24,19 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Votube's channel strip is now a row of channel pictures: All channels
+  comes first, then your channels, with a blue dot for unwatched videos
+  and the name on hover or focus. The strip stays short however many
+  channels you follow.
+- Votube checks your channels together, up to eight in one request, and
+  remembers a good answer: a channel is checked at most once an hour,
+  manual checks ask for fresh videos, and a channel that failed waits
+  before it is tried again. The reader keeps a six-hour copy, so a
+  YouTube hiccup shows your last good videos instead of an error.
+- Votube says Unwatched instead of a "new" count, since a feed only
+  carries the latest videos and the old number could not say how many
+  were really new. The channel page filter and the feed shelf use the
+  same word.
 - Settings rebuilt to match the rest of the app: the same page title and
   one-line description as every page, section titles like Practice's, the
   Learning section's daily rhythm in one line under its title instead of a

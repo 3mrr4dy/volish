@@ -12,35 +12,61 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 - It should feel like a real video site made calm: thumbnails carry the
   frame and the words sit on the paper under them (pages, not boxes).
   No recommendations, nothing from YouTube's home page, no autoplay.
-- Unwatched is a small blue dot (and "N new" in words); watched is the
-  word Watched plus a muted thumbnail. Colour never carries it alone.
+- Unwatched is a small blue dot, and the word Unwatched where a count
+  helps; watched is the word Watched plus a muted thumbnail. Colour
+  never carries it alone.
 - Video and channel titles are remote strings: each sits in
   `<bdi dir="auto">`, so an Arabic title reads right inside English UI.
 
+## Starter content
+
+- The first Votube visit seeds three lists — Podcasts, Arab, English —
+  and two channels: ZAmericanEnglish (in Arab) and Learn English With TV
+  Series (in English). They are ordinary local records: the learner can
+  rename or remove a list, move a channel to another list, or remove the
+  channel, and removing any of them never brings it back (the one-time
+  `channelsSeeded` / `listsSeeded` marks stop the seed from running
+  again). Seeding sends no request: the UC ids and handles are already
+  resolved, and titles stay English until the first check.
+- Podcasts starts empty on purpose: it is the shelf for shows the
+  learner adds, not a set of guesses.
+- The two channels are a starting point, not a catalog. A browsable
+  Explore channels page (many Arab and English channels, each with its
+  picture, name and Add) is queued in
+  [roadmap/features.md](../roadmap/features.md); until it ships,
+  discovery stays with Add a channel.
+
 ## The feed (`#/votube`)
 
-- The shared page head: Votube, one line on what it is for, and the
-  actions: Check for new videos (icon button), Your channels (quiet) and
-  Add a channel (tonal). With no channels the head carries no actions;
+- The shared page head: Votube and its actions — Check for new videos
+  (icon button) and Add channel (tonal). There is no explainer line: the
+  feed says what it is. With no channels the head carries no actions;
   the empty state holds the one primary Add a channel.
 - The online ask (when `votubeOnline` is `ask`) is a note strip right
-  under the head, never inside it.
-- List chips (All + each list + Manage lists) show only when lists
-  exist; lists are made from Your channels.
+  under the head, never inside it — but only once the feed has videos.
+  On the first run, when no channel has been read yet, the ask becomes
+  the feed body's card (heading, one line, Allow and check, Not now), so
+  the screen never asks twice. After Not now, the body keeps a plain
+  note with one Allow and check, not a second ask and not a dashed box.
+- List chips: All, each list with its channel count, then Lists — or a
+  single Make a list chip when the learner has no lists. The three
+  starter lists arrive on the first visit, and more are made from Your
+  channels.
 - The status line: the latest check (named "Latest check", never "last
   checked" — one fresh channel must not make the rest look fresh), how
   many channels were never checked, offline, and how many channels could
   not be checked. It is a live region, so the result is announced.
-- The channel strip: one scrolling row of channel doors at every width
-  (tile, name over at most two lines, state in words: "3 new", "Up to
-  date", "Checking…", "Couldn't check", "Not found", "Not checked yet";
-  a long state wraps inside the door), channels with new videos first,
-  ending with an All channels door. It reuses `.chip-row` for the
+- The channel strip: one scrolling row of picture doors at every
+  width — All channels first, then the channels with unwatched videos,
+  then the newest. Each door is the channel's 44px tile (picture, or
+  its initial until the picture arrives); the name and state live in
+  `title` and `aria-label`, a blue dot marks unwatched videos, and a
+  small `!` marks a failed check. It reuses `.chip-row` for the
   scroll, the edge fade and the phone gutter bleed.
-- New videos: every unwatched saved video of the channels in view,
-  newest first, as a grid (1 column below 600, 2 from 600, 3 from 1024),
-  12 at a time with Show more (focus moves to the first card revealed).
-  When all are watched the shelf says so in one line.
+- Unwatched videos: every unwatched saved video of the channels in
+  view, newest first, as a grid (1 column below 600, 2 from 600, 3
+  from 1024), 12 at a time with Show more (focus moves to the first
+  card revealed). When all are watched the shelf says so in one line.
 - Watched: the watched videos, newest first, 6 at first, then 12 more
   per Show more. Coming back from a channel or a video keeps the shelves
   as long as they were, so the scroll lands on the same card.
@@ -58,13 +84,17 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 
 ## Every channel (`#/votube/channels`)
 
-- The same status line and Allow note as the feed, so the page is never
-  a dead end when Votube is off, undecided or offline.
-- Search, Manage lists (Make a list when none), Add a channel; one row
-  per channel: tile, name and @handle, its lists, state, "N new", the
-  latest video's still (from 600px; a door to that video), Retry and
+- The same allow note as the feed, and the status line when that note is
+  not showing, so the page is never a dead end when Votube is off,
+  undecided or offline. The head holds the title and Add channel; the
+  tools row holds the search field and a Lists (or New list) chip.
+- One row per channel: tile, name and @handle, its lists, state ("Latest
+  2d ago", "No videos yet", "Not checked yet", or why a check failed),
+  the latest video's still (from 600px; a door to that video), Retry and
   Remove. A check older than a day is named on the row ("Checked 3 days
-  ago"), so a stale channel does not look current.
+  ago"), so a stale channel does not look current. There is no "N new":
+  a feed only carries the latest videos, so that number could not say
+  how many were really new.
 - Adding a channel by link, @handle or UC id saves it at once on this
   device — with Votube off or undecided too — and checks it in the
   background; a pending handle moves to its UC id once resolved, and an
@@ -77,18 +107,39 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 ## One channel (`#/votube/channel/<id>`)
 
 - Back to Votube, then the channel head: a large tile, the name as the
-  h1, the @handle, a facts line (videos, new, latest), and its actions:
-  Edit lists (Add to a list when in none), Check for new videos, On
-  YouTube (the channel's own page, only for a UC id or a valid handle)
-  and Remove channel at the far end.
-- Videos: an h2, then filter chips with counts (All, New, Watched, and
-  Shorts only when the channel has both kinds), then the grid. An empty
-  filter says why and offers Show all videos. The filter is kept when
-  you come back from one of the channel's videos.
+  h1, a facts line (@handle · videos), and its actions: Lists, Check for
+  new videos (icon), On YouTube (icon; the channel's own page, only for
+  a UC id or a valid handle) and Remove channel (icon) at the far end.
+- Videos: an h2, then filter chips with counts (All, Unwatched,
+  Watched, and Shorts only when the channel has both kinds), then the
+  grid. An empty filter says why and offers Show all videos. The
+  filter is kept when you come back from one of the channel's videos.
 - An automatic check runs on arrival when the saved answer is older than
   an hour; a check that found nothing new still counts, so the page does
   not re-fetch on every visit. A failed check says why (not found, busy,
   offline) and offers Retry only while Votube is on.
+
+## Checks and cache
+
+- One check covers every channel in view: UC ids go to the worker's
+  `/feeds` route in groups of eight, so thirty channels are four
+  requests, not thirty. A pending @handle still resolves on its own
+  because it has no UC id yet.
+- On the device a channel is checked at most once an hour. Check for new
+  videos and Check again ask the reader for a fresh answer; Retry checks
+  now and may reuse a copy the reader already has.
+- The worker keeps a good feed for six hours and treats it as fresh for
+  15 minutes; after that it revalidates once. If YouTube itself fails,
+  the last good copy is served instead of an error. `/feed` carries an
+  ETag, so a matching conditional request ends in 304.
+- A failed check is not repeated on every visit: ten minutes for an
+  ordinary failure, a day for not-found, and until the next UTC day for
+  the reader's daily limit. The failure stays named on screen.
+- A channel picture fetched in the background comes from one `/channel`
+  page hop (not `/resolve`), and one attempt per channel per session:
+  RSS carries no picture, and a failed scrape must not run on every
+  hourly check. A handle lookup still keeps the picture its resolve
+  answer carries.
 
 ## Watch (`#/votube/watch/<id>`)
 

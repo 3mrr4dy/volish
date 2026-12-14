@@ -70,6 +70,18 @@ transfer happens.
 | --- | --- | --- | --- |
 | 2026-12-14 | Votube resolves a channel handle through YouTube's public web resolver (`youtubei/v1/navigation/resolve_url`) and reads the videos from the channel's RSS feed. No YouTube Data API key, account or paid service is required; the channel page stays as a fallback and sends a `SOCS=CAI` consent cookie. | Requiring a YouTube Data API key; keeping the channel page as the only handle path | Founder: no paid services; the public resolver and `SOCS=CAI` were live-verified 5/5 from Cloudflare egress on 2026-12-14, while the old consent cookies were redirected 5/5. |
 
+## Decisions from the 2026-12-14 Votube starter content
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-14 | Votube seeds exactly two channels on the first visit — ZAmericanEnglish (Arab list) and Learn English With TV Series (English list) — plus the three lists Podcasts, Arab and English. The earlier 15-Arab + 15-English bulk seed was dropped; discovery of more channels moves to a queued Explore channels page (many Arab and English channels with their picture, name and Add). Seeding is one-time and local: removing a starter channel or list is final, and no request is sent. | Ship 15 + 15 starter channels; ship no starter content at all; seed only lists | Founder: two named channels are enough to start, while a browsable catalog is the useful way to find the rest; 30 seeds also made the first check long and buried the learner's own channels. |
+
+## Decisions from the 2026-12-14 Votube request budget
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-14 | A check batches UC channels eight at a time through the owned worker's `/feeds` route; that route shares one per-channel cache with `/feed`. The device checks a channel at most once an hour, manual checks force a fresh answer, and failures back off (10 minutes ordinary, a day for not-found, next UTC day for quota). The worker treats a cached feed as fresh for 15 minutes, keeps it six hours, revalidates once, serves the last good copy when YouTube fails, and answers `/feed` conditionally with an ETag. A background channel picture uses one `/channel` request, tried once per channel per session. | One request per channel per check; no cache and fewer checks; a client-only cache with no worker change; polling for changes | Founder: keep the feature working while making far fewer requests. Batching turns thirty channels into four requests; the worker cache and stale-on-error keep a check useful when YouTube is slow or down; backoff stops a failing channel from being retried on every visit. |
+
 ## Open decisions (not decided here)
 
 - The 14 owner decisions and 8 code-verification items in

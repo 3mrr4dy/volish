@@ -303,21 +303,30 @@ const E = (id) => store.word(id);
     const VID2 = "abc123XYZ_-";
     store.startOver();
 
-    /* The seeded starter channel ships in DEFAULTS: pin it, then
-       remove it so the count-based scenarios below start empty. */
-    const SEED_ID = "UCHrD4qdeQc1BbpG6EPqDBcA";
-    const seedCh = store.votubeChannel(SEED_ID);
-    ok("seed: starter channel present after startOver", !!seedCh);
-    eq("seed: title/handle", seedCh && [seedCh.title, seedCh.handle],
-      ["Z American English", "zamericanenglish"]);
-    eq("seed: avatar", seedCh && seedCh.avatar,
-      "https://yt3.googleusercontent.com/NyQ3REFO7rvV-BwxEDcnMxElh5Q-QMIH5EGUU84JVxFPW5pesTq4Ee4bPzW2Lyf25BlwXEE3Fw=s900-c-k-c0x00ffffff-no-rj");
-    eq("seed: 5 cached videos, first is JxidWnNdypc",
-      [store.votubeVideos(SEED_ID).length, (store.votubeVideos(SEED_ID)[0] || {}).id],
-      [5, "JxidWnNdypc"]);
-    eq("seed: exportJSON includes the seeded channel",
-      JSON.parse(store.exportJSON()).votube.channels.map((c) => c.id), [SEED_ID]);
-    if (seedCh) store.votubeRemoveChannel(SEED_ID);
+    /* Defaults: Podcasts, Arab and English shelves, and no channels
+       until the starter shelf is seeded on the first Votube visit. Pin
+       the one-time behaviour, then clear both so count-based scenarios
+       start empty. */
+    eq("seed: default lists are Podcasts, Arab and English",
+      store.votubeLists().map((l) => l.id), ["podcasts", "arab", "english"]);
+    eq("seed: no channels before the first Votube visit", store.votubeChannels().length, 0);
+    ok("seed: starter channels run once", store.votubeSeedChannels() === true);
+    eq("seed: 2 starter channels", store.votubeChannels().length, 2);
+    eq("seed: one Arab and one English starter",
+      [store.votubeChannels().filter((c) => c.lists.includes("arab")).length,
+        store.votubeChannels().filter((c) => c.lists.includes("english")).length], [1, 1]);
+    const seedCh = store.votubeChannel("UCHrD4qdeQc1BbpG6EPqDBcA");
+    ok("seed: named starter is present", !!seedCh);
+    eq("seed: starter title/handle", seedCh && [seedCh.title, seedCh.handle],
+      ["ZAmericanEnglish", "ZAmericanEnglish"]);
+    eq("seed: exportJSON includes the starter shelf",
+      JSON.parse(store.exportJSON()).votube.channels.length, 2);
+    ok("seed: second run is a no-op",
+      store.votubeSeedChannels() === false && store.votubeChannels().length === 2);
+    store.votubeChannels().slice().forEach((c) => store.votubeRemoveChannel(c.id));
+    store.votubeListDelete("podcasts");
+    store.votubeListDelete("arab");
+    store.votubeListDelete("english");
 
     const l1 = store.votubeListCreate("IELTS Listening");
     ok("votube list create", l1.ok === true && l1.list.id === "ielts-listening" && l1.list.name === "IELTS Listening");
@@ -619,7 +628,6 @@ const E = (id) => store.word(id);
        votubeRemoveChannel; normalize/merge/import/reset must never
        lose one. Each pin below names the path that must be harmless. */
     store.startOver();
-    if (store.votubeChannel(SEED_ID)) store.votubeRemoveChannel(SEED_ID);
     const persistList = store.votubeListCreate("Persist List");
     store.votubeAddChannel({ id: UC, title: "Resolved Chan", handle: "resolvedchan" }, [persistList.list.id]);
     store.votubeResolveChannel(UC, { id: UC, title: "Resolved Chan", handle: "resolvedchan", avatar: AV1 });
@@ -645,7 +653,7 @@ const E = (id) => store.word(id);
     eq("persist: export keeps every channel incl. pendings",
       expObj.votube.channels.map((c) => c.id), [UC, "p@pendingchan", "p~LegacyChan"]);
     eq("persist: export keeps avatar", expObj.votube.channels[0].avatar, AV1);
-    eq("persist: export keeps lists", expObj.votube.lists.map((l) => l.id), ["persist-list"]);
+    eq("persist: export keeps lists", expObj.votube.lists.map((l) => l.id), ["podcasts", "arab", "english", "persist-list"]);
     eq("persist: export keeps watched",
       [expObj.votube.watched[VID1], expObj.votube.watched[VID2]], [VS.todayKey(), VS.todayKey()]);
     eq("persist: export strips videos cache", expObj.votube.videos, {});
