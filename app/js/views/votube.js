@@ -83,6 +83,7 @@
   let channelScroll = 0, channelScrollId = "", restoreChannel = false, channelAutoTried = false;
   let currentChannelId = "", currentVideoId = "";
   let playerState = "idle";      // idle | unplayable | playing
+  let focusPlayerAfter = false;  // the press that swaps the facade for the embed
   let playableCheckedFor = "";
   let chipScrollHandlers = [];    // [element, handler] pairs for the scroll fades
   const FEED_STEP = 12;           // videos per "Show more" on the feed
@@ -239,6 +240,9 @@
   function latestFetched(list) {
     return list.reduce((max, ch) => Math.max(max, fetchedAtOf(ch)), 0);
   }
+  function neverChecked(list) {
+    return list.filter((ch) => !fetchedAtOf(ch)).length;
+  }
   function findVideo(videoId) {
     const vid = String(videoId || "");
     for (const ch of channels()) {
@@ -248,10 +252,35 @@
     return null;
   }
   const leadOf = (vids) => vids.find((v) => !watchedOf(v)) || vids[0] || null;
+  /* How long a successful check stays "current" for the automatic
+     pass. A screen checks the channels older than this, so a channel
+     with saved videos still gets its newest uploads without the
+     learner pressing refresh on every visit; manual Check always
+     refreshes everything in view. One hour is well inside the
+     worker's 15-minute feed cache and the free daily quota. */
+  const STALE_CHECK_MS = 60 * 60 * 1000;
+  function needsCheck(ch) {
+    const at = fetchedAtOf(ch);
+    return !at || Date.now() - at > STALE_CHECK_MS;
+  }
 
   const feedHref = () => "#/votube" + (feedList !== "all" ? "?list=" + encodeURIComponent(feedList) : "");
   const channelHref = (id) => "#/votube/channel/" + encodeURIComponent(id);
   const watchAddress = (id) => "#/votube/watch/" + encodeURIComponent(id);
+  /* A pending handle URL (p@handle) stops naming a record the moment
+     the background check migrates it to its UC id. Old links, history
+     entries and a page opened during that check still arrive as p@…:
+     find the resolved channel by the handle it kept and use its real
+     id, so the channel never turns into "not found" after resolving. */
+  function channelIdForView(id) {
+    const raw = String(id || "");
+    if (!raw || channelById(raw)) return raw;
+    const pending = /^p@(.+)$/.exec(raw);
+    if (!pending) return raw;
+    const handle = pending[1].toLowerCase();
+    const hit = channels().find((c) => c.handle && c.handle.toLowerCase() === handle);
+    return hit ? hit.id : raw;
+  }
   function externalWatchUrl(videoId) {
     const u = vtCall("watchUrl", videoId);
     return u ? String(u) : "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId);
@@ -396,8 +425,13 @@
     if (fetching) return html`<p class="votube-status" role="status">Checking…</p>`;
     const bits = [];
     const latest = latestFetched(list);
+    const never = neverChecked(list);
     const offline = isFeed && typeof navigator !== "undefined" && navigator.onLine === false;
-    if (latest) bits.push(html`<span>Last checked ${formatChecked(latest)}</span>`);
+    // "Latest check", not "last checked": one channel's fresh check must
+    // not make the others look fresh too. The channels page names each
+    // channel's own check time.
+    if (latest) bits.push(html`<span>Latest check ${formatChecked(latest)}</span>`);
+    if (never && latest) bits.push(html`<span>${plural(never, "channel")} not checked yet</span>`);
     if (offline && latest) bits.push(html`<span>You're offline. Showing your saved videos.</span>`);
     const failedN = isFeed ? list.filter((c) => failedChannels.has(c.id)).length : 0;
     if (failedN) bits.push(html`<span class="votube-status-lists">Couldn't check ${plural(failedN, "channel")}</span>`);
@@ -406,11 +440,11 @@
     }
     if (!bits.length) {
       if (!enabled() && undecided()) bits.push(html`<span>Not checked yet.</span>`);
-      else if (!enabled()) bits.push(html`<span>Votube is off. Showing your saved videos.</span>`);
+      else if (!enabled()) bits.push(html`<span>Votube is off. Showing only what is saved.</span>`);
       else if (offline) bits.push(html`<span>You're offline. Showing your saved videos.</span>`);
       else bits.push(html`<span>Not checked yet.</span>`);
     }
-    return html`<p class="votube-status">${bits.map((b, i) => html`${i ? " · " : ""}${b}`)}</p>`;
+    return html`<p class="votube-status" role="status">${bits.map((b, i) => html`${i ? " · " : ""}${b}`)}</p>`;
   }
   /* The edge fade of a scrolling row (.chip-row.is-overflow / .is-end),
      for every row marked data-scroll-fade on the page. */
@@ -462,9 +496,9 @@
     failedCodes.delete(id);
   }
   function failedCopy(code) {
-    return code === "quota"
-      ? "The reader is busy right now (daily limit). Try again later."
-      : "Couldn't check this channel yet.";
+    if (code === "quota") return "The reader is busy right now (daily limit). Try again later.";
+    if (code === "notfound") return "We couldn't find this channel. The link or @handle may be wrong.";
+    return "Couldn't check this channel yet.";
   }
   const isVotubeView = () => !!(
     VS.app && VS.app.current &&
@@ -535,6 +569,15 @@
       storeCall("votubeSetVideos", finalId, res.videos, Date.now());
       clearFailed(startId);
       clearFailed(finalId);
+      /* The open page followed a pending id (p@handle). The store
+         just moved that record to its UC id, so the page must move
+         with it — otherwise its own re-render would say "Channel
+         not found" for a channel that loaded fine. */
+      if (finalId !== startId && VS.app && VS.app.current &&
+          VS.app.current() === "votubeChannel" && currentChannelId === startId) {
+        currentChannelId = finalId;
+        if (VS.replaceAddress) VS.replaceAddress(channelHref(finalId));
+      }
       // Fire-and-forget: its promise settles after this check's own
       // finally re-render, so the picture lands behind the videos.
       fetchAvatarInBackground(finalId);
@@ -596,7 +639,20 @@
     askPending = null;
     if (context === "add") drawAdd();
     else rerender();
-    if (run) run();
+    if (run) { run(); return; }
+    /* The passive panel (not a gate around one action) promised to
+       look for videos after Allow. Run the check that belongs to the
+       screen the learner is on — otherwise Allow only changes a
+       setting and the page still says "Not checked yet". */
+    if (context === "feed") {
+      const targets = visibleChannels().filter(needsCheck);
+      if (targets.length) runFetch(targets, navToken, null);
+    } else if (context === "channel") {
+      const ch = channelById(currentChannelId);
+      if (ch) runFetch([ch], navToken, null);
+    } else if (context === "channels") {
+      autoCheckChannels();
+    }
   }
   function handleAskNo(context) {
     askPending = null;
@@ -690,10 +746,24 @@
   let addToken = 0;
   const ADD_ERRORS = {
     badformat: "Paste a YouTube channel link, an @handle, or a channel ID.",
-    video: "We couldn't find that video's channel. Check the link, or paste the channel ID (it starts with UC).",
+    video: "We couldn't find that video's channel. Check the link, or paste the channel's link or UC ID instead.",
   };
 
   function addMarkup() {
+    if (addSt.step === "ask-video") {
+      return html`
+        ${sheetHead("votubeAddTitle", html`Add a channel`)}
+        <div class="sheet-body">
+          <div class="votube-ask">
+            <p class="votube-ask-text">To find the channel behind this video, Votube looks the video up on YouTube. It sends only the video link.</p>
+            <div class="votube-ask-actions">
+              <button class="btn btn-primary" type="button" data-action="votube-add-video-allow">Allow and look up</button>
+              <button class="btn btn-quiet" type="button" data-action="votube-add-video-later">Not now</button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot"><button class="btn" type="button" data-action="votube-add-close">Cancel</button></div>`;
+    }
     if (addSt.step === "added") {
       return html`
         ${sheetHead("votubeAddTitle", html`Add a channel`)}
@@ -716,11 +786,11 @@
           <p class="votube-duplicate">Already in your channels.</p>
           <a class="link-btn" data-add-open-channel href="${channelHref(addSt.duplicateId)}">Open channel</a>
         </div>` : ""}
-      <label class="form-field"><span>Channel URL or @handle</span>
+      <label class="form-field"><span>Channel link, @handle or ID</span>
         <input data-add-input maxlength="300" dir="auto" value="${addSt.input}" inputmode="url"
           autocomplete="off" spellcheck="false" aria-describedby="votubeAddHint${addSt.error ? " votubeAddError" : ""}"
           ${addSt.error ? VS.raw('aria-invalid="true"') : ""}></label>
-      <p class="hint" id="votubeAddHint">Paste a link to the channel, your @handle, or a channel ID starting with UC.</p>
+      <p class="hint" id="votubeAddHint">Open the channel on YouTube, tap Share → Copy link and paste it here — or type its @handle or UC ID.</p>
       ${addSt.error ? html`<p class="votube-form-error" id="votubeAddError" role="alert">${addSt.error}</p>` : ""}
       ${finding ? html`<p class="votube-find-status" role="status">Looking up that video's channel…</p>` : ""}
       ${allLists.length ? html`
@@ -856,6 +926,20 @@
     if (kind === "video" || kind === "watch") {
       const vid = String(ref.videoId || ref.videoID || ref.id || "");
       if (!vid || !api || typeof api.channelFromVideo !== "function") { badFormat(); return; }
+      /* A video link can only name its channel through YouTube's
+         oEmbed answer — a network call. Off means Off: never make it
+         behind the switch. Undecided asks first, in the sheet. */
+      if (!enabled()) {
+        if (undecided()) {
+          addSt.step = "ask-video";
+          addSt.error = "";
+          drawAdd("[data-action='votube-add-video-allow']");
+        } else {
+          addSt.error = "Video links need Votube on. Turn it on in Settings, or paste the channel link instead.";
+          drawAdd("[data-add-input]");
+        }
+        return;
+      }
       addSt.step = "finding";
       addSt.error = "";
       drawAdd("[data-add-input]");
@@ -864,16 +948,25 @@
       try { meta = await api.channelFromVideo(vid); } catch (e) { meta = null; }
       if (myToken !== addToken || addSt.step !== "finding") return;
       addSt.step = "input";
-      if (!meta || !meta.handle) {
+      const fromVideo = meta && meta.ref ? meta.ref
+        : (meta && meta.handle ? { kind: "handle", handle: meta.handle } : null);
+      if (!fromVideo) {
         addSt.error = ADD_ERRORS.video;
         drawAdd("[data-add-input]");
         return;
       }
-      record = {
-        id: "p@" + String(meta.handle).toLowerCase(),
-        title: String(meta.title || ""),
-        handle: String(meta.handle),
-      };
+      const videoTitle = String(meta.title || "");
+      if (fromVideo.kind === "channelId") {
+        record = { id: String(fromVideo.id), title: videoTitle, handle: "" };
+      } else if (fromVideo.kind === "handle") {
+        record = {
+          id: "p@" + String(fromVideo.handle).toLowerCase(),
+          title: videoTitle,
+          handle: String(fromVideo.handle),
+        };
+      } else {
+        record = { id: "p~" + String(fromVideo.name || ""), title: videoTitle, handle: "" };
+      }
     } else if (kind === "channelId") {
       record = { id: String(ref.id || ""), title: "", handle: "" };
     } else if (kind === "handle") {
@@ -1161,6 +1254,15 @@
       if (id) finishAddedEnabled(id);
       else { closeDialog("votubeAdd"); rerender(); }
     },
+    "votube-add-video-allow"() {
+      try { if (VS.store && VS.store.setSetting) VS.store.setSetting("votubeOnline", true); } catch (e) { /* stay undecided */ }
+      addSt.step = "input";
+      confirmAdd();
+    },
+    "votube-add-video-later"() {
+      addSt.step = "input";
+      drawAdd("[data-add-input]");
+    },
     "votube-add-newlist"() { addSt.showNewList = true; drawAdd("[data-add-newlist-name]"); },
     "votube-lists-open"(el) { openLists(el); },
     "votube-lists-close"() { closeDialog("votubeLists"); },
@@ -1213,7 +1315,9 @@
      alone — the words carry it. */
   function channelStateOf(ch, vids) {
     if (checkingChannels.has(ch.id)) return { text: "Checking…", kind: "busy" };
-    if (failedChannels.has(ch.id)) return { text: "Couldn't check", kind: "failed" };
+    if (failedChannels.has(ch.id)) {
+      return { text: failedCodes.get(ch.id) === "notfound" ? "Not found" : "Couldn't check", kind: "failed" };
+    }
     const fresh = vids.filter((v) => !watchedOf(v)).length;
     if (fresh) return { text: fresh + " new", kind: "new", count: fresh };
     if (vids.length) return { text: "Up to date", kind: "quiet" };
@@ -1265,7 +1369,7 @@
     return html`
       <section class="votube-shelf" aria-labelledby="${id}">
         <div class="section-title votube-shelf-title">
-          <h2 id="${id}" tabindex="-1">${title}</h2>
+          <h2 id="${id}">${title}</h2>
           ${entries.length ? html`<span class="votube-shelf-count">${plural(entries.length, "video")}</span>` : ""}
         </div>
         ${entries.length
@@ -1411,7 +1515,7 @@
         // Channels (pending or UC) with nothing saved yet: check just
         // those, one by one, only when Votube is already on.
         if (enabled() && !fetching) {
-          const targets = visibleChannels().filter((c) => !videosOf(c.id).length);
+          const targets = visibleChannels().filter(needsCheck);
           if (targets.length) runFetch(targets, navToken, null);
         }
       }
@@ -1475,7 +1579,7 @@
     const stateWord = checkingChannels.has(ch.id)
       ? "Checking…"
       : failedChannels.has(ch.id)
-        ? "Couldn't check yet"
+        ? (failedCodes.get(ch.id) === "notfound" ? "Not found" : "Couldn't check yet")
         : latest
           ? "Latest: " + relDate(latest.published)
           : "Not checked yet";
@@ -1483,13 +1587,24 @@
     const metaParts = [];
     if (listNames.length) metaParts.push(listNames.join(", "));
     metaParts.push(stateWord);
-    return html`<li class="votube-chan-row">
+    // A day-old check is worth saying: the row must not look current
+    // just because the rest of the page was checked today.
+    const checkedAt = fetchedAtOf(ch);
+    if (checkedAt && Date.now() - checkedAt > 24 * 60 * 60 * 1000) {
+      metaParts.push("Checked " + relDate(checkedAt));
+    }
+    return html`<li class="votube-chan-row${latest ? " has-latest" : ""}">
       ${channelTile(ch, "votube-initials")}
       <div class="votube-chan-main">
         <a class="votube-chan-link" href="${channelHref(ch.id)}"><bdi dir="auto">${title}</bdi></a>
         ${handleLine(ch, title)}
         <p class="votube-chan-meta"><bdi dir="auto">${metaParts.join(" · ")}</bdi>${unwatched ? html`<span class="votube-newcount">${unwatched} new</span>` : ""}</p>
       </div>
+      ${latest ? html`
+        <a class="votube-chan-thumb" href="${watchAddress(latest.id)}" aria-label="Latest video: ${latest.title}">
+          ${thumbImg(latest, true)}
+          ${watchedOf(latest) ? "" : html`<span class="votube-new-dot" aria-hidden="true"></span>`}
+        </a>` : ""}
       <div class="votube-chan-actions">
         ${failedChannels.has(ch.id) && enabled() ? html`<button class="icon-btn" type="button" data-action="votube-retry" data-id="${ch.id}" aria-label="Retry checking ${title}" title="Retry">${icon("refresh", "icon-sm")}</button>` : ""}
         <button class="icon-btn" type="button" data-action="votube-remove-channel-row" data-id="${ch.id}" aria-label="Remove ${title}" title="Remove">${icon("trash", "icon-sm")}</button>
@@ -1519,7 +1634,7 @@
   async function autoCheckChannels() {
     if (fetching || !enabled()) return;
     const tk = navToken;
-    const targets = channels().filter((ch) => !videosOf(ch.id).length);
+    const targets = channels().filter(needsCheck);
     if (!targets.length) return;
     fetching = true;
     for (const ch of targets) {
@@ -1573,6 +1688,8 @@
               ${deck ? html`<p class="page-desc">${deck}</p>` : ""}
             </div>
           </header>
+          ${all.length ? statusLine(all, [], true) : ""}
+          ${showAsk("channels") ? askPanel("channels") : ""}
           ${content}
         </div>`;
     },
@@ -1644,13 +1761,15 @@
 
   VS.views.votubeChannel = {
     title: (p) => {
-      const ch = channelById((p && p.id) || currentChannelId);
+      const ch = channelById(channelIdForView((p && p.id) || currentChannelId));
       return ch ? displayTitle(ch) : "Channel";
     },
 
     start(p) {
       navToken += 1;
-      const nextId = decode((p && p.id) || "");
+      const rawId = decode((p && p.id) || "");
+      const nextId = channelIdForView(rawId);
+      if (nextId !== rawId && VS.replaceAddress) VS.replaceAddress(channelHref(nextId));
       // The filter belongs to one channel; coming back from one of its
       // videos keeps it, opening another channel starts at All.
       if (nextId !== currentChannelId || lastView !== "votubeWatch") channelFilter = "all";
@@ -1706,7 +1825,7 @@
         ? html`<p class="votube-section-state" role="status">Checking this channel…</p>`
         : failedChannels.has(ch.id)
           ? html`<p class="votube-section-state">${failedCopy(failedCodes.get(ch.id))}${/^p[@~]/.test(ch.id) ? " Tip: paste the channel ID (it starts with UC) in Add a channel to follow it directly." : ""}${enabled() ? html` <button class="btn btn-quiet" type="button" data-action="votube-retry" data-id="${ch.id}">Retry</button>` : ""}</p>`
-          : (!vids.length && !fetchedAtOf(ch) ? html`<p class="votube-section-state">Not checked yet.</p>` : "");
+          : "";
       const filterEmpty = {
         new: "You've watched every saved video from this channel.",
         watched: "Nothing watched from this channel yet.",
@@ -1768,7 +1887,7 @@
       if (!channelAutoTried) {
         channelAutoTried = true;
         const ch = channelById(currentChannelId);
-        if (ch && enabled() && !fetching && !videosOf(ch.id).length && !fetchedAtOf(ch)) {
+        if (ch && enabled() && !fetching && needsCheck(ch)) {
           runFetch([ch], navToken, null);
         }
       }
@@ -1818,7 +1937,7 @@
      parts validated (seconds — and minutes in the three-part form —
      under 60), so 12:99 and 3:5 stay plain text and partials like
      12:345 never match at all through the word boundaries. */
-  function timestampPieces(seg) {
+  function timestampPieces(seg, canSeek) {
     const parts = [];
     const tsRe = /\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b/g;
     let last = 0;
@@ -1836,20 +1955,27 @@
       }
       if (!Number.isInteger(secs) || secs < 0 || secs > 86400) continue;
       if (m.index > last) parts.push(seg.slice(last, m.index));
-      parts.push(html`<button type="button" class="votube-timestamp" data-action="votube-seek" data-seconds="${secs}" aria-label="Play from ${m[0]}">${m[0]}</button>`);
+      if (canSeek) {
+        parts.push(html`<button type="button" class="votube-timestamp" data-action="votube-seek" data-seconds="${secs}" aria-label="Play from ${m[0]}">${m[0]}</button>`);
+      } else {
+        /* The player cannot seek here (Off, undecided, unplayable):
+           a timestamp that looks pressable but does nothing is a
+           dead control, so it stays plain text. */
+        parts.push(m[0]);
+      }
       last = m.index + m[0].length;
     }
     if (last < seg.length) parts.push(seg.slice(last));
     return parts;
   }
-  function linkifyDescription(text) {
+  function linkifyDescription(text, canSeek) {
     const parts = [];
     const urlRe = /https?:\/\/[^\s<>"']+/g;
     let last = 0;
     let m;
     const countChar = (s, c) => s.split(c).length - 1;
     while ((m = urlRe.exec(text)) !== null) {
-      if (m.index > last) parts.push(...timestampPieces(text.slice(last, m.index)));
+      if (m.index > last) parts.push(...timestampPieces(text.slice(last, m.index), canSeek));
       let url = m[0];
       let tail = "";
       for (;;) {
@@ -1865,10 +1991,10 @@
       } catch (e) { valid = false; }
       if (valid && url) parts.push(html`<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
       else if (url) parts.push(url);
-      if (tail) parts.push(...timestampPieces(tail));
+      if (tail) parts.push(...timestampPieces(tail, canSeek));
       last = m.index + m[0].length;
     }
-    if (last < text.length) parts.push(...timestampPieces(text.slice(last)));
+    if (last < text.length) parts.push(...timestampPieces(text.slice(last), canSeek));
     return parts;
   }
   /* The description box, as on a video page: when it was posted on top,
@@ -1884,6 +2010,9 @@
     const paras = text.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
     const lines = text.split("\n").filter((l) => l.trim()).length;
     const folded = text.length > DESC_FOLD_CHARS || lines > 5;
+    /* A timestamp is a player control; it only becomes one when the
+       player here can actually seek. */
+    const canSeek = enabled() && playerState !== "unplayable";
     return html`
       <section class="votube-desc-section" aria-labelledby="votubeDescTitle">
         <h2 class="sr-only" id="votubeDescTitle">About this video</h2>
@@ -1894,7 +2023,7 @@
         </p>
         ${paras.length ? html`
           <div class="votube-desc-body${folded ? " is-folded" : ""}" id="votubeDescBody">
-            ${paras.map((p) => html`<p class="votube-desc" dir="auto">${linkifyDescription(p)}</p>`)}
+            ${paras.map((p) => html`<p class="votube-desc" dir="auto">${linkifyDescription(p, canSeek)}</p>`)}
           </div>
           ${folded ? html`<button class="btn btn-quiet votube-desc-toggle" type="button" data-action="votube-desc-toggle" aria-expanded="false" aria-controls="votubeDescBody">Show more</button>` : ""}`
         : html`<p class="votube-desc votube-desc-none">No description.</p>`}
@@ -1965,8 +2094,9 @@
     if (undecided()) {
       return html`
         <div class="votube-player-off">
-          <p>Votube hasn't checked this video yet.</p>
+          <p>Votube is off for now. Turn it on to play here.</p>
           ${showAsk("watch") ? askPanel("watch") : ""}
+          <a class="btn btn-tonal" href="${externalWatchUrl(video.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>
         </div>`;
     }
     return html`
@@ -1999,7 +2129,7 @@
           <section class="votube-upnext-group" aria-labelledby="votubeUpTitle">
             <h2 class="votube-upnext-title" id="votubeUpTitle">${restFresh.length ? "Up next from" : "More from"} <bdi dir="auto">${chTitle}</bdi></h2>
             ${same.map((v) => miniCard(v))}
-            ${rest.length > same.length ? html`<a class="votube-more" href="${channelHref(channel.id)}"><span>All ${rest.length + 1} videos</span>${icon("arrow-right", "icon-sm")}</a>` : ""}
+            ${rest.length > same.length ? html`<a class="votube-more" href="${channelHref(channel.id)}"><span>All saved videos</span>${icon("arrow-right", "icon-sm")}</a>` : ""}
           </section>` : ""}
         ${others.length ? html`
           <section class="votube-upnext-group" aria-labelledby="votubeUpAllTitle">
@@ -2020,6 +2150,7 @@
       navToken += 1;
       currentVideoId = decode((p && p.id) || "");
       playerState = "idle";
+      focusPlayerAfter = false;
       playableCheckedFor = "";
       closeDialogs(true);
     },
@@ -2027,6 +2158,8 @@
     render(p) {
       const found = findVideo(currentVideoId || (p && p.id));
       if (!found) {
+        const wanted = String(currentVideoId || (p && p.id) || "");
+        const validId = /^[0-9A-Za-z_-]{11}$/.test(wanted);
         return html`
           <div class="page votube-page view-enter">
             <div class="empty system-state votube-empty">
@@ -2034,6 +2167,7 @@
               <p>This video isn't in your saved channel videos on this device.</p>
               <div class="empty-actions">
                 <a class="btn btn-primary" href="${feedHref()}">Back to Votube</a>
+                ${validId ? html`<a class="btn btn-tonal" href="${externalWatchUrl(wanted)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>` : ""}
                 <a class="btn btn-quiet" href="#/library">Go to your library</a>
               </div>
             </div>
@@ -2070,6 +2204,11 @@
     },
 
     mount(root) {
+      if (focusPlayerAfter) {
+        focusPlayerAfter = false;
+        const embed = root && root.querySelector("iframe.votube-embed");
+        if (embed) embed.focus();
+      }
       // A folded description opens when keyboard focus reaches inside it
       // (a link or a timestamp), so nothing focused is ever hidden.
       const descBody = root && root.querySelector("#votubeDescBody");
@@ -2114,6 +2253,9 @@
       ...sheetActions,
       "votube-play"() {
         playerState = "playing";
+        // The button that was pressed disappears with the facade; the
+        // player takes the keyboard place it held.
+        focusPlayerAfter = true;
         rerender();
       },
       "votube-seek"(el) {

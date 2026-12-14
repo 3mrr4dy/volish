@@ -254,7 +254,7 @@
 
   /* ── parseResolve ───────────────────────────────────────────────
      The worker /resolve answer: {id, title, handle, avatar} from
-     the official Data API consolidation. Same defensive shape as
+     YouTube's own keyless resolver. Same defensive shape as
      parseWorkerChannel, plus title/handle carried through. The
      handle is re-validated loosely (ASCII charset — the worker
      already validates; this is belt-and-braces for display). */
@@ -443,11 +443,10 @@
   }
 
   /* Best-effort channel picture for a ref whose record has none.
-     The worker /resolve answer first (official API thumbnail);
-     on transport failure — or a resolve answer naming a different
-     channel than a channelId ref asked for — the /channel page
-     hop. "" on any failure — an avatar is decoration, never a
-     reason to fail a lookup. */
+     The worker /resolve answer first; on transport failure — or a
+     resolve answer naming a different channel than a channelId ref
+     asked for — the /channel page hop. "" on any failure — an
+     avatar is decoration, never a reason to fail a lookup. */
   async function channelAvatar(ref) {
     if (!ref || !["channelId", "handle", "user"].includes(ref.kind)) return "";
     if (ref.kind === "channelId" && !UC_RE.test(ref.id || "")) return "";
@@ -466,13 +465,12 @@
 
   /* ── fetchFeed ──────────────────────────────────────────────────
      channelId ref: RSS straight by id. Handle/user ref: resolve
-     first via the worker's official-API /resolve (page fetches
-     from cloud egress hit YouTube's consent wall; the API does
-     not) → RSS by id. On ANY /resolve failure (transport, 503,
-     or 404) the /channel page hop engages as fallback — a
-     deployed worker may predate /resolve (unknown-path 404),
-     and the page canonical is equally authoritative; only a
-     page 404 then concludes notfound. (The bare-name user feed was deleted:
+     first via the worker's keyless resolver (YouTube's own web
+     endpoint, no consent wall) → RSS by id. On ANY /resolve
+     failure (transport, 404, unknown path) the /channel page hop
+     engages as fallback — a deployed worker may predate /resolve
+     (unknown-path 404), and the page canonical is equally
+     authoritative; only a page 404 then concludes notfound. (The bare-name user feed was deleted:
      live-verified to sometimes return a different channel that
      merely shares the display name.) Every hop goes to the
      worker and nowhere else.
@@ -568,13 +566,20 @@
       if (!resp.ok) return null;
       const data = await resp.json();
       if (!data || typeof data !== "object") return null;
-      let handle = "";
+      /* The author URL is the channel identity YouTube itself gives
+         us, and it is not always a handle: older channels still
+         answer with /channel/UC…, /c/… or /user/…. Keep the parsed
+         ref whole so the add sheet can save the right kind instead
+         of failing whenever the handle is empty. */
+      let ref = null;
       if (typeof data.author_url === "string") {
         const parsed = parseInput(data.author_url);
-        if (parsed && parsed.kind === "handle") handle = parsed.handle;
+        if (parsed && (parsed.kind === "channelId" || parsed.kind === "handle" ||
+            parsed.kind === "user")) ref = parsed;
       }
+      const handle = ref && ref.kind === "handle" ? ref.handle : "";
       const title = typeof data.author_name === "string" ? data.author_name : "";
-      return handle || title ? { handle, title } : null;
+      return ref || title ? { ref, handle, title } : null;
     } catch (e) {
       return null;
     }
@@ -624,11 +629,10 @@
      To change the reader, change this URL or redeploy
      workers/votube. Worker errors surface as fetchFeed codes
      ("quota" / "failed" / "notfound") for the UI to explain.
-     The worker's resolver key (YOUTUBE_API_KEY, a Worker secret)
-     is optional: without it /resolve answers 503 and handle
-     resolution falls back to the /channel page hop, with the app
-     code unchanged either way. Keep the https:// scheme; a
-     trailing slash is normalized away on read. */
+     The worker needs no API key or account: it resolves @handles
+     with YouTube's public web resolver and falls back to the
+     channel page. Keep the https:// scheme; a trailing slash is
+     normalized away on read. */
   VS.votube = {
     CONFIG: { workerUrl: "https://volish-votube.nagdista.workers.dev" },
     parseInput,

@@ -43,11 +43,11 @@ const HANDLE_SEPS = "._-\u00B7";
 const HANDLE_CHAR_RE = /^[\p{L}\p{N}._\-\u00B7]$/u;
 
 /* A bare legacy vanity name (the app sends it without @): 3-30
-   characters, no slash, space or query/fragment marks. Restored
-   for /feed?user= ONLY with client-side identity verification —
-   the app cross-checks the feed's first video author before
-   trusting it (a bare-name feed can otherwise return a different
-   channel sharing the display name; live-verified). */
+   characters, no slash, space or query/fragment marks. Kept for
+   /feed?user= because older installed app builds still ask for it;
+   the current app treats a bare name as a handle and never sends
+   user= (a bare-name feed can return a different channel sharing
+   the display name — live-verified). */
 function validUserName(name) {
   return typeof name === "string" && [...name].length >= 3 && [...name].length <= 30 &&
     !/[\s/?&#@]/.test(name);
@@ -167,14 +167,13 @@ function parseConsentForm(html, baseUrl) {
 }
 
 async function fetchUpstreamText(originalUrl) {
-  /* Pre-seeded consent cookies (yt-dlp style): most visitor-like
-     requests then never see the consent wall at all. Harvested
-     cookies overwrite these on name conflict. Harmless when no
-     wall is present. */
-  const jar = new Map([
-    ["SOCS", "SOCS=CAISHAgBEhIaAB0AAAaABFBEgA0"],
-    ["CONSENT", "CONSENT=YES+cb." + Math.floor(Date.now() / 1000)],
-  ]);
+  /* Pre-seeded consent cookie: a bare SOCS=CAI is the value that
+     clears YouTube's consent wall from Cloudflare egress —
+     live-verified 2026-12-14, while the longer SOCS + CONSENT pair
+     the worker used before was bounced to consent.youtube.com every
+     time. Harvested cookies overwrite this on name conflict.
+     Harmless when no wall is present. */
+  const jar = new Map([["SOCS", "SOCS=CAI"]]);
   const harvest = (resp) => {
     try {
       const raw = typeof resp.headers.getSetCookie === "function"
@@ -324,6 +323,53 @@ function extractChannelPage(text) {
   return { mismatch: false, id, avatar };
 }
 
+/* ── Handle resolution, no key ──────────────────────────────────
+   YouTube's own navigation resolver — the endpoint the site's
+   search box uses to turn a pasted /@handle into a channel — is
+   public JSON and is not behind the consent wall that stops the
+   HTML channel page (live-verified 2026-12-14 from Cloudflare
+   egress). One small POST per handle, cached for an hour. No API
+   key, no account, no billing. A UC id needs no lookup at all:
+   it is already the identity this worker takes. */
+const YTI_CLIENT_VERSION = "2.20251201.00.00";
+
+async function resolveHandle(handle) {
+  let resp;
+  try {
+    resp = await fetch(
+      "https://www.youtube.com/youtubei/v1/navigation/resolve_url?prettyPrint=false",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "origin": "https://www.youtube.com",
+          "user-agent": UPSTREAM_HEADERS["user-agent"],
+        },
+        body: JSON.stringify({
+          context: {
+            client: { clientName: "WEB", clientVersion: YTI_CLIENT_VERSION, hl: "en", gl: "US" },
+          },
+          url: "https://www.youtube.com/@" + encodeURIComponent(handle),
+        }),
+        redirect: "manual",
+      });
+  } catch (e) {
+    return { error: jsonResponse(502, { error: "upstream fetch failed" }) };
+  }
+  if (resp.status === 404) return { error: jsonResponse(404, { error: "channel not found" }) };
+  if (resp.status !== 200) return { error: jsonResponse(502, { error: "upstream fetch failed" }) };
+  let data;
+  try { data = await resp.json(); } catch (e) {
+    return { error: jsonResponse(502, { error: "bad upstream answer" }) };
+  }
+  const endpoint = data && data.endpoint && typeof data.endpoint === "object" ? data.endpoint : null;
+  const browse = endpoint && endpoint.browseEndpoint && typeof endpoint.browseEndpoint === "object"
+    ? endpoint.browseEndpoint : null;
+  const id = browse && typeof browse.browseId === "string" ? browse.browseId : "";
+  if (!UC_RE.test(id)) return { error: jsonResponse(404, { error: "channel not found" }) };
+  return { id };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -381,57 +427,33 @@ export default {
       return response;
     }
 
-    /* Handle/id resolution via the official YouTube Data API —
-       the reliable path where page fetches hit the consent wall.
-       The key lives ONLY in env.YOUTUBE_API_KEY (a Worker secret,
-       see README); without it this endpoint answers 503 and the
-       app falls back to /channel. One quota unit per call, and
-       200s cache for an hour like channel pages. */
+    /* Handle resolution, keyless: the handle goes to YouTube's own
+       public resolver (see resolveHandle above), cached for an
+       hour. A validated UC id is already the answer, so it never
+       leaves the worker. This is the app's primary add path. */
     if (url.pathname === "/resolve") {
       const present = ["id", "handle"].filter((k) => params.has(k));
       if (present.length !== 1) {
         return jsonResponse(400, { error: "expected exactly one of id, handle" });
       }
-      let apiParam;
       if (present[0] === "id") {
         const id = params.get("id") || "";
         if (!UC_RE.test(id)) return jsonResponse(400, { error: "bad channel id" });
-        apiParam = "id=" + encodeURIComponent(id);
-      } else {
-        const raw = params.get("handle") || "";
-        const handle = raw.startsWith("@") ? raw.slice(1) : raw;
-        if (!validHandle(handle)) return jsonResponse(400, { error: "bad handle" });
-        apiParam = "forHandle=" + encodeURIComponent("@" + handle);
+        return jsonResponse(200, { id, title: "", handle: "", avatar: "" });
       }
-      const key = env && typeof env.YOUTUBE_API_KEY === "string" ? env.YOUTUBE_API_KEY : "";
-      if (!key) return jsonResponse(503, { error: "resolver not configured" });
+      const raw = params.get("handle") || "";
+      const handle = raw.startsWith("@") ? raw.slice(1) : raw;
+      if (!validHandle(handle)) return jsonResponse(400, { error: "bad handle" });
       const hit = await cacheMatch(request);
       if (hit) return hit;
-      let data;
-      try {
-        const googleResp = await fetch(
-          "https://www.googleapis.com/youtube/v3/channels?part=id,snippet&" + apiParam +
-          "&key=" + encodeURIComponent(key),
-          { redirect: "follow" });
-        if (!googleResp.ok) return jsonResponse(502, { error: "upstream fetch failed" });
-        data = await googleResp.json();
-      } catch (e) {
-        return jsonResponse(502, { error: "upstream fetch failed" });
-      }
-      const items = data && Array.isArray(data.items) ? data.items : [];
-      if (!items.length) return jsonResponse(404, { error: "channel not found" });
-      const item = items[0] && typeof items[0] === "object" ? items[0] : {};
-      const resId = typeof item.id === "string" ? item.id : "";
-      if (!UC_RE.test(resId)) return jsonResponse(502, { error: "bad upstream channel id" });
-      const snippet = item.snippet && typeof item.snippet === "object" ? item.snippet : {};
-      const title = typeof snippet.title === "string" ? snippet.title.trim().slice(0, 200) : "";
-      const rawHandle = typeof snippet.customUrl === "string"
-        ? snippet.customUrl.trim().replace(/^@/, "") : "";
-      const handle = /^[A-Za-z0-9._-]{3,30}$/.test(rawHandle) ? rawHandle : "";
-      const thumbs = snippet.thumbnails && typeof snippet.thumbnails === "object" ? snippet.thumbnails : {};
-      const avatarRaw = (thumbs.high && thumbs.high.url) || (thumbs.medium && thumbs.medium.url) ||
-        (thumbs.default && thumbs.default.url) || "";
-      const response = jsonResponse(200, { id: resId, title, handle, avatar: validAvatarUrl(avatarRaw) });
+      const resolved = await resolveHandle(handle);
+      if (resolved.error) return resolved.error;
+      const response = jsonResponse(200, {
+        id: resolved.id,
+        title: "",
+        handle,
+        avatar: "",
+      });
       await storeInCache(request, response, ctx, 3600);
       return response;
     }

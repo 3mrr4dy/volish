@@ -72,4 +72,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- Votube can add any public channel again: a pasted @handle, channel link
+  or video link resolves to its channel and latest videos every time,
+  without a YouTube API key. A channel saved before, or one whose check
+  failed, retries cleanly instead of staying stuck, and an open channel
+  page follows its handle to the real channel instead of saying "not
+  found". Channels are also re-checked automatically once their saved
+  answer is an hour old, so "latest" stays latest.
+
 ### Removed

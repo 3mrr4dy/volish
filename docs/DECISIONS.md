@@ -64,6 +64,12 @@ transfer happens.
 | 2026-12-13 | Long docs split (ROADMAP opportunistic item): `SPLASH.md`, `BRAND.md`, `SEO-STRATEGY.md` and `SEO-SETUP.md` became indexes over `docs/splash/`, `docs/brand/`, `docs/seo-strategy/` and `docs/seo-setup/`, the same pattern as `DESIGN.md` and `ARCHITECTURE.md`. Text moved unchanged, section numbers kept, and every link into a moved section points at its subfile. Each index keeps the intro and the short sections other files cite (SPLASH Behaviour by launch and Files; BRAND §4–§6; SEO-SETUP §6 Guardrails and §7 Change log). | Leave the files long; rewrite them shorter | Each file stays readable on its own without changing what any rule says. |
 | 2026-12-13 | Recorded exception: `README.md` and `website/features.md` stay single files, though both run over ~150 lines. | Split them into an index and subfiles | Both are published surfaces. The README is the GitHub repository page and is read by AI assistants (its "For AI assistants" section); `features.md` is copied as is to `/features.md` by `tools/build.py`, linked from `llms.txt`, `facts.md`, `about.html` and every guide footer, and scanned by `tools/check.py`. A split would break their single citable address. |
 
+## Decisions from the 2026-12-14 Votube fix
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-14 | Votube resolves a channel handle through YouTube's public web resolver (`youtubei/v1/navigation/resolve_url`) and reads the videos from the channel's RSS feed. No YouTube Data API key, account or paid service is required; the channel page stays as a fallback and sends a `SOCS=CAI` consent cookie. | Requiring a YouTube Data API key; keeping the channel page as the only handle path | Founder: no paid services; the public resolver and `SOCS=CAI` were live-verified 5/5 from Cloudflare egress on 2026-12-14, while the old consent cookies were redirected 5/5. |
+
 ## Open decisions (not decided here)
 
 - The 14 owner decisions and 8 code-verification items in

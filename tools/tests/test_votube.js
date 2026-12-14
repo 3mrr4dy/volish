@@ -226,7 +226,22 @@ ok("off on false", votube.enabled() === false && votube.undecided() === false);
     });
     eq("playable 200", await votube.playable(VID), true);
     eq("channelFromVideo reads author",
-      await votube.channelFromVideo(VID), { handle: "BBCLearningEnglish", title: "BBC Learning English" });
+      await votube.channelFromVideo(VID), {
+        ref: { kind: "handle", handle: "BBCLearningEnglish" },
+        handle: "BBCLearningEnglish",
+        title: "BBC Learning English",
+      });
+
+    global.fetch = respond(200, {
+      author_name: "Legacy Channel",
+      author_url: `https://www.youtube.com/channel/${UC}`,
+    });
+    eq("channelFromVideo keeps a UC author ref",
+      await votube.channelFromVideo(VID), {
+        ref: { kind: "channelId", id: UC },
+        handle: "",
+        title: "Legacy Channel",
+      });
 
     global.fetch = respond(401, {});
     eq("playable 401 (embedding disabled)", await votube.playable(VID), false);

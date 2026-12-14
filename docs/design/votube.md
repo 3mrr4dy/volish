@@ -27,13 +27,16 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   under the head, never inside it.
 - List chips (All + each list + Manage lists) show only when lists
   exist; lists are made from Your channels.
-- The status line: last checked, offline, and how many channels could
-  not be checked.
+- The status line: the latest check (named "Latest check", never "last
+  checked" — one fresh channel must not make the rest look fresh), how
+  many channels were never checked, offline, and how many channels could
+  not be checked. It is a live region, so the result is announced.
 - The channel strip: one scrolling row of channel doors at every width
-  (tile, name on one line, state in words: "3 new", "Up to date",
-  "Checking…", "Couldn't check", "Not checked yet"), channels with new
-  videos first, ending with an All channels door. It reuses `.chip-row`
-  for the scroll, the edge fade and the phone gutter bleed.
+  (tile, name over at most two lines, state in words: "3 new", "Up to
+  date", "Checking…", "Couldn't check", "Not found", "Not checked yet";
+  a long state wraps inside the door), channels with new videos first,
+  ending with an All channels door. It reuses `.chip-row` for the
+  scroll, the edge fade and the phone gutter bleed.
 - New videos: every unwatched saved video of the channels in view,
   newest first, as a grid (1 column below 600, 2 from 600, 3 from 1024),
   12 at a time with Show more (focus moves to the first card revealed).
@@ -55,12 +58,21 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 
 ## Every channel (`#/votube/channels`)
 
+- The same status line and Allow note as the feed, so the page is never
+  a dead end when Votube is off, undecided or offline.
 - Search, Manage lists (Make a list when none), Add a channel; one row
-  per channel with its lists, state, "N new", Retry and Remove.
-- Adding a channel by handle or link saves it at once on this device —
-  with Votube off or undecided too — and checks it in the background; a
-  pending handle moves to its UC id once resolved. Tiles show the
-  channel picture when fetched, the initial otherwise.
+  per channel: tile, name and @handle, its lists, state, "N new", the
+  latest video's still (from 600px; a door to that video), Retry and
+  Remove. A check older than a day is named on the row ("Checked 3 days
+  ago"), so a stale channel does not look current.
+- Adding a channel by link, @handle or UC id saves it at once on this
+  device — with Votube off or undecided too — and checks it in the
+  background; a pending handle moves to its UC id once resolved, and an
+  open channel page follows the move instead of saying "not found". A
+  video link is resolved through YouTube's oEmbed metadata, which needs
+  Votube on: undecided asks in the sheet first, off refuses without a
+  request. Tiles show the channel picture when fetched, the initial
+  otherwise.
 
 ## One channel (`#/votube/channel/<id>`)
 
@@ -73,6 +85,10 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   Shorts only when the channel has both kinds), then the grid. An empty
   filter says why and offers Show all videos. The filter is kept when
   you come back from one of the channel's videos.
+- An automatic check runs on arrival when the saved answer is older than
+  an hour; a check that found nothing new still counts, so the page does
+  not re-fetch on every visit. A failed check says why (not found, busy,
+  offline) and offers Retry only while Votube is on.
 
 ## Watch (`#/votube/watch/<id>`)
 
@@ -85,14 +101,19 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   many videos, a door to the channel) and this video's actions (Mark
   watched, Watch on YouTube).
 - The description box (`--surface-2` panel): when it was posted, then
-  the text; only safe http(s) links become links, timestamps are buttons
-  that restart the embed at that moment. A long text opens folded to
+  the text; only safe http(s) links become links. Timestamps are buttons
+  that restart the embed at that moment only when the player can seek;
+  when Votube is off or the video cannot play here they stay plain text
+  rather than pretending to be controls. A long text opens folded to
   five lines with Show more, and unfolds when keyboard focus enters it.
 - Up next: this channel's next unwatched videos (or its other recent
-  ones once all are watched) with a link to all its videos, then the
-  newest video of each other channel. Beside the video from 1024px
+  ones once all are watched) with a link to all its saved videos, then
+  the newest video of each other channel. Beside the video from 1024px
   (`--votube-rail-w`), two columns of rows under it from 600, one
   column below.
+- Pressing play moves keyboard focus into the player, since the pressed
+  facade button no longer exists. A shared watch link for a video outside
+  the saved cache offers Watch on YouTube for any valid 11-character id.
 
 ## Network
 
@@ -100,3 +121,14 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   worker (`workers/votube/`, free plan) fetches the channel's public feed;
   Settings says what it can see. Off shows only what is already saved,
   and thumbnails and channel pictures load only while it is on.
+- The feed and channels screens check the channels whose saved answer is
+  older than an hour on arrival (and after Allow), not only channels with
+  no videos; a manual Check always refreshes everything in view. The
+  worker's feed cache is 15 minutes, so an hourly check is one upstream
+  read per channel at most.
+- Adding by video link asks YouTube's oEmbed metadata for the uploader,
+  and the watch page asks it whether a video can embed. Settings names
+  both calls next to the reader. Off sends nothing.
+- A channel page opened on a pending `p@handle` address follows the store
+  when the handle resolves to its UC id, replacing the address, so a
+  successful check never lands on "Channel not found".

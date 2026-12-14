@@ -88,9 +88,8 @@ globalThis.fetch = async (url, opts) => {
   eq("good UC upstream UA header is browser-like", calls[0].opts.headers["user-agent"],
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
   eq("good UC upstream accept-language", calls[0].opts.headers["accept-language"], "en-US,en;q=0.9");
-  ok("preemptive consent cookies on FIRST upstream call",
-    (calls[0].opts.headers.cookie || "").includes("SOCS=CAISHAgBEhIaAB0AAAaABFBEgA0") &&
-    /(^|; )CONSENT=YES\+cb\.\d+/.test(calls[0].opts.headers.cookie || ""));
+  eq("preemptive consent cookie on FIRST upstream call",
+    calls[0].opts.headers.cookie, "SOCS=CAI");
   eq("good UC status passthrough", res.status, 200);
   eq("good UC body passthrough", await res.text(), "<feed><entry>x</entry></feed>");
   ok("good UC ACAO *", corsOk(res));
@@ -223,60 +222,70 @@ globalThis.fetch = async (url, opts) => {
   eq("channel cache second body is the JSON", await res.json(), { id: UC, avatar: CHAN_AV });
   ok("channel cache carries max-age=3600", (res.headers.get("cache-control") || "").includes("max-age=3600"));
 
-  /* ── /resolve via the official Data API (optional env key) ────── */
-  const GOOGLE_OK = JSON.stringify({
-    items: [{
-      id: UC,
-      snippet: {
-        title: "Foo Bar",
-        customUrl: "@FooBar",
-        thumbnails: { high: { url: CHAN_AV } },
-      },
-    }],
+  /* ── /resolve: keyless handle resolution, cached ─────────────── */
+  const YTI_OK = JSON.stringify({
+    endpoint: {
+      commandMetadata: { webCommandMetadata: { webPageType: "WEB_PAGE_TYPE_CHANNEL" } },
+      browseEndpoint: { browseId: UC },
+    },
   });
-  const KEY_ENV = { YOUTUBE_API_KEY: "test-key" };
+  canned = { status: 200, body: YTI_OK, type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@FooBar"),
-    "GET", "https://volish.nagdista.com", {}, {});
-  eq("resolve without key → 503", res.status, 503);
-  eq("resolve without key body", await res.json(), { error: "resolver not configured" });
-  eq("resolve without key → zero google calls", calls.length, 0);
+    "GET", "https://volish.nagdista.com");
+  eq("resolve handle → 200 JSON", [res.status, await res.json()],
+    [200, { id: UC, title: "", handle: "FooBar", avatar: "" }]);
+  eq("resolve handle posts to the public navigation resolver",
+    calls.map((c) => [c.opts.method, c.url]),
+    [["POST", "https://www.youtube.com/youtubei/v1/navigation/resolve_url?prettyPrint=false"]]);
+  const ytiBody = JSON.parse(calls[0].opts.body || "{}");
+  eq("resolve body names the handle URL", ytiBody.url, "https://www.youtube.com/@FooBar");
+  eq("resolve body is the WEB client", ytiBody.context.client.clientName, "WEB");
+  ok("resolve sends a browser UA and no API key",
+    !String(calls[0].url).includes("key=") &&
+    (calls[0].opts.headers["user-agent"] || "").startsWith("Mozilla/5.0"));
 
-  res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@bad handle"),
-    "GET", "https://volish.nagdista.com", {}, KEY_ENV);
-  eq("resolve bad handle → 400", res.status, 400);
-  eq("resolve bad handle → zero google calls", calls.length, 0);
-  res = await call("https://worker.test/resolve?id=short", "GET", "https://volish.nagdista.com", {}, KEY_ENV);
-  eq("resolve bad id → 400", res.status, 400);
-  eq("resolve bad id → zero google calls", calls.length, 0);
-
-  canned = { status: 200, body: GOOGLE_OK, type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@FooBar"),
-    "GET", "https://volish.nagdista.com", {}, KEY_ENV);
-  eq("resolve success JSON", await res.json(), { id: UC, title: "Foo Bar", handle: "FooBar", avatar: CHAN_AV });
-  ok("resolve upstream is googleapis channels?forHandle + key",
-    calls.length === 1 &&
-    calls[0].url.startsWith("https://www.googleapis.com/youtube/v3/channels?part=id,snippet&forHandle=%40FooBar") &&
-    calls[0].url.includes("&key=test-key"));
-  res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@FooBar"),
-    "GET", "https://volish.nagdista.com", {}, KEY_ENV);
-  eq("resolve cached second request → 0 google calls", calls.length, 0);
+    "GET", "https://volish.nagdista.com");
+  eq("resolve cached second request → 0 upstream calls", calls.length, 0);
+  eq("resolve cached body", await res.json(), { id: UC, title: "", handle: "FooBar", avatar: "" });
   ok("resolve cache carries max-age=3600", (res.headers.get("cache-control") || "").includes("max-age=3600"));
 
-  canned = { status: 200, body: JSON.stringify({ items: [] }), type: "application/json" };
+  res = await call("https://worker.test/resolve?id=" + UC, "GET", "https://volish.nagdista.com");
+  eq("resolve id → echoes the valid id with no upstream call",
+    [res.status, await res.json(), calls.length],
+    [200, { id: UC, title: "", handle: "", avatar: "" }, 0]);
+
+  res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@bad handle"),
+    "GET", "https://volish.nagdista.com");
+  eq("resolve bad handle → 400", res.status, 400);
+  eq("resolve bad handle → zero upstream calls", calls.length, 0);
+  res = await call("https://worker.test/resolve?id=short", "GET", "https://volish.nagdista.com");
+  eq("resolve bad id → 400", res.status, 400);
+  eq("resolve bad id → zero upstream calls", calls.length, 0);
+  res = await call("https://worker.test/resolve", "GET", "https://volish.nagdista.com");
+  eq("resolve no params → 400", res.status, 400);
+
+  canned = { status: 404, body: JSON.stringify({ error: { code: 404 } }), type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@NobodyHere"),
-    "GET", "https://volish.nagdista.com", {}, KEY_ENV);
-  eq("resolve empty items → 404", [res.status, await res.json()], [404, { error: "channel not found" }]);
+    "GET", "https://volish.nagdista.com");
+  eq("resolver 404 → 404 channel not found", [res.status, await res.json()],
+    [404, { error: "channel not found" }]);
 
-  canned = { status: 500, body: "google broke", type: "text/plain" };
+  canned = { status: 200, body: JSON.stringify({ endpoint: { browseEndpoint: {} } }), type: "application/json" };
+  res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@NoChannel"),
+    "GET", "https://volish.nagdista.com");
+  eq("resolver answer without a UC id → 404", res.status, 404);
+
+  canned = { status: 500, body: "down", type: "text/plain" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@BrokenChan"),
-    "GET", "https://volish.nagdista.com", {}, KEY_ENV);
-  eq("google 500 → worker 502", res.status, 502);
+    "GET", "https://volish.nagdista.com");
+  eq("resolver 500 → worker 502", res.status, 502);
 
-  canned = { status: 200, body: GOOGLE_OK, type: "application/json" };
+  canned = { status: 200, body: YTI_OK, type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@FooBar"),
-    "GET", "https://evil.example", {}, KEY_ENV);
+    "GET", "https://evil.example");
   eq("resolve evil origin → 403", res.status, 403);
-  eq("resolve evil origin → zero google calls", calls.length, 0);
+  eq("resolve evil origin → zero upstream calls", calls.length, 0);
   globalThis.caches = undefined;
 
   /* ── /channel extraction failures + consent-cookie retry ─────── */
