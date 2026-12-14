@@ -20,8 +20,9 @@ rail holding the learner's saved titles and the topic index.
   from, the clamped title, a progress bar with its percent as visible
   text, and Aa. The head opens with topic tab, level and Read state,
   then title, deck and byline. Tap any word to hear it spoken at once,
-  then its lookup page opens (Arabic primary there, the only sanctioned
-  home beside the Library card); no Arabic ever appears in the reader.
+  then its lookup page opens (Arabic primary there, a sanctioned home
+  beside the Library card and the exported card image); no Arabic ever
+  appears in the reader.
   Words are clean by default — the line shows on hover/focus only — and
   words the learner kept wear the highlighter in the text.
 - The margin collects what was kept from this article: kept words with
@@ -61,7 +62,7 @@ rail holding the learner's saved titles and the topic index.
     Related pages, Other websites ...), a page over 1,800 words or under
     120 is left out (never cut short), and a bracket that holds Arabic
     script is left out, with any line that still holds Arabic, because
-    the app shows Arabic in two places only (AGENTS.md, D-019).
+    the app shows Arabic only in its three sanctioned places (AGENTS.md, D-019).
 - **Licence duties, met on every page.** BY-SA asks for the source, the
   authors, the licence and any change: the reader's credit names Simple
   English Wikipedia with a link to the page, credits "its volunteer

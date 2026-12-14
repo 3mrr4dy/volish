@@ -37,10 +37,11 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Dictionary fields only — never the learner's notes or sentences.
   Square or story, Daylight or Lamplight, editorial typography, branding,
   and a QR that opens the whole entry ready to add. Canvas faces are
-  Instrument Serif (the written word), Newsreader (body/label,
-  unchanged by the font restructure), Caveat (hand asides), Aref Ruqaa
-  (Arabic poster), Atkinson Hyperlegible Next (display/postmark) and
-  Noto Serif (IPA).
+  Bricolage Grotesque 600 (the headword), Atkinson Hyperlegible Next
+  (sense, labels, meaning, example, display and postmark), Aref Ruqaa
+  (the learner's Arabic meaning), IBM Plex Sans Arabic (Arabic inside an
+  English field), Newsreader italic (the quotation ornament), Caveat (hand
+  asides) and Noto Serif (IPA).
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive
@@ -59,9 +60,12 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
 
 - The interface is English/LTR built on logical properties; learning is
   English immersion, and the app-supplied Arabic displayed is the
-  Library word card's "In Arabic" field plus the Arabic primary line
+  Library word card's "In Arabic" field, the Arabic primary line
   inside the lookup page when the learner opens it (D-019, including its
-  short Arabic help line when a lookup fails) — exactly those two homes — set RTL at `--arabic-scale`
+  short Arabic help line when a lookup fails), and the learner's Arabic
+  meaning on the exported card image (canvas: RTL, Aref Ruqaa,
+  letter-spacing 0) — exactly those three homes. In the app's HTML,
+  Arabic is set RTL at `--arabic-scale`
   (×1.12): line-height 1.7 in the app, 1.75 for guides body and 1.40–1.50
   for headings, letter-spacing 0 always — positive tracking breaks
   joining. The learner's own Arabic text (notes, typed Arabic) renders
@@ -73,7 +77,8 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Arabic after Atkinson so Arabic runs in mixed English fields render in
   Plex, and `--font-arabic` puts Atkinson after Plex so Latin strays in
   Arabic runs render in Atkinson.
-- The studio's canvas faces (Instrument Serif, Newsreader, Caveat, Aref
-  Ruqaa, Atkinson display/postmark, Noto Serif IPA — see The card studio)
+- The studio's canvas faces (Bricolage Grotesque, Atkinson Hyperlegible
+  Next, Aref Ruqaa, IBM Plex Sans Arabic, Newsreader italic, Caveat, Noto
+  Serif IPA — see The card studio)
   are the intentional exception: they set the exported artifact, not the
   UI (Atkinson Hyperlegible Next / IBM Plex Sans Arabic).

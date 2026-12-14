@@ -62,8 +62,8 @@ dialect, then "Hello". Four candidates, all in **Latin script**:
 | Levant | Keefak? |
 | Morocco | Labas? |
 
-- **Why Latin script:** D-019 allows Arabic in exactly two places in the app.
-  A greeting in Arabic script would be a third. Romanised dialect greetings
+- **Why Latin script:** D-019 allows Arabic in exactly three places in the app.
+  A greeting in Arabic script would be a fourth. Romanised dialect greetings
   keep the warmth and keep the rule.
 - **Which dialect before the learner has chosen a country?** Use the same
   region guess the setup already uses (browser region, then Egypt) and swap the
@@ -71,7 +71,7 @@ dialect, then "Hello". Four candidates, all in **Latin script**:
 - **Gender:** "-ak" addresses a man and "-ik" a woman in most of these
   dialects. Prefer a gender-neutral form per dialect and have a native speaker
   of each review the final strings.
-- **Decision needed:** alternatively amend D-019 to add a third Arabic home
+- **Decision needed:** alternatively amend D-019 to add a fourth Arabic home
   ("welcome greeting"). Not recommended: it opens the door to more exceptions.
 
 ### Country flags

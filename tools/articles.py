@@ -32,7 +32,8 @@ licence allows republication, changes included, when:
 Its pages come from the MediaWiki API as plain text. Pictures, tables,
 reference lists and the closing link sections are left out, and so is any
 bracket of non-Latin script with an Arabic letter in it (an Arabic name
-in brackets), because the app shows Arabic in two places only (AGENTS.md).
+in brackets), because the app shows Arabic only in its three sanctioned
+places (AGENTS.md).
 The reader says so on every Wikipedia page.
 
 Each run writes one data file. Feeds are fetched per topic; a failed feed

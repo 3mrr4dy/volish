@@ -81,8 +81,9 @@ Wallet; VoTube own-channels feed; wallet (sentence kept, folders); 112
 usage traps for Arabic speakers; quiz/spelling/matching/writing/speaking;
 progress charts + weekly report; print/PDF layouts and card images; JSON
 backup, CSV export, QR transfer. Honest limits: English interface by design
-(Arabic meaning in Library "In Arabic" field + lookup page); no ready-made
-word list or complete A1-C2 course.
+(Arabic meaning in the Library word card's "In Arabic" field, the lookup
+page, and the card image exported from a word); no ready-made word list or
+complete A1-C2 course.
 
 Needs founder: choose directory, create/own the account, approve
 icon/screenshots, handle verification mail.

@@ -11,9 +11,11 @@ and JavaScript — no framework, no bundler, no npm.
 ## Non-negotiable rules
 
 - Render English everywhere in the app; the Arabic meaning of a word is
-  displayed in exactly two places: the Library word card's 'In Arabic'
-  field, and the word/selection lookup page when the learner opens it
-  (Arabic primary there, English definition secondary below)
+  displayed in exactly three places: the Library word card's 'In Arabic'
+  field, the word/selection lookup page when the learner opens it
+  (Arabic primary there, English definition secondary below), and the
+  card image exported from a word (the learner's Arabic meaning on the
+  card; the rest of the image stays English)
   (docs/PRODUCT.md Principle 4; management decisions D-018, D-019).
   `python3 tools/build.py` (which runs tools/check.py) enforces this — a new
   Arabic display fails the build on purpose.

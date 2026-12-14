@@ -1,6 +1,6 @@
 # VOLISH — feature sheet
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-14
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -14,7 +14,8 @@ the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 202
 actually meet, learns them in English (definition, example, sound) and the
 mistakes Arabic speakers make with them, and recalls them on spaced days.
 The Arabic meaning is filled and stored, shown in the Library word
-card's "In Arabic" field and on the word/selection lookup page. Around
+card's "In Arabic" field, on the word/selection lookup page and on the
+card image exported from a word. Around
 that review loop sit a reading room (Articles with tap-to-lookup), VoTube
 (your own YouTube channels in one feed), a
 wallet, print and PDF layouts, card images, sharing, AI-assisted cards,
@@ -30,8 +31,8 @@ progress, tags, backup and themes.
 - Stress marks read from the IPA.
 - A 30,000-word frequency list; every word is graded from Top 1,000 to Rare.
 - English definitions, real examples and pronunciation; Arabic meanings are
-  filled and stored for the Library word card's "In Arabic" field and the
-  word/selection lookup page.
+  filled and stored for the Library word card's "In Arabic" field, the
+  word/selection lookup page and the card image exported from a word.
 - Personal sentences checked on the device for the word, sentence
   completeness, copying and the 112 traps.
 - CEFR level shapes definitions and examples; your Arabic dialect shapes
@@ -120,9 +121,10 @@ change.
 ## Card images and sharing
 
 - Card image at Square 1080 × 1080 or Story 1080 × 1920, in Light or Night.
-- The card picture shows the word, sense label, IPA, type, level, definition
-  and example — no Arabic on the picture. It never includes notes, personal
-  sentences, tags or progress.
+- The card picture shows the word, sense label, the Arabic meaning, IPA,
+  type, level, definition and example. The Arabic meaning is the only
+  Arabic on the picture; the Card studio and the rest of the card stay
+  English. It never includes notes, personal sentences, tags or progress.
 - A QR code on the card opens VOLISH with the word ready to add; its payload
   carries the stored Arabic meaning as data for the recipient's Library card.
 - Share up to 200 words by link, QR code, readable message or CSV file.
@@ -258,8 +260,8 @@ the first visit.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
 - English immersion by design: learning is in English, and the Arabic meaning
-  is shown in the Library word card's "In Arabic" field and on the
-  word/selection lookup page.
+  is shown in the Library word card's "In Arabic" field, on the
+  word/selection lookup page and on the card image exported from a word.
 - It is a learning workspace (vocabulary, reading articles, VoTube
   listening), not conversation or grammar from zero.
 - The AI path needs an external AI chat.

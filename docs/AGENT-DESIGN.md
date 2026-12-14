@@ -31,8 +31,9 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
    Rebuild bottom-up (tokens → components → screens), then retake the same
    screenshots and compare.
 5. Brand elements follow [BRAND.md](BRAND.md): the marked-V geometry is
-   checked by `tools/check.py`, and Bricolage Grotesque is only for the
-   wordmark and the launch film's name — never reading copy.
+   checked by `tools/check.py`, and Bricolage Grotesque is the brand
+   display face — the wordmark, the launch film's name and the exported
+   card image's headword — never reading copy or app UI.
 6. Arab identity test: the whole design and app are built on Arab identity,
    for all Arabs. Every new screen, image or generated asset must strengthen
    it — Arab life in full (language and dialects, countries and cities,
@@ -119,8 +120,10 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 
 ## Language and data
 
-- English everywhere in the app; app-supplied Arabic only in its two homes
-  (D-019 — see [PRODUCT.md](PRODUCT.md)). The build enforces this.
+- English everywhere in the app; app-supplied Arabic only in its three homes
+  — the Library card, the lookup page and the Arabic meaning on the
+  card image exported from a word (D-019 — see [PRODUCT.md](PRODUCT.md)).
+  The build enforces this.
 - Local first: no new server, account, CDN or analytics. Any network call
   is optional, sends only what the feature needs, and gets a Settings switch
   that says what it sends.

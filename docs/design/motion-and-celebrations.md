@@ -65,8 +65,9 @@ stacked. The 1/day tier-2 cap binds session events (perfect/first-Learn
 via `mediumDate`); mastered milestones are exempt — once-ever, finite
 thresholds. Celebration copy is English only — the learner lives in English
 from first tap to celebration (founder ruling, 2026-12-09); the Arabic
-meaning is shown in the Library word card's "In Arabic" field and the
-lookup page when opened — those two only — never in chrome. The
+meaning is shown in the Library word card's "In Arabic" field, the lookup
+page when opened, and the card image exported from a word — those three
+only — never in chrome. The
 Celebrations
 setting gates the rain and the celebration
 blocks; a mastered milestone's information still shows,

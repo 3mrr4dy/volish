@@ -39,12 +39,14 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
 
 - **English immersion (D-019).** Every screen is practice. Definitions,
   examples, recall cues and mistake explanations are in English. The app
-  displays Arabic meanings in exactly two places: the Library word card's
-  "In Arabic" field, and the word/selection lookup page when the learner
-  opens it (Arabic primary there, English definition secondary). A short
+  displays Arabic meanings in exactly three places: the Library word card's
+  "In Arabic" field, the word/selection lookup page when the learner opens
+  it (Arabic primary there, English definition secondary), and the card
+  image exported from a word (the learner's Arabic meaning on the
+  card; the rest of the image is English). A short
   Arabic help line may appear inside that lookup page only when a lookup
-  cannot be completed or no gloss exists — still the same second home. No
-  third home, no ambient Arabic, no toggle. The learner's own Arabic (typed
+  cannot be completed or no gloss exists — still the same lookup home. No
+  fourth home, no ambient Arabic, no toggle. The learner's own Arabic (typed
   words, notes) is shown as they wrote it. The marketing pages (`about.html`,
   the `/ar/` guides) are Arabic by design and are not the app.
 - It knows the mistakes Arabs make: P/B, V/F, silent letters, false friends
@@ -126,7 +128,7 @@ file does not duplicate those measures.
   recognition. Each is optional, needs no account, and sends only what the
   feature needs (a word, a sentence, a channel id). The core works offline;
   those optional features need a connection when used.
-- **Languages.** The app is English immersion with exactly the two Arabic
+- **Languages.** The app is English immersion with exactly the three Arabic
   display homes in D-019 above. The learner's chosen country and dialect
   (English names in the UI) shape the stored Arabic meanings written for
   them. Marketing pages are Arabic by design and are not the app.

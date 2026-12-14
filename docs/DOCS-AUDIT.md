@@ -22,7 +22,7 @@ Arabic. See decision 1.
 | F3 | "Data never leaves the device" and "no server" vs LanguageTool, Tatoeba, Google/MyMemory/dictionary auto-fill, the Votube worker and browser speech recognition | PRODUCT, ARCHITECTURE | Library, progress and notes stay on the device; optional features are named and send only what they need. This protects the promise from being called false. |
 | F4 | Boot stages: `opening → words → plan → ready` vs `… → today → …` | SPLASH, DESIGN | SPLASH is the contract; DESIGN corrected to `plan`. |
 | F5 | Menu groups: ARCHITECTURE "Study, Practice, Library, Progress, The app" vs DESIGN glossary "Keep" (and "never Library" as a group) with Progress inside Study | ARCHITECTURE, DESIGN | DESIGN wins: Study (ending with Progress), Practice, Keep, The app. **Superseded 2026-12-12:** the Menu overlay was deleted in the sidebar + More navigation change — there is no Menu and no Keep group. **Superseded again 2026-12-13:** the sidebar, bottom bar and More page were replaced by the margin — a rail from 1024px, a five-stop dock below it and the You page (`#/more`) — and groups now live in `VS.NAV` (rail Study / Your words / Explore with Settings pinned; You Plan / Explore / App / VOLISH). See DESIGN → The margin and ARCHITECTURE → Navigation. |
-| F6 | Start screen: ARCHITECTURE shows a learner card with **Arabic country names** and "cards are never previewed"; DESIGN shows an English-only screen with a live first-word preview | ARCHITECTURE, DESIGN | DESIGN wins (it also satisfies D-019, which allows Arabic in two places only). **Confirm against `views/start.js` (V1).** |
+| F6 | Start screen: ARCHITECTURE shows a learner card with **Arabic country names** and "cards are never previewed"; DESIGN shows an English-only screen with a live first-word preview | ARCHITECTURE, DESIGN | DESIGN wins (it also satisfies D-019, which at audit time allowed Arabic in two places only; it now allows three, including the exported card image). **Confirm against `views/start.js` (V1).** |
 | F7 | Home section order differed in three places | PRODUCT, ARCHITECTURE, DESIGN | Stage → capture strip → three shortcuts → recently added → utility group. **Superseded 2026-12-13 by the Home rebuild:** stage (next step + today's plan + goal) → Keep going doors → recently added → week, roadmap, backup (side column from 1200px); no capture strip. See DESIGN → design/home-and-layout.md. |
 | F8 | Daily goal: "answers" (ARCHITECTURE) vs "answers plus new words met" (DESIGN, store) | ARCHITECTURE | Answers plus new words met today. |
 | F9 | Routes table missing `#/articles`, `#/share`, `#/shared` (all used elsewhere) | ARCHITECTURE | Rows added. |
@@ -57,7 +57,7 @@ Recommendation first; nothing below is applied to the docs until you agree.
    the Quick 5 name now lives in PRODUCT, DESIGN and the Practice page.)*
 3. **Arabic dialect greetings vs D-019.** *Recommend Latin-script greetings*
    (Ezzayyak, Shlonak, Keefak, Labas) with native-speaker review and
-   gender-neutral forms. Alternative: amend D-019 with a third Arabic home.
+   gender-neutral forms. Alternative: amend D-019 with a fourth Arabic home.
 4. **Country flags.** *Recommend self-hosted SVG flags and an accessible
    searchable listbox.* Emoji flags do not render on Windows, and a native
    `<select>` cannot show images, so this amends DESIGN's native-select rule.

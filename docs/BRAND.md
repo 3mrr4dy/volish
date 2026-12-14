@@ -25,7 +25,9 @@ copy drifts from the geometry, colour or type rules below.
 - Don't put the mark in a circle or a second container.
 - Don't set the wordmark in another typeface, lowercase, italics or with
   a gradient.
-- Don't use Bricolage for reading copy, labels, headings or the tagline.
+- Don't use Bricolage for reading copy, labels, app headings or the
+  tagline. Its display uses are the wordmark, the launch film's name and
+  the exported card image's headword.
 - Don't animate the mark on scroll, on every hover or on a loop.
 - Don't use the mark as a bullet, a background or a loading spinner.
 

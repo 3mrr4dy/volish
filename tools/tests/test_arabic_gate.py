@@ -65,8 +65,8 @@ expect("(a) allowlisted popArabicLine helper passes R1",
 expect("(b) .arabic interpolation elsewhere fails R1",
        any("other.js" in e for e in r1), "; ".join(r1))
 
-# (a2) The Library card's existing arabicLine helper passes R1 — the other
-# of the two sanctioned homes (D-019 exactly-two-places rule).
+# (a2) The Library card's existing arabicLine helper passes R1 — the first
+# of the three sanctioned homes (D-019 three-home rule).
 errors = run_fixture({
     "app/js/views/shared.js":
         '    arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),\n',

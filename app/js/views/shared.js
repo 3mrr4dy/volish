@@ -1686,9 +1686,10 @@
       return cut.replace(/[.…]+$/, "");
     },
 
-    /** One of the two places an app-fetched Arabic translation is shown
-        (D-019): the word card's "In Arabic" field — the other is the
-        lookup page's primary line in views/word-pop.js. */
+    /** One of the three places an app-fetched Arabic translation is
+        shown (D-019): the word card's "In Arabic" field. The other two are
+        the lookup page's primary line in views/word-pop.js and the
+        exported card image's canvas line in views/word-image-draw.js. */
     arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),
 
     /** Pronunciation tips for Arabic speakers (core/sound-traps.js): P/B, V/F, silent letters… */

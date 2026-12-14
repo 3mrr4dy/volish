@@ -10,7 +10,7 @@ links to those owners instead of restating them.
 | Surface | Language |
 | --- | --- |
 | The app (all screens, chrome, celebrations, onboarding) | English only |
-| App-supplied Arabic meaning | Exactly two places: the Library word card's "In Arabic" field, and the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists) — D-019, enforced by `tools/check.py` |
+| App-supplied Arabic meaning | Exactly three places: the Library word card's "In Arabic" field, the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists), and the card image exported from a word (the learner's Arabic meaning; the rest of the image is English) — D-019, enforced by `tools/check.py` |
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
 | Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |

@@ -418,8 +418,8 @@
   function drawLabel(ctx, b, x, C, align, atBaseline) {
     if (!b.label) return;
     ctx.save();
-    ctx.font = `italic 400 ${b.labelSize}px ${VS.wordImageLayout.FACE.label}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(0.015 * b.labelSize)}px`;
+    ctx.font = `500 ${b.labelSize}px ${VS.wordImageLayout.FACE.label}`;
+    ctx.letterSpacing = `${VS.wordImageLayout.px(0.01 * b.labelSize)}px`;
     ctx.fillStyle = C.ink2;
     ctx.globalAlpha = C.night ? 0.88 : 0.92;
     ctx.textAlign = align === "right" ? "right" : "left";
@@ -443,6 +443,7 @@
     b.lines.forEach((line, i) => ctx.fillText(line, tx, top + b.baseline + i * b.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
+    ctx.letterSpacing = "0px";
   }
 
   function drawLevel(ctx, F, C, x, y, text) {
@@ -567,13 +568,31 @@
     ctx.textBaseline = "alphabetic";
     ctx.direction = "ltr";
     ctx.fillStyle = C.ink;
-    ctx.font = `italic 400 ${word.size}px ${VS.wordImageLayout.FACE.written}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(-0.013 * word.size)}px`;
+    ctx.font = word.font || VS.wordImageLayout.headFont(word.size);
+    /* No negative tracking on the headword: the upright face is already
+       close-set, and tightening it collides at display size. */
+    ctx.letterSpacing = "0px";
     word.lines.forEach((line, i) => ctx.fillText(line, box.x, h.wordY + word.baseline + i * word.lh));
     ctx.letterSpacing = "0px";
 
     if (h.sense) {
       drawText(ctx, { ...h.sense, y: h.senseY }, box.x, box.w, C.ink2);
+    }
+
+    if (h.arabic) {
+      /* The learner's Arabic meaning: logical order, forced RTL, no
+         tracking (tracking breaks joining), right-aligned to the same
+         edge as the note and the stamp. */
+      const a = h.arabic;
+      ctx.save();
+      ctx.font = a.font;
+      ctx.letterSpacing = "0px";
+      ctx.fillStyle = C.ink;
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "alphabetic";
+      a.lines.forEach((line, i) => ctx.fillText(line, box.right, h.arabicTextTop + a.baseline + i * a.lh));
+      ctx.restore();
     }
 
     if (h.meta) {
@@ -582,7 +601,7 @@
         ctx.font = p.font;
         ctx.fillStyle = p.kind === "type" ? C.ink2 : C.ink3;
         ctx.textBaseline = "middle";
-        ctx.letterSpacing = p.kind === "type" ? `${VS.wordImageLayout.px(0.045 * F.metaSize)}px` : "0px";
+        ctx.letterSpacing = p.kind === "type" ? `${VS.wordImageLayout.px(0.02 * F.metaSize)}px` : "0px";
         ctx.fillText(p.text, box.x + p.x, base);
         if (i) {
           ctx.fillStyle = C.ink3;
@@ -611,7 +630,7 @@
     const lastBase = textTop + b.baseline + (b.lines.length - 1) * b.lh;
     if (b.quote) {
       ctx.save();
-      ctx.font = `italic 400 ${Math.round(b.quote)}px ${VS.wordImageLayout.FACE.body}`;
+      ctx.font = `italic 400 ${Math.round(b.quote)}px ${VS.wordImageLayout.FACE.quote}`;
       ctx.fillStyle = C.ink;
       ctx.globalAlpha = C.night ? 0.76 : 0.7;
       ctx.textAlign = "right";
@@ -632,7 +651,7 @@
       const last = b.lines[b.lines.length - 1] || "";
       const lastW = ctx.measureText(last).width;
       ctx.save();
-      ctx.font = `italic 400 ${Math.round(b.quote)}px ${VS.wordImageLayout.FACE.body}`;
+      ctx.font = `italic 400 ${Math.round(b.quote)}px ${VS.wordImageLayout.FACE.quote}`;
       ctx.fillStyle = C.ink;
       ctx.globalAlpha = C.night ? 0.76 : 0.7;
       ctx.textAlign = "left";

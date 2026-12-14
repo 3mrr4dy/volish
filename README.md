@@ -4,14 +4,14 @@
 speakers learning English — your own organized space on your device, with
 a section for everything you need: words, reading, listening, notes and
 practice.** Tell it a word you want to remember — the app fills in its English
-definition, example and pronunciation (and its Arabic meaning, stored for
-the Library word card's "In Arabic" field and shown on the lookup page),
-teaches it to you, and brings it back on spaced days (1, 3, 7, 14, 30, 60
-days later) until it stays. Read real articles and tap any word to hear it,
-then look it up and keep it; follow videos from channels you choose in
-VoTube. First open asks for your country, then your CEFR level, and fills
-your library with five complete starter words for that level; after that
-the library is yours to edit, extend or empty.
+definition, example and pronunciation (and its Arabic meaning, shown in the
+Library word card's "In Arabic" field, on the lookup page and on the card
+image exported from a word), teaches it to you, and brings it back on spaced
+days (1, 3, 7, 14, 30, 60 days later) until it stays. Read real articles and
+tap any word to hear it, then look it up and keep it; follow videos from
+channels you choose in VoTube. First open asks for your country, then your
+CEFR level, and fills your library with five complete starter words for that
+level; after that the library is yours to edit, extend or empty.
 
 **Open it: https://volish.nagdista.com/** — then
 *Install app* / *Add to Home Screen*. No account, no ads, and no server that
@@ -35,8 +35,9 @@ and speaking practice, progress charts, tags, JSON backup, themes, and an
 installable PWA that works offline. No account, no ads, no tracking; words stay
 in the learner's browser. MIT licensed.
 Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
-meaning is shown in exactly two places — the Library word card's "In Arabic"
-field, and the lookup page when the learner opens it.
+meaning is shown in exactly three places — the Library word card's "In Arabic"
+field, the lookup page when the learner opens it, and the card image exported
+from a word.
 
 Read the complete machine-readable sources here:
 
@@ -114,10 +115,11 @@ Read the complete machine-readable sources here:
 - **Speak**: say the word out loud and the app tells you what it heard.
 - **Arabic keyboard warning**: typed «ش» instead of "a"? You get a calm
   "switch your keyboard to English", not a wrong answer.
-- **Arabic meaning in two places**: the Library word card's "In Arabic"
-  field, sized for easy reading, right to left, and the lookup page when
-  the learner opens it (Arabic primary there) — learning everywhere else
-  is in English.
+- **Arabic meaning in three places**: the Library word card's "In Arabic"
+  field, sized for easy reading, right to left; the lookup page when
+  the learner opens it (Arabic primary there); and the card image exported
+  from a word, where the Arabic meaning sits on an otherwise English card
+  — learning everywhere else is in English.
 
 ## Features
 
@@ -173,9 +175,9 @@ Read the complete machine-readable sources here:
 - **Card image**: turn any word into a polished social-share card (square or
   story, Daylight or Lamplight) with editorial typography, VOLISH
   branding, and a QR that opens the whole dictionary entry ready to add.
-  The picture shows word, definition and example — no Arabic on the
-  picture (the QR payload carries the stored Arabic meaning as data).
-  Dictionary details only — never your notes or sentences.
+  The picture shows the word, sense label, the Arabic meaning, IPA, type,
+  level, definition and example. Dictionary details only — never your notes
+  or sentences.
 - **Backup & export**: one-file backup saved wherever you choose, restore by merge or replace, CSV.
 
 **Made for long study days**

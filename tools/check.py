@@ -693,14 +693,18 @@ def check_custom_properties(errors: list[str]) -> None:
         errors.append(f"CSS variable {name} is used in {used[name]} but never defined")
 
 
-# ── Arabic-display gate (Arabic shown in two sanctioned homes only:
-# the Library word card's "In Arabic" field in views/shared.js, and the
-# word/selection lookup popup in views/word-pop.js, D-019) ────────────
+# ── Arabic-display gate (Arabic shown in three sanctioned homes only:
+# the Library word card's "In Arabic" field in views/shared.js, the
+# word/selection lookup popup in views/word-pop.js, and the exported card
+# image's canvas line in views/word-image-draw.js, D-019) ──────────────
 # R1: a word's `.arabic` field interpolated (${…}) or assigned via
-#     textContent outside the two sanctioned helpers (arabicLine() in
+#     textContent outside the sanctioned display helpers (arabicLine() in
 #     views/shared.js; popArabicLine() in views/word-pop.js), scanned
 #     over views/, core/, shell-*.js and
-#     app.js. Data-transport lines are not flagged because they never
+#     app.js. The third home — the exported card image — paints the
+#     word's field on a canvas in views/word-image-draw.js; canvas text
+#     is not HTML interpolation, so R1 does not apply to it.
+#     Data-transport lines are not flagged because they never
 #     interpolate: the Backup CSV row in views/data.js (array join) and
 #     the share payload lines in views/share.js (delete out.arabic /
 #     walletAdd(… w.arabic)) carry the field as data, not display.
@@ -717,8 +721,8 @@ def check_custom_properties(errors: list[str]) -> None:
 # Allowlist entries are permanent-legitimate only, DESIGN_TOKEN_ALLOWLIST
 # style: each entry is tied to its reason.
 ARABIC_R1_ALLOWLIST = [
-    # The single allowed rendering home, created by a later task: the
-    # Library card's "In Arabic" field goes through arabicLine() in
+    # The first rendering home, created by a later task: the Library
+    # card's "In Arabic" field goes through arabicLine() in
     # views/shared.js. Exempt any line that calls/defines it there.
     {"file": "app/js/views/shared.js", "needle": "arabicLine: (w)"},
     # The lookup popup's Arabic primary line (views/word-pop.js, D-019):
@@ -811,7 +815,8 @@ def _arabic_allowlisted(allowlist: list[dict], rel: str, line: str) -> bool:
 
 
 def check_arabic_display(errors: list[str]) -> None:
-    """Arabic translation is displayed only in its two sanctioned homes (D-019)."""
+    """Arabic translation is displayed only in its three sanctioned homes (D-019):
+    the Library card, the lookup page and the exported card image."""
     # R1 — `.arabic` interpolated into template/HTML output.
     r1_files = (
         sorted((ROOT / "app" / "js" / "views").glob("*.js"))
@@ -891,7 +896,7 @@ def check_arabic_display(errors: list[str]) -> None:
             if (_ARABIC_SCRIPT.search(work) or _ARABIC_ESCAPE.search(work)) and not _arabic_allowlisted(ARABIC_R2_ALLOWLIST, rel, work):
                 errors.append(
                     f"{rel}:{n}: arabic-display R2 — Arabic-script literal "
-                    "(allowed only in the Library card; the share-app texts are allowlisted)")
+                    "(allowed only in the three sanctioned homes; the share-app texts are allowlisted)")
     # R3 — cardFront anywhere under assets/js/.
     for f in sorted((ROOT / "app" / "js").rglob("*.js")):
         rel = str(f.relative_to(ROOT))

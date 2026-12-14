@@ -3,8 +3,9 @@
    `Card image` in the word card opens `#/image?id=…`, a real screen with a
    large preview and room for more than two choices. The card is still the
    Study Desk's paper note, not a poster: a warm sheet with a torn edge,
-   the headword written in Instrument Serif, and Caveat only where a
-   person would actually write by hand. The one colour
+   the headword set in Bricolage Grotesque, the reading voice in Atkinson
+   Hyperlegible Next, and Caveat only where a person would actually write
+   by hand. The one colour
    is the highlighter mark under the word (or ink blue, if the learner
    picks it); the logo and the QR keep the app's own blue and ink.
 
@@ -15,8 +16,8 @@
 
    Every block is measured before it is painted, so a long word, a long
    definition or a missing field never crosses another. Only dictionary
-   fields appear on the image: word, sense, IPA, type, level, definition,
-   example. Never context, notes, tags, memory,
+   fields appear on the image: word, sense, Arabic meaning, IPA, type,
+   level, definition, example. Never context, notes, tags, memory,
 /* Split note (2026-12-09): measuring lives in word-image-measure.js
    (VS.wordImageLayout) and painting in word-image-draw.js
    (VS.wordImageDraw.paint); this file keeps the data link, the studio
@@ -29,8 +30,8 @@
 
   VS.wordImageData = function (w) {
     const ipa = VS.wordImageLayout.clip(VS.ipaText(w), 80);
-    /* `arabic` rides in this object only for the QR/link payload
-       (makeLink below); the layout and the picture never read it. */
+    /* `arabic` rides in this object for the QR/link payload (makeLink
+       below) and for the Arabic meaning the card image draws. */
     const data = {
       word: VS.wordImageLayout.clip(w.word, 80),
       sense: VS.wordImageLayout.clip(w.sense, 60),
@@ -59,9 +60,8 @@
   async function makeLink(data) {
     /* The QR opens the word ready to add. It carries the whole
        dictionary entry, including the example and `arabic` as data for
-       the recipient's word card — the picture itself never draws the
-       Arabic. The share encoder clips each field at its own generous
-       limit, never mid-word here. */
+       the recipient's word card. The share encoder clips each field at
+       its own generous limit, never mid-word here. */
     const word = {
       word: data.word,
       sense: data.sense,
@@ -109,20 +109,30 @@
     if (fonts) return fonts;
     const ipa = "əˈraɪv ʃ θ ð ŋ";
     const list = [
-      ["400 100px 'Instrument Serif'", "Early serendipity"],
-      ["italic 400 100px 'Instrument Serif'", "Early serendipity"],
-      ["400 100px 'Newsreader'", "the meaning"],
       ["italic 400 100px 'Newsreader'", "a happy accident"],
-      ["400 100px 'Newsreader'", ipa],
+      ["600 100px 'Bricolage Grotesque'", "the meaning"],
       ["400 100px 'Noto Serif'", ipa],
       ["italic 400 100px 'Noto Serif'", "as in"],
       ["500 100px 'Caveat'", "a word for you"],
       ["600 100px 'Caveat'", "Keep this word."],
       ["400 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
+      ["500 100px 'Atkinson Hyperlegible Next'", "the meaning"],
       ["600 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
+      ["700 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
     ];
     fonts = Promise.all([document.fonts.ready].concat(list.map(([face, text]) => document.fonts.load(face, text).catch(() => null))));
     return fonts;
+  }
+
+  /* The card's Arabic line uses Aref Ruqaa. Its sample must be the
+     learner's own meaning: an Arabic-script literal may not live in app
+     JS (tools/check.py R2), and document.fonts.load needs the text it
+     will actually shape. */
+  function arabicReady(data) {
+    if (!data || !data.arabic) return Promise.resolve();
+    return document.fonts
+      .load("400 100px 'Aref Ruqaa'", data.arabic)
+      .catch(() => null);
   }
 
   async function prepare() {
@@ -131,6 +141,7 @@
     const token = ++st.token;
     try {
       await fontsReady();
+      await arabicReady(st.data);
       await VS.loadScript("assets/vendor/qrcode.js", "qrcode");
       const link = await makeLink(st.data);
       if (s !== st || st.token !== token) return;

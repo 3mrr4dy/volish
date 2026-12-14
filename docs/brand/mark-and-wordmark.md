@@ -44,7 +44,8 @@ slightly flared, cut-in skeleton, compact enough for the rail and
 confident at film sizes. It is **not** a reading face — Atkinson
 Hyperlegible Next stays the product's voice for every word, label and
 paragraph. Bricolage is reserved for the wordmark, the launch film's
-name, and (in future) brand display only.
+name, and the exported card image's headword (600); further brand display
+waits for a decision.
 
 | Context | Mark | Wordmark | Gap |
 | --- | --- | --- | --- |

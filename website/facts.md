@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-14
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -47,9 +47,9 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Backup | One JSON file; restore by merge or replace; CSV export; QR device transfer. |
 | Themes | Light, Night or Auto; nine accents; three text sizes. |
 | Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
-| Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field. |
+| Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
-| Interface language | English immersion, by design; the Arabic meaning appears in the Library word card's "In Arabic" field and on the word/selection lookup page. |
+| Interface language | English immersion, by design; the Arabic meaning appears in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
 | Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. |
 | Licence | MIT. The source is public. |
 

@@ -57,8 +57,10 @@ docs/               internal docs (not published)
 - Colours, sizes, spacing, radii, z-index and fonts only through tokens.
   Breakpoints only the four canonical widths in [DESIGN.md](DESIGN.md).
   `tools/check.py` enforces all of this.
-- App-supplied Arabic is displayed in exactly two places (D-019, see
-  [PRODUCT.md](PRODUCT.md)). The build fails on a new Arabic display.
+- App-supplied Arabic is displayed in exactly three places: the Library
+  word card's field, the lookup page, and the card image exported from a
+  word (D-019, see [PRODUCT.md](PRODUCT.md)). The build fails on a new
+  Arabic display.
 - Comments explain why; names explain what.
 
 ## Core code rules (details in ARCHITECTURE.md)

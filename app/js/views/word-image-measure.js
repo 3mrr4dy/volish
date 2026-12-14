@@ -14,11 +14,12 @@
       desk: 44, pad: 62,
       headerMark: 36, headerName: 23, headerGap: 11,
       noteSize: 28, ruleGap: 14, heroGap: 32,
-      wordMax: 132, wordMin: 54, wordLines: 3, wordLh: 1.08,
+      wordMax: 132, wordMin: 54, wordLines: 3, wordLh: 1.1,
       accentGap: 12, accentMin: 180, accentMax: 880,
       metaSize: 16, metaGap: 14, ipaSize: 22, metaDot: 8,
       levelSize: 16, levelW: 58, levelH: 38,
-      senseSize: 44, senseLh: 1.28, senseLines: 2, senseGap: 8,
+      senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 8,
+      arabicSize: 48, arabicLh: 1.8, arabicLines: 2, arabicGap: 16,
       heroBodyGap: 34,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
@@ -34,11 +35,12 @@
       desk: 52, pad: 80,
       headerMark: 46, headerName: 29, headerGap: 13,
       noteSize: 36, ruleGap: 18, heroGap: 48,
-      wordMax: 204, wordMin: 74, wordLines: 4, wordLh: 1.06,
+      wordMax: 204, wordMin: 74, wordLines: 4, wordLh: 1.1,
       accentGap: 16, accentMin: 280, accentMax: 960,
       metaSize: 21, metaGap: 18, ipaSize: 28, metaDot: 10,
       levelSize: 20, levelW: 70, levelH: 46,
-      senseSize: 68, senseLh: 1.24, senseLines: 2, senseGap: 10,
+      senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 10,
+      arabicSize: 72, arabicLh: 1.8, arabicLines: 3, arabicGap: 26,
       heroBodyGap: 42,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
@@ -119,22 +121,29 @@
     ink: { paper: "#0f5fc8", night: "#9aabff" },
   };
 
-  /* Instrument Serif is the written word: a broad-nib hand with the
-     elegance of a book plate. Newsreader is the reading voice — the
-     definition, the sense, the labels and the example. Caveat writes
-     only the two asides a person would add by hand; the Arabic face
-     below shapes any RTL text a field happens to carry; Atkinson is
-     the printed wordmark and the rubber postmark. */
+  /* The headword is Bricolage Grotesque, the brand's display sans: a
+     printed note needs a clear title, not a serif, and the upright
+     keeps every word of a full phrase separate at 132/204px.
+     Atkinson is the reading voice — sense, labels, definition, example
+     and footer — so the card and the app share one Latin face. Caveat
+     writes only the asides a person would add by hand. Aref Ruqaa is
+     the learner's Arabic meaning line, as it was on the desk; IBM Plex
+     Sans Arabic still carries Arabic that turns up inside an English
+     field. Noto Serif keeps the IPA, which Atkinson does not cover. */
   const FACE = {
-    written: "'Instrument Serif', 'Newsreader', 'Noto Serif', Georgia, serif",
-    body: "'Newsreader', 'Noto Serif', 'Doulos SIL', Georgia, serif",
+    head: "'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
+    body: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
+    quote: "'Newsreader', 'Noto Serif', Georgia, serif",
     hand: "'Caveat', 'Instrument Serif', 'Noto Serif', cursive",
     arabic: "'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
-    label: "'Newsreader', 'Noto Serif', Georgia, serif",
+    arabicReading: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
+    label: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     ipa: "'Noto Serif', 'Doulos SIL', Georgia, serif",
     display: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     mark: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
   };
+
+  const headFont = (size) => `600 ${size}px ${FACE.head}`;
 
   const px = (n) => Math.round(n * 100) / 100;
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
@@ -160,8 +169,11 @@
   /* Typographic baseline inside a line box, from the font's own
      metrics. Centring the ink this way keeps one-line headings and
      multi-line paragraphs on the same optical rhythm. */
-  function baseline(ctx, size, lh) {
-    const m = ctx.measureText("Hxgy");
+  function baseline(ctx, size, lh, sample) {
+    /* The sample must belong to the drawn face: Aref Ruqaa has no Latin
+       letters, so measuring "Hxgy" there would take the fallback font's
+       metrics and centre the Arabic line wrong. */
+    const m = ctx.measureText(sample || "Hxgy");
     const a = m.fontBoundingBoxAscent;
     const d = m.fontBoundingBoxDescent;
     if (a && d != null) return (lh - (a + d)) / 2 + a;
@@ -311,7 +323,9 @@
 
   function wordOptions(ctx, text, F, maxW, maxH) {
     const out = [];
-    const track = (size) => px(-0.013 * size);
+    /* Display type is never tracked negative: the display sans is
+       already close-set, and tightening it collides at 132/204px. */
+    const track = () => 0;
     const metrics = (lines, size, lh) => {
       const base = baseline(ctx, size, lh);
       const last = ctx.measureText(lines[lines.length - 1] || "");
@@ -319,11 +333,12 @@
       return {
         baseline: base,
         inkDescent,
+        font: headFont(size),
         h: base + (lines.length - 1) * lh + inkDescent + F.accentGap,
       };
     };
     for (let size = F.wordMax; size >= F.wordMin; size -= 2) {
-      ctx.font = `italic 400 ${size}px ${FACE.written}`;
+      ctx.font = headFont(size);
       ctx.letterSpacing = `${track(size)}px`;
       const lines = wrap(ctx, text, maxW);
       const widths = lines.map((l) => ctx.measureText(l).width);
@@ -339,7 +354,7 @@
 
     if (!out.length) {
       const size = F.wordMin;
-      ctx.font = `italic 400 ${size}px ${FACE.written}`;
+      ctx.font = headFont(size);
       ctx.letterSpacing = `${track(size)}px`;
       const lines = clampLines(ctx, wrap(ctx, text, maxW), F.wordLines, maxW);
       const widths = lines.map((l) => ctx.measureText(l).width);
@@ -380,7 +395,7 @@
   function measureLines(ctx, text, maxW, size, lh, maxLines, font, weight) {
     if (!text) return null;
     const dir = rtl(text);
-    const useFont = dir ? FACE.arabic : font;
+    const useFont = dir ? FACE.arabicReading : font;
     const useWeight = dir ? 400 : weight;
     let s = dir ? size * 1.06 : size;
     let fontSpec = `${useWeight} ${s}px ${useFont}`;
@@ -413,6 +428,49 @@
     return { text, lines, size: s, lh: lhPx, baseline: base, h: lines.length * lhPx, font: fontSpec, rtl: dir, clipped };
   }
 
+  /* Unicode property escapes keep every Arabic-script literal out of the
+     app: this file may not carry a single Arabic character (R2). */
+  const AR_MARK = /\p{M}/u;
+
+  /* Arabic is cut by code point, never by byte or by UTF-16 unit, and a
+     combining mark is never left hanging at the cut. */
+  function clampArabic(ctx, lines, maxLines, maxW) {
+    if (lines.length <= maxLines) return { lines, clipped: false };
+    const kept = lines.slice(0, maxLines);
+    const chars = Array.from(kept[kept.length - 1]);
+    let out = chars.join("");
+    while (chars.length > 1 && ctx.measureText(out + "…").width > maxW) {
+      chars.pop();
+      while (chars.length > 1 && AR_MARK.test(chars[chars.length - 1])) chars.pop();
+      out = chars.join("");
+    }
+    kept[kept.length - 1] = out.replace(/[\s\p{P}]+$/u, "") + "…";
+    return { lines: kept, clipped: true };
+  }
+
+  /* The learner's Arabic meaning is its own block, never a Latin field
+     that happens to carry Arabic: forced RTL, Aref Ruqaa 400,
+     letter-spacing 0, and 1.8 leading so its long ascenders, dots,
+     maddas and harakat never touch the line above. */
+  function measureArabic(ctx, text, maxW, size, lh, maxLines) {
+    if (!text) return null;
+    const font = `400 ${size}px ${FACE.arabic}`;
+    ctx.save();
+    ctx.direction = "rtl";
+    ctx.textAlign = "right";
+    ctx.font = font;
+    ctx.letterSpacing = "0px";
+    const raw = wrap(ctx, text, maxW);
+    const cut = clampArabic(ctx, raw, maxLines, maxW);
+    const lhPx = size * lh;
+    const base = baseline(ctx, size, lhPx, raw[0] || text);
+    ctx.restore();
+    return {
+      text, lines: cut.lines, size, lh: lhPx, baseline: base,
+      h: cut.lines.length * lhPx, font, rtl: true, clipped: cut.clipped,
+    };
+  }
+
   function measureMeta(ctx, data, F, maxW) {
     const parts = [];
     if (data.type) parts.push({ kind: "type", text: clip(data.type, 24).toLowerCase() });
@@ -423,9 +481,9 @@
       let total = 0;
       list.forEach((p, i) => {
         if (p.kind === "type") {
-          p.font = `400 ${F.metaSize + 2}px ${FACE.body}`;
+          p.font = `600 ${F.metaSize + 1}px ${FACE.body}`;
           ctx.font = p.font;
-          ctx.letterSpacing = `${px(0.045 * F.metaSize)}px`;
+          ctx.letterSpacing = `${px(0.02 * F.metaSize)}px`;
           p.w = ctx.measureText(p.text).width;
         } else {
           p.font = `400 ${F.ipaSize}px ${FACE.ipa}`;
@@ -501,23 +559,40 @@
     );
     const word = chooseWord(ctx, data.word, F, box.w, maxWordH);
     const sense = data.sense
-      ? measureLines(ctx, data.sense, box.w, F.senseSize, F.senseLh, F.senseLines, FACE.written, "italic 400")
+      ? measureLines(ctx, data.sense, box.w, F.senseSize, F.senseLh, F.senseLines, FACE.body, 400)
       : null;
     const levelText = data.level ? clip(data.level, 4).toUpperCase() : "";
     const levelW = levelText ? F.levelW : 0;
     const meta = measureMeta(ctx, data, F, box.w - (levelW ? levelW + 28 : 0));
-    const senseH = sense ? F.senseGap + sense.h : 0;
-    const metaH = meta ? F.metaGap + meta.h : (levelW ? F.metaGap + F.levelH : 0);
-    const h = word.h + senseH + metaH;
+    const arabic = data.arabic
+      ? measureArabic(ctx, data.arabic, box.w, F.arabicSize, F.arabicLh, F.arabicLines)
+      : null;
 
     const top = heroY;
     const wordY = top;
-    const senseY = wordY + word.h + (sense ? F.senseGap : 0);
-    const metaY = wordY + word.h + senseH + (meta || levelW ? F.metaGap : 0);
+    let y = wordY + word.h;
+    const senseY = sense ? y + F.senseGap : 0;
+    if (sense) y = senseY + sense.h;
+
+    const factsH = meta ? meta.h : levelW ? F.levelH : 0;
+    const metaY = factsH ? y + F.metaGap : 0;
+    if (factsH) y = metaY + factsH;
+
+    /* The Arabic meaning closes the headword cluster, under the English
+       facts and right-aligned to the same content edge as the sheet's
+       note and stamp. It is a line of the note, not a new module. */
+    const arabicY = arabic ? y + F.arabicGap : 0;
+    if (arabic) y = arabicY + arabic.h;
+    const h = y - top;
+
     /* The level sits at the end of the facts line, circled by hand, not
        pushed to the far edge of the sheet. */
     const levelX = box.x + (meta ? meta.w + F.levelSize * 1.5 : 0);
-    return { word, sense, meta, levelText, levelW, levelX, levelH: F.levelH, h, top, wordY, senseY, metaY };
+    return {
+      word, sense, arabic, arabicY, arabicTextTop: arabicY,
+      meta, levelText, levelW, levelX, levelH: F.levelH,
+      h, top, wordY, senseY, metaY,
+    };
   }
 
   function measureBody(ctx, data, F, scale, includeExample) {
@@ -533,7 +608,9 @@
     let ex = null;
     if (includeExample && data.example) {
       const quote = F.exQuote * scale;
-      const quoteFont = `italic 400 ${Math.round(quote)}px ${FACE.body}`;
+      /* The quote is ornament, not body: Newsreader italic keeps the
+         written voice and avoids a synthetic oblique in the sans. */
+      const quoteFont = `italic 400 ${Math.round(quote)}px ${FACE.quote}`;
       ctx.font = quoteFont;
       const quoteW = ctx.measureText("“").width;
       const sample = String(data.example).trim();
@@ -541,7 +618,9 @@
       /* The opening quote hangs in the margin; the closing one is
          measured with the last line, so it can never be orphaned. */
       const closeW = quoted || rtl(sample) ? 0 : ctx.measureText("”").width + quote * 0.02;
-      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, F.exLines, FACE.body, "italic 400");
+      /* The example is upright sans: Atkinson ships no italic, and a
+         synthetic oblique is not a voice. The quotes carry the shift. */
+      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, F.exLines, FACE.body, 400);
       if (ex) {
         ex.quote = quoted || rtl(sample) ? 0 : quote;
         ex.quoteW = quoteW;
@@ -700,6 +779,10 @@
       hero.wordY += shift;
       hero.senseY += shift;
       hero.metaY += shift;
+      if (hero.arabic) {
+        hero.arabicY += shift;
+        hero.arabicTextTop += shift;
+      }
     }
 
     const bodyTop = hero.top + hero.h + F.heroBodyGap + extraHero;
@@ -713,5 +796,5 @@
     return { w: F.w, h: F.h, box, header, hero, body, bodyTop, footer, link, available, free, extraHero };
   }
 
-  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, px, clip, baseline, rng, rrect, themeColors, layoutCard };
+  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, px, clip, baseline, rng, rrect, themeColors, layoutCard };
 })();

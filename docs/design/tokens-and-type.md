@@ -49,16 +49,17 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | Role | Font | Why |
 | --- | --- | --- |
 | Words being learned, all body text, screen headings, labels and meta | Atkinson Hyperlegible Next only | Look-alike letters (l I 1, rn m, O 0) can't be confused; one Latin face for the whole UI |
-| The VOLISH wordmark (identity only) | Bricolage Grotesque 700, uppercase, tracking `--logo-track` | A contemporary display grotesque for the name only; never used for reading copy, labels or headings (`docs/BRAND.md`) |
-| Arabic | IBM Plex Sans Arabic (arabic-subset files only), set ×1.12, letter-spacing 0 always | Set a step larger than the English, which looks the same size. Positive tracking breaks joining, so Arabic is never tracked. Line-height: 1.7 in the app, 1.75 for guides body, 1.40–1.50 for headings |
+| The VOLISH wordmark (identity only) | Bricolage Grotesque 700, uppercase, tracking `--logo-track` | A contemporary display grotesque for the name; never used for reading copy, labels or app headings (`docs/BRAND.md`). The exported card image's headword is its one other display use, at 600 |
+| Arabic | IBM Plex Sans Arabic (arabic-subset files only), set ×1.12, letter-spacing 0 always | Set a step larger than the English, which looks the same size. Positive tracking breaks joining, so Arabic is never tracked. Line-height: 1.7 in the app, 1.75 for guides body, 1.40–1.50 for headings. Canvas exception: the exported card's Arabic meaning is Aref Ruqaa 400 at 1.8 leading, for its tall ascenders and harakat |
 | IPA and example sentences | Noto Serif 400 — upright for IPA, italic for examples | The previous IPA subsets lacked ˈ U+02C8, ˌ U+02CC, ː U+02D0 and θ U+03B8 despite their unicode-range advertising (cmap-verified). The vendor now ships the greek subset for the Noto normal face, guarded by a cmap check in `tools/vendor.py` / `tools/check.py` |
 
 **Faces:** Atkinson ships as discrete `{400, 500, 600, 700}` weights declared
 on one variable file — the vendor keeps the discrete descriptors for
 canvas/PDF raster safety, and the intermediate 650 tier is deleted (it left
 synthetic-weight ambiguity: the same nominal weight rendered differently by
-surface). Bricolage Grotesque ships beside it as the brand face; only its
-700 is used, and only for the wordmark and the launch film's name.
+surface). Bricolage Grotesque ships beside it as the brand face; its 700
+sets the wordmark and the launch film's name, and its 600 sets the exported
+card image's headword.
 
 **Heading tiers (Atkinson only). No negative letter-spacing on
 learner-facing text — enforced by `check_design_tokens()` in
