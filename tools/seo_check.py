@@ -7,7 +7,10 @@ Run after `python3 tools/build.py`. It reads the generated pages in
 _site/, the sitemap and the discovery files, and fails on the mistakes that
 cost indexing: a missing canonical, a broken internal link, a duplicate
 title, a page that is in the sitemap but not on disk, hreflang that does not
-reciprocate, invalid JSON-LD, or accidental bidi control characters.
+reciprocate, invalid JSON-LD, an indexable page carrying noindex, a
+datePublished after its dateModified, FAQ schema that has drifted from the
+visible questions, a homepage with no crawlable guide links, or accidental
+bidi control characters.
 
 Exit code 1 means: do not deploy.
 """
@@ -19,6 +22,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -60,6 +64,14 @@ REQUIRED = [
 ]
 
 BIDI = re.compile(r"[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]")
+
+# Pages that legitimately carry noindex and are therefore never in PAGES:
+# the error/offline shells and the vocabstudy-vs-anki redirect stubs.
+KNOWN_NOINDEX = {
+    "404.html", "offline.html",
+    "ar/vocabstudy-vs-anki.html", "en/vocabstudy-vs-anki.html",
+    "ar/vocabstudy-vs-anki/index.html", "en/vocabstudy-vs-anki/index.html",
+}
 
 
 def read(rel: str) -> str:
@@ -106,6 +118,58 @@ def canonical_of(text: str) -> str | None:
         if (tag_attr(tag, "rel") or "").lower() == "canonical":
             return tag_attr(tag, "href")
     return None
+
+
+def jsonld_nodes(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from jsonld_nodes(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from jsonld_nodes(value)
+
+
+class VisibleFAQParser(HTMLParser):
+    """Read <details><summary>Q</summary>A</details>, mirroring the
+    extract_faq parser in tools/build_guides.py so the comparison is
+    apples-to-apples (same text collection, same whitespace collapse)."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.depth = 0
+        self.in_summary = False
+        self.in_answer = False
+        self.question: list[str] = []
+        self.answer: list[str] = []
+        self.items: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag == "details":
+            self.depth += 1
+            self.question, self.answer = [], []
+            self.in_summary = self.in_answer = False
+        elif tag == "summary" and self.depth:
+            self.in_summary, self.in_answer = True, False
+        elif self.depth and not self.in_summary:
+            self.in_answer = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "summary":
+            self.in_summary = False
+        elif tag == "details" and self.depth:
+            self.depth -= 1
+            question = " ".join("".join(self.question).split())
+            answer = " ".join("".join(self.answer).split())
+            if question and answer:
+                self.items.append((question, answer))
+            self.in_answer = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_summary:
+            self.question.append(data)
+        elif self.in_answer:
+            self.answer.append(data)
 
 
 def internal_links(rel: str, text: str) -> list[tuple[str, str]]:
@@ -191,6 +255,13 @@ def check_pages(errors: list[str]) -> None:
         if rel == "index.html" and h1s != 1:
             errors.append(f"{name}: the app shell should have exactly one crawlable <h1>")
 
+        robots_meta = re.search(r'<meta\s+name="robots"\s+content="([^"]*)"', text, re.I)
+        if robots_meta and "noindex" in robots_meta.group(1).lower():
+            errors.append(
+                f"{name}: indexable page carries a noindex robots meta "
+                f"(known noindex pages: {sorted(KNOWN_NOINDEX)})"
+            )
+
         canonical = canonical_of(text)
         if not canonical:
             errors.append(f"{name}: no canonical link")
@@ -199,6 +270,7 @@ def check_pages(errors: list[str]) -> None:
         elif file_for(canonical) != (OUT / rel).resolve():
             errors.append(f"{name}: canonical points elsewhere: {canonical}")
 
+        faq_schema: list[tuple[str, str]] = []
         for block in re.findall(r'<script\s+type="application/ld\+json">(.*?)</script>', text, re.S | re.I):
             try:
                 data = json.loads(block)
@@ -207,8 +279,27 @@ def check_pages(errors: list[str]) -> None:
                 continue
             if "schema.org" not in str(data.get("@context", "")):
                 errors.append(f"{name}: JSON-LD has no schema.org @context")
+            for node in jsonld_nodes(data):
+                published = node.get("datePublished")
+                modified = node.get("dateModified")
+                if published and modified and str(published)[:10] > str(modified)[:10]:
+                    errors.append(
+                        f"{name}: datePublished {published} is after dateModified {modified} in JSON-LD"
+                    )
+                if node.get("@type") == "FAQPage":
+                    for entity in node.get("mainEntity", []):
+                        answer = (entity.get("acceptedAnswer") or {}).get("text", "")
+                        faq_schema.append((entity.get("name", ""), answer))
         if not re.search(r'application/ld\+json', text, re.I):
             errors.append(f"{name}: no JSON-LD")
+
+        faq_parser = VisibleFAQParser()
+        faq_parser.feed(text)
+        if faq_parser.items != faq_schema:
+            errors.append(
+                f"{name}: FAQPage schema does not match the visible questions "
+                f"({len(faq_schema)} in schema, {len(faq_parser.items)} visible)"
+            )
 
         for img in re.findall(r"<img\b[^>]*>", text, re.I):
             if not re.search(r"\balt\s*=", img, re.I):
@@ -328,6 +419,23 @@ def check_discovery(errors: list[str]) -> None:
             errors.append(f"llms-full.txt: missing {url_for(rel)}")
 
 
+def check_homepage_links(errors: list[str]) -> None:
+    """The app shell's raw HTML must link (outside <noscript>) to the
+    English and Arabic guides and the About page, so crawlers that do
+    not run JavaScript can still reach them from the homepage."""
+    if not (OUT / "index.html").exists():
+        return
+    text = re.sub(r"<noscript\b[^>]*>.*?</noscript>", "", read("index.html"), flags=re.S | re.I)
+    paths = set()
+    for tag in re.findall(r"<a\b[^>]*>", text, re.I):
+        href = tag_attr(tag, "href")
+        if href:
+            paths.add(urlparse(urljoin(SITE + "/", href)).path)
+    for required in ("/en/", "/ar/", "/about.html"):
+        if required not in paths:
+            errors.append(f"index.html: no non-noscript link to {required} (crawlers without JavaScript cannot reach it)")
+
+
 def check_system_pages(errors: list[str]) -> None:
     """404.html/offline.html ship with the site but stay OUT of PAGES, the
     sitemap and llms-full.txt (check_sitemap's exact-equality pass guards
@@ -342,6 +450,11 @@ def check_system_pages(errors: list[str]) -> None:
             errors.append(f"{rel}: missing noindex robots meta")
         if 'rel="canonical"' in text:
             errors.append(f"{rel}: an error page must not carry a canonical")
+    for rel in sorted(KNOWN_NOINDEX - {"404.html", "offline.html"}):
+        if not (OUT / rel).exists():
+            errors.append(f"{rel}: redirect stub is missing — expected a noindex redirect stub")
+        elif 'content="noindex' not in read(rel):
+            errors.append(f"{rel}: redirect stub lost its noindex robots meta")
 
 
 def check_about(errors: list[str]) -> None:
@@ -362,13 +475,14 @@ def main() -> int:
     check_sitemap(errors)
     check_discovery(errors)
     check_about(errors)
+    check_homepage_links(errors)
     check_system_pages(errors)
     if errors:
         print(f"SEO check failed with {len(errors)} error(s):")
         for error in errors:
             print(f"  ERROR {error}")
         return 1
-    print(f"SEO check passed · {len(PAGES)} pages · sitemap · hreflang · JSON-LD · discovery files")
+    print(f"SEO check passed · {len(PAGES)} pages · sitemap · hreflang · JSON-LD · FAQ equality · homepage links · discovery files")
     return 0
 
 

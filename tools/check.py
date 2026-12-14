@@ -786,6 +786,11 @@ _ARABIC_DOCS_NEEDLES = (
     "Arabic only where it teaches",
     "Arabic appears where it teaches",
     "Arabic appears in meanings and traps",
+    # The llms.txt form of the same banned claim ("Arabic appears in
+    # meanings and explanations", 2026-12-14 fix): matched on its
+    # line-start fragment, since the claim was wrapped across two lines
+    # and a whole-phrase needle missed it.
+    "Arabic appears in meanings",
     "Arabic meaning on every card",
     "Arabic-first explanations",
     "Arabic as fallback",
@@ -896,7 +901,7 @@ def check_arabic_display(errors: list[str]) -> None:
                     f"{rel}:{n}: arabic-display R3 — 'cardFront' (Arabic-first study cards are abolished)")
     # R4 — banned docs claims, app docs only.
     for rel in ("docs/PRODUCT.md", "docs/DESIGN.md", "website/features.md",
-                "website/facts.md", "README.md", "CONTRIBUTING.md",
+                "website/facts.md", "website/llms.txt", "README.md", "CONTRIBUTING.md",
                 *(f"docs/design/{p.name}" for p in sorted((ROOT / "docs" / "design").glob("*.md")))):
         f = ROOT / rel
         if not f.exists():

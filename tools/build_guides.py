@@ -89,6 +89,7 @@ PAGES = [
         "reading": "10 دقائق",
         "pair": "en/how-to-memorize-english-words/index.html",
         "kind": "guide",
+        "published": "2026-11-28",
         "modified": "2026-11-30",
         "crumb": "طريقة الحفظ",
         "nav": "guide",
@@ -105,6 +106,7 @@ PAGES = [
         "reading": "7 دقائق",
         "pair": "en/volish-vs-anki/index.html",
         "kind": "comparison",
+        "published": "2026-11-28",
         "modified": "2026-11-30",
         "crumb": "ڤوليش مقابل Anki",
         "nav": "compare",
@@ -193,6 +195,7 @@ PAGES = [
         "reading": "10 min read",
         "pair": "ar/how-to-memorize-english-words/index.html",
         "kind": "guide",
+        "published": "2026-11-28",
         "modified": "2026-11-30",
         "crumb": "How to memorize",
         "nav": "guide",
@@ -209,6 +212,7 @@ PAGES = [
         "reading": "7 min read",
         "pair": "ar/volish-vs-anki/index.html",
         "kind": "comparison",
+        "published": "2026-11-28",
         "modified": "2026-11-30",
         "crumb": "VOLISH vs Anki",
         "nav": "compare",
@@ -273,6 +277,24 @@ def version(rel: str) -> str:
 
 def esc(value: str) -> str:
     return html.escape(value, quote=True)
+
+
+def page_dates(page: dict) -> tuple[str, str]:
+    """(datePublished, dateModified) for a guide page.
+
+    datePublished defaults to UPDATED, but must never be after
+    dateModified: pages first shipped before UPDATED carry their real
+    first-release date in "published" (the 2026-11-28 guides). Fails
+    loud at build time if published > modified; tools/seo_check.py
+    remains the backstop gating the built output independently."""
+    modified = page.get("modified", UPDATED)
+    published = page.get("published", UPDATED)
+    if published > modified:
+        raise ValueError(
+            f"page_dates: published {published} is after modified {modified} "
+            f"for page {page.get('lang', '?')}/{page.get('slug', '?')}"
+        )
+    return published, modified
 
 
 def lastmod(*rels: str) -> str:
@@ -394,6 +416,7 @@ def schema_graph(page: dict) -> dict:
         if is_ar else
         "VOLISH (formerly VocabStudy) is a free, open-source English learning workspace for Arabic speakers, by Mahmoud Elnagdy (@nagdista)."
     )
+    published, modified = page_dates(page)
     graph = [
         {
             "@type": "WebSite",
@@ -432,8 +455,8 @@ def schema_graph(page: dict) -> dict:
             "description": page["desc"],
             "inLanguage": page["lang"],
             "isPartOf": {"@id": website_id},
-            "datePublished": UPDATED,
-            "dateModified": page.get("modified", UPDATED),
+            "datePublished": published,
+            "dateModified": modified,
             "author": {"@id": person_id},
             "publisher": {"@id": org_id},
             "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMAGE},
@@ -480,8 +503,8 @@ def schema_graph(page: dict) -> dict:
             "headline": page["h1"],
             "description": page["desc"],
             "inLanguage": page["lang"],
-            "datePublished": UPDATED,
-            "dateModified": page.get("modified", UPDATED),
+            "datePublished": published,
+            "dateModified": modified,
             "author": {"@id": person_id},
             "publisher": {"@id": org_id},
             "mainEntityOfPage": {"@id": url + "#webpage"},
@@ -721,7 +744,7 @@ def render(page: dict) -> str:
 
 def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
-        (SITE + "/", "2026-12-10", [("en", SITE + "/"), ("x-default", SITE + "/")]),
+        (SITE + "/", "2026-12-14", [("en", SITE + "/"), ("x-default", SITE + "/")]),
         (SITE + "/about.html", "2026-12-12", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:

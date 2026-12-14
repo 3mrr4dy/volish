@@ -65,5 +65,5 @@ make with them, and recall them on spaced days until they stay.
 - no ready-made 1,000-word list or graded course — first open offers five removable starter words for the chosen level;
 - no native iOS/Android app — it is an installable web app (PWA);
 - no automatic sync — device-to-device transfer is manual (QR/file);
-- interface in English; Arabic appears in meanings, traps and explanations;
+- interface in English; the Arabic meaning appears only in the Library word card's "In Arabic" field and on the word/selection lookup page;
 - a new, small, open-source project.
