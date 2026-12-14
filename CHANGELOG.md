@@ -97,5 +97,8 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   page follows its handle to the real channel instead of saying "not
   found". Channels are also re-checked automatically once their saved
   answer is an hour old, so "latest" stays latest.
+- Votube channel pictures come back: a picture that stopped loading is
+  fetched fresh again instead of showing the channel initial forever,
+  and refreshing Votube asks for the current picture too.
 
 ### Removed

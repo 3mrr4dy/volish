@@ -232,6 +232,24 @@ globalThis.fetch = async (url, opts) => {
   eq("channel cache second body is the JSON", await res.json(), { id: UC, avatar: CHAN_AV });
   ok("channel cache carries max-age=3600", (res.headers.get("cache-control") || "").includes("max-age=3600"));
 
+  /* ?fresh=1 re-reads the page and replaces the canonical entry */
+  const CHAN_AV_NEW = "https://yt3.googleusercontent.com/chanavnew=s900-c-k-c0x00ffffff-no-rj";
+  canned = {
+    status: 200, type: "text/html; charset=utf-8",
+    body: CHANNEL_HTML.split(CHAN_AV).join(CHAN_AV_NEW),
+  };
+  res = await call("https://worker.test/channel?id=" + UC + "&fresh=1", "GET", "https://volish.nagdista.com", cacheCtx);
+  eq("channel fresh re-reads upstream with the current picture",
+    [res.status, calls.length, await res.json()], [200, 1, { id: UC, avatar: CHAN_AV_NEW }]);
+  await Promise.all(waits);
+  waits.length = 0;
+  canned = { status: 200, body: CHANNEL_HTML, type: "text/html; charset=utf-8" };
+  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://volish.nagdista.com", cacheCtx);
+  eq("plain lookup after fresh serves the new picture from cache (0 upstream)",
+    [res.status, calls.length, await res.json()], [200, 0, { id: UC, avatar: CHAN_AV_NEW }]);
+  ok("fresh never mints its own cache key",
+    !cacheMap.has("https://worker.test/channel?id=" + UC + "&fresh=1"));
+
   /* ── Batched feeds: one request, shared cache, per-channel status ── */
   const UC2w = "UCzzzzzzzzzzzzzzzzzzzzzz";
   const FEED_A = "<feed><entry>A</entry></feed>";

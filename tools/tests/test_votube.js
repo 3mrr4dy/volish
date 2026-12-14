@@ -352,6 +352,13 @@ ok("off on false", votube.enabled() === false && votube.undecided() === false);
       eq("channelAvatar skips /resolve (one page hop)", workerReqs, ["/channel?id=" + UC]);
 
       order = []; workerReqs.length = 0;
+      global.fetch = workerStub(() => CHANNEL_JSON);
+      eq("channelAvatar fresh asks the worker for a fresh page",
+        await votube.channelAvatar({ kind: "channelId", id: UC }, { fresh: true }), AV);
+      eq("channelAvatar fresh path carries fresh=1", workerReqs,
+        ["/channel?id=" + UC + "&fresh=1"]);
+
+      order = []; workerReqs.length = 0;
       global.fetch = workerStub(() => ({ status: 403, body: "origin not allowed" }));
       eq("channelAvatar worker 403 is empty, no fallback attempted",
         await votube.channelAvatar({ kind: "channelId", id: UC }), "");

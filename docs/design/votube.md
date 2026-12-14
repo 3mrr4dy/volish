@@ -134,10 +134,15 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   ordinary failure, a day for not-found, and until the next UTC day for
   the reader's daily limit. The failure stays named on screen.
 - A channel picture fetched in the background comes from one `/channel`
-  page hop (not `/resolve`), and one attempt per channel per session:
-  RSS carries no picture, and a failed scrape must not run on every
-  hourly check. A handle lookup still keeps the picture its resolve
-  answer carries.
+  page hop (not `/resolve`). A miss cools down for ten minutes before
+  the next background attempt, so a failed scrape does not run on every
+  render: RSS carries no picture. When a saved picture stops loading,
+  that exact URL is dropped and the current picture is fetched once
+  that session; a manual refresh forces the same fresh read even when
+  a picture is stored. `?fresh=1` makes the reader re-read the channel
+  page and replace its cached answer. Offline keeps the saved URL for
+  the next visit instead of clearing it. A handle lookup still keeps
+  the picture its resolve answer carries.
 
 ## Watch (`#/votube/watch/<id>`)
 

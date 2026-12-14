@@ -547,6 +547,22 @@ const E = (id) => store.word(id);
     eq("votube merge fills empty avatar", store.votubeChannel(UC3).avatar, AVMERGE);
     eq("votube merge never blanks a picture with junk", store.votubeChannel(UC).avatar, AV1);
 
+    /* a picture that stopped loading clears only the exact stored URL,
+       so a slow repair can never wipe a newer picture */
+    eq("votube clearAvatar refuses another channel's URL",
+      store.votubeClearAvatar(UC, AVMERGE), false);
+    eq("votube clearAvatar refusal keeps the picture", store.votubeChannel(UC).avatar, AV1);
+    eq("votube clearAvatar refuses an empty URL", store.votubeClearAvatar(UC, ""), false);
+    eq("votube clearAvatar refuses an unknown channel",
+      store.votubeClearAvatar("UCzzzzzzzzzzzzzzzzzzzzzz", AV1), false);
+    eq("votube clearAvatar clears the exact stored URL",
+      store.votubeClearAvatar(UC, AV1), true);
+    eq("votube clearAvatar empties the picture", store.votubeChannel(UC).avatar, "");
+    eq("votube clearAvatar second clear is a refusal",
+      store.votubeClearAvatar(UC, AV1), false);
+    store.votubeResolveChannel(UC, { id: UC, title: "", handle: "", avatar: AV1 });
+    eq("votube repaired picture stores again", store.votubeChannel(UC).avatar, AV1);
+
     /* duration: kept only as bounded integer seconds, key omitted otherwise */
     store.votubeSetVideos(UC2, [
       { id: VID1, title: "d1", published: "", short: false, duration: 754 },

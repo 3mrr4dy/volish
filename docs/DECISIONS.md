@@ -82,6 +82,12 @@ transfer happens.
 | --- | --- | --- | --- |
 | 2026-12-14 | A check batches UC channels eight at a time through the owned worker's `/feeds` route; that route shares one per-channel cache with `/feed`. The device checks a channel at most once an hour, manual checks force a fresh answer, and failures back off (10 minutes ordinary, a day for not-found, next UTC day for quota). The worker treats a cached feed as fresh for 15 minutes, keeps it six hours, revalidates once, serves the last good copy when YouTube fails, and answers `/feed` conditionally with an ETag. A background channel picture uses one `/channel` request, tried once per channel per session. | One request per channel per check; no cache and fewer checks; a client-only cache with no worker change; polling for changes | Founder: keep the feature working while making far fewer requests. Batching turns thirty channels into four requests; the worker cache and stale-on-error keep a check useful when YouTube is slow or down; backoff stops a failing channel from being retried on every visit. |
 
+## Decisions from the 2026-12-14 Votube channel picture fix
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-14 | A saved channel picture that fails to load is cleared (only the exact stored URL) and fetched again once per session with `?fresh=1`; the worker's `/channel` re-reads the page for a fresh request and replaces its cache entry. A missing picture retries after a ten-minute cooldown, and a manual refresh forces a fresh picture read even when one is stored. Offline never clears a saved picture. This amends the last sentence of the request-budget decision above (one attempt per channel per session). | Keep one attempt per session and trust the stored URL forever; refetch the picture on every check | Founder: a channel picture that disappeared never came back on refresh — the dead URL stayed stored and every path trusted it. One repair per session, plus the learner's own refresh, brings the current picture back without turning hourly checks into page scrapes. |
+
 ## Open decisions (not decided here)
 
 - The 14 owner decisions and 8 code-verification items in

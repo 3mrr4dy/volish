@@ -453,6 +453,23 @@
       return { channel: record, merged: false };
     },
 
+    /* A saved picture URL stopped loading: the channel changed its
+       picture and the old copy is gone, or the host rotated the
+       URL. Clear it only while it is still the current URL, so a
+       slow error handler can never wipe a newer picture fetched in
+       the meantime. The next check (or the view's immediate repair)
+       fetches the current one. */
+    votubeClearAvatar(rawId, src) {
+      const vt = votube();
+      const id = canonicalChannelId(rawId);
+      const url = typeof src === "string" ? src : "";
+      const channel = id ? vt.channels.find((c) => c.id === id) : null;
+      if (!channel || !url || channel.avatar !== url) return false;
+      channel.avatar = "";
+      VS.store._save();
+      return true;
+    },
+
     /* Remove a channel with its cache and the watched marks of the
        videos it had cached — those marks go with the channel when
        the removal stands. The snapshot carries exactly the watched

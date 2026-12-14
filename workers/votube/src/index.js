@@ -605,9 +605,20 @@ export default {
          the extracted JSON caches for an hour — most repeat lookups
          never reach YouTube at all. Same best-effort contract as
          feeds. The page HTML itself never leaves the worker: the
-         app gets {id, avatar} JSON, which is all it ever used. */
-      const hit = await cacheMatch(request);
-      if (hit) return hit;
+         app gets {id, avatar} JSON, which is all it ever used.
+         ?fresh=1 (a manual refresh, or a picture that failed to
+         load in the app) skips the cached copy and reads the page
+         again; the new answer replaces the canonical entry, so
+         later plain lookups see it too. The cache key never carries
+         fresh, or every fresh read would mint its own entry. */
+      const fresh = params.get("fresh") === "1";
+      const cacheUrl = new URL(url.href);
+      cacheUrl.searchParams.delete("fresh");
+      const cacheKey = new Request(cacheUrl.href, { method: "GET" });
+      if (!fresh) {
+        const hit = await cacheMatch(cacheKey);
+        if (hit) return hit;
+      }
       const result = await fetchUpstreamText(upstreamUrl);
       if (result.error) return result.error;
       if (result.status === 404) {
@@ -624,7 +635,7 @@ export default {
         return jsonResponse(502, { error: "channel page has no id" });
       }
       const response = jsonResponse(200, { id: extracted.id, avatar: extracted.avatar });
-      await storeInCache(request, response, ctx, 3600);
+      await storeInCache(cacheKey, response, ctx, 3600);
       return response;
     }
 

@@ -499,10 +499,11 @@
     return "/resolve?handle=" + encodeURIComponent("@" + ref.name);
   }
 
-  async function fetchChannelPage(ref, sink) {
+  async function fetchChannelPage(ref, sink, opts) {
     try {
+      const fresh = !!(opts && opts.fresh);
       const { text } = await fetchViaWorker(
-        workerChannelPath(ref),
+        workerChannelPath(ref) + (fresh ? "&fresh=1" : ""),
         (t) => parseWorkerChannel(t) !== null, sink);
       return parseWorkerChannel(text);
     } catch (e) { return null; }
@@ -523,15 +524,18 @@
   /* Best-effort channel picture for a ref whose record has none.
      One /channel page hop: it carries both the canonical id and the
      avatar, and the worker caches the extracted JSON for an hour.
-     (/resolve is not used here — its answer has no picture, so it
-     would only add a second request.) "" on any failure — an avatar
-     is decoration, never a reason to fail a lookup. */
-  async function channelAvatar(ref) {
+     {fresh: true} asks the worker to re-read the page instead of
+     that cached copy — a stored picture that failed to load, or a
+     manual refresh. (/resolve is not used here — its answer has no
+     picture, so it would only add a second request.) "" on any
+     failure — an avatar is decoration, never a reason to fail a
+     lookup. */
+  async function channelAvatar(ref, opts) {
     if (!ref || !["channelId", "handle", "user"].includes(ref.kind)) return "";
     if (ref.kind === "channelId" && !UC_RE.test(ref.id || "")) return "";
     if (ref.kind === "handle" && !validHandle(ref.handle || "")) return "";
     if (ref.kind === "user" && !validBareName(ref.name || "")) return "";
-    const page = await fetchChannelPage(ref, null);
+    const page = await fetchChannelPage(ref, null, opts);
     if (!page) return "";
     if (ref.kind === "channelId" && page.id !== ref.id) return "";
     return page.avatar || "";

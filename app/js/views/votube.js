@@ -350,13 +350,28 @@
     // The avatar layer follows the thumbnail gate: rendering a stored
     // URL is still a network fetch, so Off/undecided show the initial.
     const avatar = canThumb() && channel && typeof channel.avatar === "string" && channel.avatar ? channel.avatar : "";
-    return html`<span class="votube-tile ${sizeClass || ""}" aria-hidden="true"><span class="votube-tile-initial">${initial}</span>${avatar ? html`<img class="votube-avatar" src="${avatar}" alt="" loading="lazy" data-initial="${initial}">` : ""}</span>`;
+    return html`<span class="votube-tile ${sizeClass || ""}" aria-hidden="true"><span class="votube-tile-initial">${initial}</span>${avatar ? html`<img class="votube-avatar" src="${avatar}" alt="" loading="lazy" data-initial="${initial}" data-avatar-id="${channel.id || ""}">` : ""}</span>`;
   }
+  /* A stored picture URL can go stale (the channel replaced its
+     picture, or the host rotated the URL) without the record
+     knowing: the image simply fails, and without this the dead URL
+     would be tried on every render forever. An error drops the URL
+     and asks for the current one once, so the next render shows the
+     new picture; when even that fails the initial stands, not an
+     endless retry. Offline is not a broken URL: keep the picture
+     and let the next render try it again. */
   function wireAvatars(root) {
     if (!root || typeof root.querySelectorAll !== "function") return;
+    const failed = (img) => {
+      const id = img.getAttribute("data-avatar-id") || "";
+      const src = img.getAttribute("src") || "";
+      img.remove();
+      if (!navigator.onLine) return;
+      if (id && src) repairAvatar(id, src);
+    };
     root.querySelectorAll("img.votube-avatar").forEach((img) => {
-      if (img.complete && img.naturalWidth === 0) img.remove();
-      else img.addEventListener("error", () => img.remove(), { once: true });
+      if (img.complete && img.naturalWidth === 0) failed(img);
+      else img.addEventListener("error", () => failed(img), { once: true });
     });
   }
   function handleText(handle) {
@@ -596,31 +611,60 @@
      page scrape. RSS carries no channel image, so this page fetch is
      the only source besides a page-path fetchFeed result (which
      resolveChannel above already stored — then rec.avatar is set and
-     this does nothing). One try per channel per session: a failed
-     scrape is not retried on every hourly check. */
-  const avatarTried = new Set();
-  function fetchAvatarInBackground(finalId) {
+     the plain path does nothing). A miss cools down for ten minutes,
+     so an hourly check retries but a burst of renders does not. A
+     manual refresh (a fresh feed check) and a broken-picture repair
+     pass force a fresh read even when a picture is stored — the
+     stored copy may be exactly the dead one on screen — and ask the
+     worker for a fresh page, not its cached copy. */
+  const avatarTried = new Map(); // channel id → last attempt (ms)
+  const AVATAR_RETRY_MS = 10 * 60 * 1000;
+  const avatarRepair = new Set(); // channel ids repaired once this session
+  const avatarInFlight = new Set(); // channel ids with a read running
+  function fetchAvatarInBackground(finalId, opts) {
     try {
       const api = vtApi();
       if (!api || typeof api.channelAvatar !== "function") return;
       const rec = channelById(finalId);
-      if (!rec || rec.avatar || avatarTried.has(finalId)) return;
+      if (!rec) return;
+      const force = !!(opts && opts.force);
+      if (rec.avatar && !force) return; // a picture is already stored
+      const triedAt = avatarTried.get(finalId) || 0;
+      if (!force && Date.now() - triedAt < AVATAR_RETRY_MS) return;
+      if (avatarInFlight.has(finalId)) return;
       if (typeof api.refForChannel !== "function") return;
       const ref = api.refForChannel({ id: finalId, title: rec.title || "", handle: rec.handle || "" });
       if (!ref) return;
-      avatarTried.add(finalId);
-      Promise.resolve(api.channelAvatar(ref)).then((avatar) => {
+      avatarTried.set(finalId, Date.now());
+      avatarInFlight.add(finalId);
+      const settled = (avatar) => {
+        avatarInFlight.delete(finalId);
         if (!avatar || typeof avatar !== "string") return;
         storeCall("votubeResolveChannel", finalId, { id: finalId, title: "", handle: "", avatar });
         rerenderIfHere();
-      }).catch(() => { /* best-effort: the initial tile stands */ });
+      };
+      Promise.resolve()
+        .then(() => api.channelAvatar(ref, { fresh: force }))
+        .then(settled)
+        .catch(() => { avatarInFlight.delete(finalId); /* best-effort: the initial tile stands */ });
     } catch (e) { /* best-effort: the initial tile stands */ }
+  }
+  /* A picture that failed to load: drop exactly the stored URL
+     (votubeClearAvatar refuses if it already changed), then refresh
+     it once this session. Clearing first is what makes the normal
+     background path run — it only fetches for a record with no
+     picture. */
+  function repairAvatar(id, src) {
+    if (!id || !src || avatarRepair.has(id)) return;
+    if (!storeCall("votubeClearAvatar", id, src)) return;
+    avatarRepair.add(id);
+    fetchAvatarInBackground(id, { force: true });
   }
   /* Store one successful answer, whether it came from /feed or the
      batched /feeds: migrate a pending id, save the videos under the
      final id, follow an open channel page across the move, and ask
      for the picture behind the render. Returns the final id. */
-  function applyFetched(startId, res) {
+  function applyFetched(startId, res, opts) {
     if (!res || !res.channel || !res.channel.id || !Array.isArray(res.videos)) {
       throw codedErrorLike("failed");
     }
@@ -642,8 +686,9 @@
       if (VS.replaceAddress) VS.replaceAddress(channelHref(finalId));
     }
     // Fire-and-forget: its promise settles after this check's own
-    // re-render, so the picture lands behind the videos.
-    fetchAvatarInBackground(finalId);
+    // re-render, so the picture lands behind the videos. A fresh
+    // (manual) check forces a fresh picture read too.
+    fetchAvatarInBackground(finalId, { force: !!(opts && opts.fresh) });
     return finalId;
   }
   async function checkChannel(channel, opts) {
@@ -664,7 +709,7 @@
       const ref = api.refForChannel({ id: startId, title: channel.title || "", handle: channel.handle || "" });
       if (!ref) throw codedErrorLike("failed");
       const res = await api.fetchFeed(ref);
-      finalId = applyFetched(startId, res);
+      finalId = applyFetched(startId, res, opts);
       return finalId;
     } catch (e) {
       markFailed(startId, e && e.code ? String(e.code) : "failed");
@@ -695,7 +740,7 @@
       for (const ch of batch) {
         const entry = results.get(ch.id);
         if (entry && entry.result) {
-          try { applyFetched(ch.id, entry.result); successes++; }
+          try { applyFetched(ch.id, entry.result, opts); successes++; }
           catch (e) { markFailed(ch.id, "failed"); }
         } else {
           markFailed(ch.id, entry && entry.error ? entry.error : "failed");
@@ -732,7 +777,7 @@
     for (let i = 0; i < pending.length; i += FETCH_BATCH) {
       if (stillHere && !stillHere()) return { successes, stopped: true };
       const batch = pending.slice(i, i + FETCH_BATCH);
-      const done = await Promise.all(batch.map((ch) => checkChannel(ch, { fromRefresh: true })));
+      const done = await Promise.all(batch.map((ch) => checkChannel(ch, { fromRefresh: true, fresh: !!(opts && opts.fresh) })));
       successes += done.filter(Boolean).length;
       if (paint) paint();
     }
@@ -761,7 +806,7 @@
     const view = VS.app && VS.app.current ? VS.app.current() : "votube";
     const context = view === "votubeChannel" ? "channel" : view === "votubeChannels" ? "channels" : "feed";
     gateNetwork(context, () => {
-      const p = checkChannel(ch);
+      const p = checkChannel(ch, { fresh: true });
       rerender();
       return p;
     });
