@@ -117,8 +117,8 @@
      are pre-resolved, so seeding sends no request; titles are English
      until the first check replaces them with the channel's own title.
      Two shelves start useful without filling the feed: one Arab teacher
-     and one English one. More channels are chosen by the learner (and,
-     later, an Explore channels page), never seeded in bulk. */
+     and one English one. Every other channel is the learner's own choice
+     through Add a channel, never seeded in bulk. */
   const SEED_CHANNELS = Object.freeze([
     { id: "UCHrD4qdeQc1BbpG6EPqDBcA", title: "ZAmericanEnglish", handle: "ZAmericanEnglish", group: "arab" },
     { id: "UCKgpamMlm872zkGDcBJHYDg", title: "Learn English With TV Series", handle: "LearnEnglishwithTVSeries", group: "english" },

@@ -30,11 +30,9 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   resolved, and titles stay English until the first check.
 - Podcasts starts empty on purpose: it is the shelf for shows the
   learner adds, not a set of guesses.
-- The two channels are a starting point, not a catalog. A browsable
-  Explore channels page (many Arab and English channels, each with its
-  picture, name and Add) is queued in
-  [roadmap/features.md](../roadmap/features.md); until it ships,
-  discovery stays with Add a channel.
+- The two channels are a starting point, not a catalog. Every other
+  channel is the learner's own: Add a channel accepts a handle, a link or
+  a UC id, and there is no catalog page to browse.
 
 ## The feed (`#/votube`)
 

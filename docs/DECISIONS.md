@@ -74,7 +74,7 @@ transfer happens.
 
 | Date | Decision | Alternatives considered | Why |
 | --- | --- | --- | --- |
-| 2026-12-14 | Votube seeds exactly two channels on the first visit — ZAmericanEnglish (Arab list) and Learn English With TV Series (English list) — plus the three lists Podcasts, Arab and English. The earlier 15-Arab + 15-English bulk seed was dropped; discovery of more channels moves to a queued Explore channels page (many Arab and English channels with their picture, name and Add). Seeding is one-time and local: removing a starter channel or list is final, and no request is sent. | Ship 15 + 15 starter channels; ship no starter content at all; seed only lists | Founder: two named channels are enough to start, while a browsable catalog is the useful way to find the rest; 30 seeds also made the first check long and buried the learner's own channels. |
+| 2026-12-14 | Votube seeds exactly two channels on the first visit — ZAmericanEnglish (Arab list) and Learn English With TV Series (English list) — plus the three lists Podcasts, Arab and English. The earlier 15-Arab + 15-English bulk seed was dropped; every other channel is added by the learner through Add a channel, and no catalog page is planned. Seeding is one-time and local: removing a starter channel or list is final, and no request is sent. | Ship 15 + 15 starter channels; ship no starter content at all; seed only lists; build a browsable Explore channels catalog | Founder: the two most useful channels are enough to start, and the learner adds any other channel themselves; 30 seeds also made the first check long and buried the learner's own channels. The catalog was dropped on 2026-12-14 as unnecessary. |
 
 ## Decisions from the 2026-12-14 Votube request budget
 
