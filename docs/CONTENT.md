@@ -66,7 +66,7 @@ fix the SEO line when those files are reviewed.
   traps; the 30,000-word frequency list; MIT licence; no account; no ads.
   No user counts, no ratings, no testimonials, no "#1".
 - Disclose the bias: comparison pages say plainly "we make VOLISH".
-- The maker's credit ("Made by Nagdista") lives in exactly four places —
+- The maker's credit ("Made by Mahmoud Elnagdy (@nagdista)") lives in exactly four places —
   setup footer, Settings → Help & about, the about-page footer, and every
   printed/PDF page — in ink, never brand colour, never in an activity or a
   popup ([design/teacher-marks.md](design/teacher-marks.md) → The maker's credit).

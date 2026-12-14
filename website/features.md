@@ -248,13 +248,13 @@ There is no AI subscription, no API key and no model inside the app.
 
 Each is listed in Settings and can be turned off: auto-fill, spelling check,
 Arabic-to-English lookup, grammar check through LanguageTool, extra examples
-from Tatoeba, and recorded pronunciation. The app itself works offline after
+from Tatoeba, recorded pronunciation, and the VoTube feed reader. The app itself works offline after
 the first visit.
 
 ## What it is not
 
 - Not a flashcard-only app, and not a full course from A1 to C1.
-- No ready-made word lists or graded course; the library starts empty.
+- No ready-made word lists or graded course; first open offers five removable starter words for your level.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
 - English immersion by design: learning is in English, and the Arabic meaning

@@ -38,6 +38,15 @@ learn English`) when a browser/AI surface is available.
   paired-offline (see Waiting On). The old baseline file
   `marketing/ai-visibility-baseline.md` no longer exists; this section is
   the interim log home.
+- 2026-12-14 (Brave connected, GSC logged in, property
+  https://volish.nagdista.com/): sitemap read Dec 14, Success, 14
+  discovered; indexed only 6 URLs (/, about, EN memorize/features/offline,
+  llms.txt) — 0 Arabic pages, hubs unknown/not-indexed; performance
+  0 clicks / 16 impressions / avg position 3.6, sole query `volish`
+  (5 impressions). Request indexing submitted for /ar/ and /en/ — both
+  accepted to Google's priority crawl queue (no outcome promised).
+  Brave SERP `ڤوليش تطبيق`: VOLISH absent first screen (phonetic
+  neighbours). AI assistants still not probed (no direct surface here).
 
 ### Content
 
@@ -109,8 +118,11 @@ surface.)
 وكلماتك بتفضل على جهازك: https://volish.nagdista.com/ جرّب بكلمة واحدة
 وقولنا رأيك هنا 👇
 
-#### Blocked 2026-12-13 — Brave/GSC browser checks
+#### Browser checks — resolved 2026-12-14 (was Blocked 2026-12-13)
 
-Brave browse connection was paired-offline at run start, so GSC (property
-sc-domain:nagdista.com), Bing and Brave SERP checks were not performed.
-Retry once when the browser reconnects; never loop. Log outcome here.
+2026-12-13: Brave paired-offline; GSC/Bing/Brave SERP checks not performed.
+2026-12-14: Brave reconnected; GSC overview/performance/pages/sitemaps
+read (see AI visibility log above) and Request indexing submitted for
+/ar/ and /en/. Bing Webmaster Tools not checked 2026-12-14. AI-assistant
+probes (ChatGPT/Perplexity/Claude/Gemini) still have no direct surface in
+this environment — founder-run or a future browser session required.
