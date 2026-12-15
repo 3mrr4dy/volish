@@ -386,16 +386,13 @@
 .note-pdf-doc .ar-word { display: inline-block; margin-inline-start: .28em; }
 .note-pdf-doc .ar-word:first-child { margin-inline-start: 0; }
 
+/* Shared paper floor (@page, hide-list, colour-adjust) lives in system.css. */
 @media print {
-  body { background: #fff; }
-  .nav-rail, .nav-dock, .update-bar, .install-nudge, .no-print, .toast, .added-pop, .break-card, .confetti, .skip-link { display: none !important; }
   .page:has(> .note-print-doc) { display: block; padding: 0; max-width: none; }
   .page:has(> .note-print-doc) > *:not(.note-print-doc) { display: none !important; }
   .note-print-doc {
     display: block; width: auto; padding: 0;
     border: 0; border-radius: 0; box-shadow: none;
+    overflow: visible; transform: none !important;
   }
-  .view-enter { animation: none; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
-@page { size: A4; margin: 12mm; }

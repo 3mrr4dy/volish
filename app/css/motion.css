@@ -395,10 +395,8 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
   ::view-transition-new(root) { animation: none !important; }
 }
 
-/* 11. Paper never animates. */
-@media print {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+/* Paper never animates: the shared floor in system.css kills animation
+   and transition under @media print for every screen. */
 
 /* ── The moment a word is added (VS.celebrateAdded) ─────────────────
    A small card drops in under the bar: a green check draws itself, the word

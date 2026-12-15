@@ -18,7 +18,5 @@
   .confetti { display: none; }
 }
 
-/* Paper keeps the milestone block (English, like the screen); home chrome lines stay off paper. */
-@media print {
-  .confetti { display: none; }
-}
+/* Paper keeps the milestone block (English, like the screen); home chrome
+   lines stay off paper. Confetti is hidden by the system.css paper floor. */

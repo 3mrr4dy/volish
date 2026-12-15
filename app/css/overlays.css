@@ -121,9 +121,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
 /* Phones and tablets both have the fixed dock: a toast sits above it,
    never over the stops. */
 @media (max-width: 1023px) { .toast { bottom: calc(var(--dock-clear) + var(--s-2)); } }
-/* Cold Ctrl+P (before the lazily-loaded print.css ever arrives) must not
-   print the card; print.css keeps its own entry too — belt and braces. */
-@media print { .toast { display: none !important; } }
+/* Toast printing is covered by the shared paper floor in system.css. */
 /* Activity anchoring at the stacked-bar tier: the dock is hidden in
    activities (shell.css) but the ≤374px answer bar stacks ~121px tall
    (measured live), overrunning the dock-clearance offset. Sit above the

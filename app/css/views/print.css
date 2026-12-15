@@ -216,18 +216,16 @@
 }
 
 /* ── Printing ───────────────────────────────────────────────────── */
-@page { size: A4; margin: 12mm; }
-
+/* The shared paper floor (@page, chrome hide-list, colour-adjust, no
+   animation) lives in system.css — this block keeps only the print
+   surface's own rules (2026-12-15). */
 @media print {
-  body { background: #fff; }
-  .nav-rail, .nav-dock, .update-bar, .install-nudge, .no-print, .toast, .added-pop, .break-card, .confetti, .skip-link { display: none !important; }
   .print-page { display: block; padding: 0; max-width: none; }
   .print-preview { height: auto !important; overflow: visible; }
   .print-doc {
     width: auto; padding: 0; border: 0; box-shadow: none; border-radius: 0;
     overflow: visible; transform: none !important;
   }
-  .view-enter { animation: none; }
   .p-table thead { display: table-header-group; }      /* repeat headers on every page */
   /* A hair less cell padding than the screen so a 25–30 word table fills
      its pages instead of leaving one orphan row on a third sheet. */
@@ -237,7 +235,6 @@
   .layout-cards .p-head, .layout-cards .p-name { display: none; }
   .p-cards { break-after: page; margin: 0; grid-auto-rows: 67mm; }
   .p-cards:last-child { break-after: auto; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* "More options" (V2.15): level, type, order and how many wait behind one row. */

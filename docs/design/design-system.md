@@ -130,8 +130,8 @@ into `--print-*`/`--studio-*`/`--qr-bg` tokens and the micro radii into
 `--r-1`/`-3`/`-5` at identical values (was print 9+2, word-image 23+6,
 share 1+1). New literals there still warn, so the count stays visible in
 every check run. The only raw hexes left outside tokens.css sit inside
-gate-blanked `@media print` blocks (7 occurrences across print/articles/
-notes — paper colours by design).
+gate-blanked `@media print` blocks (6 occurrences: the system.css paper
+floor body + articles reading rules — paper colours by design).
 
 **Allowlisted exceptions** (each tied to its reason in `tools/check.py`):
 confetti `calc(var(--z-dialog) + 10)` (motion.css, the documented inherited

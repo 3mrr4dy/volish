@@ -659,5 +659,5 @@
     background: none; border: 0; border-top: 1px solid var(--line);
   }
   .word-chapter, .word-mem-sec { break-inside: avoid; }
-  .word-memory-register, .word-card-title.word-hero-word .mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* print-color-adjust comes from the system.css paper floor. */
 }
