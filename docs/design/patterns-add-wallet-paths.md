@@ -31,42 +31,62 @@ tick, an index number, a folder tag, copy, speak, a "Meaning" label, a
 below the fold, and an Arabic word showed two doors that opened the same
 step.
 
+Rebuilt again 2026-12-15 as a filing desk: the page structure changed
+(keep panel, desk rail, main column) while the ruled list, the doors and
+every behaviour from the rebuild above stayed.
+
 - Words saved for later — typed here or kept while reading — are unscheduled
   and never mixed into recall scopes or counts.
-- **Top of the page.** The shared page head (Wallet, and "Make all with AI"
-  as the tonal head action from two words). Its one status line is the live
-  count plus the wallet's one rule — "**12 words** waiting · not studied
-  until you add them." Nothing else: the folder chips and the list carry
-  their own counts. Then the keep line written on the paper, with no card
-  around it: a
-  visible label ("Keep a word for later"), the field and Save on one row at
-  every width (Save is the page's one primary), and under them a quiet
-  "Saves to" picker (the library's labelled-select shape) and the "Add the
-  sentence where you met it" door. The picker overrides the folder on
-  screen until its folder is gone, then falls back silently.
-- **Folders.** The shared `.chip-row` of links (All, each folder with its
-  count, New folder). One scrolling line with the edge fade on a phone,
-  wrapping from 600px. The current folder is the solid logo-blue reversal,
-  like every other current place. Hidden on a brand-new wallet (nothing to
-  file yet), shown once a word or a third folder exists.
-- **Tools only when they help.** From two words: search on its own row,
-  then "Show:" (All words, English, Arabic, With a sentence, With a
-  meaning — each with its count), "Sort:" (Newest, Oldest, A to Z) and
-  Select. From 1024px search and the pickers share one row. Nothing is
-  sticky. Show and Sort are in-memory only, never in the URL, and the
-  browse signature's base is untouched (the wallet appends them locally).
-  `/` focuses the search; Esc or the clear button empties it at once.
+- **Top of the page, then the desk.** The shared page head (Wallet, and
+  "Make all with AI" as the tonal head action from two words). Its one
+  status line is the live count plus the wallet's one rule — "**12 words**
+  waiting · not studied until you add them." Nothing else: the folder
+  chips and the list carry their own counts. Under the head, the desk
+  (`.wallet-desk`) holds the keep panel, the folders and one main column
+  (`.wallet-main`). The keep panel is the paper panel you write a word
+  on — `--surface` with a `--line` border, `--r-lg` and `--shadow-1` (the
+  `.card` precedent), at the notebook measure (`--card-max`, so it never
+  stretches the width of a wide main column): a visible label ("Keep a
+  word for later"), the field and Save on one row at every width (Save is
+  the page's one primary), and under them a quiet "Saves to" picker (the
+  library's labelled-select shape) and the "Add the sentence where you
+  met it" door. The picker overrides the folder on screen until its
+  folder is gone, then falls back silently. DOM and tab order stay keep
+  → folders → list at every width, so on desktop the rail is visual-first
+  only and Save, the page's primary action, keeps the first tab stop.
+- **Folders are drawer tabs.** The shared `.chip-row` of links (All, each
+  folder with its count, New folder). Below 1024px it sits in the desk's
+  single column between the keep panel and the main column: one scrolling
+  line with the edge fade on a phone, wrapping from 600px. From 1024px it
+  leaves the stack and stands in the desk's left column
+  (`--wallet-rail-w`) as a sticky rail — full-width tabs (name and count
+  on one row, the name ellipsised), New folder centred as full width,
+  no scrolling and no edge fade — while keep, tools and list stay in the
+  main column. The current folder is the solid logo-blue reversal, like
+  every other current place. Hidden on a brand-new wallet (nothing to
+  file yet), shown once a word or a third folder exists; with no nav the
+  desk is one column at every width.
+- **Tools only when they help.** From two words, at the top of the main
+  column: search on its own row, then "Show:" (All words, English, Arabic,
+  With a sentence, With a meaning — each with its count), "Sort:"
+  (Newest, Oldest, A to Z) and Select. Only from 1200px — where the main
+  column beside the rail is wide enough to hold them — do search and the
+  pickers share one row. Nothing is sticky. Show and Sort are in-memory
+  only, never in the URL, and the browse signature's base is untouched
+  (the wallet appends them locally). `/` focuses the search; Esc or the
+  clear button empties it at once.
 - **The list is ruled, not boxed.** One `<ol>` on the paper, a hairline
   above every word. Each word reads top to bottom: the word (with the
   speaker for English), its English definition when known (no label), the
   where-you-met-it sentence on `--mark-soft` with the word marked (clamped
   to three lines behind "Show full sentence"), and one meta line — the
-  folder as a quiet button that opens the move sheet, the source lead, the
-  saved day. Then the doors: an English word has **Add to words** (tonal,
-  the main door) and **Make with AI** (plain); an Arabic word has one door,
-  **Find the English** (tonal), because both doors opened From Arabic.
-  Remove is a quiet trash icon at the far end. On a phone the doors share
-  the row in equal halves; from 1024px they sit to the right of the word.
+  folder as a pill button (`--surface-2`) that opens the move sheet, the
+  source lead, the saved day. Then the doors, under the word at every
+  width: an English word has **Add to words** (tonal, the main door) and
+  **Make with AI** (plain); an Arabic word has one door, **Find the
+  English** (tonal), because both doors opened From Arabic. Remove is a
+  quiet trash icon at the far end. On a phone the doors share the row in
+  equal halves; from 1200px they sit at the right end of their own row.
   No index number, no copy button, no "No meaning yet" chip.
 - **Select mode on demand.** Select shows a tick before every word, hides
   the per-word doors, and docks the bulk bar (Add to words when Auto-fill
@@ -74,15 +94,17 @@ step.
   above the dock on a phone. The bar is visible from the first moment of
   select mode, its actions disabled until something is ticked. One Undo per
   action; a bulk action ends select mode.
-- **First time.** No dashed empty box: under the keep line, "Three ways a
-  word lands here" — type it above, keep it while reading (Keep in wallet),
-  open a friend's link (Shared) — numbered in note-soft discs, with "Read an
-  article" as the way to go and find one. An empty folder keeps the app's
-  `.empty` state with "Show all words".
+- **First time.** No dashed empty box: in the main column under the keep
+  panel, "Three ways a word lands here" — type it above, keep it while
+  reading (Keep in wallet), open a friend's link (Shared) — numbered in
+  note-soft discs, with "Read an article" as the way to go and find one.
+  An empty folder keeps the app's `.empty` state with "Show all words".
 - English is looked up only when Auto-fill is on (and online). Clear sits at
   the end of the list beside "Saved on this device, and inside your
-  backup", asks in the confirm sheet, names its scope in the title, and
-  clears only what is on screen.
+  backup", asks in the confirm sheet, and names its scope in the title.
+  It clears the whole folder in view — every word in All, or in the named
+  folder, including words the search or Show has hidden for the moment —
+  and never words in other folders, never the library and never progress.
 ### Paths (`#/paths`, `#/paths/<id>`, `#/today`)
 
 - **Browse is a chooser, read-only.** Title, then one pinned stage:

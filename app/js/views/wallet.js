@@ -16,15 +16,20 @@
    exists once in the whole wallet. The chosen folder lives in the address
    (#/wallet?folder=film), so it survives a refresh and can be linked.
 
-   The page shape (rebuilt, screen rebuild item 6): the shared page head
-   (title, one line, Make all with AI), the keep line on the paper itself
-   (a labelled field and Save, then where it saves to and the sentence
-   door), the folder chips, then the words as one ruled list — no box
-   around the page and no sticky tool layer over it. Search, Show, Sort and
-   Select sit above the list only when there are two words or more; the
-   ticks and the bulk bar appear only in select mode. Colour only where it
-   means something: the accent on actions, the highlighter on the word
-   inside its sentence (the learner's memory).
+   The page shape (rebuilt as a filing desk, 2026-12-15; the ruled list
+   itself is screen rebuild item 6, kept): the shared page head (title,
+   one line, Make all with AI), then the desk (.wallet-desk) — the keep
+   panel you write a word on (a labelled field and Save, then where it
+   saves to and the sentence door), the folders, and one main column
+   (.wallet-main) holding the tools and the words as ruled notebook
+   lines, with no sticky tool layer over them. Below 1024px the desk
+   stacks in one column; from 1024px the folders become drawer tabs in a
+   sticky rail at the left and keep, tools and list stay in the main
+   column at notebook measure. Search, Show, Sort and Select sit above
+   the list only when there are two words or more; the ticks and the
+   bulk bar appear only in select mode. Colour only where it means
+   something: the accent on actions, the highlighter on the word inside
+   its sentence (the learner's memory).
 
    The wallet is content, not progress (core/store.js): it and its folders
    survive Reset progress, travel in the backup, and merge by word. Removing
@@ -789,6 +794,7 @@
               </div>` : ""}
           </header>
 
+          <div class="wallet-desk">
           <form class="wallet-keep" data-form="wallet-keep" autocomplete="off">
             <label class="wallet-keep-label" for="walletKeepWord">Keep a word for later</label>
             <div class="wallet-keep-row">
@@ -822,6 +828,7 @@
                 ${icon("plus", "icon-sm")}<span>New folder</span></button>
             </nav>` : ""}
 
+          <div class="wallet-main">
           ${n ? html`
             <section class="wallet-slips" aria-labelledby="walletListTitle">
               <h2 class="sr-only" id="walletListTitle">${inAll ? "Words saved for later" : "Words in " + name}</h2>
@@ -877,6 +884,8 @@
               <p>Save a word above and it lands here. To bring one in from another folder, tap the folder name under that word.</p>
               <div class="row empty-actions"><a class="btn" href="#/wallet">Show all words</a></div>
             </div>`}
+          </div>
+          </div>
         </div>`;
     },
 

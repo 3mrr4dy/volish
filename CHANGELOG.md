@@ -95,6 +95,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   ruled list with Add to words as the main door, search and filters show
   only from two words, ticks appear only in Select mode, and a new wallet
   explains the three ways a word lands there.
+- Wallet is now a filing desk on wide screens: the keep line is a paper
+  panel you write a word on, folders stand as a sticky rail of drawer
+  tabs on the left from 1024px, and the tools join one row from 1200px,
+  with every word's doors under the word.
 - Home rebuilt around one next step: the stage is one index card with the
   next action and, on its cream margin, today's plan (each stage with what
   it holds and Now / Done) with the daily goal as a bar at its foot. The
