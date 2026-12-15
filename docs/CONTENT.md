@@ -14,6 +14,7 @@ links to those owners instead of restating them.
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
 | Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
+| TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `volish.nagdista.com` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
 
 Note: one line in [seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §3 still describes Arabic
 appearing in traps and explanations. [PRODUCT.md](PRODUCT.md) (D-019) wins;
@@ -65,6 +66,14 @@ fix the SEO line when those files are reviewed.
 - Every claim is checkable: review days 1, 3, 7, 14, 30, 60; 112 usage
   traps; the 30,000-word frequency list; MIT licence; no account; no ads.
   No user counts, no ratings, no testimonials, no "#1".
+- Never claim the app default is "5 words daily" (shipped default is 10 new
+  words/day; Settings offer 5/10/20/30). A number may only count items inside
+  a post ("خمس أفعال في البوست ده").
+- Never write "link in bio" (or «اللينك في البايو») until a clickable link is
+  verified live on the profile: as of 2026-12-14 the account has no link field
+  (personal accounts need 1,000 followers or a Verified Business Account).
+- New copy never uses the former name/domain: brand Arabic is ڤوليش (with ڤ),
+  never فوليش; VocabStudy / `vocabstudy.nagdista.com` only in dated history.
 - Disclose the bias: comparison pages say plainly "we make VOLISH".
 - The maker's credit ("Made by Mahmoud Elnagdy (@nagdista)") lives in exactly four places —
   setup footer, Settings → Help & about, the about-page footer, and every
