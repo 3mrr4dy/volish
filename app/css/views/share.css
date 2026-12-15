@@ -91,7 +91,7 @@
 .share-tick {
   position: relative; display: grid; place-items: center; flex: none;
   inline-size: 26px; block-size: 26px;
-  border: 1.5px solid var(--line-strong); border-radius: 5px;
+  border: 1.5px solid var(--line-strong); border-radius: var(--r-5);
   background: var(--paper); color: var(--brand); overflow: hidden;
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
@@ -264,7 +264,7 @@
 .share-actions .btn:disabled { opacity: .5; cursor: not-allowed; }
 .share-qr { display: grid; justify-items: center; gap: var(--s-2); padding-top: var(--s-2); }
 .share-qr[hidden] { display: none; }
-.share-qr canvas { width: min(260px, 100%); height: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; image-rendering: pixelated; }
+.share-qr canvas { width: min(260px, 100%); height: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--qr-bg); image-rendering: pixelated; }
 .share-qr .hint { margin: 0; text-align: center; font-size: var(--text-xs); }
 
 /* The friend's note: a quotation in the page margin, not a card. */

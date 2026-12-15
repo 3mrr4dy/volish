@@ -94,7 +94,7 @@ html.studio-busy { overflow: hidden; }
 .studio-canvas {
   display: block; width: auto; height: auto;
   max-width: 100%; max-height: min(60dvh, 640px);
-  border-radius: 1px; background: var(--studio-paper);
+  border-radius: var(--r-1); background: var(--studio-paper);
   box-shadow:
     0 0 0 1px rgb(255 255 255 / .08),
     0 30px 74px -28px rgb(0 0 0 / .92),
@@ -177,7 +177,7 @@ html.studio-busy { overflow: hidden; }
 .studio-sheet-word,
 .studio-sheet-line {
   display: block; border-radius: var(--r-xs);
-  background: linear-gradient(90deg, #e5ddcc 0%, #f4eee1 48%, #e5ddcc 100%);
+  background: linear-gradient(90deg, var(--studio-paper-line) 0%, var(--studio-paper-soft) 48%, var(--studio-paper-line) 100%);
   background-size: 220% 100%;
   animation: studio-shimmer 1.5s linear infinite;
 }
@@ -188,8 +188,8 @@ html.studio-busy { overflow: hidden; }
 .studio-sheet-stamp {
   position: absolute; right: 9%; bottom: 9%;
   width: 17%; aspect-ratio: 1;
-  border: 1px dashed #b9ae99; border-radius: 1px;
-  background: #f4eee1;
+  border: 1px dashed var(--studio-paper-edge); border-radius: var(--r-1);
+  background: var(--studio-paper-soft);
 }
 @keyframes studio-shimmer {
   from { background-position: 120% 0; }
@@ -245,7 +245,7 @@ html.studio-busy { overflow: hidden; }
   padding: 27px 25px 22px;
   border: 1px solid rgb(255 255 255 / .10);
   border-radius: var(--r-lg);
-  background: linear-gradient(180deg, #1a2231 0%, #121926 100%);
+  background: linear-gradient(180deg, var(--studio-desk-2) 0%, var(--studio-desk-3) 100%);
   box-shadow:
     0 34px 90px -34px rgb(0 0 0 / .95),
     inset 0 1px 0 rgb(255 255 255 / .07);
@@ -275,18 +275,18 @@ html.studio-busy { overflow: hidden; }
 .studio-veil-sheet::before {
   content: ""; position: absolute; left: 23%; top: 23%;
   width: 56%; height: 5px; border-radius: var(--r-xs);
-  background: #2c3444;
+  background: var(--studio-tile);
 }
 .studio-veil-sheet::after {
   content: ""; position: absolute; left: 23%; top: 38%;
-  width: 44%; height: 2px; border-radius: 1px;
+  width: 44%; height: 2px; border-radius: var(--r-1);
   background: var(--studio-mark);
-  box-shadow: 0 9px 0 #cfc6b5, 0 16px 0 #d8d0c1;
+  box-shadow: 0 9px 0 var(--studio-book-edge), 0 16px 0 var(--studio-book-edge-2);
 }
 .studio-veil-sheet i {
   position: absolute; right: 11%; bottom: 11%;
   width: 16px; height: 16px;
-  border: 1px dashed #b9ae99; background: #f4eee1;
+  border: 1px dashed var(--studio-paper-edge); background: var(--studio-paper-soft);
 }
 @keyframes studio-veil-scan {
   from { background-position: 0 -110%, 0 0; }
@@ -313,12 +313,12 @@ html.studio-busy { overflow: hidden; }
 .studio-veil-bar i {
   display: block; height: 100%; width: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--studio-mark), #ffe9a3);
+  background: linear-gradient(90deg, var(--studio-mark), var(--studio-mark-soft));
   transform: scaleX(var(--p, .16)); transform-origin: left;   /* --p is a unitless 0-1 fraction (word-image.js) */
   transition: transform var(--draw) var(--ease);
 }
 .studio-veil-note {
-  margin: 0; color: #7f899b;
+  margin: 0; color: var(--studio-muted-2);
   font-size: var(--text-xs); line-height: 1.4;
 }
 
@@ -391,7 +391,7 @@ html.studio-busy { overflow: hidden; }
 .studio-glyph-story i {
   position: relative; display: block;
   background: var(--studio-paper);
-  border: 1px solid rgb(28 36 51 / .24); border-radius: 1px;
+  border: 1px solid rgb(28 36 51 / .24); border-radius: var(--r-1);
   box-shadow: 0 2px 5px -2px rgb(0 0 0 / .35);
 }
 .studio-glyph-square i { width: 20px; height: 20px; }
@@ -399,17 +399,17 @@ html.studio-busy { overflow: hidden; }
 .studio-glyph-square i::before,
 .studio-glyph-story i::before {
   content: ""; position: absolute; left: 18%; top: 16%;
-  width: 56%; height: 1.5px; border-radius: 1px; background: #5f6673;
+  width: 56%; height: 1.5px; border-radius: var(--r-1); background: var(--studio-paper-ink);
 }
 .studio-glyph-square i::after,
 .studio-glyph-story i::after {
   content: ""; position: absolute; left: 18%; bottom: 22%;
-  width: 44%; height: 3px; border-radius: 1px; background: var(--studio-mark);
+  width: 44%; height: 3px; border-radius: var(--r-1); background: var(--studio-mark);
 }
 
 /* Paper swatches: the actual two sheets, at a glance. */
-.studio-paper-paper { background: var(--studio-paper); border: 1px solid #ded3bd; }
-.studio-paper-night { background: #1b2230; border: 1px solid #394355; }
+.studio-paper-paper { background: var(--studio-paper); border: 1px solid var(--studio-paper-frame); }
+.studio-paper-night { background: var(--studio-paper-dark); border: 1px solid var(--studio-paper-dark-line); }
 .studio-paper-paper i,
 .studio-paper-night i {
   display: block; width: 21px; height: 15px;
@@ -417,8 +417,8 @@ html.studio-busy { overflow: hidden; }
     currentColor 0 1px, transparent 1px 5px);
   opacity: .34;
 }
-.studio-paper-paper i { color: #5f6673; }
-.studio-paper-night i { color: #e7e0d1; }
+.studio-paper-paper i { color: var(--studio-paper-ink); }
+.studio-paper-night i { color: var(--studio-paper-dark-ink); }
 
 /* The focus swatch is the highlighter itself: one confident stroke. */
 .studio-marker {
@@ -442,7 +442,7 @@ html.studio-busy { overflow: hidden; }
   transform: rotate(-3deg);
   box-shadow: none;
 }
-:root[data-theme="night"] .studio-marker.is-ink::before { background: linear-gradient(90deg, transparent 0%, #9aabff 16%, #9aabff 88%, transparent 100%); }
+:root[data-theme="night"] .studio-marker.is-ink::before { background: linear-gradient(90deg, transparent 0%, var(--studio-marker-ink) 16%, var(--studio-marker-ink) 88%, transparent 100%); }
 
 /* ── The two ways out ──────────────────────────────────────────── */
 .studio-actions {
@@ -530,7 +530,7 @@ html.studio-busy { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-canvas, .studio-loading, .studio-error, .studio-choice-check, .studio-choice { transition: none; }
-  .studio-sheet-word, .studio-sheet-line { animation: none; background: #e9e1d2; }
+  .studio-sheet-word, .studio-sheet-line { animation: none; background: var(--studio-veil-off); }
   .studio-sheet, .studio-canvas.is-repainting,
   .studio-veil-card, .studio-veil-sheet, .studio-veil-bar i { animation: none; transition: none; }
   .studio-export[data-state="working"]::before { animation: none; }

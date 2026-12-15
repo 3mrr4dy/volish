@@ -56,7 +56,7 @@
 .print-preview { min-width: 0; overflow: hidden; }
 .print-doc {
   width: 210mm; max-width: none; margin-inline: auto;
-  background: #fff; color: var(--print-ink);
+  background: var(--surface); color: var(--print-ink);
   padding: 12mm; border-radius: var(--r-md);
   box-shadow: var(--shadow-2); border: 1px solid var(--line);
   font-size: 10pt; line-height: 1.45;
@@ -92,8 +92,8 @@
 .p-sense { color: var(--print-mid-soft); font-weight: 400; }
 .p-w { font-family: var(--font-word); font-size: 1.1em; font-weight: 600; }
 .p-ipa { display: block; font-family: var(--font-ipa); color: var(--print-mid); font-size: 1em; letter-spacing: .01em; }
-.p-note { display: block; margin-top: 3px; color: #5a4a00; font-size: .85em; }
-.p-n { color: #888; font-size: .85em; width: 2.2em; }
+.p-note { display: block; margin-top: 3px; color: var(--print-gold-ink); font-size: .85em; }
+.p-n { color: var(--print-faint); font-size: .85em; width: 2.2em; }
 .p-empty-note { color: var(--print-soft); padding: 24px 0; }
 
 /* Word sheet and self-test tables */
@@ -108,16 +108,16 @@
 .p-test .p-line { width: 28%; }
 /* One clean writing rule. (A CSS gradient filled the cell as a grey band
    when html2canvas drew the PDF, so the rule is a real border instead.) */
-.p-answer-rule { display: block; height: 1.15em; margin-top: .15em; border-bottom: 1px solid #b9b9b9; }
-.p-test .p-fold { width: 0; padding: 0; border-left: 1.5px dashed #888; }
+.p-answer-rule { display: block; height: 1.15em; margin-top: .15em; border-bottom: 1px solid var(--print-hairline); }
+.p-test .p-fold { width: 0; padding: 0; border-left: 1.5px dashed var(--print-faint); }
 .p-test .p-answer { width: 30%; padding-inline-start: 10px; }
 .p-test .p-tick { width: 2.4em; }
-.p-test .p-tick span { display: block; width: 14px; height: 14px; border: 1.2px solid #888; border-radius: 3px; margin: 2px auto 0; }
+.p-test .p-tick span { display: block; width: 14px; height: 14px; border: 1.2px solid var(--print-faint); border-radius: var(--r-3); margin: 2px auto 0; }
 
 /* Compact list: two columns, one line per word. Tighter than the table
    layouts so a typical 25–30 word list still fits on one A4 page. */
 .p-compact { columns: 2; column-gap: 10mm; padding-inline-start: 1.6em; line-height: 1.3; }
-.p-compact li { break-inside: avoid; padding: 2px 0; border-bottom: 1px solid #eee; }
+.p-compact li { break-inside: avoid; padding: 2px 0; border-bottom: 1px solid var(--print-track); }
 .p-compact .ipa { color: var(--print-mid-soft); font-size: .95em; letter-spacing: .01em; }
 
 /* Fill the gap */
@@ -134,14 +134,14 @@
 .p-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; padding: 4px 0 8px; border-bottom: 1px solid var(--print-line); margin-bottom: 8px; break-inside: avoid; }
 .p-match .p-meta { line-height: 1.3; }
 .p-match ol { display: grid; gap: 5px; padding-inline-start: 1.8em; }
-.p-box { display: inline-block; width: 18px; height: 18px; border: 1.2px solid #777; border-radius: 3px; vertical-align: middle; margin-inline-end: 8px; }
+.p-box { display: inline-block; width: 18px; height: 18px; border: 1.2px solid var(--print-box); border-radius: var(--r-3); vertical-align: middle; margin-inline-end: 8px; }
 
 /* Write a sentence: two ruled lines per word, tight enough to keep the
    sheet to a sensible number of pages. */
 .p-write { display: grid; gap: 10px; padding-inline-start: 1.6em; }
 .p-write li { break-inside: avoid; }
 .p-write-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.p-rule { display: block; height: 8mm; border-bottom: 1px solid #aaa; }
+.p-rule { display: block; height: 8mm; border-bottom: 1px solid var(--print-fainter); }
 
 /* Answer key: flows after the last question on a fold line. A learner can
    fold the paper there to hide the answers; no extra blank page. */
