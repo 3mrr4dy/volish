@@ -113,7 +113,9 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   shows a short Arabic help line under the simple English message (inside
   Meaning, box-announced; the success announcer stays silent there).
 - Selection is two-step: a persistent bar (`selection-pop.js`, one
-  singleton row anchored above the selection) offers Translate (text
+  singleton row anchored to the selection — below it on touch, where the
+  OS selection toolbar owns the space above, lifted clear of that native
+  bar when below does not fit) offers Translate (text
   button), Listen, Copy, a Keep/Open slot and Close for full selections
   (1–5 words, ≤80 chars) — no lookup fetch happens until Translate is
   tapped, which navigates to the lookup page. Compact (6–20 words or

@@ -134,8 +134,9 @@
 }
 .sel-bar.is-above::before { top: auto; bottom: -6px; transform: rotate(225deg); }
 
-/* The selection bar (selection-pop.js): one persistent action row above
-   the selection — Translate (text, primary) / Listen / Copy / Keep-slot /
+/* The selection bar (selection-pop.js): one persistent action row anchored
+   to the selection — below it on touch, where the OS selection toolbar owns
+   the space above — Translate (text, primary) / Listen / Copy / Keep-slot /
    Close. Wraps to two rows rather than shrinking any target under 44px. */
 .sel-bar {
   --pop-x: 50%;

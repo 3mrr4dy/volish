@@ -77,11 +77,14 @@
   }
   VS.insertAfterBlock = insertAfterBlock;
 
-  /* One placement math for the selection bar: above its anchor (never
-     covering it; coarse pointers need 44px clear air for the touch
-     handles first), flipping at the edges, clamped 12px, pointing
-     --pop-x at the anchor centre. (The lookup is a page now — no
-     placement follows it; this survives for the bar alone.) */
+  /* One placement math for the selection bar: anchored beside its
+     selection (never covering it; coarse pointers need 44px clear air
+     for the touch handles first), flipping at the edges, clamped 12px,
+     pointing --pop-x at the anchor centre. On a coarse pointer the OS
+     draws its own selection toolbar above the selection, over the page
+     where this bar would sit, so below wins whenever it fits and the
+     above fallback lifts clear of that native bar. (The lookup is a
+     page now — no placement follows it; this survives for the bar alone.) */
   function placeAnchored(el, r, mode) {
     if (!el || !r) return false;
     const w = el.offsetWidth || 340, h = el.offsetHeight || 120, gap = 10, edge = 12;
@@ -91,15 +94,22 @@
     const edgeT = edge + safeArea.top, edgeB = edge + safeArea.bottom;
     const left = Math.max(edgeL, Math.min(r.left + r.width / 2 - w / 2, viewW - w - edgeR));
     const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-    let below, belowExtra = 0;
+    let below, belowExtra = 0, aboveExtra = 0;
     if (mode === "select") {
       // Above: 44px clear air for coarse handles. Below: symmetric extra
-      // 24px beyond the gap toward the end handle.
+      // 24px beyond the gap toward the end handle. Coarse pointers also
+      // get the native selection toolbar above the selection (drawn over
+      // the page, where this bar would sit): below wins whenever it fits,
+      // and the above fallback lifts a further 56px — roughly that native
+      // bar's height — so ours clears it instead of hiding underneath.
       const clearance = coarse ? 44 : 0;
       belowExtra = coarse ? 24 : 0;
-      const aboveFits = r.top - gap - h >= edgeT + clearance;
+      aboveExtra = coarse ? 56 : 0;
+      const aboveFits = r.top - gap - h - aboveExtra >= edgeT + clearance;
       const belowFits = r.bottom + gap + belowExtra + h <= viewH - edgeB;
-      below = !aboveFits && (belowFits || viewH - r.bottom > r.top);
+      below = coarse
+        ? belowFits || (!aboveFits && viewH - r.bottom > r.top)
+        : !aboveFits && (belowFits || viewH - r.bottom > r.top);
     } else {
       below = r.bottom + gap + h <= viewH - edgeB || r.top - gap - h < edgeT;
     }
@@ -107,7 +117,7 @@
     /* A tall card below its anchor can run past the bottom edge (short
        landscape viewports): clamp into the safe viewport so the footer
        stays reachable and the meaning scrolls internally instead. */
-    const wantTop = below ? r.bottom + gap + belowExtra : r.top - gap - h;
+    const wantTop = below ? r.bottom + gap + belowExtra : r.top - gap - h - aboveExtra;
     el.style.top = Math.max(edgeT, Math.min(wantTop, viewH - edgeB - h)) + "px";
     el.classList.toggle("is-above", !below);
     const arrowX = Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left)) + "px";
