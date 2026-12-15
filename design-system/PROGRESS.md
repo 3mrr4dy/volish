@@ -12,7 +12,7 @@ Branch: `design-system-unification` · Commits: 61d2952 → 502f63e → 51c2461 
 | 5 Whole-site refactor | DONE for literals/palettes/states | 674 builder migrations (S1 273/S2 249/S3 152) + lazy 42, zero-change proven byte-identical under token expansion; build+SEO green after each slice |
 | 6 Enforcement | DONE | Exact-match gate + accent contrast + full system-page/first-paint checks (a8411ee) with bidirectional fixtures (test_design_tokens.py x/xi/ix) |
 | 7 Documentation | DONE | docs/design/* updated, DECISIONS + CHANGELOG, root DESIGN_SYSTEM.md, design-system/style-guide.html screenshot-verified |
-| 8 Verification | DONE | Independent sub-agents re-scan (see AUDIT.md addendum in final report); build/check/seo pass; screenshots tool broken in this env on parent commit too (pre-existing), style guide + computed-style logic verified instead |
+| 8 Verification | DONE + fix loop | Independent V1/V2/V3 reviewers; findings fixed in b6f8dc8 (hover guards, pressed alignment, lazy gate, emitter/dead-rule cleanup) and re-verified (check+fixtures+build+SEO green, zero-change proofs). Screenshots: tool broken unseeded in this env on parent commit too; with seeded profile, first-run + stats rendered and inspected; settings capture hits first-run redirect (profile incompletion, tool limitation). |
 
 Open follow-ups (intentionally not forced): P5/P6/P7/P8/P14 component-home
 moves and level-picker merge (LEGACY.md L-016/L-022) — each needs its own

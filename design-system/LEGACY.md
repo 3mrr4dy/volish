@@ -29,6 +29,14 @@
 | L-025 | stats.js/start.js inline styles | open opportunistic (low) |
 | L-026 | JS .style. manipulations ×47 | verified dynamic geometry only — accepted |
 
+## Fix-loop addendum (Phase 8 findings, commit b6f8dc8)
+- Hover guards: 124 remaining unguarded rules wrapped (app+website+views); selector-multiset proof attached in session log.
+- Pressed alignment completed: articles controls/save/topic-row and import .tok now logo-blue; toolbar (notes) and choice-card (print/ai2/studio) pale fills documented in-code as exceptions.
+- `.lang-switch` emitter removed from tools/build_guides.py (V2 catch: CSS deleted, producer alive in 12 built pages → now 0).
+- `.form-field.is-error` dead rule (added by orchestrator, caught by V2) deleted.
+- Lazy four exact-match literals migrated (108) and gate extended to lazy surface; one residual fixed (print.go padding).
+- Docs: --studio-chip-bg row removed; print-block hex count corrected (7 occ in 3 files, gate-blanked).
+
 Verified-clean negatives (Phase 1 + re-verified Phase 8): 0 transition:all,
 0 float/table layout, 0 commented-out code, 0 orphan files, 0 duplicate
 loads, 0 hex in enforced surfaces, 0 non-canonical breakpoints.
