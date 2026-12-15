@@ -227,6 +227,31 @@ def check_system_pages(errors: list[str]) -> None:
                 elif m.group(1).lower() != want.lower():
                     errors.append(
                         f"{rel}: theme-color ({scheme}) {m.group(1)!r} != tokens.css --paper {want!r}")
+            # Boot critical inline colours (page.html only: the other
+            # heads' first style is the token blocks, checked above) must
+            # be exactly --paper/--ink (light + night): the pre-stylesheet
+            # first paint cannot use var(), so drift is silent without it.
+            boot_style = re.search(r"<style>(.*?)</style>", head, re.S) if rel == "app/page.html" else None
+            boot_allowed = {tokens_light.get("--paper", "").lower(),
+                            tokens_night.get("--paper", "").lower(),
+                            tokens_light.get("--ink", "").lower(),
+                            tokens_night.get("--ink", "").lower()}
+            if rel == "app/page.html" and not boot_style:
+                errors.append(f"{rel}: inline boot style block not found")
+            elif boot_style:
+                for hexv in re.findall(r"#[0-9a-fA-F]{3,8}\b", boot_style.group(1)):
+                    if hexv.lower() not in boot_allowed:
+                        errors.append(
+                            f"{rel}: boot style hex {hexv!r} is not --paper/--ink in tokens.css — first-paint colours drifted")
+                for key, tok in (("sweepMs", "--boot-sweep-dur"), ("discMs", "--boot-disc-dur"),
+                                 ("fadeMs", "--boot-fade-dur")):
+                    if tok not in tokens_light:
+                        continue
+                    want = tokens_light[tok].removesuffix("ms")
+                    got = re.search(rf"{key}:\s*(\d+)", head)
+                    if not got or got.group(1) != want:
+                        errors.append(
+                            f"{rel}: VS_BOOT {key} {got.group(1) if got else None!r} != tokens.css {tok} {want!r}")
             swap = re.search(r'm\.content=night\?"(#[0-9a-fA-F]+)":"(#[0-9a-fA-F]+)"', head)
             if not swap:
                 errors.append(f"{rel}: theme-color swap script not found")

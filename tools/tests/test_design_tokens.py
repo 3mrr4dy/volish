@@ -224,7 +224,7 @@ def _block(selector, values):
     return f"{selector} {{ {body} }}"
 
 
-def syspage(meta_dark="#15171c", night_theme_paper="#15171c"):
+def syspage(meta_dark="#15171c", night_theme_paper="#15171c", boot_hex="#f3f5f9"):
     night = dict(SYS_VALUES)
     night.update(NIGHT_VALUES)
     night_theme = dict(night)
@@ -234,6 +234,7 @@ def syspage(meta_dark="#15171c", night_theme_paper="#15171c"):
         '<meta name="robots" content="noindex">'
         '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">'
         f'<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{meta_dark}">'
+        f"<style>html{{background:{boot_hex}}}html[data-theme=\"night\"]{{background:#15171c}}</style>"
         "<style>"
         + _block(":root", SYS_VALUES)
         + "@media (prefers-color-scheme: dark) { " + _block(":root", night) + " }"
@@ -258,6 +259,9 @@ expect("(xi2) data-theme night drift fails",
 errors, _ = syspages({"website/about.html": syspage(meta_dark="#000000")})
 expect("(xi3) theme-color meta drift fails",
        any("theme-color (dark)" in e for e in errors), "; ".join(errors))
+errors, _ = syspages({"app/page.html": syspage(boot_hex="#000000")})
+expect("(xi4) boot inline hex drift fails",
+       any("boot style hex" in e for e in errors), "; ".join(errors))
 
 # (xii) ID selectors for styling fail everywhere (Round 2); hex/url/strings don't.
 errors, _ = design({"app/css/components.css": "#x { color: var(--ink); }\n"})

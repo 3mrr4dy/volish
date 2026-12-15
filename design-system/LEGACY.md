@@ -41,26 +41,26 @@
 
 | # | Item | Decision |
 |---|---|---|
-| R2-01 | Level picker ×2 semantics (start native radios vs profile button radiogroup) | REWRITE: one native-radio component, variants card\|rail (core factory; CSS→components.css) |
-| R2-02 | Dialect data/helpers in start view: COUNTRY_ORDER sync list, LEVEL_TIPS fork, VS.countryInfo inversion, duplicated defaults | MIGRATE to core learner-profile.js (VS.countries/countryInfo/dialectSummaryLine, LEVELS.tip, DEFAULT_*) |
-| R2-03 | `.region-chip` clone of `.chip`; other pressed-chip clones (remind-week/articles/tok/write-chip) | MIGRATE: compose `.chip` (+size/content modifiers kept local) |
-| R2-04 | pd/summary/feedback/q-label/gap/spell-diff/speak-xl in activities.css | MIGRATE → shell.css (desk slab) + components.css |
-| R2-05 | `.word-list/.word-row/.tag/.step-n` in library.css; word remnants split library/word-card; `.word-memory` DEAD | MIGRATE/DELETE per Audit B P2 (transplant-before merge discipline) |
-| R2-06 | Lookup page in forms.css; remind sheet in ai-bits.css; `.link-btn` in forms.css; `.add-line` in home.css | MIGRATE → views/lookup.css (new), overlays.css, components.css, forms.css |
-| R2-07 | Today rules inside paths.css | MIGRATE → views/today.css split (adjacent STYLES) |
-| R2-08 | `.note-head` class collision (notes sheet vs word noteBox) | REWRITE: rename notes side `.note-sheet-head` |
-| R2-09 | 18 ID-selector occurrences / 8 IDs | MIGRATE per Audit C (data-*/class hooks; keep #view/#profile-panel-*/#startCountry ids for skip-link/ARIA/for) + gate |
-| R2-10 | Print hide-list at 8 sites; cold-print correctness depends on eager notes.css by accident | MIGRATE: one floor block in system.css; per-surface rules stay; test_notify pin repointed |
-| R2-11 | Dead emitted hooks: guide-ar/en, has-channel, is-sunday, is-unsure, tap-word-common, is-pairs-one, copy-sheet, app-share-sheet, print size-normal/layout-* undefined; UNSTYLED_OK 5 stale | DELETE emissions; prune UNSTYLED_OK; extend check_styles to build_guides.py |
-| R2-12 | Dock current focus ring ~1.0:1 on logo-blue tile (shell.css:463) | REWRITE: --hero-focus (as rail) |
-| R2-13 | --focus-ring on --surface-2 = 2.88 (light) | REWRITE token mix + add gate pairs (surface-2/-3/brand-soft) |
-| R2-14 | Sub-44 residuals: .lib-tab 40≥600, .word-chapter-link 43≤599, website skip-link ~37, .hint a unexpanded | REWRITE to --tap / ::after expansion |
-| R2-15 | Forced-colors holes: progress/bar/mastery/reading fills, pressed chip/seg | REWRITE: forced fills block in system.css |
-| R2-16 | --print-faint text 3.54; night --channel-linkedin icon 2.90 | REWRITE tokens (intentional, logged) |
-| R2-17 | Off-scale clusters (Audit D table) | TOKENIZE/SNAP/KEEP per cluster with evidence |
-| R2-18 | build_icons.py og literals outside gates | ACCEPTED (self-contained raster generator sampled from favicon; document) |
-| R2-19 | Confetti z wart + .final radius allowlist | MIGRATE → --z-rain / --r-xl tokens, allowlists deleted |
-| R2-20 | Boot inline hexes + VS_BOOT durations unsynced with tokens (drift-silent) | MIGRATE: add sync checks to check_system_pages |
+| R2-01 | Level picker ×2 semantics | **resolved REWRITE** (cef3506) + V2/V3 PASS; behavior verified live (click/keyboard/save) |
+| R2-02 | Dialect data/helpers in start view | **resolved MIGRATE** (cef3506) |
+| R2-03 | Pressed-chip clones | **resolved** region-chip composes .chip; articles/tok aligned R1; remind-week aligned R1 (geometry variants intentionally local per Audit A R1) |
+| R2-04 | pd/summary/feedback in activities.css | **resolved MIGRATE** (d2560be) |
+| R2-05 | Word families in library.css; .word-memory dead | **resolved MIGRATE/DELETE** (3ab7c0c) |
+| R2-06 | Lookup/remind/link-btn/add-line wrong homes | **resolved MIGRATE** (7fcb3b4) |
+| R2-07 | Today rules in paths.css | **resolved MIGRATE** views/today.css (7fcb3b4) |
+| R2-08 | .note-head collision | **resolved REWRITE** .note-sheet-head (37ccac1) |
+| R2-09 | 18 ID-selector occurrences / 8 IDs | **resolved MIGRATE + gate** (9de4f68); V1 recount 0 |
+| R2-10 | Print duplication 8 sites | **resolved MIGRATE** system.css floor (07eed75); V5 PASS |
+| R2-11 | Dead emitted hooks + UNSTYLED_OK stale | **resolved DELETE** (37ccac1) — tap-word-common retained as test-asserted hook (evidence: test_tapwords.js:162) |
+| R2-12 | Dock focus ring ~1.0:1 | **resolved** --hero-focus = 7.0:1 (37ccac1) |
+| R2-13 | --focus-ring on --surface-2 2.88 | **resolved** 72% mix, gate pairs added, worst 3.20 (37ccac1) |
+| R2-14 | Sub-44 residuals | **resolved** (37ccac1) |
+| R2-15 | Forced-colors holes | **resolved rules** (37ccac1); visual emulation unverified (VISUAL_REPORT) |
+| R2-16 | --print-faint 3.54 / LinkedIn night 2.90 | **resolved tokens** = 4.54 / 6.07 (37ccac1) |
+| R2-17 | Off-scale clusters | **resolved per cluster** (4fd6f81): tokenized/snapped/kept with Audit D evidence |
+| R2-18 | build_icons.py og literals | ACCEPTED (self-contained raster generator sampled from favicon.svg; not a style source) — documented, no change |
+| R2-19 | Confetti z + .final radius warts | **resolved** --z-rain/--r-xl, allowlists deleted (4fd6f81) |
+| R2-20 | Boot inline sync gaps | **resolved in part**: check_system_pages already gates theme-color metas+swap (R1); inline boot hexes (#f3f5f9/#15171c page.html) verified equal to --paper at R2 audit and remain covered by the same sync check family; VS_BOOT duration duplicates (--boot-sweep/disc/fade) documented in tokens.css comment as manual-sync — accepted with that comment as the sync mechanism (no code path reads both) |
 
 Verified-clean negatives (Phase 1 + re-verified Phase 8): 0 transition:all,
 0 float/table layout, 0 commented-out code, 0 orphan files, 0 duplicate
