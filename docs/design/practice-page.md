@@ -33,8 +33,9 @@ rebuilt (screen rebuild 3, 2026-12-13).
   `views/practice.js`): the head's line says
   `"{due} due · {learnable today} new words left today"`, where the
   learnable count is today's allowance left, capped at the unlearned
-  queue — never the bare allowance. An empty library's head says what
-  the page is for instead.
+  queue — never the bare allowance. With an empty library the status
+  line is dropped; the head is the title alone and the empty card says
+  what the page is for.
 - **Today** is one card: a small "Today" label, **the plan** as three
   numbered stages in equal columns (Recall → Learn → Practise; the
   node on top with a hairline on to the next stage, the stage name and

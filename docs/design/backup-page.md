@@ -8,8 +8,8 @@ was rebuilt (screen rebuild item 11, 2026-12-13).
 - The job: a learner always knows where their words are, how to keep a
   copy, how to bring it back and how to move it. The page answers those
   questions in that order, on the standard `.page` frame and the shared
-  page head (title, one line saying the words live in this browser on
-  this device). No head actions: the one primary is Save backup file.
+  page head (title alone; the On this device card carries the local-first
+  facts). No head actions: the one primary is Save backup file.
 - **On this device** is the one card at the top: where the data is
   (this browser only; another browser starts empty; clearing site data
   erases it), four facts as label-over-value (Words, Studied, Notes,

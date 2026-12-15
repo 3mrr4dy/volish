@@ -372,7 +372,7 @@
         return html`
           <div class="page lib-page view-enter">
             <header class="page-head">
-              <div class="page-head-copy"><h1 id="libTitle">Library</h1><p class="page-desc">Your library is empty</p></div>
+              <div class="page-head-copy"><h1 id="libTitle">Library</h1></div>
               <div class="page-head-actions lib-page-actions"><a class="btn btn-primary lib-add" href="#/add">${icon("plus", "icon-sm")} Add words</a></div>
             </header>
             <section class="empty empty-home" aria-labelledby="emptyHomeTitle">
@@ -392,7 +392,6 @@
           <header class="page-head">
             <div class="page-head-copy">
               <h1 id="libTitle">Library</h1>
-              <p class="page-desc">Every word you keep. Search, filter and open any of them.</p>
             </div>
             <div class="page-head-actions lib-page-actions">
               <div id="libActions">${actions(words())}</div>

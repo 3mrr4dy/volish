@@ -29,9 +29,10 @@ every word:
 
 ### The list (`#/pairs`)
 
-- The shared page head: "Words you mix up", one line ("**7 pairs**,
-  each with the difference explained once…"), and the one primary
-  "Compare two words" on the far side (full width on a phone).
+- The shared page head: "Words you mix up" and the one primary "Compare
+  two words" on the far side (full width on a phone). No count or
+  explainer line — every saved pair is on the page, and the empty state
+  carries the three beats.
 - Each saved pair is one card (a discrete item): the two words with
   their A / B tags and a small "vs", the difference cut at a word
   boundary, and the saved day with an arrow. Long words (over nine
@@ -72,8 +73,8 @@ every word:
 
 ### Compare two words (`#/pairs/new`)
 
-- Back, then the page head ("Compare two words" and its line). The
-  form is three numbered sections on the page (no card), each under a
+- Back, then the page head ("Compare two words"). The form is three
+  numbered sections on the page (no card), each under a
   hairline: **The two words** (A and B fields with the swap between;
   they stack under 600px and the swap turns), **Ask an AI** (level
   chip, the shared AI hand-off, "See the prompt"), **Paste its

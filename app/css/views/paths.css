@@ -124,10 +124,6 @@
 .paths-back .icon { width: 18px; height: 18px; }
 .paths-detail-head { margin-bottom: var(--s-4); }
 .paths-badge-row { margin: 0 0 var(--s-2); }
-.paths-detail-promise {
-  margin: var(--s-2) 0 0; max-width: 60ch;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.5;
-}
 .paths-fit {
   display: flex; align-items: flex-start; gap: var(--s-2);
   margin: var(--s-3) 0 0; max-width: 60ch;

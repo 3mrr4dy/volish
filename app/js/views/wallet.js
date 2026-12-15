@@ -773,13 +773,13 @@
           <header class="page-head wallet-head">
             <div class="page-head-copy">
               <h1>Wallet</h1>
-              <p class="page-desc">${inAll
+              ${inAll
                 ? total
-                  ? html`<b>${VS.plural(total, "word")}</b> waiting. Nothing here is studied until you add it to your words.`
-                  : "Keep words here to learn later. Nothing in the wallet is studied until you add it to your words."
+                  ? html`<p class="page-desc"><b>${VS.plural(total, "word")}</b> waiting · not studied until you add ${total === 1 ? "it" : "them"}.</p>`
+                  : ""
                 : n
-                  ? html`<b>${VS.plural(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b>. Nothing here is studied until you add it.`
-                  : html`No words in <b ${arNameAttrs(name)}>${name}</b> yet.`}</p>
+                  ? html`<p class="page-desc"><b>${VS.plural(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b> · not studied until you add ${n === 1 ? "it" : "them"}.</p>`
+                  : ""}
             </div>
             ${n > 1 ? html`
               <div class="page-head-actions">

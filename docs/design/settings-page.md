@@ -8,9 +8,12 @@ styles: the Settings block in `app/css/overlays.css`.
 ## Settings (`#/settings`)
 
 - Rebuilt 2026-12-13 (screen rebuild 9) on the standard `.page` frame: the
-  shared `.page-head` (h1 Settings, one `.page-desc` line that also says
-  changes save on this device), no Back button of its own (the rail row,
-  the dock's You stop and the browser's Back lead out, as on every page).
+  shared `.page-head` (h1 Settings; no description line — the section
+  headings and row hints say what each control does, and "Your data & the
+  app" says everything stays on this device and saves as you change it),
+  no Back button of
+  its own (the rail row, the dock's You stop and the browser's Back lead out,
+  as on every page).
 - Every section is open: a `.section-title` h2 with one hint line under it
   and one white hairline list card of rows (a group of discrete controls;
   no card inside a card). Learning's hint line is the live daily rhythm

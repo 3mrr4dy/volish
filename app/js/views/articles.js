@@ -573,7 +573,6 @@
           <header class="page-head">
             <div class="page-head-copy">
               <h1>Articles</h1>
-              <p class="page-desc">Choose by what you love. While you read, tap any word to hear it first, then look it up and keep it.</p>
             </div>
           </header>
 

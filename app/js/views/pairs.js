@@ -294,9 +294,6 @@
         <header class="page-head">
           <div class="page-head-copy">
             <h1>Words you mix up</h1>
-            <p class="page-desc">${n
-              ? html`<b>${VS.plural(n, "pair")}</b>, each with the difference explained once. Open one when you can't remember which is which.`
-              : "Two words you keep confusing, told apart once and kept on this device."}</p>
           </div>
           ${n ? html`<div class="page-head-actions">
             <a class="btn btn-primary" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
@@ -532,7 +529,6 @@
         <header class="page-head">
           <div class="page-head-copy">
             <h1>Compare two words</h1>
-            <p class="page-desc">Ask an AI to explain the difference, then keep the answer here.</p>
           </div>
         </header>
 

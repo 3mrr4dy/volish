@@ -250,7 +250,6 @@
           <header class="page-head">
             <div class="page-head-copy">
               <h1>Backup &amp; move</h1>
-              <p class="page-desc">Your words live in this browser, on this device. Keep a copy, bring it back, or move it to another device.</p>
             </div>
           </header>
 

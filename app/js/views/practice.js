@@ -231,9 +231,7 @@
     <header class="page-head practice-head">
       <div class="page-head-copy">
         <h1 id="practiceTitle" tabindex="-1">Practice</h1>
-        <p class="page-desc">${d.words
-          ? html`<b>${d.due}</b> due · <b>${d.learnToday}</b> new ${d.learnToday === 1 ? "word" : "words"} left today`
-          : "Recall, learn and practise your words, one step at a time."}</p>
+        ${d.words ? html`<p class="page-desc"><b>${d.due}</b> due · <b>${d.learnToday}</b> new ${d.learnToday === 1 ? "word" : "words"} left today</p>` : ""}
       </div>
     </header>`;
 

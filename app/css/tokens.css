@@ -143,7 +143,7 @@
   --text-md:  1.0625rem;   /* 17px body: easier on the eyes for long sessions */
   --text-lg:  1.25rem;     /* 20px: section titles, activity titles */
   --text-xl:  1.5rem;      /* 24px */
-  --text-2xl: 1.875rem;    /* 30px: page titles on phones */
+  --text-2xl: 1.875rem;    /* 30px: page titles (one size at every width) */
   --text-3xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
   /* First run (docs/DESIGN.md → First run): one welcome display and one
      step-title tier, so the opening screen has a real voice without a

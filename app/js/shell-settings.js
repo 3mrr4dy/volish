@@ -99,7 +99,6 @@
       <header class="page-head">
         <div class="page-head-copy">
           <h1 id="settingsTitle" tabindex="-1">Settings</h1>
-          <p class="page-desc">Your level, daily rhythm, sound and look. Changes save on this device as you make them.</p>
         </div>
       </header>
       ${/* Chips use aria-pressed (the .chip pattern in components.css); the rail uses aria-current="location". syncActive() keeps both in step. */ ""}
@@ -180,7 +179,7 @@
       </section>
 
       <section class="settings-sec" aria-labelledby="settings-data">
-        ${secHead("settings-data", "Your data & the app", "Everything lives on this device.")}
+        ${secHead("settings-data", "Your data & the app", "Everything lives on this device. Changes save as you make them.")}
         <div class="settings-card">
           ${row("Backup & move", "Saved in this browser only. Back it up, restore it on another device, or export your words.",
             html`<a class="btn" href="#/backup">Open<span class="sr-only"> backup and move</span></a>`)}

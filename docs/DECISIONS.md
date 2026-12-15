@@ -95,6 +95,12 @@ transfer happens.
 | --- | --- | --- | --- |
 | 2026-12-14 | A saved channel picture that fails to load is cleared (only the exact stored URL) and fetched again once per session with `?fresh=1`; the worker's `/channel` re-reads the page for a fresh request and replaces its cache entry. A missing picture retries after a ten-minute cooldown, and a manual refresh forces a fresh picture read even when one is stored. Offline never clears a saved picture. This amends the last sentence of the request-budget decision above (one attempt per channel per session). | Keep one attempt per session and trust the stored URL forever; refetch the picture on every check | Founder: a channel picture that disappeared never came back on refresh — the dead URL stayed stored and every path trusted it. One repair per session, plus the learner's own refresh, brings the current picture back without turning hourly checks into page scrapes. |
 
+## Decisions from the 2026-12-15 page-head simplification
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-15 | The shared page head carries only the h1 and the page's actions. The h1 is `--text-2xl` (30px) at every width instead of `--text-3xl` (32–48px); the one documented exception is the one-pair head, whose two words are the subject and keep the word face at `--text-3xl`. A line under the title is allowed only for live status (a count, a date, a sender) or a safety line (a destructive warning, what is never sent); explainers of what the screen does are removed. The controls, numbered steps, cards and empty states must carry the explanation. | Keep the 32–48px h1; keep a one-line description on every page; add a help affordance for the removed copy | Founder: the big title plus its description ate a large part of every page even though the screen already explains itself; a compact head puts the screen's own work above the fold (review of the Share page, 2026-12-15). |
+
 ## Open decisions (not decided here)
 
 - The 14 owner decisions and 8 code-verification items in

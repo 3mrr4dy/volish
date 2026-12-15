@@ -725,9 +725,7 @@
           <header class="page-head">
             <div class="page-head-copy">
             <h1>Add words</h1>
-            <p class="page-desc">${total
-              ? VS.plural(total, "word") + " in your library."
-              : "Every word you keep comes back tomorrow."}</p>
+            ${total ? html`<p class="page-desc">${VS.plural(total, "word")} in your library.</p>` : ""}
             </div>
           </header>
 

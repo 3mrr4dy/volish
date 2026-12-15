@@ -332,8 +332,7 @@
   function sendScreen() {
     if (!VS.allWords().length) return html`
       <div class="page share-page view-enter">
-        <header class="page-head"><div><h1>Share with a friend</h1>
-          <p class="hint">Send words as a link, a QR code or a message — your friend opens them and learns them too.</p></div></header>
+        <header class="page-head"><div><h1>Share with a friend</h1></div></header>
         <div class="empty">
           <h2>No words to share yet</h2>
           <p>Add a few words first. Then choose any of them here and send them in one link.</p>
@@ -348,7 +347,6 @@
         <header class="page-head">
           <div>
             <h1>Share with a friend</h1>
-            <p class="hint">Choose words, say what they are, and send them. Your friend opens the link, sees the words and adds the ones they want.</p>
           </div>
         </header>
 

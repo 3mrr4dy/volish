@@ -10,24 +10,28 @@
   margin-inline: auto;
   padding: calc(var(--s-6) + env(safe-area-inset-top)) var(--gutter) var(--s-6);
 }
-/* The page head: one shape on every page. A title (h1), one line that
-   says what the page is for (.page-desc, or the older .hint), and the
-   page's actions on the far side. Pages add nothing to it but their
-   own actions, so the learner meets the same top on every screen. */
+/* The page head: one shape on every page. A title (h1) and the page's
+   actions on the far side. A line under the title is live status (a
+   count, a date, a sender) or a safety line (a destructive warning,
+   what is never sent), never an explainer of what the screen does —
+   the controls, steps, cards and empty states say that themselves. The
+   title is one size at every width so the screen's own work stays above
+   the fold. The one-pair head is the documented exception: its words
+   are the subject, set in the word face (views/pairs.css). */
 .page-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: var(--s-4) var(--s-5); flex-wrap: wrap; min-width: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-3) var(--s-5); flex-wrap: wrap; min-width: 0;
 }
 .page-head-copy { display: grid; gap: var(--s-1); min-width: 0; }
 .page-head h1 {
   margin: 0; font-family: var(--font-body); font-weight: 700;
-  font-size: var(--text-3xl); line-height: 1.15; letter-spacing: 0;
+  font-size: var(--text-2xl); line-height: 1.25; letter-spacing: 0;
   overflow-wrap: break-word;
 }
 .page-head .page-desc,
 .page-head h1 + .hint {
-  max-width: 60ch; margin: 0; color: var(--ink-2);
-  font-size: var(--text-md); font-weight: 400; line-height: 1.5;
+  max-width: 70ch; margin: 0; color: var(--ink-2);
+  font-size: var(--text-sm); font-weight: 400; line-height: 1.45;
   text-wrap: pretty;
 }
 .page-head .page-desc b,
@@ -36,10 +40,6 @@
 
 @media (max-width: 599px) {
   .page { padding-top: var(--s-4); padding-bottom: var(--s-6); }
-  .page-head h1 { font-size: var(--text-2xl); }
-  .page-head .page-desc,
-  .page-head h1 + .hint { font-size: var(--text-sm); }
-  .page-head { gap: var(--s-3); }
   .page-head-actions { width: 100%; }
   .page-head-actions > .btn { flex: 1 1 auto; }
 }

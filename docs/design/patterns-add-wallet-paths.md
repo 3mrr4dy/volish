@@ -33,9 +33,12 @@ step.
 
 - Words saved for later — typed here or kept while reading — are unscheduled
   and never mixed into recall scopes or counts.
-- **Top of the page.** The shared page head (Wallet, one line with the
-  count, and "Make all with AI" as the tonal head action from two words).
-  Then the keep line written on the paper, with no card around it: a
+- **Top of the page.** The shared page head (Wallet, and "Make all with AI"
+  as the tonal head action from two words). Its one status line is the live
+  count plus the wallet's one rule — "**12 words** waiting · not studied
+  until you add them." Nothing else: the folder chips and the list carry
+  their own counts. Then the keep line written on the paper, with no card
+  around it: a
   visible label ("Keep a word for later"), the field and Save on one row at
   every width (Save is the page's one primary), and under them a quiet
   "Saves to" picker (the library's labelled-select shape) and the "Add the
@@ -82,8 +85,8 @@ step.
   clears only what is on screen.
 ### Paths (`#/paths`, `#/paths/<id>`, `#/today`)
 
-- **Browse is a chooser, read-only.** Title and description, then one
-  pinned stage: **Continue** — the active roadmap's day, phase, streak
+- **Browse is a chooser, read-only.** Title, then one pinned stage:
+  **Continue** — the active roadmap's day, phase, streak
   and finish, with "Go to today" as the page's one primary and a quiet
   "See your plan" text link — or, with no active roadmap, the
   **recommended** roadmap for the Settings level (C2 gets C1 → C2),
@@ -102,9 +105,11 @@ step.
   **Free** tag and one "See the plan" link. No skill bar on browse
   cards: a bar with no legend is decoration.
 - **Detail tells the learner whether it fits and how to follow it.**
-  Under the promise a quiet fit line compares the roadmap with the
-  Settings level and links the roadmap that fits; it never blocks. The
-  sections are: By the end you can; How you follow it (open Today, mark
+  The head is the badge, the title and one quiet fit line that compares
+  the roadmap with the Settings level and links the roadmap that fits;
+  it never blocks. No promise under the title — "By the end you can"
+  already says it in the learner's terms. The sections are: By the end
+  you can; How you follow it (open Today, mark
   each task done, close the week on Sunday, move through the phases —
   only what the app really does); the phases with week ranges at the
   selected minutes, their lead skill and "you are here"; where the time

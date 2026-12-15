@@ -339,7 +339,6 @@
         <div class="page transfer-page view-enter">
           <header class="page-head"><div>
             <h1>Move to another device</h1>
-            <p class="hint">Phone to laptop, laptop to phone — through the camera, with no internet and no account.</p>
           </div></header>
           ${cardMarkup()}
         </div>`;

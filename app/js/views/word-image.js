@@ -564,7 +564,6 @@
               <p class="studio-facts">
                 ${bits.map((b, i) => html`${i ? html`<span aria-hidden="true">·</span>` : ""}<span>${b}</span>`)}
               </p>` : ""}
-            <p class="studio-deck">A note for the feed — the word, what it means, and a stamp that keeps it.</p>
           </div>
           <div class="studio-head-actions">
             <a class="btn btn-quiet" href="#/library?added=all">${icon("arrow-left", "icon-sm")} All words</a>
@@ -684,7 +683,6 @@
         <header class="page-head studio-head">
           <div class="studio-head-copy">
             <h1 class="studio-title">Make a card</h1>
-            <p class="studio-deck">A note for the feed — the word, what it means, and a stamp that keeps it.</p>
           </div>
         </header>
         <div class="empty">

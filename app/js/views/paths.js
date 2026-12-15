@@ -235,7 +235,6 @@
           <header class="page-head">
             <div class="page-head-copy">
               <h1>Paths</h1>
-              <p class="page-desc">Choose a roadmap for your level or goal, set your daily time, and follow it one day at a time. Every resource is free.</p>
             </div>
           </header>
           ${activeRm ? continueStage(activeRm, progress) : stageRm ? featuredCard(stageRm, level) : ""}
@@ -499,7 +498,6 @@
             <div>
               <p class="paths-badge-row"><span class="badge ${lvlClass(rm)}">${rm.badge}</span></p>
               <h1>${heading}</h1>
-              <p class="paths-detail-promise">${rm.promise}</p>
               ${fitNote(rm, typeof VS.myLevel === "function" ? VS.myLevel() : "")}
             </div>
           </header>

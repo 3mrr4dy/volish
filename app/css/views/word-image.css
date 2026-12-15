@@ -16,25 +16,16 @@ html.studio-busy { overflow: hidden; }
 
 .studio-page { display: grid; gap: var(--s-5); align-content: start; }
 
-/* ── Head: the word is the title ───────────────────────────────── */
+/* ── Head: the word names the page (the page-head tier) ────────── */
 .studio-head { align-items: start; }
 .studio-head-copy { min-width: 0; }
-.studio-title {
-  font-family: var(--font-word);
-  font-size: var(--text-word);
-  font-weight: 700; line-height: 1.25; letter-spacing: .01em;
-  overflow-wrap: anywhere;
-}
+.studio-title { overflow-wrap: anywhere; }
 .studio-facts {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s-2);
   margin: var(--s-3) 0 0; color: var(--ink-3);
   font-size: var(--text-sm); line-height: 1.4;
 }
 .studio-facts span[aria-hidden] { color: var(--line-strong); }
-.studio-deck {
-  max-width: 56ch; margin: var(--s-2) 0 0;
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-}
 .studio-head-actions { flex: none; }
 .studio-head-actions .btn { white-space: nowrap; }
 
@@ -520,7 +511,6 @@ html.studio-busy { overflow: hidden; }
     border: 0; background: none;
     color: var(--ink-2); font-size: var(--text-xs);
   }
-  .studio-deck { font-size: var(--text-sm); }
   .studio-stage { padding: var(--s-3); gap: var(--s-2); }
   .studio-frame { padding: var(--s-2); min-height: 200px; }
   .studio-stage-head p { display: none; }
@@ -530,9 +520,6 @@ html.studio-busy { overflow: hidden; }
   .studio-actions { padding-top: var(--s-4); }
 }
 @media (max-width: 374px) {
-  /* At 320 the page is all preview: the deck would push the stage under
-     the dock, and the word card is the thing to see. */
-  .studio-deck { display: none; }
   .studio-page { gap: var(--s-3); padding-top: var(--s-3); }
   .studio-stage { padding: 10px; gap: 6px; }
   .studio-frame { padding: 5px; }

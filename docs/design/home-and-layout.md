@@ -66,6 +66,17 @@ Add words is the door, and the one-line word field (`.add-line`,
   `--print-max`, `--form-narrow`, `--state-max`); a literal width in a view
   stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).
+- **The page head** is the h1 and the page's actions, side by side when they
+  fit (below 600px the actions take their own full-width row). The h1 is
+  `--text-2xl` (30px) at every width — one title tier, never a display line.
+  The one exception is the one-pair head: its two words are the subject, not
+  a title, and keep the word face at `--text-3xl`
+  ([pairs-page.md](pairs-page.md)). A line under the title is live status (a
+  count, a date, a sender) or a safety line (what is never sent, a
+  destructive warning); it never explains what the screen does. Numbered
+  steps, controls, cards and empty states carry the explanation, so the
+  screen's own work starts above the fold (2026-12-15 page-head
+  simplification).
 - The margin: no global top bar at any width. Below 1024px a fixed
   five-stop dock sits at the bottom edge — Home, Library, Practice,
   Wallet, You — 60px tall on phones and 64px on tablets, with the inner
@@ -93,9 +104,9 @@ Add words is the door, and the one-line word field (`.add-line`,
   week and mastery into two columns inside the full-width card. The stage's
   action clones into a sticky key at ≤1023px once it leaves the screen.
 - **The Library** (#/library) is the word list, laid out for finding
-  (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title, one
-  line of description, Practise, the quiet More-actions menu, Add words),
-  then the finding tools in the order a learner reaches for them — search
+  (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title,
+  Practise, the quiet More-actions menu, Add words), then the finding
+  tools in the order a learner reaches for them — search
   with Filters beside it, then the status tabs (below 1024px search leads
   the page; from 1024px the rail's search is the field and filters the
   list live on this page, and the tabs + Filters bar stays pinned at the

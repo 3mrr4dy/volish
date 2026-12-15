@@ -73,6 +73,14 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   rail from 1024px, the five-stop dock below it, and the You page
   ([design/margin-and-practice.md](design/margin-and-practice.md) → The margin). Exactly one Main landmark and one
   `aria-current="page"`, only on the visible projection.
+- **The page head is the h1 and the page's actions.** A line under the title
+  is live status (a count, a date, a sender) or a safety line (a destructive
+  warning, what is never sent). It never explains what the screen does: the
+  controls, numbered steps, cards and empty states must carry that. The h1
+  is one size at every width (`--text-2xl`), so the screen's own work stays
+  above the fold; the one-pair head is the exception, where the two words
+  are the subject and keep the word face (`design/pairs-page.md`). An
+  explainer line is a bug, not copy (2026-12-15).
 - Activities are one task per screen: activity header, one card, one answer
   bar, ending through the shared summary/empty factory. One primary action
   per screen; the next step is always clear.
