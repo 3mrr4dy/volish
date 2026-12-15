@@ -92,7 +92,7 @@
       if (sunday && stateText === "upcoming") stateText = "weekly check-in";
       if (sunday && stateText === "done") stateText = "check-in done";
       cells.push(html`
-        <li class="paths-week-cell ${cls}${sunday ? " is-sunday" : ""}">
+        <li class="paths-week-cell ${cls}">
           <span class="paths-week-dot" aria-hidden="true">${cls === "is-done" ? icon("check", "icon-sm") : dayNum}</span>
           <span class="paths-week-label" aria-hidden="true">${short}</span>
           <span class="sr-only">${long}: ${stateText}</span>

@@ -618,7 +618,7 @@
   .word-rail-word { order: 1; min-height: 48px; max-width: 55%; font-size: var(--text-sm); }
   .word-rail-tools { order: 2; position: static; margin-inline-start: auto; padding: 0; background: none; }
   .word-chapter-nav { order: 3; flex-basis: 100%; border-top: 1px solid var(--line); }
-  .word-chapter-link { min-height: 43px; padding-inline: var(--s-3); }
+  .word-chapter-link { min-height: var(--tap); padding-inline: var(--s-3); }
   .word-chapter-link:first-child { padding-inline-start: 0; }
 
   .word-reading { padding: var(--s-6) var(--word-pad) var(--s-7); }

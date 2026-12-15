@@ -460,7 +460,7 @@ main#view { padding-inline-start: var(--rail-offset); }
     background: var(--rail-current); color: var(--hero-ink);
   }
   .dock-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
-  .dock-link[aria-current="page"]:focus-visible { outline-color: var(--brand); }
+  .dock-link[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }   /* white on the blue tile (was --brand ≈1:1, 2026-12-15) */
   @media (hover: hover) {
     .dock-link:hover { color: var(--ink-2); }
     .dock-link:hover .dock-ico { background: var(--surface-2); }

@@ -377,6 +377,7 @@
 .app-share-channel.is-email .icon { color: var(--ink-2); }
 .app-share-channel.is-sms .icon { color: var(--brand); }
 :root[data-theme="night"] .app-share-channel.is-x .icon { color: var(--ink); }
+:root[data-theme="night"] .app-share-channel.is-linkedin .icon { color: var(--channel-linkedin-night); }
 .app-share-copy-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 .app-share-copy-row .btn { gap: var(--s-15); min-height: var(--tap); }
 .app-share-community { margin: 0; text-align: center; }

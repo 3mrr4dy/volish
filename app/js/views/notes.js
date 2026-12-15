@@ -831,7 +831,7 @@
       }
       return html`
         <div class="page view-enter">
-          <header class="note-head">
+          <header class="note-sheet-head">
             <a class="btn btn-quiet" href="#/notes">${icon("arrow-left", "icon-sm")}<span>Notes</span></a>
             <p class="note-saved" id="noteSaved">Saved on this device</p>
             <span class="sr-only" id="noteSavedLive" role="status"></span>

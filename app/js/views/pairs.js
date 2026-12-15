@@ -807,7 +807,6 @@
     },
 
     start(p) {
-      document.body.classList.toggle("is-pairs-one", p.mode === "one");
       st.busy = false;
       if (p.mode !== "new") return;
       draftFetch();
@@ -937,7 +936,6 @@
     },
 
     leave() {
-      document.body.classList.remove("is-pairs-one");
       rootEl = null;
       st.busy = false;
       draftWriteNow();

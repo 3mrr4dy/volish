@@ -31,7 +31,7 @@
 .tag, .hint a, .word-row-flag, .you-edit, .home-wotd-source a {
   position: relative;
 }
-.tag::after, .you-edit::after, .home-wotd-source a::after {
+.tag::after, .you-edit::after, .home-wotd-source a::after, .hint a::after {
   content: ""; position: absolute; inset: 50% auto auto 50%;
   width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%);
 }
@@ -120,6 +120,15 @@ html[data-modality="pointer"] .votube-card:has(> .votube-card-link:focus-visible
     border-color: ButtonText;
   }
   .practice-next-btn { forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
+  /* Data fills keep their value when the system repaints every fill
+     (2026-12-15): progress, chart bars, home tracks, reading progress. */
+  .progress > i, .reading-progress i, .home-goal-bar i, .home-mastery-track i, .bar {
+    forced-color-adjust: none; background: Highlight;
+  }
+  .home-mastery-track i.is-learning { background: CanvasText; }
+  .chip[aria-pressed="true"], .seg button[aria-pressed="true"] {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+  }
 }
 
 /* No text box shows a resize handle (owner's call): boxes keep their size and

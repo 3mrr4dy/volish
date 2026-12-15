@@ -54,7 +54,9 @@
 
 /* ── The sheet head ────────────────────────────────────────────── */
 
-.note-head {
+/* Sheet head (renamed from .note-head 2026-12-15: that class is the word
+   note's head in components.css — two components sharing one class). */
+.note-sheet-head {
   display: flex; align-items: center; flex-wrap: wrap;
   gap: var(--s-2) var(--s-3); min-width: 0;
 }

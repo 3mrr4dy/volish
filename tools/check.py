@@ -59,7 +59,7 @@ def check_pages(errors: list[str]) -> None:
 # element class in every website/content fragment: both are semantic hooks —
 # the layout rides on element rules and .article-head (website/css/guide.css),
 # so no .guide/.article rule is owed.
-UNSTYLED_OK = {"forecast", "target", "print-preview", "spell-meta", "import-mine", "c-word", "p-backs", "p-empty", "guide", "article"}
+UNSTYLED_OK = {"spell-meta", "p-backs", "p-empty", "guide", "article"}
 
 
 def check_styles(errors: list[str]) -> None:
@@ -70,7 +70,10 @@ def check_styles(errors: list[str]) -> None:
     defined = set(re.findall(r"\.(-?[A-Za-z_][\w-]*)", css))
     sources = (list((ROOT / "app" / "js").rglob("*.js")) + [ROOT / "app" / "page.html"]
                + [ROOT / "website" / "about.html", ROOT / "website" / "guide.html"]
-               + sorted((ROOT / "website" / "content").rglob("*.html")))
+               + sorted((ROOT / "website" / "content").rglob("*.html"))
+               # The guide generator emits the footer chrome: a deleted CSS
+               # class must fail here too (Round-1 .lang-switch lesson).
+               + [ROOT / "tools" / "build_guides.py"])
     for src in sources:
         text = src.read_text(encoding="utf-8")
         for m in re.finditer(r'class="([^"]*)"', text):
@@ -1471,7 +1474,8 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
                     "report, do not silently retune (docs/design/design-system.md)")
     for theme_name, theme in (("light", light), ("night", night)):
         pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
-        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0)]
+        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0),
+                  ("--focus-ring", "--surface-2", 3.0), ("--focus-ring", "--brand-soft", 3.0)]
         check_pairs(theme_name, theme, pairs)
     # Every accent (Settings → Look), light and night (2026-12-15): the
     # brand pairs must hold AA in all nine colours, not just the default.

@@ -50,7 +50,7 @@
      ≥3:1 on paper/surface (AA for focus indicators) but a calm light
      blue instead of the solid accent at ~8:1. Follows the chosen
      accent automatically; Night keeps the pale tint (below). */
-  --focus-ring:   color-mix(in srgb, var(--brand) 66%, white);
+  --focus-ring:   color-mix(in srgb, var(--brand) 72%, white);
 
   /* Logo primitives (brand identity): sampled exact from
      assets/favicon.svg + icon-192.png — blue field, yellow dash, white
@@ -283,6 +283,7 @@
   --channel-whatsapp: #128c4a;  --channel-telegram: #1f8fc4;
   --channel-x: #111;            --channel-facebook: #1877f2;
   --channel-linkedin: #0a66c2;
+  --channel-linkedin-night: #4da3e8;   /* night tile tint: day brand blue is 2.9:1 on the night surface (share.css) */
   --qr-bg: #fff;             /* QR canvas ground: white in both themes or it will not scan */
   /* Card studio stage (views/word-image.css): the dark desk is fixed in
      both themes — a print judged under the lamp. --studio-mark is the
@@ -520,6 +521,6 @@
   --print-ink: #111; --print-mid: #444; --print-mid-soft: #555; --print-soft: #666;
   --print-line: #ddd; --print-line-strong: #999;
   /* Print-sheet literals unified from print.css (2026-12-15), exact values. */
-  --print-faint: #888; --print-fainter: #aaa; --print-track: #eee;
+  --print-faint: #767676; --print-fainter: #aaa; --print-track: #eee;
   --print-hairline: #b9b9b9; --print-gold-ink: #5a4a00; --print-box: #777;
 }
