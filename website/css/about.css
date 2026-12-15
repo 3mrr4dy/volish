@@ -23,13 +23,13 @@ h1 {
 }
 .lead {
   font-size: var(--text-md);
-  line-height: 1.75; color: var(--ink-2); max-width: 58ch;
+  line-height: var(--lh-guide); color: var(--ink-2); max-width: 58ch;
 }
 .cta { display: flex; flex-wrap: wrap; gap: var(--s-25); padding-top: var(--s-05); }
 .preview { display: grid; gap: var(--s-25); min-width: 0; }
 .preview figcaption {
   max-width: 340px; margin-inline: auto; text-align: center;
-  font-size: var(--text-sm); line-height: 1.7; color: var(--ink-3);
+  font-size: var(--text-sm); line-height: var(--lh-arabic); color: var(--ink-3);
 }
 
 /* The app, drawn in CSS so it never goes stale against a screenshot. */
@@ -45,7 +45,7 @@ h1 {
 }
 .mini-bar {
   display: flex; align-items: center; gap: 7px;
-  padding: 10px 12px; border-bottom: 1px solid var(--line);
+  padding: var(--s-25) var(--s-3); border-bottom: 1px solid var(--line);
   background: var(--surface); font-size: 11px;
 }
 .mini-bar b { font-weight: 700; letter-spacing: 0; }
@@ -57,32 +57,32 @@ h1 {
   width: 14px; height: 14px; margin-inline-start: auto; flex: none;
   border: 2px solid var(--line-strong); border-radius: var(--r-sm);
 }
-.mini-page { display: grid; gap: 8px; padding: 10px; background: var(--paper); }
+.mini-page { display: grid; gap: var(--s-2); padding: var(--s-25); background: var(--paper); }
 .mini-hero {
-  display: grid; gap: 6px; padding: 10px;
+  display: grid; gap: var(--s-15); padding: var(--s-25);
   background: var(--brand-soft);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, var(--line));
   border-radius: var(--r-md);
 }
 .mini-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-15);
   font-size: 9px; color: var(--ink-2); font-variant-numeric: tabular-nums;
 }
 .mini-streak {
-  padding: 2px 7px; border-radius: var(--r-sm);
+  padding: var(--s-05) 7px; border-radius: var(--r-sm);
   background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-weight: 700;
   white-space: nowrap;
 }
 .mini-goal b { color: var(--ink); }
 .mini-head {
   font-family: var(--font-body); font-size: 16px; font-weight: 600;
-  line-height: 1.25; letter-spacing: 0; max-width: none;
+  line-height: var(--lh-word); letter-spacing: 0; max-width: none;
 }
 .mini-head mark { padding: 0 3px; border-radius: var(--r-xs); }
-.mini-line { font-size: 9.5px; line-height: 1.4; color: var(--ink-2); max-width: none; }
+.mini-line { font-size: 9.5px; line-height: var(--lh-compact); color: var(--ink-2); max-width: none; }
 .mini-cta {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 5px 6px 5px 9px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+  padding: 5px var(--s-15) 5px 9px; border-radius: var(--r-sm);
   background: var(--brand-fill); color: var(--on-brand);
   font-size: 10px; font-weight: 700;
 }
@@ -91,28 +91,28 @@ h1 {
   border-radius: var(--r-sm); background: rgb(255 255 255 / .2);
   font-size: 9px; font-style: normal;
 }
-.mini-chips { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 1px; }
+.mini-chips { display: flex; flex-wrap: wrap; gap: var(--s-1); padding-top: 1px; }
 .mini-chips span {
-  padding: 2px 7px; border-radius: var(--r-sm);
+  padding: var(--s-05) 7px; border-radius: var(--r-sm);
   background: var(--surface); border: 1px solid var(--line);
   color: var(--ink-2); font-size: 8.5px; font-weight: 600; white-space: nowrap;
 }
 .mini-add {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+  padding: var(--s-15) 9px; border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink-3); font-size: 9.5px;
 }
 .mini-add b { color: var(--brand); font-size: 14px; line-height: 1; }
 .mini-row {
   display: flex; align-items: center; gap: 7px;
-  padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: var(--s-15) 9px; border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface); font-size: 10.5px;
 }
 .mini-row b { font-weight: 600; }
 .mini-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--mark); box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / .14); }
 .mini-ar {
   margin-inline-start: auto; text-align: right;
-  font-family: var(--font-arabic); font-size: 10px; line-height: 1.5;
+  font-family: var(--font-arabic); font-size: 10px; line-height: var(--lh-normal);
   color: var(--ink-2);
 }
 @media (min-width: 860px) {
@@ -125,7 +125,7 @@ h1 {
 /* ── The teacher: copy beside two specimen cards ──────────────── */
 .teacher { display: grid; gap: var(--s-5); }
 .teacher-copy h2 { margin-bottom: var(--s-3); }
-.teacher-copy p { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+.teacher-copy p { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 .teacher-copy p + p { margin-top: var(--s-25); }
 .teacher-copy h3 { margin: var(--s-45) 0 var(--s-2); font-size: var(--text-lg); }
 .teacher-demo { display: grid; align-content: start; gap: var(--s-25); min-width: 0; }
@@ -137,7 +137,7 @@ h1 {
 .specimen .kind {
   margin-bottom: var(--s-15);
   font-size: var(--text-xs); line-height: var(--lh-compact); font-weight: 700;
-  letter-spacing: .01em; color: var(--ink-3);
+  letter-spacing: var(--track-word); color: var(--ink-3);
 }
 .specimen p {
   display: flex; align-items: flex-start; gap: var(--s-2);
@@ -159,7 +159,7 @@ h1 {
 .check u { text-decoration-color: var(--bad); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .check .fix { color: var(--ink); font-weight: 600; }
 .check .fix b { color: var(--good); }
-.demo-note { padding-inline: var(--s-05); color: var(--ink-3); font-size: var(--text-sm); line-height: 1.75; }
+.demo-note { padding-inline: var(--s-05); color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-guide); }
 @media (min-width: 600px) and (max-width: 1023px) {
   .teacher-demo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .demo-note { grid-column: 1 / -1; }
@@ -195,7 +195,7 @@ h1 {
 }
 .privacy-lead, .privacy-online { padding: clamp(var(--s-45), 3.5vw, var(--s-6)); }
 .privacy-lead h2 { margin-bottom: var(--s-25); }
-.privacy-lead p { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+.privacy-lead p { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 .privacy-lead p + p { margin-top: var(--s-2); }
 .backup-line {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-25);
@@ -210,12 +210,12 @@ h1 {
 }
 .privacy-online h3 { margin-bottom: var(--s-3); font-size: var(--text-md); }
 .online-list { display: grid; gap: var(--s-3); list-style: none; }
-.online-list li { position: relative; padding-inline-start: var(--s-3); font-size: var(--text-sm); line-height: 1.75; }
+.online-list li { position: relative; padding-inline-start: var(--s-3); font-size: var(--text-sm); line-height: var(--lh-guide); }
 .online-list li::before {
   content: ""; position: absolute; inset-inline-start: 0; top: .7em;
   width: var(--s-15); height: var(--s-15); border-radius: 50%; background: var(--brand-fill);
 }
-.online-list b { display: block; font-size: var(--text-md); line-height: 1.7; }
+.online-list b { display: block; font-size: var(--text-md); line-height: var(--lh-arabic); }
 .online-list span { color: var(--ink-2); }
 .privacy-note { margin-top: var(--s-3); font-size: var(--text-sm); color: var(--ink-3); }
 @media (min-width: 1024px) {
@@ -241,10 +241,10 @@ h1 {
 .plat {
   padding: 1px var(--s-2); border-radius: var(--r-sm);
   background: var(--brand-soft); color: var(--brand);
-  font-family: var(--font-word); font-size: var(--text-xs); line-height: 1.7;
-  font-weight: 700; letter-spacing: .01em;
+  font-family: var(--font-word); font-size: var(--text-xs); line-height: var(--lh-arabic);
+  font-weight: 700; letter-spacing: var(--track-word);
 }
-.install dd { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+.install dd { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 @media (min-width: 1024px) { .install { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); } }
 
 /* ── Final call: a tinted card, not a dark band ───────────────── */
@@ -265,7 +265,7 @@ h1 {
 }
 .community-kicker { margin-bottom: var(--s-05); color: var(--ink-3); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0; }
 .community-copy h2 { font-size: var(--text-lg); line-height: var(--lh-normal); }
-.community-copy p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--text-sm); line-height: 1.75; }
+.community-copy p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-guide); }
 .community-cta .btn { grid-column: 2; justify-self: start; }
 @media (min-width: 1024px) {
   .community-cta { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }

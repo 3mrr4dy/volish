@@ -139,8 +139,8 @@
 
 /* 6. Combo counter: pulses each time it grows. */
 .combo {
-  display: inline-flex; align-items: center; gap: 4px;
-  height: 28px; padding: 0 10px; border-radius: var(--r-sm);
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  height: 28px; padding: 0 var(--s-25); border-radius: var(--r-sm);
   background: var(--good-soft); color: var(--good);
   font-size: var(--text-xs); font-weight: 700; white-space: nowrap;
 }
@@ -252,7 +252,7 @@
              calc(var(--boot-timeline) + 50ms) both;
 }
 .boot-node {
-  animation: boot-node-in 320ms cubic-bezier(.34, 1.8, .64, 1) both;
+  animation: boot-node-in var(--slow) cubic-bezier(.34, 1.8, .64, 1) both;
   animation-delay: calc(var(--boot-timeline) + 50ms + var(--i, 0) * var(--boot-node-step));
 }
 .boot-status { animation: boot-soft-in 350ms ease var(--boot-status) both; }
@@ -293,10 +293,10 @@ html[data-boot="warm"] .boot-mark-v {
   animation: none !important; stroke-dashoffset: 0; opacity: 1;
 }
 html[data-boot="warm"] .boot-word-ink {
-  animation: boot-write 240ms cubic-bezier(.45, .05, .25, 1) 40ms both;
+  animation: boot-write var(--base) cubic-bezier(.45, .05, .25, 1) 40ms both;
 }
 html[data-boot="warm"] .boot-pen {
-  animation: boot-pen 240ms cubic-bezier(.45, .05, .25, 1) 40ms both;
+  animation: boot-pen var(--base) cubic-bezier(.45, .05, .25, 1) 40ms both;
 }
 html[data-boot="warm"] .boot-status {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
@@ -416,7 +416,7 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
 .added-check circle { fill: var(--good-soft); stroke: var(--good); stroke-width: 2; stroke-dasharray: 101; stroke-dashoffset: 101; }
 .added-check path { fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
 .added-pop.is-on .added-check circle { animation: added-draw 420ms var(--ease) 80ms forwards; }
-.added-pop.is-on .added-check path { animation: added-draw 320ms var(--ease) 380ms forwards; }
+.added-pop.is-on .added-check path { animation: added-draw var(--slow) var(--ease) 380ms forwards; }
 @keyframes added-draw { to { stroke-dashoffset: 0; } }
 .added-copy { display: grid; gap: 1px; min-width: 0; }
 .added-copy b { font-size: var(--text-md); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

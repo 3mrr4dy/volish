@@ -46,7 +46,7 @@
   margin: 0; min-width: 0;
   font-family: var(--font-word); font-weight: 700;
   font-size: calc(var(--text-word) * 1.35);
-  line-height: 1.02; letter-spacing: .01em;
+  line-height: 1.02; letter-spacing: var(--track-word);
   overflow-wrap: anywhere;
 }
 .word-title-tools { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; }
@@ -58,7 +58,7 @@
 
 .word-sense {
   margin: var(--s-3) 0 0; max-width: 46ch;
-  font-size: var(--text-lg); line-height: 1.4; color: var(--ink-2);
+  font-size: var(--text-lg); line-height: var(--lh-compact); color: var(--ink-2);
   text-wrap: pretty;
 }
 /* Status, IPA, type, level and frequency are one quiet fact line — not an
@@ -72,7 +72,7 @@
 .word-meta-level { font-weight: 700; color: var(--lvl-b); }
 .word-meta-level.lvl-a { color: var(--lvl-a); }
 .word-meta-level.lvl-c { color: var(--lvl-c); }
-.word-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); }
+.word-status { display: inline-flex; align-items: center; gap: var(--s-15); font-weight: 600; color: var(--ink-2); }
 .word-status-dot {
   flex: none; width: 8px; height: 8px; border-radius: 50%;
   background: var(--line-strong);
@@ -103,12 +103,12 @@
   flex: 1 1 12rem; min-width: 0; margin: 0; max-width: 100%; text-align: right;
   font-family: var(--font-arabic);
   font-size: calc(2.25rem * var(--arabic-scale));
-  font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ink);
+  font-weight: 600; line-height: var(--lh-normal); letter-spacing: 0; color: var(--ink);
   overflow-wrap: anywhere;
 }
 .word-ar-empty {
   margin: 0; max-width: 30ch; text-align: right;
-  font-size: var(--text-sm); line-height: 1.5; color: var(--ink-3);
+  font-size: var(--text-sm); line-height: var(--lh-normal); color: var(--ink-3);
 }
 
 .word-hero-actions {
@@ -243,7 +243,7 @@
 }
 .word-chapter-title {
   margin: 0 0 var(--s-4);
-  font-size: var(--text-lg); font-weight: 700; line-height: 1.25;
+  font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-word);
   color: var(--ink); text-wrap: balance;
 }
 .word-chapter-body { min-width: 0; }
@@ -267,7 +267,7 @@
   padding-inline-start: 0;
 }
 .word-hear {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: var(--s-15);
   width: auto; height: auto; min-height: var(--tap); padding: 0;
   border: 0; background: none; color: var(--ink-2);
   font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer;
@@ -289,7 +289,7 @@
 .word-mistake {
   display: grid; grid-template-columns: 3.5rem minmax(0, 1fr);
   column-gap: var(--s-3); row-gap: var(--s-1); align-items: baseline;
-  font-size: var(--text-md); line-height: 1.5;
+  font-size: var(--text-md); line-height: var(--lh-normal);
 }
 .word-mistake-lab { font-size: var(--text-2xs); font-weight: 700; letter-spacing: .05em; }
 .word-mistake-lab.is-avoid { color: var(--bad); }
@@ -303,7 +303,7 @@
 /* ── Remember: the learner's hook, in their own words ───────────── */
 .word-remember-text {
   margin: 0; max-width: 62ch;
-  font-size: calc(var(--text-lg) - 1px); line-height: 1.6; color: var(--ink);
+  font-size: calc(var(--text-lg) - 1px); line-height: var(--lh-relaxed); color: var(--ink);
 }
 
 /* ── Words around it ─────────────────────────────────────────────── */
@@ -329,7 +329,7 @@
 /* No mark and no oversized title: the cream page itself is the signature,
    and this heading sits level with "Meaning" across the spread. */
 .word-memory-title {
-  margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: 1.25;
+  margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-word);
   color: var(--ink); text-wrap: balance;
 }
 .word-memory-fact {
@@ -341,7 +341,7 @@
   border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   scroll-margin-top: calc(env(safe-area-inset-top) + var(--word-rail-h) + var(--s-4));
 }
-.word-mem-title { margin: 0 0 var(--s-3); font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
+.word-mem-title { margin: 0 0 var(--s-3); font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight); }
 .word-mem-body { min-width: 0; }
 
 .word-band-note {
@@ -442,7 +442,7 @@
   width: min(var(--sheet-narrow), calc(100vw - 32px)); transform: translateX(-50%);
   padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
   background: var(--ink); color: var(--paper);
-  font-size: var(--text-sm); line-height: 1.4; font-weight: 500;
+  font-size: var(--text-sm); line-height: var(--lh-compact); font-weight: 500;
   box-shadow: var(--shadow-2);
 }
 .word-card-toast[hidden] { display: none; }
@@ -469,15 +469,15 @@
   border-top: 1px solid var(--line);
 }
 .word-prevnext a {
-  display: flex; flex-direction: column; gap: 2px;
+  display: flex; flex-direction: column; gap: var(--s-05);
   min-width: 0; max-width: 48%; min-height: var(--tap);
   color: var(--ink); text-decoration: none;
 }
 .word-prevnext a:hover .word-prevnext-word { color: var(--brand); }
 .word-prevnext-label {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: var(--s-1);
   font-size: var(--text-2xs); font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+  letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3);
 }
 .word-prevnext-word {
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -496,7 +496,7 @@
 .word-edit-wrap, .word-ai-wrap { display: grid; gap: var(--s-4); padding: var(--s-6) 0 var(--s-8); }
 .word-edit-head h1, .word-edit-head h2 { font-size: var(--text-xl); }
 .word-edit-head h1 span, .word-edit-head h2 span { color: var(--ink-2); font-weight: 600; }
-.word-edit-head .hint { margin-top: 2px; }
+.word-edit-head .hint { margin-top: var(--s-05); }
 .word-ai-wrap { grid-template-columns: minmax(0, 1fr); }
 .word-ai-wrap > * { min-width: 0; }
 .word-ai { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
@@ -523,7 +523,7 @@
   .word-hero-ar [lang="ar"] {
     margin-top: var(--s-1);
     font-size: calc(2.75rem * var(--arabic-scale));
-    line-height: 1.4;
+    line-height: var(--lh-compact);
   }
   .word-hero-ar .word-ar-empty { margin-top: var(--s-1); text-align: right; }
 

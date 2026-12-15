@@ -11,7 +11,7 @@
 html[lang="en"] body {
   font-family: var(--font-word);
   font-size: var(--text-md);
-  line-height: 1.70;
+  line-height: var(--lh-arabic);
 }
 html[lang="en"] h1,
 html[lang="en"] h2,
@@ -20,7 +20,7 @@ html[lang="en"] h3 {
   letter-spacing: 0;
 }
 html[lang="en"] .lead {
-  line-height: 1.7;
+  line-height: var(--lh-arabic);
 }
 html[lang="en"] .dek {
   line-height: var(--lh-relaxed);
@@ -83,13 +83,13 @@ html[lang="en"] .article-head h1 {
   font-family: var(--font-body);
   font-weight: 700;
   letter-spacing: 0;
-  line-height: 1.25;
+  line-height: var(--lh-word);
   max-width: 22em;
 }
 .dek {
   color: var(--ink-2);
   font-size: var(--text-md);
-  line-height: 1.75;
+  line-height: var(--lh-guide);
   max-width: 64ch;
 }
 .meta {
@@ -98,7 +98,7 @@ html[lang="en"] .article-head h1 {
   gap: var(--s-1) var(--s-25);
   color: var(--ink-3);
   font-size: var(--text-sm);
-  line-height: 1.7;
+  line-height: var(--lh-arabic);
 }
 html[lang="en"] .meta {
   line-height: var(--lh-relaxed);
@@ -134,11 +134,11 @@ html[lang="en"] .meta {
 .answer p {
   color: var(--ink-2);
   font-size: var(--text-md);
-  line-height: 1.75;
+  line-height: var(--lh-guide);
   max-width: 64ch;
 }
 html[lang="en"] .answer p {
-  line-height: 1.70;
+  line-height: var(--lh-arabic);
 }
 .answer a {
   font-weight: 600;
@@ -224,7 +224,7 @@ html[lang="en"] .toc h2 {
 html[lang="en"] .prose h2 {
   font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: var(--track-head);
   line-height: var(--lh-tight);
 }
 .prose h3 {
@@ -239,19 +239,19 @@ html[lang="en"] .prose h2 {
 html[lang="en"] .prose h3 {
   font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: var(--track-head);
   line-height: var(--lh-tight);
 }
 .prose p,
 .prose li {
   color: var(--ink-2);
   font-size: var(--text-md);
-  line-height: 1.75;
+  line-height: var(--lh-guide);
 }
 html[lang="en"] .prose p,
 html[lang="en"] .prose li {
   font-size: var(--text-md);
-  line-height: 1.70;
+  line-height: var(--lh-arabic);
 }
 .prose strong,
 .prose b {
@@ -305,7 +305,7 @@ html[lang="en"] .prose li {
   min-width: 680px;
   border-collapse: collapse;
   font-size: var(--text-sm);
-  line-height: 1.7;
+  line-height: var(--lh-arabic);
 }
 html[lang="en"] .table-wrap table {
   line-height: var(--lh-relaxed);
@@ -374,7 +374,7 @@ html[lang="en"] .callout b {
 .callout p,
 .callout li {
   font-size: var(--text-sm);
-  line-height: 1.75;
+  line-height: var(--lh-guide);
 }
 html[lang="en"] .callout p,
 html[lang="en"] .callout li {
@@ -419,7 +419,7 @@ html[lang="en"] .verdict h2,
 html[lang="en"] .verdict h3 {
   font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: var(--track-head);
   line-height: var(--lh-tight);
 }
 .verdict p {
@@ -455,13 +455,13 @@ html[lang="en"] .verdict h3 {
 html[lang="en"] .app-card h3 {
   font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: var(--track-head);
   line-height: var(--lh-tight);
 }
 .app-card p,
 .app-card li {
   font-size: var(--text-sm);
-  line-height: 1.75;
+  line-height: var(--lh-guide);
 }
 html[lang="en"] .app-card p,
 html[lang="en"] .app-card li {
@@ -516,13 +516,13 @@ html[lang="en"] .app-card li {
 html[lang="en"] .related h3 {
   font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: var(--track-head);
   line-height: var(--lh-tight);
 }
 .related p {
   color: var(--ink-2);
   font-size: var(--text-sm);
-  line-height: 1.75;
+  line-height: var(--lh-guide);
 }
 html[lang="en"] .related p {
   line-height: 1.65;
@@ -557,7 +557,7 @@ html[lang="en"] .related p {
   font-family: var(--font-word);
   font-size: var(--text-2xs);
   font-weight: 700;
-  line-height: 1.7;
+  line-height: var(--lh-arabic);
   white-space: nowrap;
 }
 .site-pill-quiet {

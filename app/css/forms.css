@@ -26,7 +26,7 @@
 .form-field input[lang="ar"] {
   font-family: var(--font-arabic);
   font-size: calc(var(--text-md) * var(--arabic-scale));
-  line-height: 1.7; letter-spacing: 0;
+  line-height: var(--lh-arabic); letter-spacing: 0;
 }
 /* The pronunciation field types IPA (import.js in the Type form and
    import-ai.js in the AI review emit data-ai-k="ipa"), so it takes the
@@ -55,7 +55,7 @@
 .field-xl input:dir(rtl) {
   font-family: var(--font-arabic);
   font-size: calc(var(--text-md) * var(--arabic-scale));
-  line-height: 1.7; letter-spacing: 0;
+  line-height: var(--lh-arabic); letter-spacing: 0;
 }
 /* A checked word field: green fill when right, a red edge (not a red box)
    when wrong — the verdict colours, on the field that carries the typing. */
@@ -68,7 +68,7 @@
    ~13px; and form fields use 16px+, or iPhone zooms the page on focus. */
 @media (pointer: coarse), (max-width: 599px) {
   .btn, .seg button, .icon-btn { min-height: var(--tap); }
-  .more-ex-items .speak-btn { width: 44px; height: 44px; }
+  .more-ex-items .speak-btn { width: 44px; height: var(--tap); }
   .brand { min-height: var(--tap); }
   .check { min-height: var(--tap); }
   .check input { width: 22px; height: 22px; }
@@ -92,7 +92,7 @@
 
 /* Goes with / Similar — one phrase per chip, never one dotted paragraph.
    The label stays quiet; the words are the thing to read. */
-.rel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--s-15) 8px; max-width: 100%; min-width: 0; }
+.rel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--s-15) var(--s-2); max-width: 100%; min-width: 0; }
 .rel-label { flex: none; font-size: var(--text-xs); font-weight: 600; letter-spacing: .02em; color: var(--ink-3); }
 .rel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-15); min-width: 0; }
 .rel-chip {
@@ -205,7 +205,7 @@
   margin: 0; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-word);
   /* The word being looked up wears the one word size (--text-word), as on
      every study face; the popup's old --text-lg read small on a full page. */
-  font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: 0;
+  font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0;
 }
 .word-pop-head-actions .icon-btn, .word-pop-head-actions .speak-btn { min-width: var(--tap); min-height: var(--tap); }
 .word-pop-head .speak-btn { flex: none; }
@@ -220,7 +220,7 @@
 .word-pop-sec { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
 .word-pop-sec + .word-pop-sec { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-pop-sec-label {
-  margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); letter-spacing: .01em;
+  margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); letter-spacing: var(--track-word);
 }
 /* One authored entrance per entry: sections/foot settle in a 30/60/90ms
    stagger — transform + opacity only (composite), under the router's
@@ -254,14 +254,14 @@
 }
 .word-pop-help {
   margin: 0; font-family: var(--font-arabic); font-size: var(--text-sm);
-  color: var(--ink-2); font-weight: 400; line-height: 1.7; letter-spacing: 0;
+  color: var(--ink-2); font-weight: 400; line-height: var(--lh-arabic); letter-spacing: 0;
 }
 .word-pop-no-gloss { margin: 0; font-size: var(--text-sm); color: var(--ink-3); }
 .word-pop-open-known { min-height: 0; padding: 0; }
 .word-pop-arabic {
   margin: 0; color: var(--ink); text-align: start; overflow-wrap: anywhere;
   font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale, 1.12));
-  font-weight: 600; line-height: 1.7; letter-spacing: 0;
+  font-weight: 600; line-height: var(--lh-arabic); letter-spacing: 0;
 }
 /* Waiting: two still bars where the meaning will be. No loop. */
 .word-pop-skel { display: grid; gap: var(--s-2); justify-items: start; }

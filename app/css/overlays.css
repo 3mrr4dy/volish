@@ -10,11 +10,11 @@
    so the one decision on screen is whether to install. Hidden on wide
    fine-pointer screens, where the browser's own install affordance lives. */
 .install-nudge {
-  position: fixed; top: auto; z-index: var(--z-float); inset-inline: 12px;
+  position: fixed; top: auto; z-index: var(--z-float); inset-inline: var(--s-3);
   bottom: calc(var(--dock-clear) + var(--s-2));
   width: min(var(--sheet-narrow), calc(100vw - 24px));
   margin-inline: auto;
-  padding: 14px 16px 16px;
+  padding: 14px var(--s-4) var(--s-4);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink);
@@ -36,12 +36,12 @@
   font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--ink-3); line-height: 1.2;
 }
-.install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: 1.25; }
-.install-nudge-text { margin-top: 8px; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
-.install-nudge-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: 12px; }
+.install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-word); }
+.install-nudge-text { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
+.install-nudge-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
 .install-nudge-actions .btn { flex: 1 1 auto; }
 .install-nudge-actions .btn-primary { flex-grow: 1.4; }
-@media (max-width: 599px) { .install-nudge { padding: 12px 14px 14px; } }
+@media (max-width: 599px) { .install-nudge { padding: var(--s-3) 14px 14px; } }
 
 /* Toast / notification card (core/vs.js VS.toast + VS.notify): the study-desk
    card. #toast itself is the card (role=region, NOT a live region — the
@@ -71,7 +71,7 @@
 .toast[data-kind="warning"] .toast-glyph { color: var(--note); }
 .toast[data-kind="error"] .toast-glyph { color: var(--bad); }
 .toast[data-kind="undo"] .toast-glyph { color: var(--brand); }
-.toast-title { flex: 1 1 auto; min-width: 0; font-size: var(--text-md); font-weight: 600; color: var(--ink); line-height: 1.25; }
+.toast-title { flex: 1 1 auto; min-width: 0; font-size: var(--text-md); font-weight: 600; color: var(--ink); line-height: var(--lh-word); }
 .toast.is-compact .toast-title { font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); }
 .toast-body { margin-top: var(--s-1); font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-normal); }
 .toast-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
@@ -156,7 +156,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
   position: sticky; bottom: 0; z-index: var(--z-base); display: flex; justify-content: flex-end;
   padding: var(--s-3) var(--s-5); background: var(--surface); border-top: 1px solid var(--line);
 }
-.sheet-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: .005em; }
+.sheet-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
 .sheet-head .icon-btn { margin-inline-start: auto; }
 .sheet-body { padding: var(--s-4) var(--s-5) var(--s-5); display: grid; gap: var(--s-5); }
 
@@ -314,7 +314,7 @@ kbd {
 .settings-hear.is-speaking { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); }
 .settings-hear-hint { margin: calc(var(--s-2) * -1) 0 var(--s-4); }
 .settings-preview { margin: var(--s-4) 0 var(--s-2); padding: var(--s-4) var(--s-5); }
-.settings-preview-word { font-size: var(--text-2xl); font-weight: 700; line-height: 1.25; }
+.settings-preview-word { font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-word); }
 .settings-preview-ipa {
   font-family: var(--font-ipa); font-size: var(--text-sm); color: var(--ink-2);
   line-height: var(--lh-normal); margin-top: var(--s-1);
@@ -370,7 +370,7 @@ kbd {
    lose a little air; nothing in a row is allowed to push sideways. */
 @media (max-width: 374px) {
   .settings-thumb { padding: var(--s-1); }
-  .settings-thumb-prev { height: 44px; }
+  .settings-thumb-prev { height: var(--tap); }
 }
 
 /* ── Entrance: one quiet fade when a screen changes ──────────────
@@ -412,7 +412,7 @@ kbd {
 .break-card[hidden] { display: none; }
 .break-card p { color: var(--ink-2); font-size: var(--text-sm); }
 .break-card .row { margin-top: var(--s-2); }
-@media (max-width: 599px) { .break-card { right: 16px; bottom: calc(var(--dock-clear) + var(--s-2)); } }
+@media (max-width: 599px) { .break-card { right: var(--s-4); bottom: calc(var(--dock-clear) + var(--s-2)); } }
 @media (min-width: 600px) and (max-width: 1023px) { .break-card { bottom: calc(var(--dock-clear) + var(--s-2)); } }
 
 /* Sound traps (core/sound-traps.js): what an Arabic speaker should listen for.

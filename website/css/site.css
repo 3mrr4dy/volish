@@ -28,7 +28,7 @@ body {
   overflow-x: clip;
   min-height: 100dvh;
   background: var(--paper); color: var(--ink);
-  font-family: var(--font-arabic); font-size: var(--text-md); line-height: 1.75;
+  font-family: var(--font-arabic); font-size: var(--text-md); line-height: var(--lh-guide);
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
@@ -178,8 +178,8 @@ mark {
 }
 .section-head { display: grid; gap: var(--s-15); margin-bottom: var(--s-45); }
 h2 { font-size: var(--text-2xl); line-height: 1.45; }
-.sub { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; max-width: 56ch; }
-.fine { font-size: var(--text-sm); line-height: 1.7; color: var(--ink-3); }
+.sub { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); max-width: 56ch; }
+.fine { font-size: var(--text-sm); line-height: var(--lh-arabic); color: var(--ink-3); }
 
 /* ── Three steps ──────────────────────────────────────────────── */
 .steps { display: grid; gap: var(--s-3); list-style: none; }
@@ -195,7 +195,7 @@ h2 { font-size: var(--text-2xl); line-height: 1.45; }
   font-variant-numeric: tabular-nums;
 }
 .steps h3 { font-size: var(--text-lg); line-height: var(--lh-compact); }
-.steps p { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+.steps p { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 /* One column on phones; two columns from 600px, where three narrow
    columns would wrap every other word. Exactly three steps (about.html)
    fill the second row with a wide third card; four steps (homepages)
@@ -224,7 +224,7 @@ h2 { font-size: var(--text-2xl); line-height: 1.45; }
 }
 .ruler-copy { display: grid; gap: 3px; }
 .ruler-copy b { font-size: var(--text-md); }
-.ruler-copy span { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.75; }
+.ruler-copy span { color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-guide); }
 .ruler {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-1);
   list-style: none; direction: ltr; font-family: var(--font-word);
@@ -246,7 +246,7 @@ h2 { font-size: var(--text-2xl); line-height: 1.45; }
 .features > div { display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
 .features > div:last-child { padding-bottom: 0; }
 .features dt { font-family: var(--font-arabic); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; line-height: var(--lh-normal); }
-.features dd { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+.features dd { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 @media (min-width: 600px) {
   .features > div { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--s-5); padding: var(--s-4) 0; }
   .features > div:last-child { padding-bottom: 0; }
@@ -273,7 +273,7 @@ h2 { font-size: var(--text-2xl); line-height: 1.45; }
 }
 .faq details[open] summary::after { content: "−"; color: var(--brand); }
 .faq summary:hover { background: var(--surface-2); }
-.faq details p { padding: 0 var(--s-45) var(--s-45); color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+.faq details p { padding: 0 var(--s-45) var(--s-45); color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 
 /* ── Final call: a tinted card, not a dark band ───────────────── */
 .final {
