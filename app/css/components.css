@@ -378,3 +378,178 @@
   background: var(--surface-2); color: var(--ink); border-radius: var(--r-sm);
   padding: 1px var(--s-2); font-family: var(--font-word); font-size: .92em;
 }
+
+/* ── Activity results, feedback and question parts (moved from
+   views/activities.css 2026-12-15: shared by the activity screens,
+   so they live with the other components, not in a view). ── */
+.q-label { color: var(--ink-2); font-size: var(--text-md); font-weight: 600; }
+.gap {
+  display: inline-block; min-width: 4ch; height: 1.1em; vertical-align: -.18em; padding: 0 .2em;
+  border-bottom: 2px solid var(--focus-ring);
+}
+.feedback {
+  display: grid; gap: var(--s-2); margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-5); border-radius: var(--r-lg);
+  /* Right / wrong is the whole panel's colour, not a stripe down one side. */
+  border: 1px solid color-mix(in srgb, var(--good) 35%, var(--line));
+  background: color-mix(in srgb, var(--good-soft) 55%, var(--surface));
+  animation: view-in var(--slow) var(--ease);
+}
+/* A mistake is a teacher's margin note, not a red page (critique v10): the
+   card stays neutral, one red line on the side and a red title — over six
+   hours of study a pink card reads as punishment. */
+.feedback.is-wrong { border-color: var(--line); border-inline-start: 4px solid var(--bad); background: var(--surface); }
+/* What the teaching says is body text, not a grey hint. */
+.feedback .hint { font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-normal); }
+.feedback-title { font-weight: 600; line-height: var(--lh-tight); }
+.feedback.is-right .feedback-title { color: var(--good); }
+.feedback.is-wrong .feedback-title { color: var(--bad); }
+.feedback-word { font-family: var(--font-word); font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-word); overflow-wrap: anywhere; }
+.feedback-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink-2); }
+.speak-xl { width: 76px; height: 76px; }
+/* One span per letter has no break opportunity between the spans: a 22-letter
+   word would push the whole card past the screen. Let it break when needed. */
+.spell-diff { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 700; letter-spacing: var(--track-caps); line-height: 1.2; overflow-wrap: anywhere; }
+/* ── Results ───────────────────────────────────────────────────────
+   A page at the end of a round, not a dashboard: one editorial column,
+   left-aligned, a highlighter title, and the score kept as a ruled tally
+   on the page rather than three floating boxes. */
+.summary {
+  display: grid; gap: var(--s-5); text-align: start; justify-items: start;
+  width: 100%; max-width: var(--activity-max); margin-inline: auto; padding-top: var(--s-6);
+}
+.summary-head { display: grid; gap: var(--s-2); justify-items: start; }
+.summary-kicker {
+  margin: 0; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+.summary h1 { font-family: var(--font-body); font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0; max-width: 18ch; }
+.summary-title .mark { padding-inline: .04em; }
+.summary-lead { margin: 0; max-width: 54ch; color: var(--ink-2); font-size: var(--text-lg); line-height: var(--lh-normal); }
+.summary-tally {
+  display: flex; flex-wrap: wrap; align-items: stretch;
+  width: 100%; margin-block: var(--s-1);
+  border-block: 1px solid var(--line-strong);
+}
+.summary-stat {
+  display: grid; align-content: end; gap: 1px;
+  flex: 1 1 0; min-width: 0; padding: var(--s-3) var(--s-4) var(--s-3) 0;
+  text-align: start;
+}
+.summary-stat + .summary-stat { padding-inline-start: var(--s-4); border-inline-start: 1px solid var(--line); }
+.summary-stat b {
+  font-family: var(--font-body); font-size: var(--text-xl); font-weight: 600;
+  line-height: var(--lh-word); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.summary-stat span {
+  order: -1; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600;
+}
+.summary-stat.is-good b { color: var(--good); }
+.summary-stat.is-bad b { color: var(--bad); }
+/* "Still learning" keeps the highlighter, as a swipe behind the number. */
+.summary-stat.is-mark b {
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%);
+  padding-inline: .06em; margin-inline: -.06em;
+}
+/* Night: the number sits in the highlighter's lamplit glow with cream ink. */
+:root[data-theme="night"] .summary-stat.is-mark b {
+  background-image: linear-gradient(var(--mark-band), var(--mark-band)); color: var(--on-mark-band);
+}
+.summary-sub { font-size: var(--text-lg); margin-top: var(--s-1); justify-self: start; }
+.summary .word-list { width: 100%; text-align: start; }
+.summary-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s-3); width: 100%; }
+.summary-actions .btn { flex: 0 1 auto; }
+/* The page in two parts (screen rebuild 5): the main column (what
+   happened, the score, the next step) and the lists (words that moved
+   forward, words to look at again). One column up to 1199px; from
+   1200px the lists sit beside the main column, ruled off like a margin,
+   and the main column stays in view while the lists scroll. */
+.summary-main { display: grid; gap: var(--s-5); justify-items: start; width: 100%; min-width: 0; }
+.summary-lists { display: grid; gap: var(--s-6); width: 100%; min-width: 0; align-content: start; }
+.summary-again { display: grid; gap: var(--s-2); min-width: 0; }
+.summary-score { display: grid; gap: var(--s-2); width: 100%; }
+.summary-score .summary-tally { margin-block: 0; }
+/* The score as one line: remembered against missed. The numbers above
+   carry it; green and red only repeat them. */
+.summary-split { display: flex; gap: var(--s-05); width: 100%; height: 6px; }
+.summary-split i { flex: var(--share) 1 0%; min-width: 0; border-radius: var(--r-xs); }
+.summary-split .is-good { background: var(--good); }
+.summary-split .is-bad { background: var(--bad); }
+@media (min-width: 600px) {
+  .summary-stat b { font-size: var(--text-2xl); }
+}
+@media (min-width: 1200px) {
+  .activity:has(> .summary.has-lists) { max-width: var(--content-max); }
+  .summary.has-lists {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: var(--s-7); align-items: start; justify-items: stretch;
+  }
+  .summary.has-lists .summary-main { position: sticky; top: var(--s-5); }
+  .summary.has-lists .summary-lists { padding-inline-start: var(--s-6); border-inline-start: 1px solid var(--line); }
+}
+
+/* ── Phones ────────────────────────────────────────────────────── */
+@media (max-width: 599px) {
+  .options { grid-template-columns: 1fr; gap: var(--s-2); }
+  .option { min-height: 56px; padding: var(--s-25) var(--s-3); gap: var(--s-25); border-width: 1px; grid-template-columns: 30px minmax(0, 1fr) 18px; }
+  .option kbd.opt-key { width: 30px; height: 30px; border-radius: var(--r-md); background: var(--paper); }
+  .opt-num { display: none; }
+  .opt-letter { display: inline; }
+  /* Once answered, the two rows that carry meaning (your pick, the right
+     answer) are enough; the explanation follows right below them. */
+  .options.is-resolved .option:not(.is-right):not(.is-wrong) { display: none; }
+  .q-def, .q-sentence { font-size: var(--text-lg); }
+  .match-board { padding: var(--s-3); gap: var(--s-3); }
+  .match-status { flex-basis: 200px; min-height: calc(var(--text-md) * 1.45 * 3); }   /* a long definition wraps further here; the count keeps the first line */
+  .match-grid { gap: var(--s-2); grid-template-rows: repeat(var(--match-rows, 6), minmax(58px, auto)); }
+  .match-cols-head { gap: var(--s-2); padding-inline: var(--s-3); }
+  .match-col { gap: var(--s-2); }
+  .tile { min-height: 58px; padding: var(--s-2) var(--s-3); grid-template-columns: minmax(0, 1fr) 18px; }
+  /* The learned word keeps its size; the definition steps down with it. */
+  .tile-deftext { font-size: var(--text-sm); line-height: var(--lh-compact); }
+  .summary { padding-top: var(--s-4); gap: var(--s-4); }
+  .summary-main { gap: var(--s-4); }
+  .summary h1 { font-size: var(--text-2xl); }
+  .summary-lead { font-size: var(--text-md); }
+  .summary-stat { padding: var(--s-3) var(--s-2) var(--s-3) 0; }
+  .summary-stat + .summary-stat { padding-inline-start: var(--s-2); }
+  .summary-stat b { font-size: var(--text-lg); }
+  .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .summary-actions > .btn:first-child { grid-column: 1 / -1; }
+  .summary-actions > .btn:last-child:nth-child(2),
+  .summary-actions > .btn:last-child:nth-child(4) { grid-column: 1 / -1; }
+  .summary-actions > .btn { min-width: 0; padding-inline: var(--s-3); text-wrap: balance; }
+  .action-bar kbd { display: none; }
+}
+/* Nothing to recall: the results page anatomy (recall.js restPage). */
+.summary-note { margin: 0; max-width: 54ch; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-normal); }
+/* Results: the words that moved forward and when each comes back (views/shared.js summary). */
+/* The teacher's one line at the end (V4.3): handwritten-margin quiet, not a banner. */
+.summary-teacher { margin: 0; max-width: 54ch; padding-inline-start: var(--s-3); border-inline-start: 3px solid var(--mark); color: var(--ink); font-size: var(--text-md); text-align: start; justify-self: start; }
+/* A ruled list on the page, like a column in a notebook — not a stack of cards. */
+.summary-moved { justify-self: stretch; text-align: start; }
+.summary-moved ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; border-block: 1px solid var(--line); }
+.summary-moved li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3);
+  padding: var(--s-25) 0; }
+.summary-moved li + li { border-top: 1px solid var(--line); }
+.summary-moved li .mark { font-weight: 600; font-size: var(--text-md); }
+.pd-side-title { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.pd-side-facts { margin: 0; font-size: var(--text-sm); color: var(--ink-3); line-height: var(--lh-normal); }
+.pd-rows { display: grid; gap: var(--s-2); }
+.pd-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); font-size: var(--text-md); color: var(--ink-2); }
+.pd-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.pd-ladder { display: grid; gap: var(--s-3); }
+.pd-ladder-row { display: flex; align-items: center; gap: var(--s-3); font-size: var(--text-md); color: var(--ink-2); }
+.pd-ladder-row i { flex: none; width: 16px; height: 16px; border-radius: var(--r-pill); background: var(--surface-2); }
+.pd-ladder-row.is-done i { background: var(--line-strong); }
+.pd-ladder-row.is-now { font-weight: 700; color: var(--ink); }
+.pd-ladder-row.is-now i { background: var(--brand-fill); box-shadow: var(--ring-brand); }
+.pd-side-sec { display: grid; gap: var(--s-3); }
+.pd-side-sec + .pd-side-sec { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+.pd-side-big { margin: 0; font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-word); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pd-side-big span { font-size: var(--text-lg); font-weight: 500; color: var(--ink-3); }
+.pd-note { background: var(--note-soft); border: 1px solid var(--note-line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); color: var(--note-ink); font-size: var(--text-md); line-height: var(--lh-normal); }
+.pd-note b { display: block; font-size: var(--text-sm); margin-bottom: var(--s-1); }
+.pd-rail-goes { margin: 0; font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink); overflow-wrap: anywhere; }
+
