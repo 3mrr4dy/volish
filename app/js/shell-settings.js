@@ -43,9 +43,9 @@
     const accent = VS.t((ACCENTS.find(([v]) => v === st.accent) || ACCENTS[0])[1]);
     const theme = VS.t((THEMES.find(([v]) => v === st.theme) || THEMES[0])[1]);
     return {
-      "settings-lang": VS.profileSet() ? `${VS.myLevel()} · ${VS.dialectDisplayName(VS.myDialect()[0])}` : "Not chosen yet",
-      "settings-learning": `${st.newPerDay} new a day · goal ${st.dailyGoal || "Off"}`,
-      "settings-sound": `${st.voice === "uk" ? "British" : "American"} · effects ${st.effects ? "on" : "off"}`,
+      "settings-lang": VS.profileSet() ? `${VS.myLevel()} · ${VS.t(VS.dialectDisplayName(VS.myDialect()[0]))}` : "Not chosen yet",
+      "settings-learning": VS.msg("{words} every day · goal {goal}", { words: VS.uiCount(st.newPerDay, "new word"), goal: st.dailyGoal || VS.t("Off") }),
+      "settings-sound": VS.t(st.voice === "uk" ? "British" : "American") + " · " + VS.t("Sound effects") + ": " + VS.t(st.effects ? "On" : "Off"),
       "settings-look": `${theme} · ${accent}`,
       "settings-online": "Auto-fill, grammar, Votube, today's word",
       "settings-data": "Backup, move, install",

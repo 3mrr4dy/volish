@@ -256,7 +256,7 @@
         <option value="msa" ${country === "msa" ? VS.raw("selected") : ""}>Clear Arabic — understood everywhere</option>` : ""}
       ${COUNTRY_GROUPS.map((g) => html`
         <optgroup label="${g.region}">
-          ${g.list.map((o) => html`<option value="${o.value}" ${country === o.value ? VS.raw("selected") : ""}>${o.name}</option>`)}
+          ${g.list.map((o) => html`<option value="${o.value}" ${country === o.value ? VS.raw("selected") : ""}>${VS.t(o.name)}</option>`)}
         </optgroup>`)}`;
   }
 
@@ -296,7 +296,7 @@
                 <span class="start-level-code">${code}</span>
                 <span class="start-level-text">
                   <span class="start-level-name">${VS.t(name)}</span>
-                  <span class="start-level-note">${note}</span>
+                  <span class="start-level-note">${VS.t(note)}</span>
                 </span>
                 <span class="start-level-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
               </label>

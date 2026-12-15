@@ -127,13 +127,13 @@
       {
         key: "recall", label: "Recall",
         state: next.kind === "recall" ? "now" : "done",
-        meta: next.kind === "recall" ? `${t.due} due` : "Nothing due",
+        meta: next.kind === "recall" ? VS.uiCount(t.due, "word") + " " + VS.t("due today") : "Nothing due",
       },
       {
         key: "learn", label: "Learn",
         state: next.kind === "learn" ? "now" : learnToday > 0 ? "later" : "done",
-        meta: learnToday > 0 ? `${learnToday} new`
-          : t.newToday > 0 ? `${t.newToday} learned` : "Nothing new",
+        meta: learnToday > 0 ? VS.uiCount(learnToday, "new word")
+          : t.newToday > 0 ? VS.uiCount(t.newToday, "word") + " " + VS.t("Words learned") : "Nothing new",
       },
       {
         key: "practise", label: "Practise",
@@ -163,9 +163,9 @@
   }
 
   const sentence = (next) => {
-    if (next.kind === "recall") return html`You have <mark class="mark">${VS.plural(next.count, "word")}</mark> to recall.`;
-    if (next.kind === "learn") return html`You have ${VS.plural(next.count, "new word")} to learn.`;
-    if (next.kind === "today") return html`Now practise today's ${VS.plural(next.count, "word")}.`;
+    if (next.kind === "recall") return html`${VS.t("Recall now:")} <mark class="mark">${VS.uiCount(next.count, "word")}</mark>`;
+    if (next.kind === "learn") return html`${VS.msg("Learn {words} today.", { words: VS.uiCount(next.count, "new word") })}`;
+    if (next.kind === "today") return html`${VS.msg("Practise {words} now.", { words: VS.uiCount(next.count, "word") })}`;
     return html`You're done for today.`;
   };
 
@@ -231,7 +231,7 @@
     <header class="page-head practice-head">
       <div class="page-head-copy">
         <h1 id="practiceTitle" tabindex="-1">Practice</h1>
-        ${d.words ? html`<p class="page-desc"><b>${d.due}</b> due · <b>${d.learnToday}</b> new ${d.learnToday === 1 ? "word" : "words"} left today</p>` : ""}
+        ${d.words ? html`<p class="page-desc"><b>${VS.uiCount(d.due, "word")}</b> ${VS.t("due today")} · <b>${VS.uiCount(d.learnToday, "new word")}</b></p>` : ""}
       </div>
     </header>`;
 
@@ -270,12 +270,12 @@
     return html`
       <section class="practice-ways" aria-labelledby="practiceWaysLabel">
         <div class="section-title practice-sec-title">
-          <h2 id="practiceWaysLabel">${isToday ? "Practise today's words" : "Practise your library"}</h2>
-          <span class="practice-sec-count">${VS.plural(isToday ? d.todayCount : d.words, "word")}</span>
+          <h2 id="practiceWaysLabel">${VS.t(isToday ? "Practise today's words" : "Practise your library")}</h2>
+          <span class="practice-sec-count">${VS.uiCount(isToday ? d.todayCount : d.words, "word")}</span>
         </div>
-        <p class="hint practice-sec-hint">${isToday
+        <p class="hint practice-sec-hint">${VS.t(isToday
           ? "The words you recalled or learned today. Pick any activity."
-          : "Every word you have. Pick any activity."}</p>
+          : "Every word you have. Pick any activity.")}</p>
         <div class="practice-grid">${d.modes.map(modeTile)}</div>
       </section>`;
   };

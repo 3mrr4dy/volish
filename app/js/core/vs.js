@@ -374,7 +374,10 @@
   VS.msg = (key, params) => VS.t(key).replace(/\{([a-z]+)\}/g, (_, name) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : "");
   VS.uiCount = (n, unit) => {
-    const localized = VS.t("count:" + unit);
+    const key = "count:" + unit;
+    const localized = VS.t(key);
+    const few = VS.t(key + ":few");
+    if (new Intl.PluralRules("ar").select(n) === "few" && few !== key + ":few") return n + " " + few;
     return localized === "count:" + unit
       ? VS.plural(n, unit) : n + " " + localized;
   };

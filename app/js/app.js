@@ -533,10 +533,10 @@
     // Two short lines that fit the card: the place, then the day's one
     // fact. The level rides in the avatar, so it is never said twice.
     const title = country || (level ? VS.t("Level") + " " + level : "Set up profile");
-    const meta = streak ? streak + "-day streak"
+    const meta = streak ? VS.uiCount(streak, "day") + " " + VS.t("in a row")
       : (country && level ? VS.t("Level") + " " + level : (level ? "Your profile" : "Level and Arabic"));
-    const label = "You" + (level ? " — level " + level : "") + (country ? ", " + country : "") +
-      (streak ? ", " + streak + "-day streak" : "") + (level || country ? "" : " — set up your profile");
+    const label = VS.t("You") + (level ? " · " + VS.t("Level") + " " + level : "") + (country ? " · " + country : "") +
+      (streak ? " · " + VS.uiCount(streak, "day") + " " + VS.t("in a row") : "") + (level || country ? "" : " · " + VS.t("Set up your profile"));
     return html`<a class="nav-profile" id="navProfile" data-nav-id="you" href="${VS.navHref("you")}" ${railYouOn(ownCurrent) ? VS.raw('aria-current="page"') : ""} aria-label="${label}">
       <span class="nav-profile-avatar" aria-hidden="true">${VS.t(level || "You")}</span>
       <span class="nav-profile-copy" aria-hidden="true"><span class="nav-profile-level">${VS.t(title)}</span><span class="nav-profile-meta">${VS.t(meta)}</span></span>

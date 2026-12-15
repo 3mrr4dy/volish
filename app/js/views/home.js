@@ -94,7 +94,7 @@
       const noun = VS.uiCount(n.count, "new word");
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${VS.t("Ready")}</span>`,
+        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${VS.t("Waiting to be learned")}</span>`,
         line: "Meet each one once: meaning, example, sound.",
       };
     }
@@ -163,7 +163,7 @@
     const recallDone = !t.due && t.started > 0;
     rows.push({
       name: "Recall",
-      detail: t.due ? VS.plural(t.due, "word") + " due"
+      detail: t.due ? VS.uiCount(t.due, "word") + " " + VS.t("due today")
         : t.started ? "Nothing left to recall"
         : "Opens once you learn words",
       state: nextKey === "recall" ? "now" : recallDone ? "done" : "",
@@ -173,7 +173,7 @@
       name: "Learn",
       detail: learn.done
         ? (t.newToday ? VS.plural(t.newToday, "new word") + " met" : "Done for today")
-        : VS.plural(learn.count, "new word"),
+        : VS.uiCount(learn.count, "new word"),
       state: nextKey === "learn" ? "now" : learn.done ? "done" : "",
     });
     const rounds = p.steps.filter((s) => s.key !== "recall" && s.key !== "learn");
@@ -203,10 +203,10 @@
               <span class="home-step-node" aria-hidden="true">${r.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
               <span class="home-step-copy">
                 <span class="home-step-head">
-                  <span class="home-step-name">${r.name}</span>
-                  ${r.state ? html`<span class="home-step-state">${r.state === "now" ? "Now" : "Done"}</span>` : ""}
+                  <span class="home-step-name">${VS.t(r.name)}</span>
+                  ${r.state ? html`<span class="home-step-state">${VS.t(r.state === "now" ? "Now" : "Done")}</span>` : ""}
                 </span>
-                <span class="home-step-detail">${r.detail}</span>
+                <span class="home-step-detail">${VS.t(r.detail)}</span>
               </span>
             </li>`)}
         </ol>
@@ -235,11 +235,11 @@
           <span class="home-goal-value"><b>${shown}</b> / ${target}</span>
         </p>
         <span class="home-goal-bar" role="progressbar"
-              aria-label="Daily goal: ${shown} of ${target} answers and new words met today"
+              aria-label="${VS.msg("Daily goal: {done} of {target}", { done: shown, target })}"
               aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--w:${pct / 100}"></i></span>
         <p class="home-goal-unit">${reached
-          ? "Goal met. Well done."
-          : Math.max(0, target - done) + " to go. Answers and new words both count."}</p>
+          ? VS.t("Goal met. Well done.")
+          : VS.msg("{left} remaining. Answers and new words both count.", { left: Math.max(0, target - done) })}</p>
       </div>`;
     homeGoalJustDone = false;
     return { markup };
@@ -414,38 +414,38 @@
         <div class="home-week-card">
           <div class="home-week-grid">
             <div class="home-week-figure">
-              <p class="home-week-number"><b>${week.answers}</b><span>${week.answers === 1 ? "answer" : "answers"}</span></p>
+              <p class="home-week-number"><b>${week.answers}</b><span>${VS.t(week.answers === 1 ? "Answer" : "Answers")}</span></p>
               <p class="home-week-meta">${week.answers
                 ? VS.plural(week.studied, "day") + " studied this week"
-                : "Study today and the week starts to fill."}</p>
+                : VS.t("Study today and the week starts to fill.")}</p>
             </div>
             <ol class="home-week-days" aria-label="Answers each day this week">
               ${week.days.map((d) => {
                 const n = d.row ? d.row.answered : 0;
                 const dayDate = new Date(d.date + "T12:00:00");
-                const short = dayDate.toLocaleDateString("ar", { weekday: "short" }).slice(0, 2);
+                const short = dayDate.toLocaleDateString("ar", { weekday: "narrow" });
                 const long = dayDate.toLocaleDateString("ar", { weekday: "long" });
                 const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
                 return html`
                   <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
                     <span class="home-week-plot" aria-hidden="true"><i style="--h:${h / 100}"></i></span>
                     <small aria-hidden="true">${short}</small>
-                    <span class="sr-only">${long}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span>
+                    <span class="sr-only">${long}: ${VS.uiCount(n, "answer")}${d.today ? " · " + VS.t("Today") : ""}</span>
                   </li>`;
               })}
             </ol>
             <div class="home-mastery">
-              <p class="home-mastery-head"><span>Mastery</span><b>${s.mastered} of ${s.total}</b></p>
+              <p class="home-mastery-head"><span>Mastery</span><b>${VS.msg("{current} of {total}", { current: s.mastered, total: s.total })}</b></p>
               <span class="home-mastery-track" role="progressbar"
-                    aria-label="Mastery: ${s.mastered} of ${s.total} words mastered"
+                    aria-label="Mastery: ${VS.msg("{current} of {total}", { current: s.mastered, total: s.total })} words mastered"
                     aria-valuemin="0" aria-valuemax="${Math.max(1, s.total)}" aria-valuenow="${s.mastered}">
                 <i class="is-mastered" style="--w:${pm}%"></i>
                 <i class="is-learning" style="--w:${pl}%"></i>
               </span>
               <p class="home-mastery-counts">
-                <span><i class="is-mastered" aria-hidden="true"></i>${s.mastered} mastered</span>
-                <span><i class="is-learning" aria-hidden="true"></i>${s.learning} learning</span>
-                <span><i class="is-new" aria-hidden="true"></i>${s.new} new</span>
+                <span><i class="is-mastered" aria-hidden="true"></i>${s.mastered} ${VS.t("Mastered")}</span>
+                <span><i class="is-learning" aria-hidden="true"></i>${s.learning} ${VS.t("Learning")}</span>
+                <span><i class="is-new" aria-hidden="true"></i>${s.new} ${VS.t("New")}</span>
               </p>
             </div>
           </div>

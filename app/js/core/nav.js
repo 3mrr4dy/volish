@@ -151,10 +151,10 @@
       switch (n.count) {
         case "due": label += " — " + count + " " + VS.t("due today"); break;
         case "learnReady": label += " — " + count + " " + VS.t("Ready"); break;
-        case "library": label += " — " + VS.plural(count, "word"); break;
-        case "wallet": label += " — " + VS.plural(count, "word"); break;
-        case "notes": label += " — " + VS.plural(count, "paper note"); break;
-        case "articles": label += " — " + VS.plural(count, "article"); break;
+        case "library": label += " — " + VS.uiCount(count, "word"); break;
+        case "wallet": label += " — " + VS.uiCount(count, "word"); break;
+        case "notes": label += " — " + VS.uiCount(count, "paper note"); break;
+        case "articles": label += " — " + VS.uiCount(count, "article"); break;
         default: break;
       }
     }
