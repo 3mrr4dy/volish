@@ -119,14 +119,18 @@ Add words is the door, and the one-line word field (`.add-line`,
   (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title,
   Practise, the quiet More-actions menu, Add words), then the finding
   tools in the order a learner reaches for them — search
-  with Filters beside it, then the status tabs (below 1024px search leads
+  with Filters beside it, then the status tabs — on a phone the tabs wrap
+  two to a row rather than scroll offscreen (below 1024px search leads
   the page; from 1024px the rail's search is the field and filters the
-  list live on this page, and the tabs + Filters bar stays pinned at the
-  top while the list scrolls). Then one results line — how many match
-  ("12 of 120 words") and Sort — and every active filter (the search and
-  each advanced filter; status has its tabs) as a chip whose × removes
-  it, with Clear all once two or more narrow the list. Clear all keeps
-  the sort. The words sit on the page, not in a boxed sheet: column names
+  list live on this page, and the Filters + tabs bar stays pinned at the
+  top while the list scrolls, in the same order as on a phone). Every
+  active filter (the search and each advanced filter; status has its
+  tabs) sits as a chip under those tools, its × removes it, with Clear
+  all once two or more narrow the list; Clear all keeps the sort. Then
+  one results line — how many match ("12 of 120 words") and Sort —
+  directly above the words. The head actions share a phone row evenly
+  (Practise with More beside it, Add words beside them; stacked in two
+  deliberate rows under 375px) instead of Add words stretching alone. The words sit on the page, not in a boxed sheet: column names
   over a rule, hairlines between rows, a row lifting to the card white
   under the pointer or keyboard. Desktop rows read word · meaning and
   example · level · type · frequency · status · hear; at 1024–1199px Type

@@ -400,9 +400,10 @@
           </header>
 
           <section class="lib-section" aria-labelledby="libTitle">
-            <!-- Find first: search, then Filters, then the status tabs. Below
-                 1024px search leads the page; from 1024px the rail's search is
-                 the field and the bar is tabs + Filters, kept in reach. -->
+            <!-- Find first: search, then Filters, then the status tabs, with
+                 the active filters as chips under them. Below 1024px search
+                 leads the page; from 1024px the rail's search is the field
+                 and the bar is Filters + tabs, kept in reach. -->
             <div class="lib-controls">
               <label class="field lib-search-field">
                 ${icon("search", "icon-sm")}
@@ -419,6 +420,7 @@
             </div>
             ${panel()}
 
+            <div id="libChips">${chips()}</div>
             <div class="lib-summary">
               <p class="lib-count" id="libCount">${countText(words())}</p>
               <label class="lib-sort-field"><span>Sort</span>
@@ -427,7 +429,6 @@
                 </select>
               </label>
             </div>
-            <div id="libChips">${chips()}</div>
 
             <p class="sr-only" aria-live="polite" data-lib-status>${countLine()}</p>
             <div id="libResults">${results()}</div>

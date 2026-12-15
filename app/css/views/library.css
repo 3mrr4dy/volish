@@ -12,9 +12,9 @@
 /* ── The page: one title, then finding, then the words ──────────
    The library is a page, not a panel (screen-rebuilds rule: pages, not
    boxes). The title and its actions arrive first; then the finding tools
-   in the order a learner reaches for them (search, Filters, status); then
-   one results line (how many, Sort) and the active filters as chips; then
-   the words, set straight on the page. */
+   in the order a learner reaches for them (search, Filters, status) with
+   the active filters as chips attached under them; then one results line
+   (how many, Sort); then the words, set straight on the page. */
 .lib-page { display: grid; gap: var(--s-5); container-type: inline-size; }
 .lib-add { min-height: 44px; padding-inline: var(--s-4); white-space: nowrap; }
 
@@ -23,7 +23,7 @@
 /* ── Finding: search, Filters, status tabs ───────────────────────
    Below 1024px search leads the page with Filters beside it, the status
    tabs under them. From 1024px the rail's search is the field (live on
-   this page), so the bar is tabs + Filters, and it stays in reach while
+   this page), so the bar is Filters + tabs, and it stays in reach while
    the list scrolls under it. */
 .lib-controls {
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -80,10 +80,13 @@
   .lib-tab[aria-pressed="true"]:hover { color: var(--ink); }
 }
 
-/* ── The results line: how many, Sort, then the active filters ──── */
+/* ── The results line: how many, Sort. It sits after the active chips
+   (which belong to the finding tools above) with one extra beat of space,
+   so "what narrows the list" and "what the list holds" read as two groups. */
 .lib-summary {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-2) var(--s-3); flex-wrap: wrap; min-width: 0;
+  margin-top: var(--s-2);
 }
 .lib-count {
   margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500;
@@ -102,6 +105,10 @@
   color: var(--ink); font: 600 var(--text-sm)/1.2 var(--font-body);
   cursor: pointer;
 }
+/* The wrapper is a grid item: without this it refuses to shrink below its
+   widest chip's min-content, the column outgrows the page, and the chip's
+   percentage cap resolves against that blown-out width instead of the row. */
+#libChips { min-width: 0; }
 #libChips:empty { display: none; }
 .lib-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
 /* A chip here is a filter that is on: ink on paper, its × the way out.
@@ -228,18 +235,24 @@
 
 @media (max-width: 599px) {
   .lib-page { gap: var(--s-4); }
-  .lib-page-actions { width: 100%; justify-content: space-between; }
-  /* Practise and More keep their size; Add words takes the rest of the
-     row. (Before: the shared head rule stretched Add and squeezed the ⋯
-     button down to a dot.) */
-  .lib-page-actions #libActions { flex: none; }
-  .lib-page-actions .lib-actions { justify-content: flex-start; }
+  /* Head actions share the row's slack evenly: the Practise group (with
+     More beside it) and Add words grow by the same amount from their
+     natural widths, so neither button balloons to fill the row alone and
+     neither is squeezed below its label — at larger text the row wraps
+     instead. (Before: Add words took all the slack — a page-wide blue
+     bar beside a short Practise, the ⋯ stranded between them.) */
+  .lib-page-actions { width: 100%; justify-content: flex-start; }
+  .lib-page-actions #libActions { flex: 1 1 auto; }
   .lib-actions > .lib-more { flex: none; }
+  .lib-actions > .lib-practise-more { flex: 1 1 auto; }
+  .lib-actions .lib-practise { width: 100%; }
   .lib-actions .lib-more-btn { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; }
   .lib-add { flex: 1 1 auto; justify-content: center; }
-  /* Five tabs share the row; a sixth would scroll, never squeeze. */
-  .lib-tabs { width: 100%; justify-self: stretch; }
-  .lib-tab { flex: 1 0 auto; justify-content: center; padding: 0 var(--s-2); }
+  /* Status tabs wrap two to a row instead of scrolling offscreen: every
+     status stays visible on a phone, Due included. (Before: five tabs
+     overflowed a 375px row and the last one sat cut off, unreachable.) */
+  .lib-tabs { width: 100%; justify-self: stretch; flex-wrap: wrap; overflow: visible; }
+  .lib-tab { flex: 1 1 45%; min-width: 0; min-height: var(--tap); justify-content: center; padding: 0 var(--s-2); }
   .lib-filter-label { display: none; }
   .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; justify-content: center; }
   .lib-filter-btn .pill {
@@ -247,12 +260,14 @@
     min-width: 18px; height: 18px; padding: 0 4px;
     border: 2px solid var(--paper); font-size: var(--text-badge);
   }
-  .lib-summary { flex-wrap: nowrap; }
+  /* The results line wraps rather than squeezing the Sort select (larger
+     text settings stretch both): two lines beat a truncated control. */
   .lib-sort-field { flex: 0 1 auto; }
   .lib-sort-field select { max-width: 11rem; }
-  .lib-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-  .lib-chips::-webkit-scrollbar { display: none; }
-  .lib-chip { flex: none; max-width: 16rem; }
+  /* A long search/tag chip caps at the row width, never past it: at
+     Larger text 16rem alone outgrows a 320px row and the × would clip
+     off-screen (the old scroll row used to absorb this). */
+  .lib-chip { flex: none; max-width: min(16rem, 100%); }
 }
 
 /* A narrow page reads the words as cards, not as a squeezed table: each
@@ -301,10 +316,14 @@
 
 @media (min-width: 1024px) {
   /* The rail's search is the desktop field (live here), so the bar keeps
-     the tabs and Filters, pinned while the list scrolls: changing what you
-     see never means scrolling back up. Paper behind it, one hairline under. */
+     Filters and the tabs, pinned while the list scrolls: changing what you
+     see never means scrolling back up. Paper behind it, one hairline under.
+     Filters comes before the tabs here as on a phone (search, Filters,
+     status), so DOM, focus and visual order agree and the two controls sit
+     together at the start edge instead of at opposite ends of the bar. */
   .lib-controls {
-    grid-template-areas: "tabs filter";
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "filter tabs";
     position: sticky; top: 0; z-index: var(--z-sticky);
     margin-inline: calc(var(--s-3) * -1); padding: var(--s-2) var(--s-3);
     background: var(--paper);
@@ -313,6 +332,11 @@
   .lib-search-field { display: none; }
 }
 @media (max-width: 374px) {
+  /* The narrowest phones stack the head actions deliberately: Practise and
+     More share the first row, Add words takes the second at full width —
+     rather than three controls squeezed onto one row (or wrapping by
+     accident). */
+  .lib-page-actions #libActions, .lib-page-actions .lib-add { flex: 1 1 100%; }
   .lib-tab { padding: 0 6px; gap: 5px; font-size: var(--text-xs); }
   .lib-sort-field { padding-inline: var(--s-2); }
   .lib-sort-field > span { display: none; }
