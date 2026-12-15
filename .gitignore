@@ -73,3 +73,6 @@ marketing/
 
 # Stitch design exports stay local, like the comps above
 .stitch/
+
+# Round 2 visual captures (generated evidence, not shipped)
+tools/.visual-r2/
