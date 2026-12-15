@@ -16,6 +16,8 @@ and links to the owners instead of restating them.
   `tools/build_guides.py`. Edit the fragments, not the generated HTML.
 - The app ships empty: no bundled word lists beyond the 30 starter cards, and
   the learner's library stays on their device (see [PRODUCT.md](PRODUCT.md)).
+  The word of the day is fetched live each day from a free external source,
+  never bundled, and joins the library only when the learner adds it.
 
 ## Folder map (actual, not `src/` + `tests/`)
 

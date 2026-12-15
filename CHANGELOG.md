@@ -10,6 +10,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Word of the day on Home: one new English word a day from Wiktionary
+  (free, no account or key), with pronunciation and an example when free
+  dictionaries have them. Add it to your words like any word from Add, or
+  leave it — the card is quiet, under today's plan, and can be turned off
+  in Settings → Online helpers. See [docs/DECISIONS.md](docs/DECISIONS.md)
+  (2026-12-15).
 - Votube starts useful: the first visit brings three lists (Podcasts,
   Arab, English) and two teaching channels already on the device,
   ZAmericanEnglish in Arab and Learn English With TV Series in English.

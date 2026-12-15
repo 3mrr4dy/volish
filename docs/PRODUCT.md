@@ -74,8 +74,8 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
 The whole app is an **Operate** surface: a study tool where precision, calm
 and a clear next step outrank expression. Two surfaces share one library.
 **Home** (#/) is today's page: one next step with today's plan beside it,
-the Add words door and other live shortcuts, recently added, and the week
-and mastery card.
+the word of the day card under the stage, the Add words door and other
+live shortcuts, recently added, and the week and mastery card.
 **Library** (#/library) is the whole word list: status tabs, filters, sort,
 and one row per word. Navigation is one list (`VS.NAV`) drawn as a labelled
 rail from 1024px and a five-stop dock below it, with the You page holding
@@ -124,10 +124,13 @@ file does not duplicate those measures.
 - **Local-first, stated honestly.** Words, progress and notes live in
   IndexedDB on the device. A few optional features call free services when
   the learner uses them: dictionary auto-fill, grammar check, "More
-  examples", the Votube feed reader, and the browser's own speech
-  recognition. Each is optional, needs no account, and sends only what the
-  feature needs (a word, a sentence, a channel id). The core works offline;
-  those optional features need a connection when used.
+  examples", the Votube feed reader, the word of the day (one English word
+  a day from Wiktionary, with pronunciation and examples from free
+  dictionaries), and the browser's own speech recognition. Each is
+  optional, needs no account or key, and sends only what the feature needs
+  (a word, a sentence, a channel id). The core works offline;
+  those optional features need a connection when used. Once the word of
+  the day is added, it is stored on the device like any other word.
 - **Languages.** The app is English immersion with exactly the three Arabic
   display homes in D-019 above. The learner's chosen country and dialect
   (English names in the UI) shape the stored Arabic meanings written for
@@ -135,7 +138,9 @@ file does not duplicate those measures.
 
 ## Out of scope (for now)
 Built-in word lists or course content (beyond the 30 starter cards and the
-Paths plans that link to free external resources), guessed CEFR levels (the
+Paths plans that link to free external resources; the word of the day is
+fetched live each day, never bundled, and joins the library only when the
+learner adds it), guessed CEFR levels (the
 learner chooses their own; the app never infers one), a standalone in-app
 grammar curriculum, cloud sync (devices meet by QR code instead), accounts,
 native store apps (the installable PWA is the app), and anything paid.

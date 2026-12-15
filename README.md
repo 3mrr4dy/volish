@@ -15,8 +15,9 @@ level; after that the library is yours to edit, extend or empty.
 
 **Open it: https://volish.nagdista.com/** — then
 *Install app* / *Add to Home Screen*. No account, no ads, and no server that
-stores your words: your words and progress stay on your device, and it works
-offline.
+stores your words: your words and progress stay on your device. The core
+works offline; a few optional online helpers (including the word of the
+day) need a connection only when used.
 
 **Full feature catalogue:** [English](https://volish.nagdista.com/en/features/) ·
 [العربية](https://volish.nagdista.com/ar/features/) — wallet, seven print
@@ -32,7 +33,7 @@ speakers, a wallet that saves the sentence where each word was met, seven
 print/PDF layouts, square and story card images with QR codes, sharing of up to
 200 words without a server, AI-assisted card creation, quiz, spelling, matching
 and speaking practice, progress charts, tags, JSON backup, themes, and an
-installable PWA that works offline. No account, no ads, no tracking; words stay
+installable PWA whose core works offline. No account, no ads, no tracking; words stay
 in the learner's browser. MIT licensed.
 Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
 meaning is shown in exactly three places — the Library word card's "In Arabic"
@@ -207,6 +208,7 @@ words when Google answers again:
 | Definition preview in From text (when you tap words to pick them) | only the picked words | auto-fill services (Google Translate free endpoint and the dictionaries auto-fill uses) |
 | Grammar check (Use it, when you press Check — asked once first) | only that sentence | api.languagetool.org |
 | More examples (when you tap it) | only the English word | api.tatoeba.org |
+| Word of the day (on Home; Settings → Online helpers, on by default) | only the day's English word, looked up for its pronunciation and an example | en.wiktionary.org (the daily word and definition, CC BY-SA 4.0), freedictionaryapi.com, api.tatoeba.org |
 | Recorded voice (Settings → Sound) | nothing — the recording is downloaded | dictionaryapi.dev |
 | Speak (Chrome / Edge) | your voice, by the browser itself | the browser's speech service |
 | Votube feed check (when you add or refresh a channel, Votube on) | only that channel's public link | a small reader service (see workers/votube/ for the owned deployment), which fetches YouTube's public channel feed for it |

@@ -32,7 +32,9 @@ same word with the same meaning is a duplicate. A new word with no Arabic yet
 is kept once; a second meaning waits for its Arabic. Words are typed, pasted,
 uploaded or brought in with an AI chat and saved on the device. The only words
 that ship in the build are the 30 starter cards (five per level), copied into
-the library when the learner chooses.
+the library when the learner chooses. The word of the day is fetched live
+each day from a free external source, never bundled, and joins the library
+only when the learner adds it.
 
 **Local first.** The app has no account, no CDN and no server of its own: fonts and the PDF maker ship with it, and the only server code is the optional Votube reader worker (`workers/votube/`). Every network call is optional, goes to a free service with no account, and sends only what the feature needs (a word, a sentence, a channel id): Use it sends the learner's sentence to LanguageTool only after asking once
 (Settings → Grammar check), "More examples" sends the word to Tatoeba, and
@@ -40,7 +42,11 @@ auto-fill sends a new English word to free dictionaries — Google Translate's f
 meanings, examples, Arabic, similar words and its spelling correction (only for a word that
 isn't one of the 30,000 most used), dictionaryapi.dev for the IPA,
 MyMemory as a fallback (Settings → Auto-fill) — and in
-Chrome/Edge the browser's own speech recognition powers Speak.
+Chrome/Edge the browser's own speech recognition powers Speak. Word of the
+day sends only the day's English word to Wiktionary's featured feed, with
+pronunciation and examples from FreeDictionaryAPI.com and Tatoeba
+(Settings → Word of the day; off means nothing is fetched, and the fetched
+card is cached on the device for that UTC day).
 
 ## How this file is organized
 

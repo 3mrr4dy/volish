@@ -22,6 +22,11 @@ error and offline states, and the Arab-identity test from
 and device class, blockers fixed, remaining defects logged with an owner
 file. No new features start before this gate passes.
 
+**Exception (2026-12-15):** the founder explicitly approved Word of the Day
+ahead of the finished Gate 1 audit, with the full build/check/screenshot
+discipline applied to the touched screens (see [DECISIONS.md](DECISIONS.md),
+2026-12-15).
+
 **Status 2026-12-13: partially done.** The Articles list and reader were
 rebuilt and independently reviewed (hear-first lookup, kept-word margin,
 1024/1200 overflow fixes), and the founder's Gate 1 fixes for library,
@@ -126,7 +131,9 @@ proposes. Nothing here is shipped or promised.
 
 **Status 2026-12-13: not started.** None of the queued pages exists in
 its queued form yet (Pairs and Paths exist in shipped form as bases);
-each still needs its Decision-needed items resolved first.
+each still needs its Decision-needed items resolved first. Word of the
+day is the recorded exception above: decided and built 2026-12-15 (see
+[DECISIONS.md](DECISIONS.md)), so its R2 row is closed.
 
 The queued pages in detail — Notes, Mixed Words redo, Paths completion,
 Resources, word lookup popup, app-identity SVG artwork, and the mobile

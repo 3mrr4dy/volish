@@ -101,6 +101,12 @@ transfer happens.
 | --- | --- | --- | --- |
 | 2026-12-15 | The shared page head carries only the h1 and the page's actions. The h1 is `--text-2xl` (30px) at every width instead of `--text-3xl` (32–48px); the one documented exception is the one-pair head, whose two words are the subject and keep the word face at `--text-3xl`. A line under the title is allowed only for live status (a count, a date, a sender) or a safety line (a destructive warning, what is never sent); explainers of what the screen does are removed. The controls, numbered steps, cards and empty states must carry the explanation. | Keep the 32–48px h1; keep a one-line description on every page; add a help affordance for the removed copy | Founder: the big title plus its description ate a large part of every page even though the screen already explains itself; a compact head puts the screen's own work above the fold (review of the Share page, 2026-12-15). |
 
+## Decisions from the 2026-12-15 word of the day
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-15 | Word of the Day ships as a quiet card on Home under the stage (even with an empty library; no new navigation stop; the stage CTA stays the one primary action). The word is fetched live each day from Wiktionary's Word of the Day feed (free, no key/account, browser-callable; newest item by UTC `pubDate` is the same word for everyone that day), enriched best-effort with IPA/example from FreeDictionaryAPI.com and Tatoeba as example fallback, with visible CC BY-SA attribution. English only — D-019 is unchanged and the saved word's Arabic starts empty (the normal Auto-fill may fill empty fields afterwards). "Add to my words" goes through the normal add path, so the word counts toward the daily new-words limit and goal when studied and the button becomes Study now. A quieter Keep in wallet action saves it for later without joining the library. The fetched card is cached on the device for its UTC day (offline reopen works; first-open offline shows a calm Retry). Settings → Online helpers → Word of the day is on by default; off hides the card and fetches nothing. Nothing is bundled: the no-shipped-word-lists rule stands, with this one fetched word as the recorded carve-out. Built ahead of the finished Gate 1 audit as an explicit founder exception, with the full build/check/screenshot discipline applied. | Bundled curated daily-word list; own-library spotlight (the original R2 proposal); selecting from the shipped frequency list; keyed WOTD APIs (Wordnik, Merriam-Webster, …); a fourth Arabic home for the card | Founder: a real new word every day from outside the learner's library, like other Word of the Day services — browsable in the app, added only by the learner's choice; strictly free with no key/account now or later (keyed services are disqualified, and the one genuine no-key curated source that passed live checks is Wiktionary's feed); the core stays offline while this one helper may need a connection, and once added the word is stored locally like any other. |
+
 ## Open decisions (not decided here)
 
 - The 14 owner decisions and 8 code-verification items in
@@ -108,8 +114,9 @@ transfer happens.
   here, with its date, when it is decided — do not duplicate the audit text.
 - The "Decision needed" items in [ROADMAP.md](ROADMAP.md) R1–R2 (welcome
   greeting script, country flags / combobox, onboarding celebration
-  exception, word-of-the-day / notes index / tag management) are likewise
-  open; no outcome is recorded here yet.
+  exception, notes index / tag management) are likewise
+  open; no outcome is recorded here yet. (Word of the day was decided
+  2026-12-15 — see above.)
 - D-005, D-009 and D-018 need their date, alternatives and why from the
   management source before this log is complete.
 - The next numbered ID (for decisions after D-019) is TBD until the

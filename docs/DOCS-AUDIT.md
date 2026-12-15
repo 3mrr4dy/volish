@@ -69,9 +69,11 @@ Recommendation first; nothing below is applied to the docs until you agree.
 7. **Competitor claim "none of them has this".** *Recommend drop it.* Anki is
    free, open source and offline; the SEO guardrails forbid unverifiable
    comparisons.
-8. **Word of the day / Notes / Categories.** *Recommend the mappings in
-   ROADMAP R2* (own-library spotlight only if wanted; Notes index; tag
-   management). They overlap with shipped features.
+8. **Word of the day / Notes / Categories.** Word of the day: **decided
+   2026-12-15** (see [DECISIONS.md](DECISIONS.md)) — an external daily word
+   fetched live from Wiktionary's free, no-key feed, not the own-library
+   spotlight sketched in ROADMAP R2. Notes index and tag management keep
+   their R2 mappings; they overlap with shipped features.
 9. **`about.html` dialect.** It is Egyptian while every other marketing page
    is clear MSA for all 22 Arab countries. *Recommend MSA-warm*, or accept
    Egyptian as a deliberate exception and say so.

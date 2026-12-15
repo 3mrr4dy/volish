@@ -37,7 +37,8 @@ styles: the Settings block in `app/css/overlays.css`.
   controls fill the width, buttons too). Wide rows (profile chip, quiz
   checks, accent discs, install) stack under their label below 1200px.
   Hints are `--ink-2`, at most 60ch.
-- Binary prefs are switches (`.switch`); multi-way prefs and tri-state
+- Binary prefs are switches (`.switch`), including Auto-fill meanings and
+  Word of the day (both on by default); multi-way prefs and tri-state
   ones (Grammar check, Votube feed: ask / on / off) stay segmented.
 - Sound opens with the hear preview (a speak button, so the current voice,
   speed and recorded choice are heard before changed): full width on a

@@ -64,7 +64,8 @@ fix the SEO line when those files are reviewed.
 ## Claims (marketing and in-app)
 
 - Every claim is checkable: review days 1, 3, 7, 14, 30, 60; 112 usage
-  traps; the 30,000-word frequency list; MIT licence; no account; no ads.
+  traps; the 30,000-word frequency list; MIT licence; no account; no API
+  key; no ads.
   No user counts, no ratings, no testimonials, no "#1".
 - Never claim the app default is "5 words daily" (shipped default is 10 new
   words/day; Settings offer 5/10/20/30). A number may only count items inside
@@ -80,7 +81,9 @@ fix the SEO line when those files are reviewed.
   printed/PDF page — in ink, never brand colour, never in an activity or a
   popup ([design/teacher-marks.md](design/teacher-marks.md) → The maker's credit).
 - State honest limits instead of hiding them: no built-in word lists or
-  graded course beyond the 30 starter cards; no native iOS/Android app
+  graded course beyond the 30 starter cards (the word of the day is fetched
+  live each day, never bundled, and joins the library only when the learner
+  adds it); no native iOS/Android app
   (installable PWA); no automatic sync (QR/file transfer by hand); a new,
   small, open-source project ([seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §3).
 

@@ -130,7 +130,7 @@ The three ideas overlap with shipped features. Build only the gap.
 
 | Idea | What already exists | Recommendation |
 | --- | --- | --- |
-| Word of the day | Recall and Learn already choose today's words; PRODUCT puts built-in word lists out of scope | **Decision needed.** If built, it is a Home card that spotlights one word *from the learner's own library*, with no shipped content. Otherwise drop it: it competes with the plan's "one next step". |
+| Word of the day | Recall and Learn already choose today's words; PRODUCT puts built-in word lists out of scope | **Decided and built 2026-12-15** (see [DECISIONS.md](../DECISIONS.md)): an external daily word fetched live from Wiktionary's free, no-key Word of the Day feed — same word for everyone each UTC day — shown as a quiet English-only Home card under the stage. Nothing is bundled; the learner adds it through the normal add path or leaves it. This supersedes the earlier own-library-spotlight sketch. |
 | Notes | A note box on every word (`notes` store); the "note's bulb" | Not a new tab (five-stop navigation rule). If wanted, a Notes index in the Library's More actions: every note, grouped by word. |
 | Store category of words | Tags on every word (up to 12, `VS.allTags`) and Wallet folders | Do not add a third taxonomy. Add tag management (rename, merge, delete) in the Library's More actions. |
 

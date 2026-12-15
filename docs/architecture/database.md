@@ -9,7 +9,8 @@ an object store per kind: `library` (the word fields plus a derived `_id`
 and the learner's own `seq` order), `progress` (box, due, right, wrong per
 word), `notes`, `wallet`, `walletFolders`, `pairs` (with its `pairKey`
 index), `history` (one row per study day), `meta` (settings, streak,
-today, done, best, article marks and the other singletons) and `kv` for
+today, done, best, article marks, the word-of-the-day card cache and the
+other singletons) and `kv` for
 small screen-owned values (the pairs draft).
 
 Two layers, one job each. `store.js` keeps the whole state in memory and

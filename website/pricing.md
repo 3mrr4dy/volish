@@ -21,7 +21,7 @@ plan, no subscription, no trial, no advertising and no account.
   by VOLISH.
 - Tags, search, filters, notes and the weekly report.
 - Unlimited words in the learner's library.
-- Offline use after the first visit.
+- Core offline use after the first visit (optional online helpers need a connection when used).
 - Backup and export.
 - Device-to-device transfer through a QR code or a file.
 - Themes, accent colours, text size and study settings.
@@ -39,9 +39,9 @@ plan, no subscription, no trial, no advertising and no account.
 ## Why is it free?
 
 VOLISH is a personal open-source project. It runs as a static site on
-GitHub Pages, and the optional online services it uses (dictionary lookups,
-LanguageTool grammar checking, Tatoeba examples and pronunciation recordings)
-have free tiers. There is no infrastructure that requires a subscription from
+GitHub Pages, and the optional online services it uses (dictionary lookups, the word of the
+day feed, LanguageTool grammar checking, Tatoeba examples and pronunciation
+recordings) are free, with no account or key. There is no infrastructure that requires a subscription from
 learners.
 
 ## Will it stay free?

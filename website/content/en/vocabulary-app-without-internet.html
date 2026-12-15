@@ -79,6 +79,11 @@
 <td>Depends on the word data source</td>
 </tr>
 <tr>
+<td>Fetching the word of the day</td>
+<td>First fetch of the day needs a connection</td>
+<td>Cached on your device after the first load that day; once added, it is stored like any word</td>
+</tr>
+<tr>
 <td>Building a card with AI</td>
 <td>Needs a connection</td>
 <td>The app writes a prompt for ChatGPT, Claude or Gemini</td>
@@ -195,7 +200,7 @@
 <li>There is no native app in the App Store or Google Play. Installation happens through the browser.</li>
 <li>There is no automatic sync between devices. Transfer is manual, by QR code or file.</li>
 <li>The interface is in English on purpose, and learning is English immersion. The Arabic meaning is shown only in the Library word card's “In Arabic” field, on the word/selection lookup page and on the card image you export from a word; explanations of common errors are in English.</li>
-<li>Adding a new word or using the AI path may need a connection, as noted above.</li>
+<li>Adding a new word, fetching the word of the day or using the AI path may need a connection, as noted above.</li>
 <li>The app helps you remember words. It does not promise a fixed number of words learned. Results depend on regular review.</li>
 <li>This is a new, small open-source project under the MIT licence, not a large learning platform.</li>
 </ul>
@@ -205,7 +210,7 @@
   <section class="block" id="faq">
     <div class="prose">
       <h2>Questions</h2>
-      <details><summary>Does the app work completely without internet?</summary><p>Saved words and review work offline after the first visit. Fetching data for a new word and building a card with AI may need a connection.</p></details>
+      <details><summary>Does the app work completely without internet?</summary><p>Saved words and review work offline after the first visit. Fetching data for a new word, fetching the word of the day and building a card with AI may need a connection; a word once added is stored on your device.</p></details>
 <details><summary>Do I need an account or a phone number?</summary><p>No. There is no sign-up, no data collection and no advertising. Your words stay in your browser on your device.</p></details>
 <details><summary>Where are my words stored?</summary><p>In your browser's IndexedDB database on the device you use. There is no backend service holding your list.</p></details>
 <details><summary>How do I move my words to a new phone?</summary><p>Export a JSON backup or use QR transfer, then restore it on the new device. The process is manual, not automatic.</p></details>

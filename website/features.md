@@ -250,13 +250,15 @@ There is no AI subscription, no API key and no model inside the app.
 
 Each is listed in Settings and can be turned off: auto-fill, spelling check,
 Arabic-to-English lookup, grammar check through LanguageTool, extra examples
-from Tatoeba, recorded pronunciation, and the VoTube feed reader. The app itself works offline after
-the first visit.
+from Tatoeba, recorded pronunciation, the VoTube feed reader, and the word
+of the day (one new word a day from Wiktionary). The core works offline after
+the first visit; those helpers need a connection when used, and a word once
+added is stored on the device.
 
 ## What it is not
 
 - Not a flashcard-only app, and not a full course from A1 to C1.
-- No ready-made word lists or graded course; first open offers five removable starter words for your level.
+- No ready-made word lists or graded course; first open offers five removable starter words for your level. The word of the day is fetched live each day and joins your library only if you add it.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
 - English immersion by design: learning is in English, and the Arabic meaning

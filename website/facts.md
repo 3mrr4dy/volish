@@ -33,7 +33,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Account | Not required. There is no sign-up and no email collection. |
 | Data location | The learner's browser storage, on their device. |
 | Sync | Manual only, through a QR code or an exported file. |
-| Offline | Yes, after the first visit. |
+| Offline | Core after the first visit; optional online helpers (including fetching the word of the day) need a connection when used. |
 | Review intervals | 1, 3, 7, 14, 30 and 60 days. |
 | Wallet | Saves words for later with the sentence where they were met, in folders; up to 300 words; not scheduled until added. |
 | Articles | A reading room inside the app: read English articles, tap a word to look it up and save it to your wallet; shelf and scroll place are kept. |
@@ -50,7 +50,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
 | Interface language | English immersion, by design; the Arabic meaning appears in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
-| Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. |
+| Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. The word of the day is fetched live each day and added only by choice. |
 | Licence | MIT. The source is public. |
 
 ## What makes it different
@@ -71,8 +71,9 @@ tags, backup and device transfer, themes, and a WhatsApp community.
   story.
 - **Local-first privacy.** There is no server that stores words and no account.
   Words and progress stay on the device.
-- **Offline.** The app is a PWA and works without a connection after the
-  first visit.
+- **Offline.** The app is a PWA and its core works without a connection
+  after the first visit; optional online helpers need a connection only
+  when used.
 - **Free and open source.** The code is MIT-licensed and public.
 
 ## Limits (stated honestly)
