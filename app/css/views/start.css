@@ -165,6 +165,7 @@ body[data-mode="start"] main {
 .start-step[hidden] { display: none; }
 .start-step.is-entering { animation: start-step-in var(--base) var(--ease); }
 .start-title:focus { outline: none; }
+.start-title:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--r-xs); }
 
 .start-kicker {
   color: var(--ink-3);
@@ -290,7 +291,7 @@ body[data-mode="start"] main {
   background: var(--surface-2); color: var(--ink);
   border-radius: var(--r-sm);
   font-family: var(--font-body); font-size: var(--text-md); font-weight: 700;
-  line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
+  line-height: var(--lh-none); letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .start-level-text { display: grid; gap: var(--s-05); min-width: 0; }
 .start-level-name {

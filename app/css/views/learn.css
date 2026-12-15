@@ -214,6 +214,7 @@
 }
 .learn-sheet.is-open .learn-answer { display: block; }
 .learn-answer:focus { outline: none; }
+.learn-answer:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .learn-answer > :first-child { border-top: 0; }
 
 /* ── Rows ────────────────────────────────────────────────────────

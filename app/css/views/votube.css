@@ -165,7 +165,7 @@
   display: grid; place-items: center;
   width: 16px; height: 16px; border-radius: var(--r-pill);
   border: 1px solid var(--line-strong); background: var(--surface);
-  color: var(--ink-2); font-size: var(--text-badge); font-weight: 700; line-height: 1;
+  color: var(--ink-2); font-size: var(--text-badge); font-weight: 700; line-height: var(--lh-none);
 }
 .votube-strip-item .votube-tile-door .icon { width: 20px; height: 20px; }
 
@@ -628,10 +628,7 @@
 
 /* ── Sheets: add a channel, lists, one channel's lists ────────── */
 .votube-sheet { max-width: var(--sheet-narrow); }
-.votube-form-error {
-  margin: 0; color: var(--bad);
-  font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-normal);
-}
+/* Error text is .form-error (forms.css, 2026-12-15). */
 .votube-find-status { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55; }
 .votube-sheet .votube-ask { margin: 0; }
 

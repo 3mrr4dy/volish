@@ -85,7 +85,7 @@
   border: 1px solid var(--line-strong); background: var(--surface);
   color: var(--ink-3);
   font-size: var(--text-badge); font-weight: 700;
-  line-height: 1; font-variant-numeric: tabular-nums;
+  line-height: var(--lh-none); font-variant-numeric: tabular-nums;
 }
 .practice-stage-node .icon { width: 13px; height: 13px; }
 .practice-stage-copy { display: grid; gap: var(--s-05); min-width: 0; }

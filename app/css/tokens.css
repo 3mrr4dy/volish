@@ -337,7 +337,7 @@
   --tap: 44px;             /* minimum touch target */
   --btn-lg-h: 52px;        /* .btn-lg height (components.css) */
   --gap-icon: 5px;         /* icon + label optical gap (off the 4px grid by intent) */
-  --disabled-opacity: .45; /* the components' disabled value (.btn:disabled, components.css); chip .4 and switch .55 stay their own */
+  --disabled-opacity: .45; /* the one disabled value: every control's :disabled uses it (2026-12-15) */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
   --z-base: 1;             /* raised bits inside a card */

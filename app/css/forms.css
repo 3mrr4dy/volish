@@ -33,7 +33,7 @@
    dictionary face, not the body face. Both wrappers give (0,2,1): the
    Type form is .word-form > label.form-field > input. */
 .form-field input[data-ai-k="ipa"], .ai-row-fields input[data-ai-k="ipa"] { font-family: var(--font-ipa); font-weight: 400; }
-.check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 34px; font-size: var(--text-sm); cursor: pointer; }
+.check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); font-size: var(--text-sm); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--brand-fill); }
 
 /* The one-line word field: shared with Add and Spell (Spell resizes it via
@@ -61,6 +61,15 @@
    when wrong — the verdict colours, on the field that carries the typing. */
 .field.is-right { border-color: var(--good); background: var(--good-soft); }
 .field.is-wrong { border-color: var(--bad); background: var(--surface); }
+/* The one form-error line (2026-12-15): wallet, votube and profile wore
+   three copies of this recipe. Layout at the use site stays local. */
+.form-error {
+  margin: 0; color: var(--bad);
+  font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-normal);
+}
+.form-error[hidden] { display: none; }
+.form-field.is-error input, .form-field.is-error select, .form-field.is-error textarea { border-color: var(--bad); }
+.form-field input:disabled, .form-field select:disabled, .form-field textarea:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 /* ── Touch screens ───────────────────────────────────────────────
    Most learning happens on a phone, one-handed, by learners of every
@@ -319,4 +328,5 @@
 /* A text-style button: a small secondary action inside running content */
 .link-btn { justify-self: start; padding: var(--s-2) 0; min-height: var(--tap); border: 0; background: none; font: inherit;
   font-size: var(--text-sm); font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.link-btn:hover { color: var(--brand-hover); }
+@media (hover: hover) { .link-btn:hover { color: var(--brand-hover); } }
+.link-btn:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }

@@ -283,6 +283,7 @@
 .share-done-ico .icon { width: 28px; height: 28px; }
 .share-done h1 { margin: 0; max-width: 24ch; color: var(--ink); font-family: var(--font-body); font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; letter-spacing: 0; text-wrap: balance; }
 .share-done h1:focus { outline: none; }   /* the answer, not a control */
+.share-done h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--r-xs); }
 .share-done h1 b { font-weight: 700; }
 .share-done p { margin: 0; max-width: 46ch; color: var(--ink-2); font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
 .share-done-actions { justify-content: center; gap: var(--s-2); }

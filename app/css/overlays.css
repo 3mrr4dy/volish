@@ -80,9 +80,11 @@
   padding: 0 var(--s-4); border-radius: var(--r-md); font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
   text-decoration: none; cursor: pointer; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
 .toast-action-primary { background: var(--brand-fill); border: 1px solid var(--brand-fill); color: var(--on-brand); }
-.toast-action-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
+@media (hover: hover) { .toast-action-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); } }
 .toast-action-secondary { background: transparent; border: 1px solid var(--line-strong); color: var(--brand); }
-.toast-action-secondary:hover { background: var(--surface-2); }
+@media (hover: hover) { .toast-action-secondary:hover { background: var(--surface-2); } }
+.toast-action:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
+.toast-action:active { transform: translateY(1px); }
 .toast-action:focus-visible, .toast-dismiss:focus-visible, .toast-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Stamp: the kind word pressed onto the card (foot row inline-end; compact:
    inline-start prefix). Static -4deg tilt; press-in on promotion. */
@@ -102,14 +104,15 @@
   border: 0; border-radius: var(--r-md);
   background: transparent; color: var(--ink-2); cursor: pointer;
   transition: background-color var(--fast), color var(--fast); }
-.toast-dismiss:hover { background: var(--surface-hover); color: var(--ink); }
+@media (hover: hover) { .toast-dismiss:hover { background: var(--surface-hover); color: var(--ink); } }
+.toast-dismiss:disabled, .toast-close:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 /* Sticky-error only: the taught visible-text Close beside the actions. */
 .toast-close { min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1);
   padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
   background: transparent; color: var(--ink-2); cursor: pointer;
   font: inherit; font-size: var(--text-sm); font-weight: 600;
   transition: background-color var(--fast), color var(--fast); }
-.toast-close:hover { background: var(--surface-hover); color: var(--ink); }
+@media (hover: hover) { .toast-close:hover { background: var(--surface-hover); color: var(--ink); } }
 body.has-undo .update-bar { visibility: hidden; }
 body.has-notice .update-bar { visibility: hidden; }
 /* In an activity the answers are the primary actions: the update waits for the round to end. */
@@ -169,7 +172,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
   background: var(--paper, var(--surface-2)); color: var(--ink);
   font: 400 var(--text-sm)/1.5 var(--font-body); resize: vertical; overflow: auto;
 }
-.copy-text:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.copy-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (max-width: 599px) {
   .sheet-head { padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
   .sheet-body { padding: var(--s-3) var(--s-4) var(--s-5); gap: var(--s-4); }
@@ -283,10 +286,7 @@ kbd {
 }
 .settings-sec-hint { max-width: 60ch; margin: 0 0 var(--s-3); }
 .settings-sec-hint b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.settings-card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1); padding: var(--s-1) var(--s-5);
-}
+.settings-card { padding: var(--s-1) var(--s-5); }   /* .card recipe + this padding (markup carries both classes) */
 /* Start again: the same card, edged in the loss colour, so the two
    doors that cannot be undone read apart from everything above. */
 .settings-sec-reset .settings-card { border-color: var(--bad); box-shadow: none; }

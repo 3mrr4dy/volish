@@ -236,7 +236,7 @@
         </p>
         <span class="home-goal-bar" role="progressbar"
               aria-label="Daily goal: ${shown} of ${target} answers and new words met today"
-              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--w:${pct}%"></i></span>
+              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--w:${pct / 100}"></i></span>
         <p class="home-goal-unit">${reached
           ? "Goal met. Well done."
           : Math.max(0, target - done) + " to go. Answers and new words both count."}</p>
@@ -428,7 +428,7 @@
                 const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
                 return html`
                   <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
-                    <span class="home-week-plot" aria-hidden="true"><i style="--h:${h}%"></i></span>
+                    <span class="home-week-plot" aria-hidden="true"><i style="--h:${h / 100}"></i></span>
                     <small aria-hidden="true">${short}</small>
                     <span class="sr-only">${long}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span>
                   </li>`;

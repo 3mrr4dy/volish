@@ -115,7 +115,9 @@
 .remind-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-15); }
 .remind-week button { min-width: 0; min-height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.remind-week button[aria-pressed="true"] { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); }
+/* Selected = pinned logo blue (the one reversal), as .chip (2026-12-15). */
+.remind-week button[aria-pressed="true"] { background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); }
+.remind-week button:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 .remind-sum { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
   background: var(--brand-soft); color: var(--ink); font-size: var(--text-sm); }
 .remind-sum .icon { color: var(--brand); flex: none; }

@@ -116,7 +116,7 @@
   background: var(--brand-soft); color: var(--brand);
   box-shadow: var(--ring-inset-brand);
 }
-.note-tb-letter { font-weight: 700; font-size: var(--text-md); line-height: 1; }
+.note-tb-letter { font-weight: 700; font-size: var(--text-md); line-height: var(--lh-none); }
 .note-tb-letter.is-i { font-family: var(--font-ipa); font-style: italic; }
 .note-tb-letter.is-u { text-decoration: underline; text-underline-offset: .15em; }
 .note-tb-letter.is-h { font-size: var(--text-sm); }

@@ -274,7 +274,7 @@
       </div>
       <div class="sheet-foot profile-foot">
         <div class="profile-now"><span class="profile-now-label">Your choice</span><span id="nowFlag">${VS.raw(VS.flagChip(draftProfile.dialect))}</span><span id="nowText">${draftProfile.level} · ${dialectDisplayName(draftProfile.dialect)}</span></div>
-        <p class="profile-error" id="profileError" role="alert" hidden></p>
+        <p class="profile-error form-error" id="profileError" role="alert" hidden></p>
         <button type="button" class="btn btn-primary profile-save" id="profileSave" data-action="profile-save" ${dirty ? "" : VS.raw("disabled")}>${dirty ? "Save changes" : "No changes"}</button>
         <span class="sr-only" id="profileLive" aria-live="polite"></span>
       </div>`;

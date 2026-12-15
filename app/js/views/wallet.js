@@ -433,7 +433,7 @@
         <form class="wallet-folder-rename" data-form="wallet-folder-rename">
           <label class="form-field"><span>Rename “<span ${arNameAttrs(f.name)}>${f.name}</span>”</span>
             <input name="name" data-rename-input maxlength="40" dir="auto" value="${st.renameName}" autocomplete="off"></label>
-          ${st.renameError ? html`<p class="wallet-form-error" role="alert">${st.renameError}</p>` : ""}
+          ${st.renameError ? html`<p class="form-error" role="alert">${st.renameError}</p>` : ""}
           <div class="row wallet-folder-row-actions">
             <button class="btn btn-primary" type="submit">Save</button>
             <button class="btn btn-quiet" type="button" data-action="wallet-folder-rename-cancel">Cancel</button>
@@ -463,7 +463,7 @@
           <label class="form-field"><span>New folder</span>
             <input name="name" data-new-folder maxlength="40" dir="auto" value="${st.createName}"
               placeholder="Film, Work, IELTS…" autocomplete="off"></label>
-          ${st.createError ? html`<p class="wallet-form-error" role="alert">${st.createError}</p>` : ""}
+          ${st.createError ? html`<p class="form-error" role="alert">${st.createError}</p>` : ""}
           <button class="btn btn-primary" type="submit">${icon("plus", "icon-sm")}<span>Create folder</span></button>
         </form>
         <div class="wallet-folder-list-wrap">
@@ -488,7 +488,7 @@
       if (e.target.matches("[data-new-folder]")) { st.createName = e.target.value; st.createError = ""; }
       if (e.target.matches("[data-rename-input]")) { st.renameName = e.target.value; st.renameError = ""; }
       const form = e.target.closest("form");
-      const err = form && form.querySelector(".wallet-form-error");
+      const err = form && form.querySelector(".form-error");
       if (err) err.remove();
     });
     dlg.addEventListener("submit", (e) => {

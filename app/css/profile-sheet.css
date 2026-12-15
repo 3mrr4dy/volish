@@ -186,16 +186,19 @@ dialog.sheet.profile-sheet[open]::backdrop {
 .profile-regions::-webkit-scrollbar { display: none; }
 .region-chip {
   flex: none; min-height: var(--tap); padding-inline: var(--s-3);
-  border: 1px solid var(--line); border-radius: var(--r-pill);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
   background: var(--surface); color: var(--ink-2);
   font: inherit; font-size: var(--text-sm); font-weight: 600;
   white-space: nowrap; cursor: pointer;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-.region-chip:hover { border-color: var(--line-strong); }
+@media (hover: hover) { .region-chip:hover { border-color: var(--line-strong); } }
+/* Selected = the one solid reversal (DESIGN.md): pinned logo blue, like
+   .chip — the accent fill here was an undocumented exception (2026-12-15). */
 .region-chip[aria-pressed="true"] {
-  background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand);
+  background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white);
 }
+.region-chip:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 
 /* One radiogroup wraps the pinned MSA row and the scrolling list (a real
    flex column, so the group semantics survive in every browser). */
@@ -265,7 +268,7 @@ dialog.sheet.profile-sheet[open]::backdrop {
   display: grid; place-items: center;
   border-radius: var(--r-pill);
   background: var(--brand-fill); color: var(--on-brand);
-  font-size: var(--text-2xs); line-height: 1;
+  font-size: var(--text-2xs); line-height: var(--lh-none);
   opacity: 0; transform: translateY(-50%) scale(.6);
   transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
   pointer-events: none;
@@ -297,11 +300,8 @@ dialog.sheet.profile-sheet[open]::backdrop {
   padding: var(--s-3) var(--s-5) calc(var(--s-3) + env(safe-area-inset-bottom));
   background: var(--surface); border-top: 1px solid var(--line);
 }
-.profile-error {
-  order: -1; flex-basis: 100%; margin: 0;
-  color: var(--bad); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-normal);
-}
-.profile-error[hidden] { display: none; }
+/* The error recipe is .form-error (forms.css); only the layout is local. */
+.profile-error { order: -1; flex-basis: 100%; }
 .profile-now {
   display: flex; align-items: center; gap: var(--s-2);
   min-width: 0; margin-inline-end: auto;

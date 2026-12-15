@@ -10,33 +10,37 @@
   min-height: var(--tap); padding: 0 var(--s-4);
   border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--surface); color: var(--ink);
-  font-weight: 600; font-size: var(--text-sm); line-height: 1; text-decoration: none;
+  font-weight: 600; font-size: var(--text-sm); line-height: var(--lh-none); text-decoration: none;
   transition: background var(--fast), border-color var(--fast), transform var(--fast), color var(--fast);
   user-select: none; -webkit-user-select: none;
 }
-.btn:hover { border-color: var(--line-strong); }
+@media (hover: hover) { .btn:hover { border-color: var(--line-strong); } }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: var(--disabled-opacity); pointer-events: none; }
 .btn-primary { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); }
-.btn-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
+@media (hover: hover) { .btn-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); } }
 /* The one action that cannot be undone: named in red, so it is never
    mistaken for the safe choice beside it. */
 .btn-danger { background: var(--bad); border-color: var(--bad); color: var(--on-bad); }
-.btn-danger:hover { background: color-mix(in srgb, var(--bad) 84%, black); border-color: color-mix(in srgb, var(--bad) 84%, black); }
+@media (hover: hover) { .btn-danger:hover { background: color-mix(in srgb, var(--bad) 84%, black); border-color: color-mix(in srgb, var(--bad) 84%, black); } }
 /* A destructive door, not a red alarm: the label carries the warning. */
 .btn-danger-quiet {
   justify-self: start;
   background: var(--surface); border-color: color-mix(in srgb, var(--bad) 32%, var(--line)); color: var(--bad);
 }
-.btn-danger-quiet:hover { background: var(--bad-soft); border-color: var(--bad); }
+@media (hover: hover) { .btn-danger-quiet:hover { background: var(--bad-soft); border-color: var(--bad); } }
 .btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
-.btn-quiet:hover { background: var(--surface-2); color: var(--ink); }
+@media (hover: hover) { .btn-quiet:hover { background: var(--surface-2); color: var(--ink); } }
 /* A second-level action: clearly clickable, never competing with the one
    primary button on the screen. Same ink, quieter fill. */
 .btn-tonal { background: var(--surface); border: 1px solid var(--brand); color: var(--brand); }
-.btn-tonal:hover { background: var(--surface-2); }
+@media (hover: hover) { .btn-tonal:hover { background: var(--surface-2); } }
 .btn-good { background: var(--good-soft); border-color: transparent; color: var(--good); }
 .btn-bad  { background: var(--bad-soft);  border-color: transparent; color: var(--bad); }
+@media (hover: hover) {
+  .btn-good:hover { background: color-mix(in srgb, var(--good-soft) 82%, var(--good)); }
+  .btn-bad:hover { background: color-mix(in srgb, var(--bad-soft) 82%, var(--bad)); }
+}
 .btn-lg { min-height: var(--btn-lg-h); padding: 0 var(--s-5); font-size: var(--text-md); border-radius: var(--r-md); }
 .btn-block { width: 100%; }
 /* The summary/activity Undo: pushed to the row's end, quiet ink; on a
@@ -54,8 +58,9 @@
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer;
   transition: border-color var(--fast), background var(--fast);
 }
-.choice:hover, .sense-opt:hover, .ar-pick-opt:hover { border-color: var(--brand); }
+@media (hover: hover) { .choice:hover, .sense-opt:hover, .ar-pick-opt:hover { border-color: var(--brand); } }
 .choice[aria-pressed="true"], .sense-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--surface); }
+.choice:disabled, .sense-opt:disabled, .ar-pick-opt:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 .btn kbd {
   font: 600 var(--text-xs)/1 var(--font-mono); padding: 3px var(--s-15); border-radius: var(--r-sm); min-width: 0;
   color: inherit; border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
@@ -64,9 +69,11 @@
 .icon-btn {
   display: inline-grid; place-items: center; position: relative;
   width: var(--tap); height: var(--tap); border-radius: var(--r-md);
-  color: var(--ink-2); transition: background var(--fast), color var(--fast);
+  color: var(--ink-2); transition: background var(--fast), color var(--fast), transform var(--fast);
 }
-.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+@media (hover: hover) { .icon-btn:hover { background: var(--surface-2); color: var(--ink); } }
+.icon-btn:active { transform: translateY(1px); }
+.icon-btn:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 .icon-btn[aria-pressed="true"] { color: var(--brand); }
 .icon-btn .count {
   position: absolute; top: var(--s-1); inset-inline-end: var(--s-05);
@@ -87,6 +94,7 @@
   .speak-btn:hover { transform: scale(1.06); color: var(--ink); }
 }
 .speak-btn.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
+.speak-btn:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 
 /* ── Surfaces ──────────────────────────────────────────────────── */
 .card {
@@ -165,9 +173,12 @@
 }
 .seg::-webkit-scrollbar { display: none; }
 .seg button {
-  flex: none; min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-sm);
+  flex: none; min-height: var(--tap); padding: 0 var(--s-3); border-radius: var(--r-sm);
   font-size: var(--text-sm); font-weight: 500; color: var(--ink-2); white-space: nowrap;
+  transition: background var(--fast), color var(--fast);
 }
+@media (hover: hover) { .seg button:not([aria-pressed="true"]):hover { background: var(--surface); color: var(--ink); } }
+.seg button:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 .seg button[aria-pressed="true"] { background: var(--logo-blue); color: var(--logo-white); font-weight: 600; }
 
 /* Count pill and filter chips: components, not library parts — the wallet
@@ -195,13 +206,13 @@
   transition: background var(--fast), border-color var(--fast), color var(--fast);
 }
 .chip-n { color: var(--ink-3); font-size: var(--text-badge); font-variant-numeric: tabular-nums; }
-.chip:hover { border-color: var(--line-strong); color: var(--ink); }
+@media (hover: hover) { .chip:hover { border-color: var(--line-strong); color: var(--ink); } }
 /* The chosen filter is a solid logo-blue reversal — selected means
    filled, in the pinned identity blue (never a pale tint). */
 .chip[aria-pressed="true"] { background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); font-weight: 600; }
-.chip[aria-pressed="true"] .chip-n { color: inherit; background: transparent; font-size: var(--text-xs); line-height: 1; }
-.chip[aria-pressed="true"]:hover { background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); }
-.chip:disabled { opacity: .4; pointer-events: none; }
+.chip[aria-pressed="true"] .chip-n { color: inherit; background: transparent; font-size: var(--text-xs); line-height: var(--lh-none); }
+@media (hover: hover) { .chip[aria-pressed="true"]:hover { background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); } }
+.chip:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 @media (max-width: 599px) {
   .chip { scroll-snap-align: start; }
   .chip-row {
@@ -222,7 +233,8 @@
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; color: inherit;
 }
-.switch:disabled { opacity: .55; }
+.switch:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
+@media (hover: hover) { .switch:not(:disabled):hover .switch-thumb { border-color: var(--ink-3); } }
 .switch-track {
   position: relative; flex: none; width: 52px; height: 28px;
   border-radius: var(--r-md); background: var(--switch-off); border: 1px solid var(--line-strong);
@@ -257,6 +269,8 @@
   color: var(--ink-3);
 }
 .field:focus-within { border-color: var(--brand); }   /* the ring itself: system.css, one line */
+.field:has(> input:disabled, > textarea:disabled, > select:disabled) { opacity: var(--disabled-opacity); }
+.field input:disabled, .field textarea:disabled, .field select:disabled { cursor: not-allowed; }
 .field input { flex: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: none; min-height: 46px; color: var(--ink); }
 
 /* Activity header: one exit, a short title with its scope, step counter and
@@ -352,7 +366,7 @@
    tree; the actions always offer a way home. */
 .system-state { max-width: var(--state-max); margin-inline: auto; }
 .system-code {
-  font-family: var(--font-body); font-weight: 700; line-height: 1;
+  font-family: var(--font-body); font-weight: 700; line-height: var(--lh-none);
   font-size: clamp(2.4rem, 1.9rem + 2.4vw, 3.4rem); color: var(--ink);
   margin-bottom: var(--s-4);
 }

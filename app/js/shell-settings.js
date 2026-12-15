@@ -108,14 +108,14 @@
 
       <section class="settings-sec" aria-labelledby="settings-lang">
         ${secHead("settings-lang", "Language & level", "Who the app writes for.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           <div class="settings-row settings-row-lang"><div class="settings-row-text"><b>Level &amp; Arabic</b><small>The AI writes meanings and examples for your level, with the Arabic in your own dialect.</small></div><div class="settings-row-ctl">${VS.levelPick()}</div></div>
         </div>
       </section>
 
       <section class="settings-sec" aria-labelledby="settings-learning">
         ${secHead("settings-learning", "Learning", rhythm)}
-        <div class="settings-card">
+        <div class="card settings-card">
           ${row("New words per day", "How many new words “Learn” brings each day. The rest wait for tomorrow.",
             seg(choice("newPerDay", 5, "5"), choice("newPerDay", 10, "10"), choice("newPerDay", 20, "20"), choice("newPerDay", 30, "30")))}
           ${row("Daily goal", "Answers per day across all activities (each new word you meet counts too). Progress shows on today's plan.",
@@ -133,7 +133,7 @@
 
       <section class="settings-sec" aria-labelledby="settings-sound">
         ${secHead("settings-sound", "Sound", "Voices and effects.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           <button class="btn settings-hear" type="button" data-action="speak" data-say="borrow">${icon("volume", "icon-sm")} Hear “borrow” with these settings</button>
           ${VS.speech.supported ? "" : html`<p class="hint settings-hear-hint">This browser has no built-in voices, so words can't be read aloud.</p>`}
           ${row("Voice", "", seg(choice("voice", "us", "American"), choice("voice", "uk", "British")))}
@@ -149,7 +149,7 @@
 
       <section class="settings-sec" aria-labelledby="settings-look">
         ${secHead("settings-look", "Look", "Your desk, as you like it.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           <div class="settings-preview study-surface" aria-hidden="true">
             <div class="settings-preview-word"><span class="mark">borrow</span></div>
             ${st.sound !== false ? html`<p class="settings-preview-ipa">/ˈbɒrəʊ/ · <i>May I borrow your pen?</i></p>` : ""}
@@ -166,7 +166,7 @@
 
       <section class="settings-sec" aria-labelledby="settings-online">
         ${secHead("settings-online", "Online helpers", "All optional, no account. Each sends only what it needs.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           ${st.autofill !== false && VS.google.status() === "paused" ? html`<p class="setting-status" role="status">${icon("clock", "icon-sm")}
             <span>Google Translate isn't answering right now. New words get what the other dictionaries have, and are
             finished when it's back — in about ${Math.max(1, Math.round((VS.google.pausedUntil() - Date.now()) / 60000))} min.</span></p>` : ""}
@@ -181,7 +181,7 @@
 
       <section class="settings-sec" aria-labelledby="settings-data">
         ${secHead("settings-data", "Your data & the app", "Everything lives on this device. Changes save as you make them.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           ${row("Backup & move", "Saved in this browser only. Back it up, restore it on another device, or export your words.",
             html`<a class="btn" href="#/backup">Open<span class="sr-only"> backup and move</span></a>`)}
           ${row("Move to another device", "Send everything to another device by QR code.",
@@ -192,7 +192,7 @@
 
       <section class="settings-sec" aria-labelledby="settings-help">
         ${secHead("settings-help", "Help & about", "Updates, ideas, and the people behind VOLISH.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           ${row("Community", "Updates, suggestions and app talk with other learners — one WhatsApp group.",
             html`<a class="btn" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">${icon("whatsapp", "icon-sm")} Join the community</a>`)}
           ${row("Ideas, problems, anything", "Something you'd add, change or remove — or something that isn't working? Send it on WhatsApp or by email; every message is read.",
@@ -218,7 +218,7 @@
 
       <section class="settings-sec settings-sec-reset" aria-labelledby="settings-reset">
         ${secHead("settings-reset", "Start again", "Careful: these cannot be undone.")}
-        <div class="settings-card">
+        <div class="card settings-card">
           ${row("Reset progress only", "Keep your words and settings. Clear the recall schedule, streak and scores.",
             html`<button class="btn btn-danger-quiet" type="button" data-action="reset-progress">Reset progress</button>`)}
           ${row("Start over", "Delete every word, note and answer on this device and go back to the first day. You'll save a backup first.",

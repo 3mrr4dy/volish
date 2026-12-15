@@ -981,7 +981,7 @@
         <input data-add-input maxlength="300" dir="auto" value="${addSt.input}" inputmode="url"
           autocomplete="off" spellcheck="false"
           ${addSt.error ? VS.raw('aria-invalid="true" aria-describedby="votubeAddError"') : ""}></label>
-      ${addSt.error ? html`<p class="votube-form-error" id="votubeAddError" role="alert">${addSt.error}</p>` : ""}
+      ${addSt.error ? html`<p class="form-error" id="votubeAddError" role="alert">${addSt.error}</p>` : ""}
       ${finding ? html`<p class="votube-find-status" role="status">Looking up that video's channel…</p>` : ""}
       ${allLists.length ? html`
         <fieldset class="votube-list-picks">
@@ -1016,7 +1016,7 @@
     dlg.addEventListener("input", (e) => {
       if (e.target.matches("[data-add-input]")) addSt.input = e.target.value;
       if (e.target.matches("[data-add-newlist-name]")) addSt.newListName = e.target.value;
-      const err = dlg.querySelector(".votube-form-error");
+      const err = dlg.querySelector(".form-error");
       if (err && (e.target.matches("[data-add-input]") || e.target.matches("[data-add-newlist-name]"))) err.remove();
     });
     dlg.addEventListener("change", (e) => {
@@ -1259,7 +1259,7 @@
         <form class="votube-rename-form" data-form="votube-list-rename">
           <label class="form-field"><span>Rename “<bdi dir="auto">${l.name}</bdi>”</span>
             <input data-rename-input maxlength="40" dir="auto" value="${listsSt.renameName}" autocomplete="off"></label>
-          ${listsSt.renameError ? html`<p class="votube-form-error" role="alert">${listsSt.renameError}</p>` : ""}
+          ${listsSt.renameError ? html`<p class="form-error" role="alert">${listsSt.renameError}</p>` : ""}
           <div class="votube-rename-actions">
             <button class="btn btn-primary" type="submit">Save</button>
             <button class="btn btn-quiet" type="button" data-action="votube-list-rename-cancel" data-id="${l.id}">Cancel</button>
@@ -1291,7 +1291,7 @@
           </label>
           <button class="btn btn-tonal" type="submit">Add</button>
         </form>
-        ${listsSt.createError ? html`<p class="votube-form-error" role="alert">${listsSt.createError}</p>` : ""}
+        ${listsSt.createError ? html`<p class="form-error" role="alert">${listsSt.createError}</p>` : ""}
         ${all.length
           ? html`<ul class="votube-lists-list">${all.map(listRow)}</ul>`
           : html`<p class="votube-no-lists">No lists yet.</p>`}
@@ -1306,7 +1306,7 @@
     dlg.addEventListener("input", (e) => {
       if (e.target.matches("[data-lists-new]")) { listsSt.createName = e.target.value; listsSt.createError = ""; }
       if (e.target.matches("[data-rename-input]")) { listsSt.renameName = e.target.value; listsSt.renameError = ""; }
-      const err = dlg.querySelector(".votube-form-error");
+      const err = dlg.querySelector(".form-error");
       if (err) err.remove();
     });
     dlg.addEventListener("submit", (e) => {

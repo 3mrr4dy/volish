@@ -361,7 +361,7 @@
 .wallet-folder-create { display: grid; gap: var(--s-2); min-width: 0; }
 .wallet-folder-create .form-field { min-width: 0; }
 .wallet-folder-create .btn { justify-self: start; }
-.wallet-form-error { margin: 0; color: var(--bad); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-normal); }
+/* Error text is .form-error (forms.css, 2026-12-15). */
 .wallet-folder-list-wrap { display: grid; gap: var(--s-2); min-width: 0; }
 /* No rules between folders: rows are separated by space and a hover fill,
    the way a filing drawer is, not a spreadsheet. */
