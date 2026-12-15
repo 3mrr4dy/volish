@@ -29,7 +29,7 @@
 .reset-step:first-child { border-top: 0; }
 .reset-step-head { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: var(--s-3); }
 .reset-step-head h2 { font-size: var(--text-lg); }
-.reset-step-head p { margin-top: 2px; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; max-width: 52ch; }
+.reset-step-head p { margin-top: var(--s-05); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 52ch; }
 .reset-step-head .step-n { margin-top: 1px; }
 .reset-step-danger .step-n { background: var(--bad-soft); color: var(--bad); }
 
@@ -39,8 +39,8 @@
   padding-inline-start: calc(36px + var(--s-3));
 }
 .reset-backup-status {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px;
-  min-width: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px var(--s-2);
+  min-width: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-normal);
 }
 .reset-backup-status .icon { color: var(--brand); }
 .reset-backup-done { color: var(--ink); font-weight: 600; }
@@ -58,11 +58,11 @@
 .reset-label { color: var(--ink-2); font-size: var(--text-sm); }
 .reset-label b { font-family: var(--font-mono); font-weight: 600; letter-spacing: .09em; color: var(--ink); }
 .reset-word {
-  width: min(220px, 100%); min-height: 46px; padding: 0 12px;
+  width: min(220px, 100%); min-height: 46px; padding: 0 var(--s-3);
   border: 1px solid var(--line-strong); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink);
   font-family: var(--font-mono); font-weight: 600;
-  font-size: var(--text-md); letter-spacing: .09em; line-height: 1.4; text-transform: uppercase;
+  font-size: var(--text-md); letter-spacing: .09em; line-height: var(--lh-compact); text-transform: uppercase;
 }
 .reset-word:focus { outline: none; border-color: var(--bad); box-shadow: var(--ring-bad); }
 .reset-confirm.is-matched .reset-word { border-color: var(--bad); }
