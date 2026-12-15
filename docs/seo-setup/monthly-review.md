@@ -47,6 +47,16 @@ learn English`) when a browser/AI surface is available.
   accepted to Google's priority crawl queue (no outcome promised).
   Brave SERP `ڤوليش تطبيق`: VOLISH absent first screen (phonetic
   neighbours). AI assistants still not probed (no direct surface here).
+- 2026-12-15 (websearch surface, n=1 each): Arabic brand query `ڤوليش تطبيق`
+  → `/ar/` hub #1 in returned set with refreshed snippet (new workspace
+  dek/title, byline Mahmoud Elnagdy (@nagdista)); EN hub present in generic
+  `best app to learn English for Arabic speakers` returned set (~#3 shown,
+  after Yalla Fluent/LingoCompass) — first generic presence observed on
+  this surface, not a Google rank. About/guide snippets still stale (old
+  فوليش/Nagdista/title). Brave paired-offline at run start, reconnected
+  mid-run → GSC recheck: still 6 indexed pages (hubs pending in priority
+  queue, do not re-request daily), total clicks 0→1. AI-assistant probes
+  not performed today (no direct surface here).
 
 ### Content
 
@@ -59,6 +69,11 @@ learn English`) when a browser/AI surface is available.
 Nothing below has been submitted, posted, or created. Each draft needs the
 named founder action before anyone sends it. No fabricated reviews, ratings
 or mentions — ever.
+
+Correction 2026-12-14: Draft B below is SUPERSEDED — the founder ruled silent
+photo carousels (no video, no voiceover), so do not execute its script. A
+separate brand-correct idioms photo post was published 2026-12-13; it is not
+Draft B. Drafts A and C are unchanged.
 
 #### Draft A — App-directory listing (target: a directory accepting web/PWA listings; founder chooses + owns the account)
 
@@ -88,23 +103,50 @@ complete A1-C2 course.
 Needs founder: choose directory, create/own the account, approve
 icon/screenshots, handle verification mail.
 
-#### Draft B — TikTok demo script, Articles tap-to-lookup (≤60s)
+#### Draft B — TikTok photo carousel (silent), Articles tap-to-lookup (DRAFT-NOT-SUBMITTED)
 
-Target: existing TikTok handle (@vocabstudy.nagdista until 2026-12-30).
-Needs founder: screen recording on a real device, voiceover or captions,
-posting from own account.
+Target: existing TikTok handle (@vocabstudy.nagdista — frozen handle; display
+name VOLISH; username-change eligible only after 2026-12-30, no rename
+scheduled). Format: silent faceless photo carousel, 7 photos, no video, no
+voiceover. Every slide carries the footer: «الشرح بالعربي للبوست ده بس. جوه
+ڤوليش التعريف والمثال بالإنجليزي.»
+Needs founder: real screen captures (slides 1–3), upload as photo carousel
+from own account, paste caption verbatim, decide the sound question below
+before posting. Do not execute the superseded narrated script.
 
-0-3s on-screen: English article, one word highlighted. Spoken: «بتقرا مقال
-بالإنجليزي، ووقفت عند كلمة؟ دوس عليها.» 3-15s tap → lookup opens.
-Spoken: «هيتفتحلك معناها وتعريفها بالإنجليزي. ودلوقتي احفظها في الـ Wallet —
-بالجملة اللي شفتها فيها، مش الكلمة لوحدها.» 15-35s saved to Wallet, schedule
-1·3·7·14·30·60 on screen. Spoken: «وبعدين ڤوليش يرجعهالك في اليوم اللي كنت
-هتنساها فيه: بعد يوم، وتلاتة، وسبعة… لحد ما تثبت.» 35-55s on-screen Free ·
-No account · MIT. Spoken: «من غير حساب ولا إعلانات. افتح ڤوليش بكلمة واحدة
-قابلتها النهارده.» 55-60s end card VOLISH ڤوليش — volish.nagdista.com.
-Caption: كلمة قابلتها في مقال؟ دوس عليها، احفظها في مكانها، وراجعها في وقتها.
-VOLISH ڤوليش — مساحة تعلم إنجليزي مجانية للعرب، من غير حساب.
-#LearnEnglish #ArabicLearners
+Hook (use A): «بتقرا مقال بالإنجليزي، ووقفت عند كلمة؟ دوس عليها.»
+Alternative B: «الكلمة اللي قابلتها في المقال مش لازم تضيع منك.»
+
+Slides (on-screen text exact):
+1. «بتقرا مقال بالإنجليزي، ووقفت عند كلمة؟» / «دوس عليها.» — visual: Articles
+   article screenshot, one word tapped. No face.
+2. «هيتفتحلك معناها بالعربي وتعريفها بالإنجليزي.» — visual: lookup page
+   screenshot (Arabic primary, English definition below).
+3. «احفظها في الـ Wallet بالجملة اللي شفتها فيها.» / «مش الكلمة لوحدها.» —
+   visual: Wallet screenshot with source sentence.
+4. «الكلمة في الـ Wallet لحد ما تختار تبدأ بيها.» / «مفيش مراجعة ولا اختبار
+   لحد ما تقول.» — visual: Wallet list screenshot or text card.
+5. «ولما تبدأ، ڤوليش هيرجعهالك في ميعادها:» / `1 · 3 · 7 · 14 · 30 · 60` —
+   visual: schedule screenshot or text card. No words-per-day claim anywhere.
+6. «من غير حساب ولا إعلانات. وكلماتك بتفضل على جهازك.» / «وبيشتغل من غير نت
+   بعد أول مرة تفتحه.» — visual: plain text card.
+7. CTA: «جرّب بكلمة واحدة قابلتها النهارده.» / «دور على VOLISH في المتصفح، أو
+   هنا على TikTok: @vocabstudy.nagdista» — visual: VOLISH wordmark card. No
+   URL, no link claim, no bio-link wording on this or any slide.
+
+Caption (paste verbatim):
+بتقرا مقال بالإنجليزي ووقفت عند كلمة؟
+دوس عليها في Articles، وهيتفتحلك معناها وتعريفها بالإنجليزي. احفظها في الـ Wallet بالجملة اللي شفتها فيها، وبعدين ڤوليش هيرجعهالك بعد 1 و3 و7 و14 و30 و60 يوم.
+
+من غير حساب ولا إعلانات. دور على VOLISH في المتصفح، أو هنا على TikTok: @vocabstudy.nagdista
+
+#volish #تعلم_الانجليزية #learnenglish #englishvocabulary
+
+Unresolved founder decisions before publishing: (1) silent (this draft, per
+frozen corrections) vs the Fire Crackling nature track recorded 2026-12-14
+evening in marketing/tiktok-december-2026.md; (2) URL-in-caption if routed
+through tools/tiktok_pack.py — this draft follows the frozen no-link rule
+(search-only CTA, no "link in bio" anywhere).
 
 #### Draft C — WhatsApp community post (existing VOLISH group)
 
@@ -127,3 +169,7 @@ read (see AI visibility log above) and Request indexing submitted for
 /ar/ and /en/. Bing Webmaster Tools not checked 2026-12-14. AI-assistant
 probes (ChatGPT/Perplexity/Claude/Gemini) still have no direct surface in
 this environment — founder-run or a future browser session required.
+2026-12-15: Brave paired-offline at run start, reconnected mid-run; GSC
+recheck performed — still 6 indexed pages, clicks 0→1 (hub indexing
+requests already queued 2026-12-14; do not re-request daily).
+AI-assistant probes still have no direct surface here.
