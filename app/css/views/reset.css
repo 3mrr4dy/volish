@@ -12,14 +12,14 @@
 .reset-ledger dl { display: grid; }
 .reset-ledger dl > div {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4);
-  padding: 9px 0; border-top: 1px solid var(--line);
+  padding: var(--s-2) 0; border-top: 1px solid var(--line);
 }
 .reset-ledger dt { color: var(--ink-2); }
 .reset-ledger dd { font-family: var(--font-body); font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 .reset-keep {
   display: flex; align-items: flex-start; gap: var(--s-2);
   padding-top: var(--s-3); border-top: 1px solid var(--line);
-  color: var(--ink-3); font-size: var(--text-sm); line-height: 1.45;
+  color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .reset-keep .icon { margin-top: 3px; color: var(--brand); }
 
@@ -27,7 +27,7 @@
 .reset-panel { padding: 0 var(--s-5); }
 .reset-step { display: grid; gap: var(--s-4); padding: var(--s-5) 0; border-top: 1px solid var(--line); }
 .reset-step:first-child { border-top: 0; }
-.reset-step-head { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: var(--s-3); }
+.reset-step-head { display: grid; grid-template-columns: var(--reset-step) minmax(0, 1fr); align-items: start; gap: var(--s-3); }
 .reset-step-head h2 { font-size: var(--text-lg); }
 .reset-step-head p { margin-top: var(--s-05); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 52ch; }
 .reset-step-head .step-n { margin-top: 1px; }
@@ -36,7 +36,7 @@
 /* Step 1: the safe action, and proof that it happened. */
 .reset-backup {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
-  padding-inline-start: calc(36px + var(--s-3));
+  padding-inline-start: calc(var(--reset-step) + var(--s-3));
 }
 .reset-backup-status {
   display: flex; flex-wrap: wrap; align-items: center; gap: 3px var(--s-2);
@@ -53,12 +53,12 @@
 /* Step 2: the typed word is the lock; the button is the handle. */
 .reset-confirm {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
-  padding-inline-start: calc(36px + var(--s-3));
+  padding-inline-start: calc(var(--reset-step) + var(--s-3));
 }
 .reset-label { color: var(--ink-2); font-size: var(--text-sm); }
 .reset-label b { font-family: var(--font-mono); font-weight: 600; letter-spacing: .09em; color: var(--ink); }
 .reset-word {
-  width: min(220px, 100%); min-height: 46px; padding: 0 var(--s-3);
+  width: min(220px, 100%); min-height: var(--tap); padding: 0 var(--s-3);
   border: 1px solid var(--line-strong); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink);
   font-family: var(--font-mono); font-weight: 600;
@@ -66,10 +66,10 @@
 }
 .reset-word:focus { outline: none; border-color: var(--bad); box-shadow: var(--ring-bad); }
 .reset-confirm.is-matched .reset-word { border-color: var(--bad); }
-.reset-hint { padding-inline-start: calc(36px + var(--s-3)); max-width: 56ch; }
+.reset-hint { padding-inline-start: calc(var(--reset-step) + var(--s-3)); max-width: 56ch; }
 .reset-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
-  padding-inline-start: calc(36px + var(--s-3));
+  padding-inline-start: calc(var(--reset-step) + var(--s-3));
 }
 .reset-actions .btn-danger { margin-inline-start: auto; }
 /* The safe way out is a full button on a phone, not a floating word. */

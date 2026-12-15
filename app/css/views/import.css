@@ -47,7 +47,7 @@
 }
 .add-intro {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 400; line-height: 1.55;
+  font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-155);
   max-width: 58ch;
 }
 
@@ -296,7 +296,7 @@
 }
 .text-picks-hint {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-sm); line-height: 1.55;
+  font-size: var(--text-sm); line-height: var(--lh-155);
 }
 .collect-chips {
   display: flex; flex-wrap: wrap; gap: var(--s-2);
@@ -335,7 +335,7 @@
 .text-capture > summary::-webkit-details-marker { display: none; }
 .text-capture p {
   margin: var(--s-2) 0 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: 1.55;
+  font-size: var(--text-sm); line-height: var(--lh-155);
 }
 .text-capture p b { color: var(--ink); }
 .text-bookmarklet { cursor: grab; }
@@ -392,7 +392,7 @@
 }
 .ai-panel-desc {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: 1.55;
+  font-size: var(--text-sm); line-height: var(--lh-155);
 }
 .ai-in-row {
   display: grid; grid-template-columns: minmax(0, 1fr);

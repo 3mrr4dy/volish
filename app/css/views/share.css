@@ -133,8 +133,8 @@
 .share-row.is-full.is-on .share-row-word {
   background-image: linear-gradient(transparent 55%, var(--mark-band) 55%, var(--mark-band) 92%, transparent 92%);
 }
-.share-row-def { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere; }
-.share-row-ex { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-3); font-family: var(--font-ipa); font-size: var(--text-sm); font-style: italic; line-height: 1.45; overflow-wrap: anywhere; }
+.share-row-def { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145); overflow-wrap: anywhere; }
+.share-row-ex { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-3); font-family: var(--font-ipa); font-size: var(--text-sm); font-style: italic; line-height: var(--lh-145); overflow-wrap: anywhere; }
 .share-row-have { color: var(--good); font-size: var(--text-xs); font-weight: 600; }
 /* The row's speaker is a real 44px target, but on the paper it is a quiet
    margin control until the pointer or keyboard reaches it. */
@@ -168,7 +168,7 @@
 .share-setup-chev { flex: none; margin-inline-start: auto; color: var(--ink-3); transition: transform var(--fast) var(--ease); }
 .share-setup[open] .share-setup-chev { transform: rotate(180deg); }
 .share-setup-body { display: grid; gap: var(--s-3); max-width: 420px; padding: var(--s-2) 0 var(--s-4); }
-.share-check { position: relative; display: flex; align-items: flex-start; gap: var(--s-2); min-height: var(--tap); color: var(--ink); font-size: var(--text-sm); line-height: 1.45; cursor: pointer; }
+.share-check { position: relative; display: flex; align-items: flex-start; gap: var(--s-2); min-height: var(--tap); color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-145); cursor: pointer; }
 .share-check .share-tick { margin-top: -1px; }
 
 /* The received list is a ruled column on the page, not a card: one
@@ -186,7 +186,7 @@
 
 .share-recv-actions { display: none; gap: var(--s-2); align-content: start; }
 .share-recv-actions .btn { justify-content: center; }
-.share-rail-hint { display: none; margin: var(--s-05) 0 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.45; text-wrap: pretty; }
+.share-rail-hint { display: none; margin: var(--s-05) 0 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-145); text-wrap: pretty; }
 
 /* Below 1200 the action bar is the one add action: on the bottom edge
    above the dock on tablets and phones, and on the bottom edge at 1024
@@ -244,13 +244,13 @@
 .share-card .form-field input, .share-card .form-field textarea { width: 100%; }
 .share-checks { display: grid; gap: var(--s-1); transition: opacity var(--fast) var(--ease); }
 .share-checks.is-off { opacity: .45; }
-.share-card .check { display: flex; align-items: flex-start; gap: var(--s-2); min-height: var(--tap); color: var(--ink); font-size: var(--text-sm); line-height: 1.45; cursor: pointer; }
+.share-card .check { display: flex; align-items: flex-start; gap: var(--s-2); min-height: var(--tap); color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-145); cursor: pointer; }
 .share-card .check input { flex: none; margin-top: 1px; }
 .share-card .check small { color: var(--ink-3); }
 .share-only { padding-top: var(--s-2); border-top: 1px solid var(--line); }
 .share-only b { font-weight: 600; }
 .share-private { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-normal); }
-.share-private .icon { flex: none; width: 15px; height: 15px; margin-top: 1px; color: var(--good); }
+.share-private .icon { flex: none; width: var(--icon-xs); height: var(--icon-xs); margin-top: 1px; color: var(--good); }
 
 .share-status { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
   background: var(--surface-2); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
@@ -272,7 +272,7 @@
 /* The friend's note: a quotation in the page margin, not a card. */
 .share-note { margin: 0; padding: 0; padding-inline-start: var(--s-4);
   border-inline-start: 3px solid var(--note); }
-.share-note p { max-width: 58ch; margin: 0; color: var(--ink); font-size: var(--text-lg); line-height: 1.45; text-wrap: pretty; }
+.share-note p { max-width: 58ch; margin: 0; color: var(--ink); font-size: var(--text-lg); line-height: var(--lh-145); text-wrap: pretty; }
 
 /* Done: one answer on the page, not a card inside it. The mark is the
    same kept mark as the checkbox, at the size of an answer. */
@@ -287,7 +287,7 @@
 .share-done h1:focus { outline: none; }   /* the answer, not a control */
 .share-done h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--r-xs); }
 .share-done h1 b { font-weight: 700; }
-.share-done p { margin: 0; max-width: 46ch; color: var(--ink-2); font-size: var(--text-md); line-height: 1.55; text-wrap: pretty; }
+.share-done p { margin: 0; max-width: 46ch; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-155); text-wrap: pretty; }
 .share-done-actions { justify-content: center; gap: var(--s-2); }
 .share-done-actions .btn { gap: var(--s-2); }
 @media (max-width: 599px) {

@@ -219,7 +219,7 @@ html[lang="en"] .toc h2 {
   font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: 1.45;
+  line-height: var(--lh-145);
   overflow-wrap: break-word;
   max-width: 30ch;
 }

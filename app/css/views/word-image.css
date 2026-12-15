@@ -465,7 +465,7 @@ html.studio-busy { overflow: hidden; }
   margin: 0; color: var(--ink-3);
   font-size: var(--text-xs); line-height: var(--lh-normal);
 }
-.studio-fine .icon { flex: none; width: 15px; height: 15px; margin-top: var(--s-05); }
+.studio-fine .icon { flex: none; width: var(--icon-xs); height: var(--icon-xs); margin-top: var(--s-05); }
 .studio-fine b { color: var(--ink-2); font-weight: 600; }
 
 /* ── Phones and tablets: the thumb's own door ──────────────────── */

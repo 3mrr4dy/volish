@@ -25,7 +25,7 @@
   position: static; width: auto;
   display: grid; gap: var(--s-4);
   color: var(--ink);
-  font-size: var(--text-sm); line-height: 1.45; text-align: start;
+  font-size: var(--text-sm); line-height: var(--lh-145); text-align: start;
   font-family: var(--font-body); font-style: normal; font-weight: 400; letter-spacing: 0;
   text-transform: none; text-decoration: none;
 }

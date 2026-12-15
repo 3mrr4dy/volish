@@ -102,7 +102,7 @@
   border-bottom: 1px solid var(--line);
 }
 .learn-kicker {
-  display: inline-flex; align-items: center; gap: 7px; margin: 0;
+  display: inline-flex; align-items: center; gap: var(--s-15); margin: 0;
   color: var(--ink-3); font-size: var(--text-2xs); font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase;
 }
@@ -134,7 +134,7 @@
 }
 .learn-prompt-def {
   margin: 0; max-width: 46ch; color: var(--ink);
-  font-size: var(--text-xl); font-weight: 500; line-height: 1.45;
+  font-size: var(--text-xl); font-weight: 500; line-height: var(--lh-145);
   text-wrap: pretty; overflow-wrap: anywhere;
 }
 @media (min-width: 600px) {
@@ -168,7 +168,7 @@
    answer. It is gone once the answer is out. */
 .learn-fold {
   display: flex; align-items: center; gap: var(--s-2);
-  width: 100%; min-height: 58px; padding: 0 var(--card-pad);
+  width: 100%; min-height: var(--field-lg); padding: 0 var(--card-pad);
   border: 0; border-top: 1px dashed var(--line-strong); border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--paper-card) 72%, var(--surface-2));
   color: var(--ink); font: inherit; text-align: start; cursor: pointer;
@@ -247,7 +247,7 @@
 
 .learn-def {
   margin: 0; max-width: 52ch; color: var(--ink-2);
-  font-size: var(--text-lg); line-height: 1.55;
+  font-size: var(--text-lg); line-height: var(--lh-155);
   text-wrap: pretty; overflow-wrap: anywhere;
 }
 @media (min-width: 600px) {
@@ -294,7 +294,7 @@
   display: flex; align-items: center; gap: var(--s-15); margin: 0;
   padding: var(--s-3) var(--card-pad);
   border-top: 1px dashed var(--line-strong);
-  color: var(--ink-3); font-size: var(--text-sm); line-height: 1.45;
+  color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .learn-foot .icon { flex: none; }
 

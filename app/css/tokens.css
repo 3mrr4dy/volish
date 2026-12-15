@@ -174,6 +174,8 @@
   --lh-display: 1.12;  /* first-run display */
   --lh-arabic:  1.7;   /* Arabic in the app */
   --lh-guide:   1.75;  /* Arabic guide body (website) */
+  --lh-145:     1.45;  /* between-steps leading, tokenised in Round 2 (was literal ×81) */
+  --lh-155:     1.55;
 
   /* Letter-tracking tiers (negative tracking is banned; DESIGN.md → Type) */
   --track-word: .01em;  /* the word being learned */
@@ -207,6 +209,7 @@
   --r-md: 8px;
   --r-lg: 12px;
   --r-hero: 20px;         /* the stage panels only (home + start heroes): the primary surface reads softer than every card inside it */
+  --r-xl: 16px;           /* the website closing card (.final): one step beyond --r-lg */
   --r-1: 1px;             /* micro radii: studio hairline boxes (word-image.css) */
   --r-3: 3px;             /* print tick/box outlines (print.css) */
   --r-5: 5px;             /* share tick outline (share.css) */
@@ -221,11 +224,15 @@
   --ring-good: 0 0 0 3px var(--good-soft);
   --ring-bad: 0 0 0 3px var(--bad-soft);
   --ring-brand: 0 0 0 3px var(--brand-soft); /* the chosen/hover halo family */
+  --ring-inset-logo: inset 0 0 0 1px var(--logo-blue); /* selected level card edge (was literal in start.css, now components.css) */
+  --ring-inset-sw: inset 0 0 0 1px var(--sw-blue);     /* its night edge */
   --ring-inset-brand: inset 0 0 0 1px var(--brand); /* selected-card edge (×9 sites) */
 
   /* Motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --ease-spring: cubic-bezier(.2, 1.35, .35, 1); /* the level tile's settle (profile-sheet rail) */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);       /* background-size draws (library word row, boot pop) */
+  --ease-linear: linear;                          /* confetti fall physics (motion.css) */
   /* Motion (V3.14): four durations and one easing. Nothing else. */
   --fast: 140ms;   /* hover, press, colour */
   --base: 240ms;   /* a thing opening, a card leaving, an answer */
@@ -341,6 +348,12 @@
   --tap: 44px;             /* minimum touch target */
   --btn-lg-h: 52px;        /* .btn-lg height (components.css) */
   --gap-icon: 5px;         /* icon + label optical gap (off the 4px grid by intent) */
+  --row-lg: 56px;          /* two-line row min-heights (Round 2 tokenisation, exact values) */
+  --box-36: 36px;          /* small square controls/discs */
+  --dot: 7px;              /* status dots (stress, mastery, word rows) */
+  --field-lg: 58px;        /* large field/select min-heights (NOT --dock-h: that retunes at breakpoints) */
+  --qr-max: 360px;         /* QR / transfer column cap (data.css) */
+  --reset-step: 36px;      /* reset checkbox-row step: grid column + calc() pair (reset.css) */
   --disabled-opacity: .45; /* the one disabled value: every control's :disabled uses it (2026-12-15) */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
@@ -352,6 +365,7 @@
   --z-sheet: 40;           /* side sheets that are not modal */
   --z-toast: 50;           /* toasts, the Undo — above every bar */
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
+  --z-rain: 70;            /* celebration rain above dialogs (motion.css .confetti; Round 2 tokenisation replaces the +10 wart) */
 }
 
 /* One nav list, two projections: the dock below 1024 and the labelled

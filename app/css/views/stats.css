@@ -116,7 +116,7 @@
   .wk-days { gap: var(--s-05); }
   .fc-bars { padding-inline: var(--s-3); gap: var(--s-1); }
 }
-.wk-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--on-brand); }
+.wk-dot { display: grid; place-items: center; width: var(--icon-xl); height: var(--icon-xl); border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--on-brand); }
 .wk-days .is-done .wk-dot { background: var(--brand-fill); border-color: var(--brand-fill); }
 .wk-days .is-future .wk-dot { border-style: dashed; border-color: var(--line); }
 .wk-days .is-today small { color: var(--ink); font-weight: 600; }

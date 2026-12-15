@@ -8,7 +8,7 @@
 .ai-fill { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 .ai-fill[open] { border-color: color-mix(in srgb, var(--brand) 28%, var(--line)); box-shadow: var(--shadow-1); }
 .ai-fill > summary {
-  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) var(--s-3);
+  display: flex; align-items: center; gap: var(--s-3); min-height: var(--row-lg); padding: var(--s-2) var(--s-3);
   list-style: none; cursor: pointer;
 }
 .ai-fill > summary::-webkit-details-marker { display: none; }
@@ -38,7 +38,7 @@
   .ai-provider:hover:not(:disabled) { border-color: color-mix(in srgb, var(--provider, var(--brand)) 42%, var(--line)); background: color-mix(in srgb, var(--provider-soft, var(--brand-soft)) 55%, var(--surface)); }
 }
 .ai-provider-ico {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  display: grid; place-items: center; flex: none; width: var(--box-36); height: var(--box-36);
   border-radius: var(--r-sm); background: var(--provider-soft, var(--brand-soft)); color: var(--provider, var(--brand));
 }
 /* Brand marks are filled shapes, not the stroke set: the OpenAI knot and the

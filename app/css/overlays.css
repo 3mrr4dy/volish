@@ -326,7 +326,7 @@ kbd {
   background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer;
 }
 .settings-thumb[aria-pressed="true"] { border-color: var(--brand); }
-.settings-thumb-prev { display: block; height: 56px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.settings-thumb-prev { display: block; height: var(--row-lg); border: 1px solid var(--line-strong); border-radius: var(--r-md); }
 .settings-thumb-prev.is-light { background: var(--thumb-light); }
 .settings-thumb-prev.is-night { background: var(--thumb-night); border-color: var(--thumb-night-line); }
 .settings-thumb-prev.is-auto { background: linear-gradient(115deg, var(--thumb-light) 50%, var(--thumb-night) 50%); }
@@ -418,7 +418,7 @@ kbd {
 /* Sound traps (core/sound-traps.js): what an Arabic speaker should listen for.
    Quiet ink, never a colour of its own — it's advice, not right/wrong. */
 .traps { list-style: none; padding: 0; display: grid; gap: var(--s-1); max-width: 52ch; }
-.traps li { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.45; text-align: start; }
+.traps li { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-145); text-align: start; }
 .traps li .icon { flex: none; color: var(--ink-3); transform: translateY(2px); }
 .traps b { color: var(--ink); font-weight: 600; }
 

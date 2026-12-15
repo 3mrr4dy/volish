@@ -16,7 +16,7 @@
 .recall-gap { font-size: var(--text-xl); font-weight: 500; line-height: var(--lh-compact); overflow-wrap: anywhere; }
 .recall-def { font-size: var(--text-lg); color: var(--ink-2); overflow-wrap: anywhere; }
 .recall-form { margin-top: var(--s-3); }
-.recall-form .field { min-height: 56px; border-color: var(--line-strong); }
+.recall-form .field { min-height: var(--row-lg); border-color: var(--line-strong); }
 .recall-form .field input { font-size: var(--text-xl); }
 .recall-answer {
   display: grid; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-4);
@@ -128,7 +128,7 @@
 .spell-listen { display: flex; align-items: center; gap: var(--s-3); }
 /* The prompt is an English definition/sense sentence, not a poster-size
    gloss: body size, quiet ink, wrapped within reading width. */
-.spell-def { font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; text-wrap: pretty; max-width: 46ch; margin: 0; }
+.spell-def { font-size: var(--text-lg); line-height: var(--lh-155); color: var(--ink-2); overflow-wrap: anywhere; text-wrap: pretty; max-width: 46ch; margin: 0; }
 @media (min-width: 600px) { .spell-def { font-size: var(--text-xl); } }
 .spell-hint b { font-family: var(--font-word); letter-spacing: .12em; }
 .spell form { width: 100%; max-width: var(--form-narrow); }
@@ -166,7 +166,7 @@
 .match-status {
   display: flex; align-items: flex-start; gap: var(--s-2); flex: 1 1 260px; min-width: 0;
   min-height: calc(var(--text-md) * 1.45 * 2); margin: 0;
-  font-size: var(--text-md); line-height: 1.45; color: var(--ink-2);
+  font-size: var(--text-md); line-height: var(--lh-145); color: var(--ink-2);
 }
 .match-status b { color: var(--ink); }
 .match-status .match-status-bad { color: var(--bad); }
@@ -244,7 +244,7 @@
 /* The definition line above the word: Latin body size in quiet ink (the
    .spell-def recipe, in Speak's own section rather than a shared class —
    the two prompt rules live far apart in this file). */
-.speak-def { font-size: var(--text-lg); font-weight: 500; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; max-width: 46ch; }
+.speak-def { font-size: var(--text-lg); font-weight: 500; line-height: var(--lh-145); color: var(--ink-2); overflow-wrap: anywhere; max-width: 46ch; }
 .speak-word { font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); line-height: var(--lh-word); letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto; }
 .speak-fresh .speak-word .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
 .speak-sound { justify-content: center; }
@@ -422,9 +422,9 @@
 .write-verdict-title.is-bad { color: var(--bad); }
 .write-verdict-title .icon { flex: none; margin-top: var(--s-2); }
 .write-caption { font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); margin-bottom: var(--s-1); }
-.write-sentence-wrote { font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); }
-.write-saved { font-size: var(--text-lg); line-height: 1.55; }
-.write-verdict .write-say { font-size: var(--text-lg); line-height: 1.55; }
+.write-sentence-wrote { font-size: var(--text-lg); line-height: var(--lh-155); color: var(--ink-2); }
+.write-saved { font-size: var(--text-lg); line-height: var(--lh-155); }
+.write-verdict .write-say { font-size: var(--text-lg); line-height: var(--lh-155); }
 .write-verdict .hint { font-size: var(--text-sm); line-height: var(--lh-normal); color: var(--ink-2); }
 .write-use-fix { justify-self: start; margin-top: var(--s-1); }
 .write-note {

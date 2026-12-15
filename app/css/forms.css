@@ -153,7 +153,7 @@
   padding: var(--s-1) var(--s-2);
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
-  font-size: var(--text-sm); line-height: 1.45;
+  font-size: var(--text-sm); line-height: var(--lh-145);
   font-family: var(--font-body); font-style: normal; font-weight: 400; letter-spacing: 0;
   text-transform: none; text-decoration: none; visibility: visible;
   transform-origin: var(--pop-x) bottom;
@@ -232,7 +232,7 @@
 }
 .field-select:focus-within { border-color: var(--brand); }
 .field-select select {
-  width: 100%; min-height: 58px;
+  width: 100%; min-height: var(--field-lg);
   margin: 0; padding-block: 0;
   padding-inline: 58px 52px;
   border: 0; border-radius: inherit;
@@ -253,10 +253,10 @@
   position: absolute; inset-inline-end: var(--s-25); top: 50%;
   transform: translateY(-50%);
   display: grid; place-items: center;
-  width: 34px; height: 34px;
+  width: var(--icon-xl); height: var(--icon-xl);
   color: var(--ink-2); pointer-events: none;
 }
-.field-select-chev .icon { width: 18px; height: 18px; }
+.field-select-chev .icon { width: var(--icon-sm); height: var(--icon-sm); }
 @media (forced-colors: active) {
   .start-selectwrap { border-color: ButtonText; box-shadow: none; }
   .start-selectwrap select { appearance: auto; -webkit-appearance: auto; padding-inline: var(--s-3); }

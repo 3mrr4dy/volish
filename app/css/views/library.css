@@ -27,7 +27,7 @@
   background: var(--surface); border-color: var(--line);
 }
 .lib-search-field .icon { flex: none; }
-.lib-search-field input { min-width: 0; min-height: 42px; font-size: max(16px, var(--text-sm)); letter-spacing: 0; }
+.lib-search-field input { min-width: 0; min-height: var(--tap); font-size: max(16px, var(--text-sm)); letter-spacing: 0; }
 .lib-search-field input:dir(rtl) {
   font-family: var(--font-arabic);
   font-size: calc(var(--text-md) * var(--arabic-scale));
@@ -187,7 +187,7 @@
 }
 .lib-ex {
   min-width: 0; color: var(--ink-2);
-  font-family: var(--font-ipa); font-size: var(--text-sm); font-style: italic; line-height: 1.45;
+  font-family: var(--font-ipa); font-size: var(--text-sm); font-style: italic; line-height: var(--lh-145);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .lib-level { min-width: 0; }
@@ -197,7 +197,7 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .lib-status {
-  display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+  display: inline-flex; align-items: center; gap: var(--s-15); min-width: 0;
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 500;
   white-space: nowrap;
 }

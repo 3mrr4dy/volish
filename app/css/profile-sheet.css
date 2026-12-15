@@ -31,14 +31,14 @@ dialog.sheet.profile-sheet[open]::backdrop {
    not a button, so it needs no target of its own — 24px of area. */
 .profile-grab { display: none; }
 .profile-grab::after {
-  content: ""; width: 36px; height: 4px; flex: none;
+  content: ""; width: var(--box-36); height: 4px; flex: none;
   border-radius: var(--r-pill); background: var(--line-strong);
 }
 
 /* ── Head, intro and tabs ─────────────────────────────────────────── */
 .profile-intro {
   flex: none; margin: var(--s-3) 0 0; padding-inline: var(--s-5);
-  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155);
 }
 .profile-tabs {
   flex: none; display: flex; gap: var(--s-2); padding-inline: var(--s-5);
@@ -105,13 +105,13 @@ dialog.sheet.profile-sheet[open]::backdrop {
 }
 .level-bands span.is-on { color: var(--ink); font-weight: 600; }
 .level-desc {
-  margin: 0; min-height: 56px; padding: var(--s-3);
+  margin: 0; min-height: var(--row-lg); padding: var(--s-3);
   border-radius: var(--r-md); background: var(--surface-2);
-  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155);
 }
 .profile-note {
   margin: 0;
-  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.55;
+  color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-155);
 }
 
 /* ── Flags ──────────────────────────────────────────────────────────
@@ -183,14 +183,14 @@ dialog.sheet.profile-sheet[open]::backdrop {
 .dialect-empty {
   order: 1;
   grid-column: 1 / -1; margin: 0; padding: var(--s-5) var(--s-3);
-  text-align: center; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
+  text-align: center; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155);
 }
 .dialect-empty[hidden] { display: none; }
 .dialect-opt {
   --i: 0;
   position: relative;
   display: flex; align-items: center; gap: var(--s-2);
-  min-height: 56px; min-width: 0;
+  min-height: var(--row-lg); min-width: 0;
   padding: var(--s-2) var(--s-3); padding-inline-end: var(--s-6);
   border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink);
@@ -234,7 +234,7 @@ dialog.sheet.profile-sheet[open]::backdrop {
   transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
   pointer-events: none;
 }
-.dialect-check svg { width: 13px; height: 13px; }
+.dialect-check svg { width: var(--icon-xs); height: var(--icon-xs); }
 .dialect-opt[aria-checked="true"] .dialect-check {
   opacity: 1; transform: translateY(-50%) scale(1);
 }

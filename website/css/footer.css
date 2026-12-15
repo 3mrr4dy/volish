@@ -120,7 +120,7 @@ html[lang="ar"] .foot-head {
   padding-block: var(--s-05);
   color: var(--ink-2);
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: var(--lh-145);
   text-decoration: none;
   text-underline-offset: 3px;
   transition: color var(--fast);
