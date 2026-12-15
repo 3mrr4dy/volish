@@ -539,6 +539,124 @@
       </section>`;
   }
 
+  /* ── Word of the day: one fetched word, under the stage ───────── */
+  /* Secondary by design (DECISIONS 2026-12-15): the stage CTA stays the
+     page's one primary action. The card renders synchronously from the
+     day cache; mount() fetches once when the cache is not today's, and
+     a token guards a late fetch landing after the learner has moved on. */
+  let wotdStatus = "idle"; // idle | loading | error (no card to show)
+  let wotdToken = 0;
+
+  const wotdIpa = (ipa) => {
+    const t = String(ipa || "").trim();
+    return t ? (t.startsWith("/") ? t : "/" + t + "/") : "";
+  };
+
+  let wotdTried = "";
+  function loadWotd() {
+    if (!VS.wotd || !VS.wotd.enabled()) return;
+    const today = VS.wotd.utcKey(new Date());
+    if (wotdTried === today || wotdStatus === "loading") return;
+    wotdTried = today;
+    wotdStatus = "loading";
+    const token = ++wotdToken;
+    VS.wotd.load().then((card) => {
+      if (token !== wotdToken) return;
+      wotdStatus = card ? "idle" : "error";
+      if (VS.app.current() === "home") VS.app.render();
+    }).catch(() => {
+      if (token !== wotdToken) return;
+      wotdStatus = "error";
+      if (VS.app.current() === "home") VS.app.render();
+    });
+  }
+
+  function wotdCard() {
+    if (!VS.wotd || !VS.wotd.enabled()) return "";
+    const card = VS.wotd.cachedToday();
+    if (!card) {
+      if (wotdStatus === "error") return html`
+        <section class="home-wotd" aria-labelledby="homeWotdTitle">
+          ${secHead("homeWotdTitle", "Word of the day")}
+          <div class="home-wotd-card">
+            <p class="home-wotd-note" aria-live="polite">Today's word needs a connection. Your words are safe — try again when you're back online.</p>
+            <div class="home-wotd-act">
+              <button class="btn" type="button" data-action="wotd-retry" data-name="wotd-primary">${icon("refresh", "icon-sm")} Retry</button>
+            </div>
+          </div>
+        </section>`;
+      return html`
+        <section class="home-wotd" aria-labelledby="homeWotdTitle" aria-busy="true">
+          ${secHead("homeWotdTitle", "Word of the day")}
+          <div class="home-wotd-card">
+            <p class="home-wotd-note" aria-live="polite">Loading today's word…</p>
+          </div>
+        </section>`;
+    }
+    const existing = VS.findWord(card.word);
+    const ipaShown = card.ipa ? VS.ipaText({ ipa: wotdIpa(card.ipa) }) : "";
+    const entryOk = card.link && card.link.startsWith("https://en.wiktionary.org/");
+    const tatoId = /^\d+$/.test(String(card.exampleId || "")) ? String(card.exampleId) : "";
+    const kept = VS.store.wallet ? (VS.store.wallet() || []).find((e) => e.id === VS.wordKey(card.word)) : null;
+    return html`
+      <section class="home-wotd" aria-labelledby="homeWotdTitle">
+        ${secHead("homeWotdTitle", "Word of the day")}
+        <div class="home-wotd-card">
+          <p class="home-wotd-word" lang="en">${VS.cap(card.word)}</p>
+          ${card.pos || card.ipa ? html`<p class="home-wotd-meta">${card.pos ? VS.cap(card.pos) : ""}${card.pos && card.ipa ? " · " : ""}${card.ipa ? html`<span class="home-wotd-ipa">${ipaShown}</span>` : ""}</p>` : ""}
+          <p class="home-wotd-def" lang="en">${card.definition}</p>
+          ${card.example ? html`<p class="home-wotd-ex" lang="en">“${card.example}”</p>` : ""}
+          <div class="home-wotd-act">
+            ${existing ? html`<button class="btn" type="button" data-action="word-open" data-id="${existing.id}" data-name="wotd-primary">${icon("cards-new", "icon-sm")} Study now</button>`
+              : html`<button class="btn" type="button" data-action="wotd-add" data-name="wotd-primary">${icon("plus", "icon-sm")} Add to my words</button>${kept ? html`<a class="btn btn-quiet" href="#/wallet?folder=${encodeURIComponent(kept.folder || "general")}">${icon("check", "icon-sm")} In your wallet</a>` : html`<button class="btn btn-quiet" type="button" data-action="wotd-keep">${icon("wallet", "icon-sm")} Keep in wallet</button>`}`}
+          </div>
+          <div class="home-wotd-foot">
+            <p class="home-wotd-source">From ${entryOk ? html`<a href="${card.link}" target="_blank" rel="noopener">Wiktionary</a>` : "Wiktionary"} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>${card.ipa ? html` · Pronunciation from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.exampleSource === "dictionary" ? html` · Example from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.exampleSource === "tatoeba" ? html` · Example from ${tatoId ? html`<a href="https://tatoeba.org/en/sentences/show/${tatoId}" target="_blank" rel="noopener">Tatoeba</a>` : "Tatoeba"}${card.exampleOwner ? html` by ${card.exampleOwner}` : ""}${card.exampleLicense ? html` (${card.exampleLicense})` : ""}` : ""}</p>
+            ${VS.ui.speakButton(card.word, `Hear “${card.word}”`)}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  VS.actions["wotd-add"] = () => {
+    const card = VS.wotd && VS.wotd.cachedToday();
+    if (!card || VS.findWord(card.word)) { if (VS.app.current() === "home") VS.app.render(); return; }
+    const fields = { word: card.word, definition: card.definition, source: "Word of the day" };
+    if (card.pos) fields.type = VS.cap(card.pos);
+    if (card.ipa) fields.ipa = wotdIpa(card.ipa);
+    if (card.example) fields.example = card.example;
+    const result = VS.saveWords([fields]);
+    if (result.added.length) {
+      if (VS.sfx) VS.sfx.play("pop");
+      VS.toast(`“${card.word}” added to your words.`);
+    } else {
+      VS.toast(`“${card.word}” is already in your library.`);
+    }
+    if (VS.app.current() === "home") VS.app.render();
+  };
+
+  VS.actions["wotd-keep"] = () => {
+    const card = VS.wotd && VS.wotd.cachedToday();
+    if (!card) return;
+    const r = VS.store.walletAdd(card.word, card.example || card.definition, "Word of the day", "", "");
+    if (r.inLibrary) {
+      VS.toast(`“${card.word}” is already one of your words.`);
+      if (VS.app.current() === "home") VS.app.render();
+      return;
+    }
+    if (!r.ok) return;
+    if (!r.existed && VS.sfx) VS.sfx.play("pop");
+    if (VS.app && VS.app.bar) VS.app.bar();
+    if (VS.app.current() === "home") VS.app.render();
+  };
+
+  VS.actions["wotd-retry"] = () => {
+    wotdTried = "";
+    wotdStatus = "idle";
+    if (VS.app.current() === "home") VS.app.render();
+    loadWotd();
+  };
+
   VS.actions["backup-ignore"] = () => {
     VS.store.ignoreBackupNudge();
     VS.toast("Hidden for a week. We'll remind you again next week.");
@@ -579,6 +697,7 @@
       const hasWords = VS.allWords().length > 0;
       const roadmapHtml = roadmap();
       const backupHtml = backup();
+      const wotdHtml = wotdCard();
       return html`
         <div class="page home-page view-enter">
           <div class="home-intro">
@@ -610,6 +729,8 @@
             </div>
           </div>
 
+          ${wotdHtml}
+
           ${hasWords || roadmapHtml || backupHtml ? html`
           <div class="home-more">
             ${hasWords ? html`
@@ -626,9 +747,11 @@
         </div>`;
     },
 
-    mount(root) {},
+    mount(root) { loadWotd(); },
 
-    leave() {},
+    leave() {
+      if (wotdStatus === "loading") { wotdToken++; wotdStatus = "idle"; wotdTried = ""; }
+    },
   };
 
   // A word just filled in by auto-fill: redraw the recent cards.

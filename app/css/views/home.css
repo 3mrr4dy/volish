@@ -513,8 +513,8 @@
 .home-word-card-meta[data-s="new"] i { background: var(--brand); }
 .home-word-card-meta[data-s="learning"] i { background: var(--mark); }
 .home-word-card-meta[data-s="mastered"] i { background: var(--ink-3); }
-.home-word-card .speak-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
-.home-word-card .speak-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.home-word-card .speak-btn, .home-wotd .speak-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); flex: none; }
+.home-word-card .speak-btn:hover, .home-wotd .speak-btn:hover { border-color: var(--line-strong); color: var(--ink); }
 
 /* ── Roadmap and backup ──────────────────────────────────────── */
 .home-strip {
@@ -554,6 +554,59 @@
 .home-backup .home-strip-copy { grid-column: 1; grid-row: 1; }
 .home-backup .home-backup-x { grid-column: 3; grid-row: 1; align-self: start; }
 .home-backup .home-backup-btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+
+/* ── Word of the day: one fetched word, quiet under the stage ──── */
+.home-wotd { min-width: 0; }
+.home-wotd-card {
+  display: grid; gap: var(--s-3); min-width: 0;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+.home-wotd-word {
+  margin: 0; color: var(--ink);
+  font-size: var(--text-xl); font-weight: 700; line-height: 1.2;
+  overflow-wrap: anywhere; hyphens: auto;
+}
+
+.home-wotd-meta {
+  margin: 0; color: var(--ink-3);
+  font-size: var(--text-2xs); font-weight: 500; line-height: 1.4;
+}
+.home-wotd-ipa { font-family: var(--font-ipa); }
+.home-wotd-def {
+  margin: 0; color: var(--ink-2);
+  font-size: var(--text-sm); line-height: 1.5;
+}
+.home-wotd-ex {
+  margin: 0; color: var(--ink-2);
+  font-family: var(--font-ipa); font-size: var(--text-sm);
+  font-style: italic; line-height: 1.55;
+}
+.home-wotd-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-3); min-width: 0;
+  border-top: 1px solid var(--line); padding-top: var(--s-3);
+}
+.home-wotd-source {
+  margin: 0; color: var(--ink-3);
+  font-size: var(--text-2xs); line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.home-wotd-source a { color: var(--brand); text-underline-offset: 2px; }
+.home-wotd-source a:hover { text-decoration: underline; }
+.home-wotd-note {
+  margin: 0; color: var(--ink-2);
+  font-size: var(--text-sm); line-height: 1.5;
+}
+.home-wotd-act { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; min-width: 0; }
+@media (min-width: 600px) {
+  .home-wotd-card { padding: var(--s-5); }
+}
+@media (min-width: 1024px) {
+  .home-wotd-card { padding: var(--s-6); }
+}
 
 /* ── The stage widens: the plan becomes the card's margin ─────── */
 /* The margin takes --home-rail-w at every two-column width, so from
@@ -676,6 +729,7 @@
   .home-cta,
   .home-cta-ico,
   .home-tool-ico,
+  .home-wotd .speak-btn,
   .home-step-state {
     forced-color-adjust: none;
     background: ButtonFace; color: ButtonText; border: 1px solid ButtonText;
@@ -693,6 +747,9 @@
   .home-word-card::before { background: Highlight; }
   .home-word-card-meta i { background: CanvasText; }
   .home-cta:focus-visible { outline-color: Highlight; }
+  .home-wotd-card { border-color: ButtonText; }
+  .home-wotd-foot { border-top-color: ButtonText; }
+  .home-wotd .speak-btn { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
 }
 
 /* ── Empty library (used by views/library.js) ────────────────── */
