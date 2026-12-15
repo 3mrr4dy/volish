@@ -627,8 +627,8 @@
 
             ${block("Focus", "The one colour that is yours.", html`
               <div class="studio-choices" role="group" aria-label="Focus colour">
-                ${focusChoice("highlighter", "Highlighter", "#f3cf54")}
-                ${focusChoice("ink", "Ink blue", "#0f5fc8")}
+                ${focusChoice("highlighter", "Highlighter", "var(--studio-mark)")}
+                ${focusChoice("ink", "Ink blue", "var(--studio-ink-blue)")}
               </div>`)}
 
             <div class="studio-actions">

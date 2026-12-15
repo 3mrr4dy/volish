@@ -56,7 +56,11 @@
   /* A sheet of paper is the material in both themes. Light is warm ivory
      on a linen desk; Night is a dark notebook page under a lamp, with an
      ivory stamp that reads as a real sticker. The theme is deliberately
-     quiet: one accent (the marker) does the expressive work. */
+     quiet: one accent (the marker) does the expressive work.
+     Canvas twin (2026-12-15): canvas cannot read CSS vars, so THEMES and
+     ACCENTS below are the single canvas palette. The --studio-* tokens in
+     tokens.css carry the same desk colours for the surrounding UI (night
+     desk #0b0f17, paper #fbf7ed) — retune both sides together. */
   const THEMES = {
     paper: {
       night: false,

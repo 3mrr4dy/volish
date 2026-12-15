@@ -20,11 +20,11 @@ them, it does not restate them.
 | Feedback | `--good`, `--good-soft`, `--bad`, `--bad-soft`, `--on-bad` |
 | CEFR badges | `--lvl-a`/`-b`/`-c` (badges pair them with `--surface`, never softs) |
 | Type stacks | `--font-word`/`--font-body`, `--font-brand`, `--font-arabic`, `--font-ipa`, `--font-mono`, `--arabic-scale` |
-| Type scale + leading | `--text-2xs`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed` |
+| Type scale + leading | `--text-2xs`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed`/`-word`/`-none`/`-display`/`-arabic`/`-guide`, `--track-word`/`-head`/`-caps` |
 | Spacing | `--s-1`…`--s-8`, half-steps `--s-05`/`-15`/`-25`/`-45`, `--gutter` |
 | Icons | `--icon-xs` (14px) … `--icon-xl` (32px) |
-| Radii | `--r-xs` 2 · `--r-sm` 6 · `--r-md` 8 · `--r-lg` 12 · `--r-hero` 20 (stage panels only) · `--r-pill` (true circles only) |
-| Shadows + rings | `--shadow-1`, `--shadow-2`, `--shadow-tray`, `--ring-good`, `--ring-bad` |
+| Radii | `--r-xs` 2 · `--r-sm` 6 · `--r-md` 8 · `--r-lg` 12 · `--r-hero` 20 (stage panels only) · `--r-1`/`-3`/`-5` micro radii (studio/print/share outlines) · `--r-pill` (true circles only) |
+| Shadows + rings | `--shadow-1`, `--shadow-2`, `--shadow-tray`, `--ring-good`, `--ring-bad`, `--ring-brand`, `--ring-inset-brand` |
 | Motion | `--ease`, `--fast`, `--base`, `--slow`, `--draw`, the `--boot-*` beat sheet |
 | Layout widths | `--content-max`, `--site-max` (website measure), `--activity-max`, `--activity-wide`, `--card-max`, `--card-pad`, `--narrow-max`, `--start-panel-max`, `--word-dialog-max`, `--word-page-max`, `--word-pad`, `--word-ar-w`, `--print-max`, `--form-narrow`, `--sheet-narrow`, `--sheet-gutter`, `--state-max`, rail widths (`--rail-*`, `--home-rail-w`, `--home-side-w`, `--print-side-w`, `--votube-rail-w`, `--practice-rail-w`, `--pairs-rail-w`, `--share-rail-w`, `--wallet-rail-w`) |
 | Third-party palettes | `--provider-openai`/`-soft`, `--provider-claude`/`-soft` (AI tiles); `--channel-whatsapp`/`-telegram`/`-x`/`-facebook`/`-linkedin` (share tiles) |
@@ -120,14 +120,17 @@ fixtures. Findings print as `rel:line: design-token KIND — detail`.
 
 | Surface | Files | Enforced (build fails) | Warn-only ratchet |
 | --- | --- | --- | --- |
-| app-core | build.py STYLES minus tokens.css minus the lazy four | hex (mask `#000` excepted), radius literals + `var(--r-*)` must be defined in tokens.css, z-index `var(--z-*)` defined in tokens.css (`calc(+≤2)` allowed), canonical breakpoints, negative letter-spacing | `outline:none/0` inventory (delegated rings are sanctioned) |
+| app-core | build.py STYLES minus tokens.css minus the lazy four | hex (mask `#000` excepted), radius literals + `var(--r-*)` must be defined in tokens.css, z-index `var(--z-*)` defined in tokens.css (`calc(+≤2)` allowed), canonical breakpoints, negative letter-spacing, **exact-match literals**: a raw line-height/letter-spacing/spacing value equal to a `--lh-*`/`--track-*`/`--s-*` token must use the token (2026-12-15) | `outline:none/0` inventory (delegated rings are sanctioned) |
 | website | `website/css/{site,about,guide,footer}.css` (loads app fonts/tokens/components) | same as app-core, plus widths 700 + 860 allowed | — |
-| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing | hex + radius literals, counted per file |
+| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing | hex + radius literals, counted per file (zero since 2026-12-15; any new literal warns) |
 
 Warn baselines at unification (2026-12-15; the ratchet only shrinks):
-print hex 9 + radius 2 · word-image hex 23 + radius 6 · share hex 1 +
-radius 1 · pairs 0 + 0. The lazy palettes are mock/print colours by design;
-new literals there still warn, so the count is visible in every check run.
+**zero across all four lazy files** — the print/studio/share palettes moved
+into `--print-*`/`--studio-*`/`--qr-bg` tokens and the micro radii into
+`--r-1`/`-3`/`-5` at identical values (was print 9+2, word-image 23+6,
+share 1+1). New literals there still warn, so the count stays visible in
+every check run. The one remaining print hex (`@media print` body white in
+print.css) is inside a gate-blanked print block by design.
 
 **Allowlisted exceptions** (each tied to its reason in `tools/check.py`):
 confetti `calc(var(--z-dialog) + 10)` (motion.css, the documented inherited
@@ -141,10 +144,17 @@ resolve from tokens.css and must hold — text 4.5:1 (`--ink`/`-2`/`-3` on
 `--surface` and `--paper`, `--on-brand` on `--brand-fill`, `--good` on
 `--good-soft`, `--bad` on `--bad-soft`, `--on-mark` on `--mark`,
 `--note-ink` on `--note-soft`, `--on-bad` on `--bad`; night ink on night
-surfaces) and 3:1 for `--focus-ring` on `--paper`/`--surface`. Unresolvable
-values skip with a warning, never silently. Sizes, spacing, font-family and
-shadows are **not** gated — they stay convention + review
-([CONVENTIONS.md](../CONVENTIONS.md)).
+surfaces) and 3:1 for `--focus-ring` on `--paper`/`--surface`, and since 2026-12-15 the
+same brand pairs for **all sixteen accent blocks** (light + night:
+`--on-brand`/`--brand-fill`, `--brand`/`--surface`, `--brand`/`--brand-soft`;
+worst 4.72:1). Unresolvable values skip with a warning, never silently.
+Font-size, font-family and shadows are **not** gated by value — they stay
+convention + review ([CONVENTIONS.md](../CONVENTIONS.md)) — but leading,
+tracking and spacing are gated by the exact-match rule (a literal equal to
+a token must use it; off-scale values and hairlines stay literal by
+design). `check_system_pages` verifies every inline token block in
+404/offline (both mechanisms, plus the print block's presence) and the
+first-paint theme colours in page/about/404/offline.
 
 **Undefined classes:** `check_styles` also scans the website sources
 (`website/about.html`, `website/guide.html`, `website/content/**/*.html`)

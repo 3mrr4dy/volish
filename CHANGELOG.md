@@ -38,6 +38,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Design unification pass: every selected chip, filter and toggle now uses
+  the same solid logo-blue "chosen" look (the profile region chips and the
+  reminder week included), disabled controls share one dimming, error lines
+  in forms share one style, and hover feedback no longer sticks on touch
+  screens. Nothing you learned moves; the desk just reads as one desk.
+  See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-15).
+
 - Votube's channel strip is now a row of channel pictures: All channels
   comes first, then your channels, with a blue dot for unwatched videos
   and the name on hover or focus. The strip stays short however many

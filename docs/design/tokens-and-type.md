@@ -45,9 +45,13 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
 | `--lh-tight` / `-compact` / `-normal` / `-relaxed` | `1.3` / `1.4` / `1.5` / `1.6` | leading steps (1.45/1.55 stay literal: they sit between steps) |
+| `--lh-word` / `-none` / `-display` / `-arabic` / `-guide` | `1.25` / `1` / `1.12` / `1.7` / `1.75` | the remaining documented tiers, tokenised 2026-12-15 (exact-match gate: a raw value equal to any `--lh-*` must use the var) |
+| `--track-word` / `-head` / `-caps` | `.01em` / `.005em` / `.06em` | tracking tiers (the word, 20/24px heads, uppercase labels); same exact-match gate |
 | `--s-05` / `-15` / `-25` / `-45` | `2px` / `6px` / `10px` / `20px` | half-steps of the 4px grid (name = the lower step + 5) |
 | `--icon-xs` … `--icon-xl` | `14px` … `32px` | the shell icon sizes (`.icon` steps in `shell.css`) |
 | `--ring-good` / `--ring-bad` | `0 0 0 3px` soft halos | right/wrong answer rings |
+| `--ring-brand` / `--ring-inset-brand` | `0 0 0 3px var(--brand-soft)` / `inset 0 0 0 1px var(--brand)` | the chosen halo and the selected-card edge (named 2026-12-15) |
+| `--btn-lg-h` / `--gap-icon` | `52px` / `5px` | `.btn-lg` height; the icon+label optical gap (off-grid by intent) |
 | `--shadow-tray` | a soft seat shadow | the word tray's named exception to the two shadow levels |
 | `--site-max` / `--sheet-gutter` / `--disabled-opacity` | `1080px` / `32px` / `.45` | website reading measure / a sheet's side inset / the components' disabled value |
 | `--channel-whatsapp` / `-telegram` / `-x` / `-facebook` / `-linkedin` | third-party brand hexes | share tiles' primitives, fixed in both themes |

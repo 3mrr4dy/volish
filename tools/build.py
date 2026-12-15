@@ -220,8 +220,22 @@ def collect_site(site: Path) -> None:
     # 404/offline/manifest are copied to _site/ root below.
     for name in ("page.html", "sw.template.js", "404.html", "offline.html", "manifest.webmanifest"):
         (site / "assets" / name).unlink(missing_ok=True)
+    # offline.html wears 404.html's inline <style> verbatim (2026-12-15
+    # unification): the two system pages are identical apart from title and
+    # body, and hand-syncing ~480 lines of CSS is how the palettes drifted.
+    # 404.html is the single source; check.py still gates both sources.
+    import re as _re
+    _style = _re.search(r"<style>(.*?)</style>",
+                        (ROOT / "app/404.html").read_text(encoding="utf-8"), _re.S)
     for src, dst in SITE_COPIES:
-        shutil.copy2(ROOT / src, site / dst)
+        if dst == "offline.html" and _style:
+            text = (ROOT / src).read_text(encoding="utf-8")
+            text = _re.sub(r"<style>.*?</style>",
+                           lambda m: "<style>" + _style.group(1) + "</style>",
+                           text, count=1, flags=_re.S)
+            (site / dst).write_text(text, encoding="utf-8")
+        else:
+            shutil.copy2(ROOT / src, site / dst)
     # Chromium expects an explicit form encoding for GET share targets.
     import json
 

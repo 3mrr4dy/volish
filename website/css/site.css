@@ -3,7 +3,10 @@
    components.css, which owns .btn). One home for the reset subset aligned
    to app/css/base.css, the sticky header, breadcrumbs, the section blocks
    the guides reuse (.block/.steps/.ruler/.features/.faq/.final), and the
-   <mark> highlighter. Page-only systems stay in about.css (hero, app-mini,
+   <mark> highlighter. The subset is kept (not base.css itself) because the
+   divergences are deliberate: Arabic body voice + lh-guide, 68ch measure,
+   sticky-header scroll-padding, smooth scroll (2026-12-15 decision).
+   Page-only systems stay in about.css (hero, app-mini,
    teacher specimens, privacy, install, community) and guide.css (prose,
    toc, tables, callouts). Colours/type/radius/spacing come only from
    app/css/tokens.css. */

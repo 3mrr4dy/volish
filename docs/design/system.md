@@ -70,11 +70,15 @@ in the `system.css` floor) on every screen, phone or desktop. Small inline
 links (#tags, rail links) keep their look and get an invisible `::after`
 hit ring. **Documented sub-44px exceptions** (each ≥24px, the WCAG AA
 floor): the `.tok` word-picker tokens in a passage (`views/import.css` —
-dense inline text; 44px boxes would shred the paragraph), the guide
-contents links (`.toc a`, `guide.css`, 36px), and the lazy card-studio
+dense inline text; 44px boxes would shred the paragraph), the single-word
+tap targets in articles (`.tap-word.is-single`, `forms.css`, 24px — one
+character cannot carry a 44px box without tearing the line), the guide
+contents links (`.toc a`, `guide.css`, 36px), the website breadcrumbs
+(`.breadcrumbs a`, `site.css`, 24px min-height), and the lazy card-studio
 header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
-under the gate ratchet). Footer links take the full 44px floor at every
-width.
+under the gate ratchet). Footer navigation links take the full 44px floor
+at every width; the inline meta/fine print links are running text (the
+WCAG inline-text exception).
 
 **Focus:** one 2px ring for the app chrome and fields, in `--focus-ring` — the chosen accent softened toward white (66% accent by day, the pale tint at night), still ≥ 3:1 on paper and surface (fields draw it over their own border) but a calm light blue rather than the solid accent; never a soft shadow alone. The ring is for keyboard focus (`:focus-visible`): mouse clicks draw border/background state changes, never an outline — a ring on every click reads as noise (founder request, 2026-12-15). Fields gate theirs through `:has(> input:focus-visible)`. The document body surface in the editor is the one deliberate exception: no ring around the sheet (caret + sheet border carry focus there). On the logo-blue first-run stage the ring is `--hero-focus` (stage white) — the softened brand ring on the blue panel measures under 3:1 in the light theme, invisible; on-stage controls use the stage-white ring. Home's stage is a white index card, so its controls take the normal ring. The forced-colours exception stands: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
 
@@ -84,7 +88,7 @@ width.
 | --- | --- | --- |
 | Primary | `.btn.btn-primary` | the one main action on a screen |
 | Secondary | `.btn.btn-tonal` (or plain `.btn`) | every other real action |
-| Quiet | `.btn-quiet`, `.link-btn`, `.word-manage-btn` | small actions inside content |
+| Quiet | `.btn-quiet`, `.link-btn` (the word page's quiet actions are `.link-btn.word-reset-btn`) | small actions inside content |
 | Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 

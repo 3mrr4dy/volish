@@ -501,7 +501,7 @@
   /* A count badge: the exact number, capped only where the list is a
      directory (Library, Wallet). Yellow keeps one meaning — due-and-
      recall — so a due count (and the dock's Practice badge) wears --mark. */
-  function navPill(item, count, forceDue) {
+  function navCount(item, count, forceDue) {
     if (!count) return "";
     const shown = (item.count === "library" || item.count === "wallet") && count > 99 ? "99+" : count;
     const due = item.count === "due" || forceDue;
@@ -510,7 +510,7 @@
 
   function navLinkMarkup(item, ownCurrent) {
     const on = ownCurrent && VS.navOn(item);
-    const inner = html`<span class="nav-ico" aria-hidden="true">${icon(item.icon)}</span><span class="nav-label">${item.label}</span>${navPill(item, VS.navCount(item))}`;
+    const inner = html`<span class="nav-ico" aria-hidden="true">${icon(item.icon)}</span><span class="nav-label">${item.label}</span>${navCount(item, VS.navCount(item))}`;
     return html`<a class="nav-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(item)}">${inner}</a>`;
   }
 
@@ -585,7 +585,7 @@
       // yellow. Word totals would turn the shelf into a dashboard.
       const count = id === "practice" ? due : 0;
       const label = id === "practice" && due ? item.label + " — " + due + " due" : VS.navAriaLabel(item);
-      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navPill(item, count, true)}</span><span class="dock-label">${item.label}</span>`;
+      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navCount(item, count, true)}</span><span class="dock-label">${item.label}</span>`;
       return html`<a class="dock-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
     });
     const you = VS.navItem("you");

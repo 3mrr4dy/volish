@@ -302,6 +302,7 @@
   --studio-paper-dark: #1b2230;  --studio-paper-dark-line: #394355;
   --studio-paper-dark-ink: #e7e0d1; --studio-veil-off: #e9e1d2;
   --studio-marker-ink: #9aabff;
+  --studio-ink-blue: #0f5fc8;   /* canvas ACCENTS.ink paper value (word-image.js swatch) */
   --studio-mark:      #f3cf54;  --studio-paper:  #fbf7ed;
   --studio-working:   #e9cd77;  --studio-ready:  #8dd8b4;
   --studio-error:     #f0a6a6;
