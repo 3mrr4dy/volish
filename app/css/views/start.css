@@ -80,7 +80,7 @@ body[data-mode="start"] main {
 }
 .start-art-rail {
   stroke-dasharray: 1; stroke-dashoffset: 0;
-  animation: start-art-rail-draw var(--draw) var(--ease) 320ms backwards;
+  animation: start-art-rail-draw var(--draw) var(--ease) var(--slow) backwards;
 }
 .start-stage-foot { display: grid; gap: var(--s-05); }
 .start-stage-note {

@@ -151,11 +151,11 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
 
 /* One celebration for a perfect round: a gentle swaying fall, soft rain over
    the whole screen — mixed shapes (strips/dots/squares) + flutter scale, per-piece --d/--sway/--o. */
-.confetti { position: fixed; inset: 0; pointer-events: none; z-index: calc(var(--z-dialog) + 10); overflow: hidden; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-rain); overflow: hidden; }
 .confetti i {
   position: absolute; top: -20px; width: 8px; height: 13px; border-radius: var(--r-xs);
   background: var(--mark); opacity: .9;
-  animation: fall var(--d, 2600ms) linear forwards;
+  animation: fall var(--d, 2600ms) var(--ease-linear) forwards;
 }
 .confetti i:nth-child(3n)   { background: var(--brand-fill); }
 .confetti i:nth-child(3n+1) { background: var(--good); }
@@ -352,7 +352,7 @@ html[data-boot="warm"] .boot-status {
 /* 9. The one loop: the live mic. It is a listening status, not decoration. */
 @keyframes mic-pulse {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 40%, transparent); }
-  50% { box-shadow: 0 0 0 14px transparent; }
+  50% { box-shadow: var(--shadow-mic); }
 }
 
 /* 10. Small, direct presses: the page answers the thumb without moving

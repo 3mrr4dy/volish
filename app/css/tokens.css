@@ -142,6 +142,7 @@
      13 / 15 / 17 / 20 / 24 / 30 / 32–56. */
   --text-2xs: .8125rem;    /* 13px: no readable text is smaller (V3.4) */
   --text-badge: .75rem;    /* 12px: ONLY numerals inside a small circle or chip (counts) */
+  --text-brand: 1.125rem;  /* 18px: the wordmark lockup only (.brand, shell.css) */
   --text-xs:  .8125rem;    /* 13px: meta, hints, chips */
   --text-sm:  .9375rem;    /* 15px: buttons, secondary copy */
   --text-md:  1.0625rem;   /* 17px body: easier on the eyes for long sessions */
@@ -219,6 +220,7 @@
   --shadow-1: 0 1px 2px rgb(20 27 45 / .06), 0 1px 1px rgb(20 27 45 / .04);
   --shadow-2: 0 10px 30px -12px rgb(20 27 45 / .25), 0 2px 6px rgb(20 27 45 / .06);
   --shadow-tray: 0 1px 2px rgb(var(--shadow-rgb) / .03), 0 18px 40px -38px rgb(var(--shadow-rgb) / .4); /* the word tray's soft seat: a named exception to the two-level pair */
+  --shadow-mic: 0 0 0 14px transparent; /* mic-pulse keyframe ring (motion.css) */
   /* Right/wrong answer rings: the repeated 3px soft halo (activities.css
      spell-retype, library word-edit, reset word field). */
   --ring-good: 0 0 0 3px var(--good-soft);
@@ -333,7 +335,6 @@
   --nav-card-edge: transparent;/* night: a hairline so the card reads on black */
   --dock-h: 60px;              /* phones; 64px from 600 (below) */
   --dock-clear: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
-  --dock-label: var(--text-2xs);
   /* Right-rail widths on two-column screens: :root defaults are the
      narrow values; the 1024 overrides below retune them once the labelled
      rail takes its 240px (main columns keep their measure). */

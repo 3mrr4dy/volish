@@ -235,7 +235,7 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
    Used by the rail head (≥1024) and the Home masthead (<1024) only. */
 .brand {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  font-family: var(--font-brand); font-weight: 700; font-size: 1.125rem;
+  font-family: var(--font-brand); font-weight: 700; font-size: var(--text-brand);
   line-height: 1.1; letter-spacing: var(--logo-track);
   color: var(--ink); text-decoration: none; white-space: nowrap;
   border-radius: var(--r-md);
@@ -446,7 +446,7 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     min-width: 0; min-height: var(--dock-h);
     display: grid; justify-items: center; align-content: center; gap: var(--s-05);
     padding: var(--s-1) var(--s-05); color: var(--ink-3); text-decoration: none;
-    font-size: var(--dock-label); font-weight: 500; line-height: 1.15;
+    font-size: var(--text-2xs); font-weight: 500; line-height: 1.15;
     letter-spacing: var(--track-head); transition: color var(--fast);
   }
   .dock-ico {
