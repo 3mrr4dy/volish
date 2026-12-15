@@ -115,15 +115,108 @@
      feels like in the app. LEVEL_NAMES below is derived from this table so
      the prompt line and the picker can never disagree. */
   VS.LEVELS = [
-    { code: "A1", name: "Beginner", desc: "Everyday words and very short phrases, with definitions and examples kept very simple." },
-    { code: "A2", name: "Elementary", desc: "Short everyday sentences about familiar things, in simple clear English." },
-    { code: "B1", name: "Intermediate", desc: "You follow everyday topics and can handle travel and work conversations." },
-    { code: "B2", name: "Upper-intermediate", desc: "You understand complex texts and speak fluently on most topics." },
-    { code: "C1", name: "Advanced", desc: "You use English flexibly and naturally, including formal and abstract ideas." },
-    { code: "C2", name: "Proficient", desc: "You understand nearly everything and express fine shades of meaning." },
+    { code: "A1", name: "Beginner", desc: "Everyday words and very short phrases, with definitions and examples kept very simple.", tip: "Everyday words: food, home, family.", },
+    { code: "A2", name: "Elementary", desc: "Short everyday sentences about familiar things, in simple clear English.", tip: "Simple sentences about things you know.", },
+    { code: "B1", name: "Intermediate", desc: "You follow everyday topics and can handle travel and work conversations.", tip: "Work and travel. Say what you think.", },
+    { code: "B2", name: "Upper-intermediate", desc: "You understand complex texts and speak fluently on most topics.", tip: "News and study. Harder ideas, in longer texts.", },
+    { code: "C1", name: "Advanced", desc: "You use English flexibly and naturally, including formal and abstract ideas.", tip: "Long, serious writing for work and study.", },
+    { code: "C2", name: "Proficient", desc: "You understand nearly everything and express fine shades of meaning.", tip: "English at its hardest.", },
   ];
   const LEVEL_NAMES = {};
   VS.LEVELS.forEach((l) => { LEVEL_NAMES[l.code] = l.name; });
+
+  /* The one level/dialect picker component (Round 2 unification): native
+     radio semantics in both variants, so keyboard and focus behavior come
+     from the platform in first run and in the profile sheet alike. The
+     card variant teaches (code + name + short tip + check disc); the rail
+     variant revisits (code stops over the sliding tile; the sheet's own
+     description line below carries the words). */
+  VS.DEFAULT_LEVEL = "A2";
+  VS.DEFAULT_DIALECT = "eg";
+  VS.levelPicker = ({ name, value, variant }) => {
+    if (variant === "rail") {
+      const idx = Math.max(0, VS.LEVELS.findIndex((l) => l.code === value));
+      return html`<div class="level-scale" style="--k:${idx}">
+        <div class="level-tile" aria-hidden="true"></div>
+        ${VS.LEVELS.map((l) => html`<label class="level-stop"><input class="sr-only level-stop-input" type="radio" name="${name}" value="${l.code}" aria-label="${l.code} ${l.name}"${value === l.code ? VS.raw(" checked") : ""}><span class="level-stop-code">${l.code}</span></label>`)}
+      </div>`;
+    }
+    return html`<div class="level-cards">${VS.LEVELS.map((l) => html`<label class="level-card-opt"><input class="sr-only level-card-input" type="radio" name="${name}" value="${l.code}"${value === l.code ? VS.raw(" checked") : ""}><span class="level-card"><span class="level-code">${l.code}</span><span class="level-text"><span class="level-name">${l.name}</span><span class="level-note">${l.tip}</span></span><span class="level-check" aria-hidden="true">${icon("check", "icon-sm")}</span></span></label>`)}</div>`;
+  };
+
+  /* The country list for the dialect select, built from VS.DIALECTS (the
+     one source; moved here from views/start.js in Round 2 so app.js and
+     views/more.js no longer depend on the start view for countryInfo). */
+  const COUNTRY_ORDER = [
+    "eg", "sa", "ae", "kw", "qa", "bh", "om", "ye", "iq", "sy", "lb", "jo",
+    "ps", "sd", "ly", "tn", "dz", "ma", "mr", "so", "dj", "km", "msa",
+  ];
+  let _countries = null;
+  VS.countries = () => {
+    if (_countries) return _countries;
+    const metaOf = (value) => (VS.DIALECT_META || {})[value] || {};
+    const list = COUNTRY_ORDER
+      .map((value) => {
+        const d = VS.DIALECTS.find((x) => x[0] === value);
+        if (!d) return null;
+        const m = metaOf(value);
+        return {
+          value,
+          iso: m.iso || value.slice(0, 2).toUpperCase(),
+          name: m.country || value.toUpperCase(),
+          dialect: VS.dialectDisplayName ? VS.dialectDisplayName(value) : value.toUpperCase(),
+          region: m.region || null,
+          ai: d[1],
+        };
+      })
+      .filter(Boolean);
+    VS.DIALECTS.forEach((d) => {
+      if (list.some((c) => c.value === d[0])) return;
+      list.push({
+        value: d[0],
+        iso: d[0].slice(0, 2).toUpperCase(),
+        name: d[0].toUpperCase(),
+        dialect: d[1].replace(/\s*\(.*$/, ""),
+        region: metaOf(d[0]).region || null,
+        ai: d[1],
+      });
+    });
+    return (_countries = list);
+  };
+  VS.countryInfo = (value) => VS.countries().find((c) => c.value === value) || null;
+  VS.dialectSummaryLine = (c) => {
+    const note = ((VS.DIALECT_META || {})[c.value] || {}).note || "";
+    if (c.value === "msa" || note.includes("Modern Standard")) {
+      return "Meanings will be in clear Modern Standard Arabic.";
+    }
+    if (note.includes("clear everyday")) {
+      return "Meanings will be in clear everyday Arabic.";
+    }
+    return `Meanings will be in ${c.dialect}.`;
+  };
+  VS.dialectSelect = ({ id, value }) => {
+    const list = VS.countries();
+    const groups = [];
+    const used = new Set(["msa"]);
+    (VS.REGIONS || []).filter((r) => r !== "All").forEach((region) => {
+      const inRegion = list.filter((c) => c.value !== "msa" && c.region === region);
+      if (!inRegion.length) return;
+      inRegion.forEach((c) => used.add(c.value));
+      groups.push({ region, list: inRegion });
+    });
+    const rest = list.filter((c) => !used.has(c.value));
+    if (rest.length) groups.push({ region: "More places", list: rest });
+    const clear = list.find((c) => c.value === "msa") || null;
+    const c = VS.countryInfo(value) || list[0];
+    return html`<div class="field-select">
+      <span class="field-select-flag" data-select-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
+      <select id="${id}" name="dialect">
+        ${clear ? html`<option value="msa" ${value === "msa" ? VS.raw("selected") : ""}>Clear Arabic — understood everywhere</option>` : ""}
+        ${groups.map((g) => html`<optgroup label="${g.region}">${g.list.map((o) => html`<option value="${o.value}" ${value === o.value ? VS.raw("selected") : ""}>${o.name}</option>`)}</optgroup>`)}
+      </select>
+      <span class="field-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
+    </div>`;
+  };
   /* What "at my level" means, in numbers an AI can count. The level sentence
      alone ("so a B1 learner understands it easily") changes almost nothing:
      the model still writes C1 definitions for an A1 learner. So each level
@@ -219,7 +312,7 @@
      before anything else. All copy here is English; the Arabic labels
      in VS.DIALECTS above stay prompt-internal and are never shown. */
   let savedProfile = { level: "", dialect: "" };
-  let draftProfile = { level: "A2", dialect: "eg" };
+  let draftProfile = { level: VS.DEFAULT_LEVEL, dialect: VS.DEFAULT_DIALECT };
   let filterRegion = "All";
   let saveTimer = null;
   const LEVEL_CODES = VS.LEVELS.map((l) => l.code);
@@ -250,10 +343,7 @@
         <section id="profile-panel-level" data-profile-panel="level" class="profile-panel is-on" role="tabpanel" aria-labelledby="profile-tab-level">
           <fieldset class="profile-set">
             <legend>Your English level</legend>
-            <div class="level-scale" role="radiogroup" aria-label="English level" style="--k:${LEVEL_CODES.indexOf(info.code)}">
-              <div class="level-tile" aria-hidden="true"></div>
-              ${VS.LEVELS.map((l) => { const on = draftProfile.level === l.code; return html`<button type="button" class="level-stop${on ? " is-on" : ""}" role="radio" data-action="level-pick" data-level="${l.code}" aria-checked="${on}" aria-label="${l.code} ${l.name}" tabindex="${on ? 0 : -1}"><b>${l.code}</b></button>`; })}
-            </div>
+            ${VS.levelPicker({ name: "profile-level", value: draftProfile.level, variant: "rail" })}
             <div class="level-bands" aria-hidden="true">${VS.raw(["Beginner", "Intermediate", "Advanced"].map((b, i) => "<span" + (i === bandIndex ? VS.raw(' class="is-on"') : "") + ">" + b + "</span>").join(""))}</div>
             <p class="level-desc" id="levelDesc" aria-live="polite">${info.code} · ${info.name} — ${info.desc}</p>
             <p class="profile-note">Applies to new words. Your saved words and review dates stay as they are.</p>
@@ -263,7 +353,7 @@
         <div class="profile-radio-wrap" role="radiogroup" aria-label="Arabic dialect">
           <div class="dialect-tools">
             <label class="profile-search"><span>Search dialects</span><input id="dialectSearch" type="search" placeholder="Search a country" autocomplete="off"></label>
-            <div class="profile-regions" role="group" aria-label="Region">${VS.REGIONS.map((r) => html`<button type="button" class="region-chip" data-action="region-pick" data-region="${r}" aria-pressed="${r === "All"}">${r}</button>`)}</div>
+            <div class="profile-regions" role="group" aria-label="Region">${VS.REGIONS.map((r) => html`<button type="button" class="chip region-chip" data-action="region-pick" data-region="${r}" aria-pressed="${r === "All"}">${r}</button>`)}</div>
             ${dialectOption(msa, true)}
           </div>
           <div class="dialect-list" id="dialectList">${VS.DIALECTS.filter((d) => d[0] !== "msa").map((d) => dialectOption(d, false))}</div>
@@ -305,7 +395,9 @@
     updateSaveButton(dlg);
   };
 
-  const pickLevel = (dlg, code, focusIt) => {
+  /* Native radios (VS.levelPicker): the change event is the pick; this
+     patches the sheet's feedback (tile step, band, description) only. */
+  const pickLevel = (dlg, code) => {
     const info = VS.LEVELS.find((l) => l.code === code);
     if (!info) return;
     draftProfile.level = code;
@@ -314,19 +406,12 @@
     const idx = LEVEL_CODES.indexOf(code);
     const scale = dlg.querySelector(".level-scale");
     if (scale) scale.style.setProperty("--k", String(idx));
-    dlg.querySelectorAll(".level-stop").forEach((b) => {
-      const on = b.dataset.level === code;
-      b.setAttribute("aria-checked", String(on));
-      b.tabIndex = on ? 0 : -1;
-      b.classList.toggle("is-on", on);
-    });
     dlg.querySelectorAll(".level-bands > span").forEach((s, i) => s.classList.toggle("is-on", i === (idx >> 1)));
     const desc = dlg.querySelector("#levelDesc");
     if (desc) desc.textContent = info.code + " · " + info.name + " — " + info.desc;
     syncChoiceSummary(dlg);
     /* No second announcement here: #levelDesc is aria-live and already
        speaks the new level; announcing again would double-speak it. */
-    if (focusIt) { const b = dlg.querySelector('.level-stop[data-level="' + code + '"]'); if (b) b.focus(); }
   };
 
   const pickDialect = (dlg, id, focusIt) => {
@@ -514,7 +599,6 @@
       if (e.target === dlg) { if (!profileLocked(dlg)) closeProfile(); return; }
       const el = e.target.closest ? e.target.closest("[data-action]") : null;
       if (!el || !dlg.contains(el)) return;
-      if (el.dataset.action === "level-pick") pickLevel(dlg, el.dataset.level, false);
       else if (el.dataset.action === "dialect-pick") pickDialect(dlg, el.dataset.dialect, false);
       else if (el.dataset.action === "region-pick") pickRegion(dlg, el.dataset.region);
       else if (el.dataset.action === "profile-tab") setActiveTab(dlg, el.dataset.tab, false);
@@ -529,12 +613,6 @@
         if (moveWithin(tabs, tab, e.key, (next) => setActiveTab(dlg, next.dataset.tab, true))) e.preventDefault();
         return;
       }
-      const stop = target.closest(".level-stop");
-      if (stop) {
-        const stops = Array.from(dlg.querySelectorAll(".level-stop"));
-        if (moveWithin(stops, stop, e.key, (next) => pickLevel(dlg, next.dataset.level, true))) e.preventDefault();
-        return;
-      }
       const opt = target.closest(".dialect-opt");
       if (opt) {
         const visible = Array.from(dlg.querySelectorAll(".dialect-opt")).filter((el) => !el.hidden);
@@ -543,6 +621,9 @@
     });
     dlg.addEventListener("input", (e) => {
       if (e.target && e.target.id === "dialectSearch") onDialectSearch(dlg);
+    });
+    dlg.addEventListener("change", (e) => {
+      if (e.target && e.target.name === "profile-level") pickLevel(dlg, e.target.value);
     });
     /* Swipe down on the grab handle or the head to dismiss (touch);
        the close button and fields keep their own presses. */
@@ -591,8 +672,8 @@
     }
     savedProfile = { level: VS.myLevel() || "", dialect: (VS.myDialect() || [])[0] || "" };
     draftProfile = {
-      level: LEVEL_CODES.includes(savedProfile.level) ? savedProfile.level : "A2",
-      dialect: VS.DIALECTS.some((d) => d[0] === savedProfile.dialect) ? savedProfile.dialect : "eg",
+      level: LEVEL_CODES.includes(savedProfile.level) ? savedProfile.level : VS.DEFAULT_LEVEL,
+      dialect: VS.DIALECTS.some((d) => d[0] === savedProfile.dialect) ? savedProfile.dialect : VS.DEFAULT_DIALECT,
     };
     filterRegion = "All";
     profileCloseHandled = false;
@@ -602,7 +683,7 @@
     dlg.innerHTML = String(profileMarkup(first));
     if (!dlg.open) dlg.showModal();
     syncProfileExpanded(true);
-    const focusTarget = dlg.querySelector('.level-stop[aria-checked="true"]') || dlg.querySelector(".level-stop");
+    const focusTarget = dlg.querySelector('input[name="profile-level"]:checked') || dlg.querySelector(".level-stop-input");
     if (focusTarget) requestAnimationFrame(() => focusTarget.focus());
   };
   // Settings is a page now: the profile sheet opens over it and

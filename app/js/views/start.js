@@ -29,100 +29,22 @@
   "use strict";
   const { html, icon } = VS;
 
-  /* Level codes and names come from the one source (VS.LEVELS in
-     core/learner-profile.js, shared with the profile sheet); only the
-     first-run note under each card is local copy. */
-  const LEVEL_TIPS = {
-    A1: "Everyday words: food, home, family.",
-    A2: "Simple sentences about things you know.",
-    B1: "Work and travel. Say what you think.",
-    B2: "News and study. Harder ideas, in longer texts.",
-    C1: "Long, serious writing for work and study.",
-    C2: "English at its hardest.",
-  };
-  const LEVELS = (VS.LEVELS || []).map((l) => [l.code, l.name, LEVEL_TIPS[l.code] || l.desc]);
+  /* Level, country and dialect data live in core/learner-profile.js
+     (VS.LEVELS with tips, VS.countries/countryInfo, VS.dialectSelect and
+     VS.levelPicker — Round 2 unification: first run and the profile
+     sheet render the same components). */
 
-  /* The country list is built from VS.DIALECTS — the one source for the
-     Arabic the app writes in. The metadata (ISO stamp, English country
-     name, region, display dialect) comes from VS.DIALECT_META /
-     VS.dialectDisplayName so first run and the profile sheet never drift. */
-  const COUNTRY_ORDER = [
-    "eg", "sa", "ae", "kw", "qa", "bh", "om", "ye", "iq", "sy", "lb", "jo",
-    "ps", "sd", "ly", "tn", "dz", "ma", "mr", "so", "dj", "km", "msa",
-  ];
-  const COUNTRY_META = {};
-  COUNTRY_ORDER.forEach((value) => {
-    const m = (VS.DIALECT_META || {})[value] || {};
-    COUNTRY_META[value] = [
-      m.iso || value.slice(0, 2).toUpperCase(),
-      m.country || value.toUpperCase(),
-      VS.dialectDisplayName ? VS.dialectDisplayName(value) : value.toUpperCase(),
-      m.region || null,
-    ];
-  });
-
-  const COUNTRIES = (() => {
-    const list = COUNTRY_ORDER
-      .map((value) => {
-        const d = VS.DIALECTS.find((x) => x[0] === value);
-        if (!d) return null;
-        const meta = COUNTRY_META[value] ||
-          [value.slice(0, 2).toUpperCase(), d[0].toUpperCase(), d[1].replace(/\s*\(.*$/, ""), null];
-        return { value, iso: meta[0], name: meta[1], dialect: meta[2], region: meta[3], ai: d[1] };
-      })
-      .filter(Boolean);
-    /* If a dialect is added to VS.DIALECTS later, it still appears here
-       before its card metadata is written; the code is enough (the page
-       is English only, so the fallback name is never Arabic script). */
-    VS.DIALECTS.forEach((d) => {
-      if (list.some((c) => c.value === d[0])) return;
-      list.push({
-        value: d[0],
-        iso: d[0].slice(0, 2).toUpperCase(),
-        name: d[0].toUpperCase(),
-        dialect: d[1].replace(/\s*\(.*$/, ""),
-        region: (VS.DIALECT_META || {})[d[0]] ? (VS.DIALECT_META[d[0]].region || null) : null,
-        ai: d[1],
-      });
-    });
-    return list;
-  })();
-
-  /* The select groups the 23 picks by the same regions the profile sheet
-     uses (VS.REGIONS is the one list; "All" is that sheet's filter, not a
-     place). Clear Arabic is its own first option — it is a register, not a
-     country — and every place with an Arabic dialect follows by region. */
-  const REGION_ORDER = (VS.REGIONS || []).filter((r) => r !== "All");
-  const COUNTRY_GROUPS = (() => {
-    const groups = [];
-    const used = new Set(["msa"]);
-    REGION_ORDER.forEach((region) => {
-      const list = COUNTRIES.filter((c) => c.value !== "msa" && c.region === region);
-      if (!list.length) return;
-      list.forEach((c) => used.add(c.value));
-      groups.push({ region, list });
-    });
-    const rest = COUNTRIES.filter((c) => !used.has(c.value));
-    if (rest.length) groups.push({ region: "More places", list: rest });
-    return groups;
-  })();
-  const CLEAR_ARABIC = COUNTRIES.find((c) => c.value === "msa") || null;
-
-  /* The same country data feeds the small stamp beside the wordmark,
-     so the code and the English name never drift from first run. */
-  VS.countryInfo = (value) => COUNTRIES.find((c) => c.value === value) || null;
-
-  let country = "eg";
-  let level = "A2";
+  let country = VS.DEFAULT_DIALECT;
+  let level = VS.DEFAULT_LEVEL;
   let step = "country";
   let known = false;
   let rootEl = null;
 
   const STEPS = ["country", "level", "ready"];
   const hasWords = () => VS.allWords().length > 0;
-  const countryOf = () => COUNTRIES.find((c) => c.value === country) || COUNTRIES[0];
-  const validCountry = (v) => COUNTRIES.some((c) => c.value === v);
-  const validLevel = (v) => LEVELS.some((l) => l[0] === v);
+  const countryOf = () => VS.countryInfo(country) || VS.countries()[0];
+  const validCountry = (v) => VS.countries().some((c) => c.value === v);
+  const validLevel = (v) => VS.LEVELS.some((l) => l.code === v);
 
   /** A fresh copy of a level's starter cards: the data is never mutated. */
   function startersFor(lv) {
@@ -163,19 +85,6 @@
   }
 
   /* ── Copy helpers ─────────────────────────────────────────────── */
-
-  /** What the country choice does, in one plain sentence. The page is
-      English only; the dialect itself shows up later, in the meanings. */
-  function dialectLine(c) {
-    const note = ((VS.DIALECT_META || {})[c.value] || {}).note || "";
-    if (c.value === "msa" || note.includes("Modern Standard")) {
-      return "Meanings will be in clear Modern Standard Arabic.";
-    }
-    if (note.includes("clear everyday")) {
-      return "Meanings will be in clear everyday Arabic.";
-    }
-    return `Meanings will be in ${c.dialect}.`;
-  }
 
   function ctaLabel() {
     if (step === "ready") return known ? "Save and go Home" : "Add 5 words";
@@ -250,33 +159,17 @@
 
   /* ── Markup ───────────────────────────────────────────────────── */
 
-  function countryOptions() {
-    return html`
-      ${CLEAR_ARABIC ? html`
-        <option value="msa" ${country === "msa" ? VS.raw("selected") : ""}>Clear Arabic — understood everywhere</option>` : ""}
-      ${COUNTRY_GROUPS.map((g) => html`
-        <optgroup label="${g.region}">
-          ${g.list.map((o) => html`<option value="${o.value}" ${country === o.value ? VS.raw("selected") : ""}>${o.name}</option>`)}
-        </optgroup>`)}`;
-  }
-
   function countryField() {
     const c = countryOf();
     return html`
       <div class="start-ask">
         <label class="start-question" for="startCountry">Where is your Arabic from?</label>
-        <div class="start-selectwrap">
-          <span class="start-select-flag" data-select-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
-          <select id="startCountry" class="start-country" name="dialect">
-            ${countryOptions()}
-          </select>
-          <span class="start-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
-        </div>
+        ${VS.dialectSelect({ id: "startCountry", value: country })}
         <div class="start-dialect" aria-live="polite">
           <span class="start-dialect-flag" data-dialect-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
           <span class="start-dialect-text">
             <strong class="start-dialect-name" data-dialect-name>${c.dialect}</strong>
-            <span class="start-dialect-line" data-dialect-line>${dialectLine(c)}</span>
+            <span class="start-dialect-line" data-dialect-line>${VS.dialectSummaryLine(c)}</span>
           </span>
         </div>
         <p class="start-hint">You can change this any time in Settings.</p>
@@ -288,20 +181,7 @@
       <fieldset class="start-field" aria-describedby="startLevelHint">
         <legend class="sr-only">Your English level</legend>
         <div class="start-scale" aria-hidden="true"><span>A1 · easiest</span><span>C2 · hardest</span></div>
-        <div class="start-levels">
-          ${LEVELS.map(([code, name, note]) => html`
-            <div class="start-level-opt">
-              <input class="sr-only start-level-input" type="radio" name="level" id="lvl-${code}" value="${code}" ${level === code ? VS.raw("checked") : ""}>
-              <label class="start-level-card" for="lvl-${code}">
-                <span class="start-level-code">${code}</span>
-                <span class="start-level-text">
-                  <span class="start-level-name">${name}</span>
-                  <span class="start-level-note">${note}</span>
-                </span>
-                <span class="start-level-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
-              </label>
-            </div>`)}
-        </div>
+        ${VS.levelPicker({ name: "level", value: level, variant: "card" })}
         <p class="start-hint" id="startLevelHint">Not sure? Pick the easier level — you can change it any time.</p>
         <p class="start-firstword" aria-live="polite">Your first word will be <strong data-first-word>${previewWord() ? previewWord().word : ""}</strong>.</p>
       </fieldset>`;
@@ -370,7 +250,7 @@
     const name = rootEl.querySelector("[data-dialect-name]");
     if (name) name.textContent = c.dialect;
     const line = rootEl.querySelector("[data-dialect-line]");
-    if (line) line.textContent = dialectLine(c);
+    if (line) line.textContent = VS.dialectSummaryLine(c);
     restart(rootEl.querySelector(".start-dialect"), "is-swapping");
   }
 
@@ -506,10 +386,10 @@
 
     start() {
       const savedLevel = VS.myLevel();
-      level = validLevel(savedLevel) ? savedLevel : "A2";
+      level = validLevel(savedLevel) ? savedLevel : VS.DEFAULT_LEVEL;
       known = hasWords();
       const savedCountry = VS.store.settings().dialect;
-      country = validCountry(savedCountry) ? savedCountry : "eg";
+      country = validCountry(savedCountry) ? savedCountry : VS.DEFAULT_DIALECT;
       /* Country precedence: a valid saved setting, then this session's
          unfinished draft (only when the saved setting was invalid),
          then the browser language's region, then Egypt. An unfinished

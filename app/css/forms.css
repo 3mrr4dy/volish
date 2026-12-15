@@ -218,3 +218,48 @@
 }
 .add-line .field:focus-within { border-color: var(--brand); }
 .add-line .field input { width: 100%; min-width: 0; }
+
+/* ── Field select (moved from views/start.css 2026-12-15, beside .field). ── */
+.field-select {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  transition: border-color var(--fast);
+}
+@media (hover: hover) {
+  .field-select:hover { border-color: var(--ink-3); }
+}
+.field-select:focus-within { border-color: var(--brand); }
+.field-select select {
+  width: 100%; min-height: 58px;
+  margin: 0; padding-block: 0;
+  padding-inline: 58px 52px;
+  border: 0; border-radius: inherit;
+  background: transparent; color: var(--ink);
+  font: 600 var(--text-md) var(--font-body);
+  appearance: none; -webkit-appearance: none;
+  cursor: pointer;
+}
+.field-select select:focus-visible { outline: none; }
+.field-select:has(select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+.field-select-flag {
+  position: absolute; inset-inline-start: 18px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; pointer-events: none;
+}
+.field-select-flag .flag-chip { width: 24px; height: 16px; }
+.field-select-chev {
+  position: absolute; inset-inline-end: var(--s-25); top: 50%;
+  transform: translateY(-50%);
+  display: grid; place-items: center;
+  width: 34px; height: 34px;
+  color: var(--ink-2); pointer-events: none;
+}
+.field-select-chev .icon { width: 18px; height: 18px; }
+@media (forced-colors: active) {
+  .start-selectwrap { border-color: ButtonText; box-shadow: none; }
+  .start-selectwrap select { appearance: auto; -webkit-appearance: auto; padding-inline: var(--s-3); }
+  .start-select-flag, .start-select-chev { display: none; }
+  .start-selectwrap:has(select:focus-visible) { outline: 2px solid Highlight; outline-offset: -1px; }
+}
