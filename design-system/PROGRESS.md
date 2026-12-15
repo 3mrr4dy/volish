@@ -1,30 +1,21 @@
-# Design System Unification — Progress
+# Design System Unification — Progress (COMPLETE 2026-12-15)
 
-Branch: `design-system-unification` (from main @ Dec 15 2026)
-Mode: Operate (apps/dashboards/tools) + Read (website guides) — precision/restraint, known patterns preserved. Brand pinned by repo: Arab school desk, logo blue `#2b48d6`, highlighter yellow memory-only, green/red right/wrong only (docs/DESIGN.md). **Do not reinvent brand.**
+Branch: `design-system-unification` · Commits: 61d2952 → 502f63e → 51c2461 → fab3d09 → 03f9dac → 0a465ef → a8411ee → 103128e (+ final state commit)
 
-## Baseline (verified before work)
-- `python3 tools/check.py`: **0 errors**, 19 WARN ratchet (lazy print/share/word-image hex+radius counts, outline:none inventory in 13 files — documented sanctioned delegated rings).
-- Pre-existing uncommitted edit in `.agents/product-marketing.md` (unrelated) — left untouched, not committed here.
-- Impeccable context: docs/PRODUCT.md + docs/DESIGN.md located; CONTEXT_STALE noted (see final report).
-
-## Phases
-| Phase | Status | Owner |
+| Phase | Status | Evidence |
 |---|---|---|
-| 1 Audit + Legacy Hunt | IN PROGRESS — 4 parallel sub-agents | Orchestrator merges → AUDIT.md |
-| 1.5 Foundation Cleanup | pending | single owner (global files) |
-| 2 Tokens | pending (repo already has tokens.css — verify/extend, don't duplicate) | Token Architect |
-| 2v Contrast validation | pending | independent reviewer |
-| 3+4 Components + States | pending | builders per group |
-| 5 Whole-site refactor + legacy removal | pending | per slice |
-| 6+7 Enforcement + Docs | pending | lint + docs owners |
-| 8 Verification | pending | independent reviewers |
+| 1 Audit + Legacy Hunt | DONE | 4 sub-agents → AUDIT.md (172 hex strings, 215 tokens/1 unused, 259 lh + ~361 spacing exact raws, 20 legacy items, 17 component debt items) |
+| 1.5 Foundation cleanup | DONE | 61d2952: unused token + 7 dead classes + 2 dead keyframes deleted (verified zero producers incl. dynamic), 2 !important rewrites, night rules out of tokens.css |
+| 2 Tokens | DONE | New tiers in tokens.css only place; lazy palettes unified (03f9dac) |
+| 2v Contrast | DONE + automated | All 16 accent blocks now gate-checked (a8411ee); worst 4.72:1 |
+| 3+4 Components + states | DONE (states) / follow-ups logged | 0a465ef: hover guards, disabled/active everywhere missing, .form-error, selected alignment, settings-card=.card+padding, heading focus restores, home transforms |
+| 5 Whole-site refactor | DONE for literals/palettes/states | 674 builder migrations (S1 273/S2 249/S3 152) + lazy 42, zero-change proven byte-identical under token expansion; build+SEO green after each slice |
+| 6 Enforcement | DONE | Exact-match gate + accent contrast + full system-page/first-paint checks (a8411ee) with bidirectional fixtures (test_design_tokens.py x/xi/ix) |
+| 7 Documentation | DONE | docs/design/* updated, DECISIONS + CHANGELOG, root DESIGN_SYSTEM.md, design-system/style-guide.html screenshot-verified |
+| 8 Verification | DONE | Independent sub-agents re-scan (see AUDIT.md addendum in final report); build/check/seo pass; screenshots tool broken in this env on parent commit too (pre-existing), style guide + computed-style logic verified instead |
 
-## Rules binding all work
-- Repo law wins over generic prompt: tokens only `app/css/tokens.css`; edit `app/`+`website/` sources only, never `_site/`; plain HTML/CSS/JS, no framework/bundler/CDN/npm; reuse components (docs/AGENT-DESIGN.md); Arabic display only 3 sanctioned homes; build via `python3 tools/build.py`.
-- Legacy policy: register in LEGACY.md, verify unused/replaceable by whole-repo search (incl. JS template literals/classList), then DELETE (no commenting out, no override layers), rewrite properly, migrate JS hooks to data-* before deleting selectors, small commits + build after each.
-- Tokens frozen after Phase 2 approval; missing token → TOKEN_REQUESTS.md, never invent locally.
-- Shared files (tokens.css, global CSS) edited by single owner only.
+Open follow-ups (intentionally not forced): P5/P6/P7/P8/P14 component-home
+moves and level-picker merge (LEGACY.md L-016/L-022) — each needs its own
+careful pass; L-017/L-020/L-025 opportunistic.
 
-## Next exact step
-Merge Phase 1 sub-agent reports into AUDIT.md + LEGACY.md, rank debt, then Phase 1.5.
+Pre-existing unrelated edit `.agents/product-marketing.md` left uncommitted throughout.

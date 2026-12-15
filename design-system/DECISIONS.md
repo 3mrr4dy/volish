@@ -14,3 +14,19 @@ Repo forbids npm/bundler. Stylelint/ESLint (§Phase 6 generic) rejected; instead
 
 ## D-005 Branch + commits
 Branch `design-system-unification`. Small commits per CONVENTIONS format `<type>(scope): imperative`, build after each merge. Unrelated pre-existing `.agents/product-marketing.md` edit stays uncommitted/out of scope.
+
+## D-006 Execution split: builders for migrations, orchestrator for shared files
+674 zero-change migrations delegated to 3 builder sub-agents with disjoint file ownership (S1/S2/S3), reviewed by orchestrator (byte-identical-under-expansion proof over all 34 CSS files + full build per slice). Shared files (tokens.css, check.py, build.py) and state fixes stayed with the orchestrator as single owner. Accepted builder judgment calls (identical values): clamp() interiors tokenised, `1.70`→`--lh-arabic`, mini-mock spacing migrated (font-sizes untouched by design).
+
+## D-007 Gate shape: exact-match, not blanket bans
+The new gate fails a raw value only when it equals a token exactly (line-height/tracking/spacing, enforced surfaces). Off-scale literals remain by decision: snapping 5/9/14/18px geometry to the grid is a visual change with no product reason, and blanket px bans would force hundreds of one-off tokens. Font-size/font-family/shadows stay convention+review (documented gate limits).
+
+## D-008 Corrections to audit claims (evidence over sub-agents)
+- L-012 mask-image: both sites already pair -webkit-/standard (Audit D wrong).
+- Toast "undo stamp missing": deliberate (`vs.js` "Undo: no stamp") — no change.
+- `.word-pop` animation selectors: live (article.word-pop ancestor exists).
+- `.ar-pick-opt` pressed-rule gap: not a bug (is-first semantics, no aria-pressed) — left.
+- Screenshots tool captures boot splash on parent commit 620a010 too — environment issue, not a regression; style guide verified via direct Chrome screenshot instead.
+
+## D-009 Website reset subset kept
+site.css's reset subset diverges from base.css deliberately (Arabic body voice, lh-guide, 68ch, header scroll-padding, smooth scroll). Loading base.css would require overriding most of it. Kept + documented in site.css header. design-system/ itself is kept as the unification record (D-003 TBD resolved: keep, it is process history, not a second system doc).
