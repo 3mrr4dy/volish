@@ -377,7 +377,7 @@
   margin: var(--s-3) 0 0; color: var(--ink-3);
   font-size: var(--text-xs); line-height: 1.5;
 }
-.reading-hint .icon { flex: none; width: 14px; height: 14px; }
+.reading-hint .icon { flex: none; width: var(--icon-xs); height: var(--icon-xs); }
 .reading-head-actions {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
   margin-top: var(--s-4); padding-top: var(--s-3);

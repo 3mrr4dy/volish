@@ -56,9 +56,16 @@ docs/               internal docs (not published)
   optional, needs no account/key, sends only what the feature needs, and has
   a switch in Settings that says what it sends (see [PRODUCT.md](PRODUCT.md)
   → Local-first).
-- Colours, sizes, spacing, radii, z-index and fonts only through tokens.
-  Breakpoints only the four canonical widths in [DESIGN.md](DESIGN.md).
-  `tools/check.py` enforces all of this.
+- Colours, radii, z-index and breakpoints only through tokens/canonical
+  widths; sizes, spacing, fonts and shadows likewise by convention.
+  `tools/check.py` enforces the first set per surface — app core fully
+  (hex, radius, z-index, breakpoints, negative letter-spacing), website
+  CSS the same with its two documented widths, the lazy four for
+  z-index/breakpoints (hex/radius warn-only ratchet) — plus the a11y
+  floors (44px tap, focus ring, reduced-motion/forced-colors blocks,
+  contrast pairs). Sizes, spacing, font-family and shadows stay
+  convention + review, not gate. Full table:
+  [design/design-system.md](design/design-system.md) → The gate.
 - App-supplied Arabic is displayed in exactly three places: the Library
   word card's field, the lookup page, and the card image exported from a
   word (D-019, see [PRODUCT.md](PRODUCT.md)). The build fails on a new

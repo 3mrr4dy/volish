@@ -76,5 +76,6 @@ so it can never drift from the real UI), numbered step cards, a six-tick
 ruler, teacher specimens, a hairline feature list, a split privacy card, install
 cards, a native FAQ and a tinted final CTA. Arabic headings use IBM Plex Sans Arabic;
 English labels are isolated LTR islands and tap sequences use "ثم", never a
-bidi arrow. Every anchor clears the sticky header (`scroll-margin-top:
-120px`); no horizontal scroll at 320px or 1.25× text.
+bidi arrow. Every anchor clears the sticky header via `html`
+`scroll-padding-top: 120px` in `site.css` (144px at ≤700px, where the
+header wraps to two rows); no horizontal scroll at 320px or 1.25× text.

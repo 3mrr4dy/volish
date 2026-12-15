@@ -1,0 +1,292 @@
+/* site.css — the marketing/reading pages' shared base and chrome.
+   Loaded on about.html and every guide, after tokens.css (and the app's
+   components.css, which owns .btn). One home for the reset subset aligned
+   to app/css/base.css, the sticky header, breadcrumbs, the section blocks
+   the guides reuse (.block/.steps/.ruler/.features/.faq/.final), and the
+   <mark> highlighter. Page-only systems stay in about.css (hero, app-mini,
+   teacher specimens, privacy, install, community) and guide.css (prose,
+   toc, tables, callouts). Colours/type/radius/spacing come only from
+   app/css/tokens.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Anchors clear the sticky header (was per-section scroll-margin hacks):
+     120px for a single-row header, 144px where the header wraps to two rows
+     (≤700px — the kept non-canonical width, see the breakpoints note). */
+  scroll-padding-top: 120px;
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: 144px; }
+}
+
+body {
+  overflow-x: clip;
+  min-height: 100dvh;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-arabic); font-size: var(--text-md); line-height: 1.75;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+/* Arabic pages: the body voice is --arabic-scale larger than the English
+   --text-md the guides use, as in app/css/base.css ([lang=ar] ×1.12).
+   Token-sized elements (rem) are unaffected, so nothing scales twice. */
+html[lang="ar"] body { font-size: calc(var(--text-md) * var(--arabic-scale)); }
+
+/* English inside an Arabic sentence: isolated, so slashes and brackets stay
+   where they belong, and set in the face made for learning spelling. */
+[lang="en"] {
+  font-family: var(--font-word); direction: ltr; unicode-bidi: isolate;
+  line-height: var(--lh-normal);
+}
+h1, h2, h3 {
+  font-family: var(--font-arabic);
+  line-height: var(--lh-compact); font-weight: 600; letter-spacing: 0;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; max-width: 68ch; }
+ul, ol { margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--brand); text-underline-offset: 3px; }
+s { text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+::selection { background: var(--mark); color: var(--on-mark); }
+
+/* One visible focus style, as in app/css/base.css. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+
+/* Sections sit in the middle of the desk; the header is sticky paper. */
+main, .top-inner {
+  width: min(100% - (2 * var(--gutter)), var(--site-max));
+  margin-inline: auto;
+}
+
+.skip-link:not(:focus) {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link:focus {
+  position: fixed; z-index: var(--z-dialog); top: var(--s-2); inset-inline-start: var(--s-2);
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-sm);
+  background: var(--surface); box-shadow: var(--shadow-2);
+  color: var(--ink); font-weight: 600; text-decoration: none;
+}
+
+/* The highlighter is the pages' one flourish: a solid marker by day, the
+   lamplit band at night — both from tokens, as the app's .mark does. */
+mark {
+  color: var(--on-mark-band); padding: 0 .14em; border-radius: var(--r-xs);
+  background: var(--mark-band);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.top {
+  position: sticky; z-index: var(--z-bar); top: 0;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+/* The logo owns the centre of the header, with the section nav on its own
+   row underneath. No CTA competes with it: the hero and the closing section
+   already open the app. */
+.top-inner {
+  display: grid; justify-items: center; gap: var(--s-05);
+  min-height: 64px; padding-block: var(--s-2) var(--s-1);
+}
+/* The wordmark lockup, at the app shell's values (app/css/shell.css .brand):
+   one definition here, shared by about.html and every guide. */
+.brand {
+  display: inline-flex; align-items: center; gap: var(--s-2); flex: none;
+  font-family: var(--font-brand); font-weight: 700; letter-spacing: var(--logo-track); font-size: var(--text-md);
+  line-height: 1.1;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+  border-radius: var(--r-md);
+}
+.brand:hover { color: var(--brand); }
+.brand-mark { width: var(--icon-xl); height: var(--icon-xl); flex: none; }
+.brand-text { display: inline-flex; align-items: center; line-height: 1; }
+.brand-name { line-height: 1.1; }
+.top-nav { display: flex; flex-wrap: wrap; row-gap: var(--s-05); justify-content: center; gap: var(--s-05); margin: 0; max-width: 100%; }
+.top-nav a {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--s-3);
+  border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--text-md);
+  font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.top-nav a:hover { background: var(--surface-2); color: var(--ink); }
+.top-nav a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+@media (max-width: 599px) {
+  .brand { gap: var(--s-15); }
+  .top-nav a { padding: 0 var(--s-2); font-size: var(--text-sm); }
+  /* The English nav (312px) is wider than the 288px measure at 320px, so
+     let it wrap onto a centred second row instead of overflowing and
+     clipping the language switch. Links keep their 44px tap height. */
+  .top-nav { flex-wrap: wrap; row-gap: var(--s-05); max-width: 100%; }
+}
+
+/* ── Breadcrumbs (shared by the guides and the about page) ── */
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-15);
+  list-style: none;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-normal);
+}
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-15);
+}
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--line-strong);
+  font-family: var(--font-word);
+}
+/* Inline trail, so the 24px WCAG 2.5.8 floor (not 44px) applies. */
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.breadcrumbs a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* ── Sections ─────────────────────────────────────────────────── */
+.block {
+  padding-block: clamp(var(--s-6), 5vw, var(--s-7));
+  border-top: 1px solid var(--line);
+}
+.section-head { display: grid; gap: var(--s-15); margin-bottom: var(--s-45); }
+h2 { font-size: var(--text-2xl); line-height: 1.45; }
+.sub { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; max-width: 56ch; }
+.fine { font-size: var(--text-sm); line-height: 1.7; color: var(--ink-3); }
+
+/* ── Three steps ──────────────────────────────────────────────── */
+.steps { display: grid; gap: var(--s-3); list-style: none; }
+.steps > li {
+  display: grid; align-content: start; gap: var(--s-2);
+  padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.step-n {
+  display: grid; place-items: center; width: var(--icon-xl); height: var(--icon-xl);
+  border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand);
+  font-family: var(--font-word); font-size: var(--text-md); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.steps h3 { font-size: var(--text-lg); line-height: var(--lh-compact); }
+.steps p { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+/* One column on phones; two columns from 600px, where three narrow
+   columns would wrap every other word. Exactly three steps (about.html)
+   fill the second row with a wide third card; four steps (homepages)
+   fill a 2x2 grid, so that wide card must not apply to a fourth item.
+   :nth-child(3):last-child matches only when the third item is also
+   the last, i.e. only in a 3-item list. */
+@media (min-width: 600px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .steps > li:nth-child(3):last-child { grid-column: 1 / -1; }
+  .steps > li:nth-child(3):last-child p { max-width: 62ch; }
+}
+@media (min-width: 1024px) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .steps > li:last-child { grid-column: auto; }
+  .steps > li:nth-child(3):last-child { grid-column: auto; }
+  /* Four steps in three columns would leave step 4 alone in row 2 with
+     two empty tracks; keep four steps at 2x2. Three steps keep 3 columns. */
+  .steps:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The spaced days: six quiet ticks, the last three already highlighter-warm. */
+.ruler-card {
+  display: grid; gap: var(--s-4); margin-top: var(--s-4); padding: clamp(var(--s-45), 3vw, var(--s-5));
+  background: var(--surface-2); border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+}
+.ruler-copy { display: grid; gap: 3px; }
+.ruler-copy b { font-size: var(--text-md); }
+.ruler-copy span { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.75; }
+.ruler {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-1);
+  list-style: none; direction: ltr; font-family: var(--font-word);
+}
+.ruler li {
+  display: grid; justify-items: center; gap: 1px; min-width: 0;
+  padding: var(--s-15) var(--s-05); border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--line);
+}
+.ruler li:nth-child(n+4) { background: var(--mark-soft); border-color: transparent; }
+.ruler b { font-size: var(--text-md); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ruler span { font-size: var(--text-xs); line-height: var(--lh-compact); color: var(--ink-3); }
+@media (min-width: 600px) {
+  .ruler-card { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); align-items: center; gap: var(--s-5); }
+}
+
+/* ── Small things: a hairline list, not a wall of cards ───────── */
+.features { display: grid; }
+.features > div { display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+.features > div:last-child { padding-bottom: 0; }
+.features dt { font-family: var(--font-arabic); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; line-height: var(--lh-normal); }
+.features dd { color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+@media (min-width: 600px) {
+  .features > div { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--s-5); padding: var(--s-4) 0; }
+  .features > div:last-child { padding-bottom: 0; }
+}
+
+/* ── FAQ: one quiet card, native details ──────────────────────── */
+.faq-list {
+  overflow: hidden; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.faq details { border-top: 1px solid var(--line); }
+.faq details:first-child { border-top: 0; }
+.faq summary {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: 56px; padding: var(--s-3) var(--s-45);
+  cursor: pointer; list-style: none;
+  font-size: var(--text-md); font-weight: 600; letter-spacing: 0; line-height: var(--lh-normal);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; margin-inline-start: auto; flex: none;
+  font-family: var(--font-word); font-size: var(--text-xl); line-height: 1;
+  color: var(--ink-3);
+}
+.faq details[open] summary::after { content: "−"; color: var(--brand); }
+.faq summary:hover { background: var(--surface-2); }
+.faq details p { padding: 0 var(--s-45) var(--s-45); color: var(--ink-2); font-size: var(--text-md); line-height: 1.75; }
+
+/* ── Final call: a tinted card, not a dark band ───────────────── */
+.final {
+  display: grid; gap: var(--s-4);
+  margin-block: var(--s-2) clamp(var(--s-6), 5vw, var(--s-7));
+  padding: clamp(var(--s-5), 4.5vw, var(--s-7));
+  background: var(--brand-soft);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
+  border-radius: calc(var(--r-lg) + var(--s-1));
+}
+.final h2 { font-size: var(--text-xl); line-height: var(--lh-normal); }
+.final p { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--text-md); }
+.final .btn { justify-self: start; }
+@media (min-width: 1024px) {
+  .final { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-6); }
+}

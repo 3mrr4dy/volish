@@ -133,7 +133,7 @@
 .home-cta:visited { color: var(--on-brand); }
 .home-cta:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 .home-cta:active { transform: translateY(1px); box-shadow: var(--shadow-1); }
-.home-cta:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+.home-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .home-cta-ico {
   display: grid; place-items: center; flex: none;
   width: 42px; height: 42px;
@@ -214,7 +214,7 @@
   font-size: var(--text-badge); font-weight: 700;
   line-height: 1; font-variant-numeric: tabular-nums;
 }
-.home-step-node .icon { width: 14px; height: 14px; }
+.home-step-node .icon { width: var(--icon-xs); height: var(--icon-xs); }
 .home-step-copy { display: grid; gap: 1px; min-width: 0; }
 .home-step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--s-2); }
 .home-step-name {
@@ -287,27 +287,7 @@
 }
 .add-line .field:focus-within { border-color: var(--brand); }
 .add-line .field input { width: 100%; min-width: 0; }
-
-/* The one-line word field: shared with Add and Spell (they resize it).
-   The highlighter draws under exactly what is typed (views/shared.js). */
-.field-xl input {
-  min-height: 48px;
-  font-family: var(--font-word); font-weight: 500;
-  text-align: start; letter-spacing: 0;
-  font-size: var(--text-md);
-  background: linear-gradient(transparent 60%, var(--mark) 60%, var(--mark) 88%, transparent 88%) no-repeat;
-  background-size: var(--mark-w, 0px) 100%;
-  transition: background-size 260ms var(--ease);
-}
-:root[data-theme="night"] .field-xl input {
-  background-image: linear-gradient(var(--mark-band), var(--mark-band));
-  color: var(--on-mark-band);
-}
-.field-xl input:dir(rtl) {
-  font-family: var(--font-arabic);
-  font-size: calc(var(--text-md) * var(--arabic-scale));
-  line-height: 1.7; letter-spacing: 0;
-}
+/* The shared .field-xl base lives in forms.css (Spell resizes it in activities.css). */
 
 /* ── Below the stage: a main column and a side column ────────── */
 /* One column below 1200px, in reading order: the doors, the roadmap
@@ -363,7 +343,6 @@
 .home-tool:visited { color: var(--ink); }
 .home-tool:hover { background: var(--surface-2); border-color: var(--line-strong); }
 .home-tool:active { background: var(--surface-3); }
-.home-tool:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .home-tool-ico {
   display: grid; place-items: center; flex: none;
   width: 42px; height: 42px; border-radius: var(--r-md);
@@ -487,7 +466,6 @@
   border: 0; background: none; color: inherit;
   font: inherit; text-align: start; cursor: pointer;
 }
-.home-word-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
 .home-word-card-word {
   color: var(--ink); font-size: var(--text-xl); font-weight: 700;
   line-height: 1.2; overflow-wrap: anywhere; hyphens: auto;

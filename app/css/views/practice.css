@@ -152,7 +152,7 @@
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
 }
 /* Done today stays ink with a tick, never green: green is right/wrong. */
-.practice-detail .icon { width: 14px; height: 14px; flex: none; color: var(--ink-2); }
+.practice-detail .icon { width: var(--icon-xs); height: var(--icon-xs); flex: none; color: var(--ink-2); }
 .practice-go { margin-inline-start: auto; flex: none; display: grid; place-items: center; color: var(--ink-3); }
 .practice-go .icon { width: 18px; height: 18px; }
 

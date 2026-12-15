@@ -115,6 +115,7 @@ called passed.
 
 | File | Sections |
 | --- | --- |
+| [design/design-system.md](design/design-system.md) | The map: token sections, component homes, variants, how-to, the gate |
 | [design/tokens-and-type.md](design/tokens-and-type.md) | Tokens, Type, Sound traps and the keyboard note |
 | [design/system.md](design/system.md) | The system, Words we use (glossary) |
 | [design/teacher-marks.md](design/teacher-marks.md) | The teacher's marks |
@@ -139,5 +140,4 @@ Brand artwork rules live in [BRAND.md](BRAND.md) and boot timing in
 
 ## Files
 
-`tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `views/*.css` → `motion.css` → `celebrate.css`
-→ `system.css`. Screens combine components; they never restyle them.
+App load chain (`tools/build.py` STYLES): `fonts.css` → `tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `profile-sheet.css` → `views/*.css` → `word-card.css` → `motion.css` → `celebrate.css` → `system.css`, with the lazy four (`views/print.css`, `views/word-image.css`, `views/share.css`, `views/pairs.css`) loaded on demand. Screens combine components; they never restyle them. The website pages load `fonts.css` + `tokens.css` + `components.css`, then `website/css/{site,about,guide,footer}.css` (see [design/design-system.md](design/design-system.md)).

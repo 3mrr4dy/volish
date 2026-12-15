@@ -55,7 +55,11 @@ def check_pages(errors: list[str]) -> None:
 
 
 # Classes used only as hooks for JavaScript or as plain wrappers — no style needed.
-UNSTYLED_OK = {"forecast", "target", "print-preview", "spell-meta", "import-mine", "c-word", "p-backs", "p-empty"}
+# "guide" is the <body> hook in website/guide.html and "article" the wrapper
+# element class in every website/content fragment: both are semantic hooks —
+# the layout rides on element rules and .article-head (website/css/guide.css),
+# so no .guide/.article rule is owed.
+UNSTYLED_OK = {"forecast", "target", "print-preview", "spell-meta", "import-mine", "c-word", "p-backs", "p-empty", "guide", "article"}
 
 
 def check_styles(errors: list[str]) -> None:
@@ -64,7 +68,9 @@ def check_styles(errors: list[str]) -> None:
                    list((ROOT / "app" / "css").rglob("*.css")) + list((ROOT / "website" / "css").rglob("*.css")))
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     defined = set(re.findall(r"\.(-?[A-Za-z_][\w-]*)", css))
-    sources = list((ROOT / "app" / "js").rglob("*.js")) + [ROOT / "app" / "page.html"]
+    sources = (list((ROOT / "app" / "js").rglob("*.js")) + [ROOT / "app" / "page.html"]
+               + [ROOT / "website" / "about.html", ROOT / "website" / "guide.html"]
+               + sorted((ROOT / "website" / "content").rglob("*.html")))
     for src in sources:
         text = src.read_text(encoding="utf-8")
         for m in re.finditer(r'class="([^"]*)"', text):
@@ -85,7 +91,7 @@ SYSTEM_PAGE_TOKENS = (
     "--mark", "--mark-soft", "--on-mark", "--on-mark-soft",
     "--good", "--good-soft", "--bad", "--bad-soft",
     "--note", "--note-soft", "--note-line", "--note-ink",
-    "--r-xs", "--r-sm", "--r-md", "--r-lg", "--r-add",
+    "--r-xs", "--r-sm", "--r-md", "--r-lg",
     "--font-word", "--font-body", "--font-arabic", "--font-ipa", "--font-mono",
 )
 
@@ -285,7 +291,7 @@ def check_brand(errors: list[str]) -> None:
     lockups = (
         ("app/css/shell.css", ".brand"),
         ("app/css/shell.css", ".boot-word"),
-        ("website/css/about.css", ".brand"),
+        ("website/css/site.css", ".brand"),
         ("website/css/footer.css", ".foot-brand-link"),
         ("app/css/views/print.css", ".p-brand"),
     )
@@ -363,6 +369,18 @@ def check_arabic_gate(errors: list[str]) -> None:
         else:
             detail = (run.stderr or run.stdout).strip().splitlines()
             errors.append("test_arabic_gate.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
+def check_design_gate(errors: list[str]) -> None:
+    """The design-token gate itself, driven both directions on fixtures."""
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "tests" / "test_design_tokens.py")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_design_tokens.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
 def check_articles_tool(errors: list[str]) -> None:
@@ -967,7 +985,9 @@ def check_arabic_display(errors: list[str]) -> None:
 # ── Design-token gate (DESIGN.md system rules, made enforceable) ─────
 # Warn-first ratchet (Phase 1b): the gate ran warn-only first (15 findings:
 # 8 provider hexes, 7 raw z-indexes), the tree was fixed to green, and it
-# lands enforcing here in the same commit.
+# lands enforcing here in the same commit. Wave 3 (2026-12-15) splits the
+# gate into per-surface scopes (app-core / website / lazy — see
+# check_design_tokens); lazy hex/radius stay warn-only ratchets.
 DESIGN_TOKENS_WARN_ONLY = False
 
 # Canonical breakpoint widths (tools/build.py STYLES scope only — see
@@ -976,6 +996,21 @@ DESIGN_TOKENS_WARN_ONLY = False
 _DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
 _DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
 _DESIGN_CONTAINER_WIDTHS = {420, 680, 680.01}
+# Website surface widths: canonical plus the two documented reading-page
+# widths (700px scroll-padding, 860px about hero — docs/design/design-system.md).
+_DESIGN_WEBSITE_WIDTHS = _DESIGN_MEDIA_WIDTHS | {700, 860}
+def _website_surface_files() -> list[str]:
+    # Globbed at run time (not a fixed tuple) so a future website
+    # stylesheet enters the gate automatically; resolved against the
+    # current ROOT so the fixture tests' temp ROOTs work.
+    return sorted(p.relative_to(ROOT).as_posix()
+                  for p in (ROOT / "website/css").glob("*.css"))
+# The lazy screens' stylesheets (same files as _DESIGN_LAZY_EXCLUDED below):
+# z-index/breakpoints enforced, hex/radius warn-only (mock/print palettes).
+_DESIGN_LAZY_SURFACE = (
+    "app/css/views/print.css", "app/css/views/word-image.css",
+    "app/css/views/share.css", "app/css/views/pairs.css",
+)
 _DESIGN_LAZY_EXCLUDED = {
     "app/css/views/print.css", "app/css/views/word-image.css",
     "app/css/views/share.css", "app/css/views/pairs.css",
@@ -987,6 +1022,10 @@ DESIGN_TOKEN_ALLOWLIST = [
     # Celebrations). Phase 3 removes it with the --good strip fix.
     {"file": "app/css/motion.css", "kind": "z-index",
      "value": "calc(var(--z-dialog) + 10)"},
+    # The website final-CTA card's radius steps one spacing token beyond
+    # --r-lg (website/css/site.css .final).
+    {"file": "website/css/site.css", "kind": "radius",
+     "value": "calc(var(--r-lg) + var(--s-1))"},
 ]
 
 
@@ -1033,98 +1072,303 @@ def _design_styles_scope() -> list[str]:
             and s not in _DESIGN_LAZY_EXCLUDED]
 
 
-def check_design_tokens(errors: list[str]) -> None:
-    """The DESIGN.md contract, enforced on the core stylesheets:
+def _design_defined_tokens() -> tuple[set[str], set[str]]:
+    """--r-* and --z-* names defined in tokens.css (the gate's var() proof:
+    a radius/z-index var must exist there, not merely match the prefix)."""
+    path = ROOT / "app" / "css" / "tokens.css"
+    if not path.exists():
+        return set(), set()
+    text = _strip_css_comments(path.read_text(encoding="utf-8"))
+    return (set(re.findall(r"(--r-[a-z0-9-]+)\s*:", text)),
+            set(re.findall(r"(--z-[a-z0-9-]+)\s*:", text)))
 
-    breakpoints come from the canonical set (query text only — declaration
-    bodies never match, so e.g. a 44px width inside a coarse-pointer block
-    is not a breakpoint); radius has no px literals beyond 0/50%/inherit/
-    calc(var(--r-…)); z-index is var(--z-…) or calc(var(--z-…)+≤2); no hex
-    outside tokens.css except #000 inside mask-image declarations (the
-    scroll-fade masks) and the allowlist above; no negative letter-spacing.
-    Provider brand colours are tokens now (--provider-* in tokens.css).
+
+def _design_radius_bad(value: str, defined_r: set[str]) -> str | None:
+    """Why a border-radius value breaks the rules, or None if it complies:
+    calc() must be calc(var(--r-*) ±1px); every var() must be a defined
+    --r-* token; no other literals beyond 0/50%/inherit."""
+    for cm in re.finditer(r"calc\((?:[^()]|\([^()]*\))*\)", value):
+        expr = " ".join(cm.group(0).split())
+        if not re.fullmatch(r"calc\(var\(--r-[a-z0-9-]+\)(?:\s*[+-]\s*1px)?\)", expr):
+            return (f"border-radius calc {expr!r} in {value!r} — calc must reference "
+                    f"var(--r-*) with no bare px beyond ±1px")
+    for name in re.findall(r"var\(\s*(--[a-z0-9-]+)\s*\)", value):
+        if not name.startswith("--r-"):
+            return f"border-radius {value!r} uses {name} — radius vars must be var(--r-*)"
+        if name not in defined_r:
+            return f"border-radius {value!r} uses {name}, which tokens.css does not define"
+    rest = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", value)
+    rest = re.sub(r"var\(--[a-z0-9-]+\)", " ", rest)
+    for token in rest.split():
+        if token not in ("0", "50%", "inherit"):
+            return f"border-radius literal {token!r} in {value!r} — use var(--r-*)"
+    return None
+
+
+def check_design_tokens(errors: list[str], warnings: list[str] | None = None) -> None:
+    """The DESIGN.md contract, enforced per surface (gate table in
+    docs/design/design-system.md):
+
+    - app-core (build.py STYLES minus tokens.css and the lazy four):
+      breakpoints canonical, radius token-only, z-index token-only,
+      no hex outside tokens.css, no negative letter-spacing.
+    - website (site/about/guide/footer.css): the same, with the two
+      documented extra widths (700px scroll-padding, 860px hero).
+    - lazy (print, word-image, share, pairs): z-index, breakpoints and
+      letter-spacing enforced; hex and radius are a warn-only ratchet
+      (mock/print palettes — counts per file, baseline documented).
+
+    Breakpoints read query text only (declaration bodies never match);
+    radius vars must be defined --r-* tokens in tokens.css and z-index
+    vars defined --z-* tokens (calc(var(--z-*) +≤2) allowed); hex is
+    barred except exactly #000 inside mask-image declarations (the
+    scroll-fade masks) and the allowlist above. An empty surface is an
+    error: a gate that scans nothing must never pass silently.
     """
+    if warnings is None:
+        warnings = []
+    findings: list[str] = []
+    warn_counts: dict[tuple[str, str], list] = {}
+
     def fail(rel: str, text: str, pos: int, kind: str, detail: str) -> None:
         line = text.count("\n", 0, pos) + 1
-        errors.append(f"{rel}:{line}: design-token {kind} — {detail}")
+        findings.append(f"{rel}:{line}: design-token {kind} — {detail}")
 
+    def warn(rel: str, text: str, pos: int, kind: str) -> None:
+        line = text.count("\n", 0, pos) + 1
+        entry = warn_counts.setdefault((rel, kind), [0, line])
+        entry[0] += 1
+
+    defined_r, defined_z = _design_defined_tokens()
+    surfaces = [
+        ("app-core", _design_styles_scope(), True, _DESIGN_MEDIA_WIDTHS),
+        ("website", _website_surface_files(), True, _DESIGN_WEBSITE_WIDTHS),
+        ("lazy", list(_DESIGN_LAZY_SURFACE), False, _DESIGN_MEDIA_WIDTHS),
+    ]
+    for label, files, _strict, _widths in surfaces:
+        if not files:
+            findings.append(
+                f"tools/check.py: design-token scope — the {label} surface "
+                "resolved empty; the gate would be a no-op")
+    for _label, files, strict, widths in surfaces:
+        for rel in files:
+            path = ROOT / rel
+            if not path.exists():
+                findings.append(f"{rel}: missing — design-token gate cannot run on this file")
+                continue
+            text = _blank_print_blocks(_strip_css_comments(path.read_text(encoding="utf-8")))
+            # Breakpoints: query text before "{" only.
+            for m in re.finditer(r"@(media|container)\b([^{]*)\{", text):
+                kind, query = m.group(1), m.group(2)
+                for dim in re.finditer(r"(min|max)-(width|height)\s*:\s*(\d+(?:\.\d+)?)px", query):
+                    edge, axis, width = dim.group(1), dim.group(2), float(dim.group(3))
+                    if kind == "container":
+                        allowed, what = _DESIGN_CONTAINER_WIDTHS, "container-query width"
+                    elif axis == "height":
+                        allowed, what = _DESIGN_MEDIA_HEIGHTS, "height query"
+                    else:
+                        allowed, what = widths, "breakpoint width"
+                    if width not in allowed:
+                        fail(rel, text, m.start(), "breakpoint",
+                             f"{what} {edge}-{axis}: {width}px is not canonical "
+                             f"(allowed {sorted(allowed)}; DESIGN.md breakpoints)")
+            # Radius: token forms only (lazy: warn-only ratchet).
+            for m in re.finditer(r"border-radius\s*:\s*([^;{}]+);", text):
+                value = m.group(1).strip()
+                if _design_allowlisted(rel, "radius", value):
+                    continue
+                bad = _design_radius_bad(value, defined_r)
+                if bad is not None:
+                    if strict:
+                        fail(rel, text, m.start(), "radius", bad)
+                    else:
+                        warn(rel, text, m.start(), "radius")
+            # z-index: defined tokens only (plus the confetti allowlist).
+            for m in re.finditer(r"z-index\s*:\s*([^;{}]+);", text):
+                value = " ".join(m.group(1).split())
+                if _design_allowlisted(rel, "z-index", value):
+                    continue
+                vm = re.fullmatch(r"var\((--[a-z0-9-]+)\)", value)
+                if vm and vm.group(1).startswith("--z-") and vm.group(1) in defined_z:
+                    continue
+                cm = re.fullmatch(r"calc\(var\((--[a-z0-9-]+)\)\s*\+\s*(\d+)\)", value)
+                if cm and cm.group(1).startswith("--z-") and cm.group(1) in defined_z \
+                        and int(cm.group(2)) <= 2:
+                    continue
+                used = vm.group(1) if vm else (cm.group(1) if cm else None)
+                if used is not None and used.startswith("--z-") and used not in defined_z:
+                    detail = f"z-index {value!r} uses {used}, which tokens.css does not define"
+                elif used is not None and not used.startswith("--z-"):
+                    detail = f"z-index {value!r} uses {used} — z-index vars must be var(--z-*)"
+                else:
+                    detail = f"z-index {value!r} — use var(--z-*) or calc(var(--z-*)+≤2)"
+                fail(rel, text, m.start(), "z-index", detail)
+            # Hex: none outside tokens.css except exactly #000 inside
+            # mask-image/-webkit-mask-image declarations (lazy: warn-only).
+            mask_spans = [(m.start(), m.end()) for m in
+                          re.finditer(r"(?:-webkit-)?mask-image\s*:[^;{}]+;", text)]
+            for m in re.finditer(r"(?<![\w-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![\w-])", text):
+                if m.group(0) == "#000" and any(start <= m.start() < end for start, end in mask_spans):
+                    continue
+                if _design_allowlisted(rel, "hex", m.group(0)):
+                    continue
+                if strict:
+                    fail(rel, text, m.start(), "hex",
+                         f"hex {m.group(0)} — colours live in tokens.css (provider brands: --provider-*)")
+                else:
+                    warn(rel, text, m.start(), "hex")
+            # Letter-spacing: never negative (DESIGN.md Type).
+            for m in re.finditer(r"letter-spacing\s*:\s*-\s*[\d.]", text):
+                fail(rel, text, m.start(), "letter-spacing",
+                     "negative letter-spacing — DESIGN.md forbids it on learner-facing text")
+    for (rel, kind), (count, first_line) in sorted(warn_counts.items()):
+        warnings.append(
+            f"{rel}:{first_line}: design-token {kind} (warn-only ratchet) — "
+            f"{count} literal(s) outside tokens.css; baseline in "
+            "docs/design/design-system.md gate table")
+    if DESIGN_TOKENS_WARN_ONLY:
+        warnings.extend(findings)
+    else:
+        errors.extend(findings)
+
+
+def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> None:
+    """The static accessibility floors (docs/design/design-system.md):
+    --tap ≥ 44px in tokens.css; system.css carries a :focus-visible ring
+    in var(--focus-ring), a prefers-reduced-motion block and a
+    forced-colors block; token contrast pairs (light + night) hold
+    4.5:1 for text and 3:1 for the focus ring. outline:none/0 in
+    app-core CSS is a warn-only inventory — delegated-ring patterns
+    (a wrapping field carries the ring) are sanctioned, so it never
+    fails the build."""
+    if warnings is None:
+        warnings = []
+    tokens_path = ROOT / "app" / "css" / "tokens.css"
+    system_path = ROOT / "app" / "css" / "system.css"
+    if not tokens_path.exists():
+        errors.append("app/css/tokens.css: missing — a11y floors cannot run")
+        return
+    tokens_css = _strip_css_comments(tokens_path.read_text(encoding="utf-8"))
+    light, _ = _css_custom_properties(_first_css_block(tokens_css, r":root\s*\{"))
+    night = dict(light)
+    for match in re.finditer(
+            r':root\[data-theme="night"\](?:\s*,\s*:root\[data-theme="night"\]\[data-accent\])?\s*\{',
+            tokens_css):
+        block, _ = _css_custom_properties(_css_block_body(tokens_css, match.end() - 1))
+        night.update(block)
+    if not light:
+        errors.append("app/css/tokens.css: could not parse its :root token block — a11y floors cannot run")
+        return
+    # Touch floor.
+    tap = light.get("--tap", "")
+    tap_m = re.fullmatch(r"(\d+(?:\.\d+)?)px", tap)
+    if not tap_m:
+        errors.append(f"app/css/tokens.css: --tap is {tap!r} — the touch floor needs a px value ≥ 44px")
+    elif float(tap_m.group(1)) < 44:
+        errors.append(
+            f"app/css/tokens.css: design-token a11y — --tap is {tap_m.group(1)}px, "
+            "below the 44px touch floor (DESIGN.md Touch)")
+    # Focus, motion and forced-colours blocks in system.css.
+    if not system_path.exists():
+        errors.append("app/css/system.css: missing — a11y floors cannot run")
+    else:
+        system_css = system_path.read_text(encoding="utf-8")
+        if not re.search(r":focus-visible[^{]*\{[^}]*var\(--focus-ring\)", system_css):
+            errors.append(
+                "app/css/system.css: design-token a11y — no :focus-visible rule uses "
+                "var(--focus-ring); the keyboard focus ring is the contract")
+        if not re.search(r"@media\s*\(prefers-reduced-motion\s*:\s*reduce\)", system_css):
+            errors.append(
+                "app/css/system.css: design-token a11y — no prefers-reduced-motion block")
+        if not re.search(r"@media\s*\(forced-colors\s*:\s*active\)", system_css):
+            errors.append(
+                "app/css/system.css: design-token a11y — no forced-colors block")
+    # outline inventory (warn-only, per file).
     for rel in _design_styles_scope():
         path = ROOT / rel
         if not path.exists():
-            errors.append(f"{rel}: in build.py STYLES but missing — design-token gate cannot run")
             continue
-        raw = _blank_print_blocks(_strip_css_comments(path.read_text(encoding="utf-8")))
-        text = raw
-        # Breakpoints: query text before "{" only.
-        for m in re.finditer(r"@(media|container)\b([^{]*)\{", text):
-            kind, query = m.group(1), m.group(2)
-            for dim in re.finditer(r"(min|max)-(width|height)\s*:\s*(\d+(?:\.\d+)?)px", query):
-                edge, axis, width = dim.group(1), dim.group(2), float(dim.group(3))
-                if kind == "container":
-                    allowed, what = _DESIGN_CONTAINER_WIDTHS, "container-query width"
-                elif axis == "height":
-                    allowed, what = _DESIGN_MEDIA_HEIGHTS, "height query"
-                else:
-                    allowed, what = _DESIGN_MEDIA_WIDTHS, "breakpoint width"
-                if width not in allowed:
-                    fail(rel, text, m.start(), "breakpoint",
-                         f"{what} {edge}-{axis}: {width}px is not canonical "
-                         f"(allowed {sorted(allowed)}; DESIGN.md breakpoints)")
-        # Radius: no px literals outside the token forms. calc() contents
-        # are validated, not stripped blindly: a radius calc must reference
-        # var(--r-*) and may carry no bare px length except the permitted
-        # ±1px adjustment.
-        for m in re.finditer(r"border-radius\s*:\s*([^;{}]+);", text):
-            value = m.group(1).strip()
-            if _design_allowlisted(rel, "radius", value):
-                continue
-            bad_calc = None
-            for cm in re.finditer(r"calc\((?:[^()]|\([^()]*\))*\)", value):
-                expr = " ".join(cm.group(0).split())
-                if not re.fullmatch(
-                        r"calc\(var\(--r-[a-z0-9-]+\)(?:\s*[+-]\s*1px)?\)", expr):
-                    bad_calc = expr
-                    break
-            if bad_calc is not None:
-                fail(rel, text, m.start(), "radius",
-                     f"border-radius calc {bad_calc!r} in {value!r} — calc must reference "
-                     f"var(--r-*) with no bare px beyond ±1px")
-                continue
-            rest = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", value)
-            rest = re.sub(r"var\(--[a-z0-9-]+\)", " ", rest)
-            for token in rest.split():
-                if token not in ("0", "50%", "inherit"):
-                    fail(rel, text, m.start(), "radius",
-                         f"border-radius literal {token!r} in {value!r} — use var(--r-*)")
-                    break
-        # z-index: tokens only (plus the documented confetti allowlist).
-        for m in re.finditer(r"z-index\s*:\s*([^;{}]+);", text):
-            value = " ".join(m.group(1).split())
-            if _design_allowlisted(rel, "z-index", value):
-                continue
-            if re.fullmatch(r"var\(--z-[a-z0-9-]+\)", value):
-                continue
-            cm = re.fullmatch(r"calc\(var\(--z-[a-z0-9-]+\)\s*\+\s*(\d+)\)", value)
-            if cm and int(cm.group(1)) <= 2:
-                continue
-            fail(rel, text, m.start(), "z-index",
-                 f"z-index {value!r} — use var(--z-*) or calc(var(--z-*)+≤2)")
-        # Hex: none in core scope except exactly #000 inside
-        # mask-image/-webkit-mask-image declarations (the scroll fades).
-        mask_spans = [(m.start(), m.end()) for m in
-                      re.finditer(r"(?:-webkit-)?mask-image\s*:[^;{}]+;", text)]
-        for m in re.finditer(r"(?<![\w-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![\w-])", text):
-            if m.group(0) == "#000" and any(start <= m.start() < end for start, end in mask_spans):
-                continue
-            if _design_allowlisted(rel, "hex", m.group(0)):
-                continue
-            fail(rel, text, m.start(), "hex",
-                 f"hex {m.group(0)} — colours live in tokens.css (provider brands: --provider-*)")
-        # Letter-spacing: never negative (DESIGN.md Type).
-        for m in re.finditer(r"letter-spacing\s*:\s*-\s*[\d.]", text):
-            fail(rel, text, m.start(), "letter-spacing",
-                 "negative letter-spacing — DESIGN.md forbids it on learner-facing text")
+        text = _strip_css_comments(path.read_text(encoding="utf-8"))
+        count = len(re.findall(r"outline\s*:\s*(?:none|0)\b", text))
+        if count:
+            warnings.append(
+                f"{rel}: a11y outline (warn-only inventory) — {count} outline:none/0 "
+                "declaration(s); delegated-ring patterns are sanctioned "
+                "(docs/design/design-system.md)")
+    # Contrast pairs. Values resolve through var() chains and simple
+    # two-colour color-mix() mixes; anything unresolvable is skipped
+    # with a warning, never silently passed.
+    def resolve(value: str, theme: dict[str, str], depth: int = 0) -> str:
+        value = value.strip()
+        if depth > 6:
+            return value
+        m = re.fullmatch(r"var\((--[a-z0-9-]+)\)", value)
+        if m:
+            return resolve(theme.get(m.group(1), value), theme, depth + 1)
+        m = re.fullmatch(r"color-mix\(in srgb,\s*(.+?)\s+(\d+(?:\.\d+)?)%,\s*(.+)\)", value)
+        if m:
+            a, b = hexrgb(resolve(m.group(1), theme, depth + 1)), hexrgb(resolve(m.group(3), theme, depth + 1))
+            if a and b:
+                p = float(m.group(2)) / 100
+                return "#%02x%02x%02x" % tuple(round(a[i] * p + b[i] * (1 - p)) for i in range(3))
+        return value
 
+    def hexrgb(value: str):
+        value = value.strip().lower()
+        if value == "white":
+            return (255, 255, 255)
+        if value == "black":
+            return (0, 0, 0)
+        m = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{6})", value)
+        if not m:
+            return None
+        h = m.group(1)
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+    def luminance(rgb) -> float:
+        def f(c: float) -> float:
+            c = c / 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (f(c) for c in rgb)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    def ratio(fg, bg) -> float:
+        hi, lo = max(luminance(fg), luminance(bg)), min(luminance(fg), luminance(bg))
+        return (hi + 0.05) / (lo + 0.05)
+
+    text_pairs = [(fg, bg) for fg in ("--ink", "--ink-2", "--ink-3")
+                  for bg in ("--surface", "--paper")]
+    text_pairs += [("--on-brand", "--brand-fill"), ("--good", "--good-soft"),
+                   ("--bad", "--bad-soft"), ("--on-mark", "--mark"),
+                   ("--note-ink", "--note-soft"), ("--on-bad", "--bad")]
+    worst_text, worst_focus = None, None
+    for theme_name, theme in (("light", light), ("night", night)):
+        pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
+        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0)]
+        for fg, bg, threshold in pairs:
+            fgc, bgc = hexrgb(resolve(theme.get(fg, ""), theme)), hexrgb(resolve(theme.get(bg, ""), theme))
+            if fgc is None or bgc is None:
+                warnings.append(
+                    f"app/css/tokens.css: a11y contrast ({theme_name}) — pair {fg} on {bg} "
+                    "skipped: value does not resolve to a solid colour "
+                    f"({fg}={theme.get(fg, '')!r}, {bg}={theme.get(bg, '')!r})")
+                continue
+            value = ratio(fgc, bgc)
+            if threshold == 4.5:
+                worst_text = value if worst_text is None else min(worst_text, value)
+            else:
+                worst_focus = value if worst_focus is None else min(worst_focus, value)
+            if value < threshold:
+                errors.append(
+                    f"app/css/tokens.css: design-token a11y — contrast {fg} on {bg} "
+                    f"({theme_name}) is {value:.2f}:1, below the {threshold}:1 floor; "
+                    "report, do not silently retune (docs/design/design-system.md)")
+    if worst_text is not None and worst_focus is not None:
+        print(f"  INFO     a11y floors: contrast holds — worst text pair "
+              f"{worst_text:.2f}:1 (floor 4.5:1), worst focus-ring pair "
+              f"{worst_focus:.2f}:1 (floor 3:1)")
 
 def main(argv: list[str]) -> int:
     errors: list[str] = []
@@ -1159,14 +1403,15 @@ def main(argv: list[str]) -> int:
     check_old_safari(errors)
     check_icons(errors)
     check_arabic_display(errors)
-    design_findings: list[str] = []
-    check_design_tokens(design_findings)
-    if DESIGN_TOKENS_WARN_ONLY:
-        for e in design_findings:
-            print(f"  WARN     design-tokens: {e}")
-        print(f"design-tokens WARN-ONLY: {len(design_findings)} finding(s)")
-    else:
-        errors.extend(design_findings)
+    check_design_gate(errors)
+    design_warnings: list[str] = []
+    check_design_tokens(errors, design_warnings)
+    check_a11y_floors(errors, design_warnings)
+    for w in design_warnings:
+        print(f"  WARN     design-tokens: {w}")
+    if design_warnings:
+        print(f"design-tokens WARN ratchet: {len(design_warnings)} warning(s) "
+              "(lazy hex/radius + outline inventory — docs/design/design-system.md)")
     for e in errors:
         print(f"  ERROR    {e}")
     print(f"check {'FAILED' if errors else 'OK'}: {len(errors)} error(s)")

@@ -186,7 +186,7 @@
             ${s.hints ? html`<p class="spell-hint">Starts with <b lang="en">${answer.slice(0, s.hints)}</b></p>` : ""}
 
             <form data-form="spell" autocomplete="off">
-              <label class="field field-xl ${s.checked ? (ok ? "is-right" : "is-wrong") : ""}">
+              <label class="field field-xl field-xl-spell ${s.checked ? (ok ? "is-right" : "is-wrong") : ""}">
                 <span class="sr-only">Type the word you hear</span>
                 <input dir="auto" id="spellInput" type="text" value="${s.typed}" ${s.checked ? "readonly" : ""}
                        spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Type the word"/>

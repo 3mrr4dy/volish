@@ -328,7 +328,11 @@ def nav_html(page: dict) -> str:
     pair_lang = other_lang(page)
     label = "English" if ar else "العربية"
     attrs = f' hreflang="{pair_lang}" lang="{pair_lang}"' + (' dir="rtl"' if pair_lang == "ar" else "")
-    out = [f'<a href="{href}">{text}</a>' for href, text in links]
+    current = "/" + output_path(page)[: -len("index.html")]
+    out = [
+        f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{text}</a>'
+        for href, text in links
+    ]
     out.append(f'<a class="lang-switch" href="{pair_url}"{attrs}>{label}</a>')
     return "\n      ".join(out)
 
@@ -365,7 +369,8 @@ def head_html(page: dict) -> str:
         f'<link rel="stylesheet" href="{{{{ROOT}}}}{url}?v={version(src)}">'
         for src, url in (("app/css/fonts.css", "assets/css/fonts.css"),
                          ("app/css/tokens.css", "assets/css/tokens.css"),
-                         ("website/css/about.css", "assets/css/about.css"),
+                         ("app/css/components.css", "assets/css/components.css"),
+                         ("website/css/site.css", "assets/css/site.css"),
                          ("website/css/guide.css", "assets/css/guide.css"),
                          ("website/css/footer.css", "assets/css/footer.css"))
     )
@@ -621,11 +626,15 @@ def footer_html(page: dict) -> str:
     updated = f"{modified.day} {months[modified.month - 1]} {modified.year}"
     brand_mark = (
         '<svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true">'
-        '<rect width="32" height="32" rx="8" fill="var(--brand-fill)"/>'
-        '<path d="M6.4 21.6h19.2" stroke="var(--mark)" stroke-width="4.8" stroke-linecap="round"/>'
-        '<path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--on-brand)" '
+        '<rect width="32" height="32" rx="8" fill="var(--logo-blue)"/>'
+        '<path d="M6.4 21.6h19.2" stroke="var(--logo-yellow)" stroke-width="4.8" stroke-linecap="round"/>'
+        '<path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--logo-white)" '
         'stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     )
+    current = "/" + output_path(page)[: -len("index.html")]
+
+    def cur(href: str) -> str:
+        return ' aria-current="page"' if href == current else ""
     lock = (
         '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" '
         'height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
@@ -642,18 +651,18 @@ def footer_html(page: dict) -> str:
       <h2 class="foot-head">استكشف</h2>
       <div class="foot-links">
         <a href="/">افتح التطبيق</a>
-        <a href="/ar/">الدليل العربي</a>
-        <a href="/ar/features/">المميزات</a>
+        <a href="/ar/"{cur("/ar/")}>الدليل العربي</a>
+        <a href="/ar/features/"{cur("/ar/features/")}>المميزات</a>
         <a href="/about.html">عن التطبيق</a>
       </div>
     </div>
     <div class="foot-col">
       <h2 class="foot-head">تعلّم</h2>
       <div class="foot-links">
-        <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a>
-        <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a>
-        <a href="/ar/volish-vs-anki/">مقارنة Anki</a>
-        <a href="/ar/vocabulary-app-without-internet/">تطبيق بدون نت</a>
+        <a href="/ar/best-vocabulary-apps/"{cur("/ar/best-vocabulary-apps/")}>أفضل التطبيقات</a>
+        <a href="/ar/how-to-memorize-english-words/"{cur("/ar/how-to-memorize-english-words/")}>طريقة الحفظ</a>
+        <a href="/ar/volish-vs-anki/"{cur("/ar/volish-vs-anki/")}>مقارنة Anki</a>
+        <a href="/ar/vocabulary-app-without-internet/"{cur("/ar/vocabulary-app-without-internet/")}>تطبيق بدون نت</a>
       </div>
     </div>
     <div class="foot-col foot-col-machines">
@@ -687,18 +696,18 @@ def footer_html(page: dict) -> str:
       <h2 class="foot-head">Explore</h2>
       <div class="foot-links">
         <a href="/">Open the app</a>
-        <a href="/en/">English guide</a>
-        <a href="/en/features/">Features</a>
+        <a href="/en/"{cur("/en/")}>English guide</a>
+        <a href="/en/features/"{cur("/en/features/")}>Features</a>
         <a href="/about.html">About</a>
       </div>
     </div>
     <div class="foot-col">
       <h2 class="foot-head">Learn</h2>
       <div class="foot-links">
-        <a href="/en/best-vocabulary-apps/">Best vocabulary apps</a>
-        <a href="/en/how-to-memorize-english-words/">How to memorize words</a>
-        <a href="/en/volish-vs-anki/">VOLISH vs Anki</a>
-        <a href="/en/vocabulary-app-without-internet/">Works offline</a>
+        <a href="/en/best-vocabulary-apps/"{cur("/en/best-vocabulary-apps/")}>Best vocabulary apps</a>
+        <a href="/en/how-to-memorize-english-words/"{cur("/en/how-to-memorize-english-words/")}>How to memorize words</a>
+        <a href="/en/volish-vs-anki/"{cur("/en/volish-vs-anki/")}>VOLISH vs Anki</a>
+        <a href="/en/vocabulary-app-without-internet/"{cur("/en/vocabulary-app-without-internet/")}>Works offline</a>
       </div>
     </div>
     <div class="foot-col foot-col-machines">

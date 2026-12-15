@@ -16,7 +16,7 @@
 }
 .btn:hover { border-color: var(--line-strong); }
 .btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: .45; pointer-events: none; }
+.btn:disabled { opacity: var(--disabled-opacity); pointer-events: none; }
 .btn-primary { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); }
 .btn-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 /* The one action that cannot be undone: named in red, so it is never
@@ -39,6 +39,13 @@
 .btn-bad  { background: var(--bad-soft);  border-color: transparent; color: var(--bad); }
 .btn-lg { min-height: 52px; padding: 0 var(--s-5); font-size: var(--text-md); border-radius: var(--r-md); }
 .btn-block { width: 100%; }
+/* The summary/activity Undo: pushed to the row's end, quiet ink; on a
+   phone the word hides and the arrow alone carries it (shared.js). */
+.btn-undo { margin-inline-start: auto; min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-3); font-size: var(--text-sm); color: var(--ink-2); }
+.btn-undo + .count { margin-inline-start: var(--s-2); }
+@media (max-width: 599px) {
+  .btn-undo span { display: none; }
+}
 /* Key hints take the button's own colour, so they read on every fill. */
 /* The choice card (V3.3): one look for "pick one of these" — the meaning
    picker and the Arabic→English picker. Not a button: a row you choose. */
@@ -50,7 +57,7 @@
 .choice:hover, .sense-opt:hover, .ar-pick-opt:hover { border-color: var(--brand); }
 .choice[aria-pressed="true"], .sense-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--surface); }
 .btn kbd {
-  font: 600 var(--text-xs)/1 var(--font-mono); padding: 3px 6px; border-radius: var(--r-sm); min-width: 0;
+  font: 600 var(--text-xs)/1 var(--font-mono); padding: 3px var(--s-15); border-radius: var(--r-sm); min-width: 0;
   color: inherit; border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
@@ -138,12 +145,12 @@
 /* Your note on a word (VS.ui.noteBox) */
 .note { display: grid; gap: var(--s-2); }
 .note-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
-.note-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
-.note-label .icon { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: var(--r-sm); padding: 2px; width: 22px; height: 22px; }
+.note-label { display: inline-flex; align-items: center; gap: var(--s-15); font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.note-label .icon { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: var(--r-sm); padding: var(--s-05); width: 22px; height: 22px; }
 .note textarea {
   width: 100%; min-height: 64px; max-height: 240px; resize: none; field-sizing: content;
   padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--text-sm); line-height: 1.5;
+  background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--text-sm); line-height: var(--lh-normal);
   transition: border-color var(--fast), background var(--fast), box-shadow var(--fast);
 }
 .note textarea::placeholder { color: var(--ink-3); }
@@ -166,14 +173,14 @@
 /* Count pill and filter chips: components, not library parts — the wallet
    folder chips and article chips reuse them from their own screens. */
 .pill {
-  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-sm);
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--s-15); border-radius: var(--r-sm);
   /* A count is furniture, not a selection: neutral ink on a quiet fill. */
   background: var(--surface-2); color: var(--ink-2); font-size: var(--text-badge); font-weight: 600;
 }
 .pill[hidden] { display: none; }
 
 /* Status: a chip is a state, so the chosen one is ink, not another blue action. */
-.chip-row { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 1px; }
+.chip-row { display: flex; gap: var(--s-15); align-items: center; overflow-x: auto; scrollbar-width: none; padding: 1px; }
 .chip-row::-webkit-scrollbar { display: none; }
 .chip-row.is-overflow {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
@@ -254,9 +261,9 @@
 
 /* Activity header: one exit, a short title with its scope, step counter and
    a clear progress line. The title never repeats the scope with a dot. */
-.activity-head { display: grid; gap: 10px; margin-bottom: var(--s-5); }
-.activity-head .row { flex-wrap: nowrap; gap: 10px; }
-.activity-head h1 { font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
+.activity-head { display: grid; gap: var(--s-25); margin-bottom: var(--s-5); }
+.activity-head .row { flex-wrap: nowrap; gap: var(--s-25); }
+.activity-head h1 { font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: .005em; }
 .activity-title { display: grid; gap: 1px; min-width: 0; flex: 1; }
 .activity-sub {
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em;
@@ -306,7 +313,7 @@
 @media (max-width: 599px) {
   .action-bar {
     position: fixed; z-index: var(--z-sticky); left: 0; right: 0; bottom: 0; margin: 0; margin-inline: auto;
-    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    padding: var(--s-25) var(--gutter) calc(var(--s-25) + env(safe-area-inset-bottom));
     background: var(--paper);
     border-top: 1px solid var(--line);
     box-shadow: 0 -8px 24px -22px rgb(var(--shadow-rgb) / .5);
@@ -326,7 +333,7 @@
   text-align: center; padding: var(--s-6) var(--s-5);
   border: 1px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--ink-2);
 }
-.empty h1, .empty h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; color: var(--ink); margin-bottom: var(--s-2); }
+.empty h1, .empty h2 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: .005em; color: var(--ink); margin-bottom: var(--s-2); }
 .empty .btn { margin-top: var(--s-4); }
 .empty p { margin-inline: auto; }   /* the 70ch reading cap stays centred under the heading */
 .empty p + p { margin-top: var(--s-2); }

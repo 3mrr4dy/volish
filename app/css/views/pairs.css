@@ -89,7 +89,6 @@
   }
   .pairs-card:hover .pairs-go { color: var(--brand); transform: translateX(2px); }
 }
-.pairs-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .pairs-card-words {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -131,7 +130,7 @@
   grid-template-columns: minmax(0, 1fr);
   padding-top: var(--s-5); border-top: 1px solid var(--line);
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .pairs-empty { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--s-7); }
 }
 .pairs-empty-copy { display: grid; gap: var(--s-4); justify-items: start; max-width: 52ch; }
@@ -162,7 +161,7 @@
   font-size: var(--text-2xs); font-weight: 700;
 }
 .pairs-empty-vs {
-  position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg);
+  position: absolute; z-index: var(--z-base); left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg);
   display: grid; place-items: center; width: 34px; height: 26px;
   background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--r-sm);
   color: var(--ink-2); font-family: var(--font-body); font-style: normal;
@@ -245,9 +244,9 @@
 .pairs-memory .icon { flex: none; margin-top: 2px; color: var(--on-mark-soft); }
 .pairs-memory b { font-weight: 700; }
 
-/* The two words' uses: one card each, side by side from 768px. */
+/* The two words' uses: one card each, side by side from 600px. */
 .pairs-uses { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .pairs-uses { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 }
 .pairs-use {

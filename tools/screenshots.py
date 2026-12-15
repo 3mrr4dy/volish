@@ -29,7 +29,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / ".screenshots"
 WIDTHS = {"phone": (375, 812), "tablet": (768, 1024), "desktop": (1280, 900),
-          "compact600": (600, 900), "desktop1200": (1200, 800), "wide1440": (1440, 900)}
+          "compact600": (600, 900), "desktop1200": (1200, 800), "wide1440": (1440, 900),
+          "desktop1024": (1024, 800)}
 SCREENS = {
     "home": "index.html",
     "library": "index.html#/library",

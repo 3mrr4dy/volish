@@ -64,7 +64,7 @@
   font-family: var(--font-mono); font-weight: 600;
   font-size: var(--text-md); letter-spacing: .09em; line-height: 1.4; text-transform: uppercase;
 }
-.reset-word:focus { outline: none; border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.reset-word:focus { outline: none; border-color: var(--bad); box-shadow: var(--ring-bad); }
 .reset-confirm.is-matched .reset-word { border-color: var(--bad); }
 .reset-hint { padding-inline-start: calc(36px + var(--s-3)); max-width: 56ch; }
 .reset-actions {

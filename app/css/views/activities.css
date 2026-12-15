@@ -157,9 +157,8 @@
 @media (min-width: 600px) { .spell-def { font-size: var(--text-xl); } }
 .spell-hint b { font-family: var(--font-word); letter-spacing: .12em; }
 .spell form { width: 100%; max-width: var(--form-narrow); }
-.field-xl input { height: 60px; font-size: var(--text-xl); line-height: 1.2; text-align: center; letter-spacing: .06em; font-family: var(--font-word); }
-.field.is-right { border-color: var(--good); background: var(--good-soft); }
-.field.is-wrong { border-color: var(--bad); background: var(--surface); }   /* a red edge, not a red box */
+/* Spell resizes the shared .field-xl (forms.css): poster size, centred. */
+.field-xl-spell input { height: 60px; font-size: var(--text-xl); line-height: 1.2; text-align: center; letter-spacing: .06em; font-family: var(--font-word); }
 .spell .feedback { width: 100%; text-align: start; }
 .spell-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .spell-line .hint { min-width: 72px; }
@@ -412,8 +411,6 @@
 .verdict { display: grid; gap: var(--s-1); }
 .verdict.is-almost { color: var(--on-mark-soft); }
 .action-bar .btn.is-suggested { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px currentColor; }
-.btn-undo { margin-inline-start: auto; min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-3); font-size: var(--text-sm); color: var(--ink-2); }
-.btn-undo + .count { margin-inline-start: var(--s-2); }
 
 /* ── Recall: a page, not a box (screen rebuild 4) ─────────────────
    Top-flow in every state, like Use it: the sheet never centres
@@ -446,9 +443,6 @@
 }
 .recall-days .summary-sub { margin: 0; }
 .recall-days .hint { max-width: 54ch; line-height: 1.5; }
-@media (max-width: 599px) {
-  .btn-undo span { display: none; }
-}
 
 /* Quiz: what the wrong pick means — ruled lines of its own, so no
    Arabic chip has to survive inside an English sentence. The learner's
@@ -611,7 +605,7 @@
 /* Spell: after a miss, type it once more (V2.10). The placeholder shows the length, one dot a letter. */
 .spell-retype { margin-top: var(--s-3); }
 .spell-retype input { height: 60px; font-size: var(--text-xl); line-height: 1.2; letter-spacing: .06em; text-align: start; }
-.spell-retype input.is-right { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.spell-retype input.is-right { border-color: var(--good); box-shadow: var(--ring-good); }
 #spellInput::placeholder { text-align: start; }
 /* (Match styles live in the Match section above; its rows stay aligned
    through the shared subgrid rhythm.) */

@@ -24,7 +24,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--paper-card` | mark-soft 38% over surface (night: `#24211c`, a warm charcoal — the pool of lamplight, never a gold wash) | cream paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
 | `--surface-3` | `#eaeef5` (night `#2d3038`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
-| `--activity-wide` / `--reading-max` / `--narrow-max` / `--start-panel-max` | `860px` / `900px` / `700px` / `560px` | Match + Pairs / Articles / reset + first-run tablet page / the first-run panel's measure beside the stage |
+| `--activity-wide` / `--narrow-max` / `--start-panel-max` | `860px` / `700px` / `560px` | Match + Pairs / reset + first-run tablet page / the first-run panel's measure beside the stage |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--pairs-rail-w` | `300px` | Words you mix up: the other-pairs and What you keep rail (≥1200px two-column layout) |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
@@ -35,15 +35,29 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--rail-w` / `--rail-offset` | `15rem` / `0px` (→ `15rem` from 1024px) | the rail's width and the layout shift it causes on `#view`; splash/start force the offset back to 0 |
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field in both themes; current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
 | `--dock-h` / `--dock-clear` / `--dock-label` | `60px` (`64px` from 600px) / dock + 18px + safe area (0 from 1024px) / `var(--text-2xs)` | the dock's height, the offset pages and messages keep above it, and the stop label's size; an activity or the studio can zero the clearance |
-| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current card): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
-| `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
-| `--home-rail-w` / `--home-side-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `196px` / `380px` / `340px` (≥1024px: `300px` / `232px` / `320px` / `300px`) | right-rail widths on two-column screens, the Articles side column (`--home-side-w`; Home's stage margin and side column both use `--home-rail-w`), and two shelf widths; the rail takes its 240px and these give back the rest. Home uses its side column from 1200px |
+| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current card): stage, text, quiet text, rules, tracks and the on-stage focus ring — identical in both themes |
+| `--hero-btn-bg` / `--hero-btn-ink` | `var(--logo-white)` / `var(--logo-blue)` | the stage's inverted key (white fill, logo-blue ink) — night: key fill softens to `--ink` |
+| `--home-rail-w` / `--home-side-w` / `--print-side-w` | `320px` / `196px` / `340px` (≥1024px: `300px` / `232px` / `300px`) | right-rail widths on two-column screens, the Articles side column (`--home-side-w`; Home's stage margin and side column both use `--home-rail-w`), and the print shelf width; the rail takes its 240px and these give back the rest. Home uses its side column from 1200px |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-brand` | Bricolage Grotesque 700, then Atkinson Hyperlegible Next | The VOLISH wordmark and the launch film's name only; never reading copy (`docs/BRAND.md`) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
 | `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
+| `--lh-tight` / `-compact` / `-normal` / `-relaxed` | `1.3` / `1.4` / `1.5` / `1.6` | leading steps (1.45/1.55 stay literal: they sit between steps) |
+| `--s-05` / `-15` / `-25` / `-45` | `2px` / `6px` / `10px` / `20px` | half-steps of the 4px grid (name = the lower step + 5) |
+| `--icon-xs` … `--icon-xl` | `14px` … `32px` | the shell icon sizes (`.icon` steps in `shell.css`) |
+| `--ring-good` / `--ring-bad` | `0 0 0 3px` soft halos | right/wrong answer rings |
+| `--shadow-tray` | a soft seat shadow | the word tray's named exception to the two shadow levels |
+| `--site-max` / `--sheet-gutter` / `--disabled-opacity` | `1080px` / `32px` / `.45` | website reading measure / a sheet's side inset / the components' disabled value |
+| `--channel-whatsapp` / `-telegram` / `-x` / `-facebook` / `-linkedin` | third-party brand hexes | share tiles' primitives, fixed in both themes |
+| `--studio-*` | the dark-desk palette | the card studio stage (fixed in both themes; `--studio-mark` is the studio's own gold, not `--mark`) |
+| `--print-ink` / `-mid` / `-soft` / `-line` … | paper greys | the print sheet on always-light paper (`.print-doc` block) |
+
+**Website:** the about + guide pages load `components.css` beside
+`tokens.css`, so app components (buttons) style there unchanged; the
+website pill is therefore `.site-pill` (`guide.css`), never the app's
+`.pill`.
 ## Type
 
 | Role | Font | Why |
@@ -63,8 +77,11 @@ card image's headword.
 
 **Heading tiers (Atkinson only). No negative letter-spacing on
 learner-facing text — enforced by `check_design_tokens()` in
-`tools/check.py` (core STYLES scope; breakpoints from query text, no px
-radius literals, token-only z-index, no hex outside `tokens.css`):**
+`tools/check.py` (per-surface scopes: app-core enforced, website enforced
+with its two documented widths, lazy hex/radius warn-only; breakpoints
+from query text, no px radius literals, token-only radius/z-index vars,
+no hex outside `tokens.css` — gate table in
+[design-system.md](design-system.md)):**
 
 | Size | Weight / line-height / letter-spacing |
 | --- | --- |

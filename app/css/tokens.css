@@ -1,6 +1,7 @@
 /* tokens.css — the design system's single source of truth.
    ---------------------------------------------------------------
-   Every colour, font, size, radius, shadow and duration lives here.
+   Every colour, font, size, spacing, leading, radius, shadow and
+   duration lives here.
    Other files only use var(--…). To re-theme the app, edit this file.
 
    Identity: "Study desk" — cool paper, ink-blue for actions,
@@ -72,11 +73,8 @@
   --hero-ink-2:     color-mix(in srgb, var(--hero-ink) 84%, transparent);
   --hero-line:      color-mix(in srgb, var(--hero-ink) 58%, transparent);
   --hero-track:     color-mix(in srgb, var(--hero-ink) 8%, transparent);
-  --hero-fill:      var(--mark);
   --hero-btn-bg:    var(--logo-white);
   --hero-btn-ink:   var(--logo-blue);
-  --hero-field-bg:  var(--surface);
-  --hero-edge:      color-mix(in srgb, var(--hero-ink) 58%, transparent);
 
   /* Highlighter — the signature: marks the word being learned, rewards */
   --mark:      #ffe066;
@@ -107,8 +105,8 @@
 
   /* CEFR level badges — three calm steps, information only */
   --lvl-a: #0c665b;  --lvl-a-soft: #d9f2ee;
-  --lvl-b: #2b48d6;  --lvl-b-soft: #e5eaff; /* fixed in both themes: a level is information, not the action colour */
-  --lvl-c: #7a3fb8;  --lvl-c-soft: #f0e6fa;
+  --lvl-b: #2b48d6; /* fixed in both themes: a level is information, not the action colour */
+  --lvl-c: #7a3fb8;
 
   /* Type — one Latin voice, one Arabic voice, one dictionary serif.
      --font-word / --font-body  Atkinson Hyperlegible Next: made so
@@ -160,11 +158,32 @@
      Quiz, Spell, Speak, Use it). Before this each activity invented its
      own clamp and the same word changed size. */
   --text-word:    clamp(2rem, 1.4rem + 3vw, 3.3rem);
+  /* Leading — the four raw steps in real use: tight 1.3 (headings, base
+     h2/h3), compact 1.4 (secondary copy), normal 1.5 (the common raw
+     value), relaxed 1.6 (body, base.css). 1.45/1.55 stay literal: they
+     sit between steps, so mapping them would change pixels. */
+  --lh-tight:   1.3;
+  --lh-compact: 1.4;
+  --lh-normal:  1.5;
+  --lh-relaxed: 1.6;
 
   /* Space — 4px grid */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
   --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  /* Half-steps in real use (2/6/10/20px literals across the views):
+     name = the lower step + 5, so --s-05 sits below --s-1 and --s-45
+     between --s-4 and --s-5. 1px/3px stay literal: hairlines, borders
+     and rings, not spacing. */
+  --s-05: 2px;  --s-15: 6px;  --s-25: 10px; --s-45: 20px;
   --gutter: clamp(16px, 5vw, 32px);   /* 16px at 320, ~20px at 390, 32px at desktop */
+
+  /* Icons — the shell sizes (shell.css .icon/.icon-sm/.icon-lg), plus
+     the 14px and 32px steps the views already override to. */
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
 
   /* Shape — one rectangular scale for a desk of paper and index cards.
      2px hairlines (tracks, the highlighter's own corners), 6px tags,
@@ -174,7 +193,6 @@
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 12px;
-  --r-add: 16px;          /* the raised Add tab: the one documented exception */
   --r-hero: 20px;         /* the stage panels only (home + start heroes): the primary surface reads softer than every card inside it */
   --r-pill: 999px;
 
@@ -182,6 +200,10 @@
   --shadow-1: 0 1px 2px rgb(20 27 45 / .06), 0 1px 1px rgb(20 27 45 / .04);
   --shadow-2: 0 10px 30px -12px rgb(20 27 45 / .25), 0 2px 6px rgb(20 27 45 / .06);
   --shadow-tray: 0 1px 2px rgb(var(--shadow-rgb) / .03), 0 18px 40px -38px rgb(var(--shadow-rgb) / .4); /* the word tray's soft seat: a named exception to the two-level pair */
+  /* Right/wrong answer rings: the repeated 3px soft halo (activities.css
+     spell-retype, library word-edit, reset word field). */
+  --ring-good: 0 0 0 3px var(--good-soft);
+  --ring-bad: 0 0 0 3px var(--bad-soft);
 
   /* Motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -213,11 +235,11 @@
 
   /* Layout */
   --content-max: 1120px;
+  --site-max: 1080px;      /* website reading measure (about.css, footer.css --foot-width) */
   --activity-max: 720px;
   --activity-wide: 860px;  /* Match and Pairs: two columns need the wider desk */
   --card-max: 660px;       /* every study card and its answer bar share this edge */
   --card-pad: clamp(20px, 4vw, 36px); /* one padding for every study face */
-  --reading-max: 900px;    /* the Articles column */
   --narrow-max: 700px;     /* reset, first-run tablet page, empty library */
   --start-panel-max: 560px; /* the first-run panel's measure beside the stage */
   --word-dialog-max: 760px;
@@ -232,10 +254,28 @@
   --note-leading: 1.65;   /* the ruled sheet's line: editor body leading, and the rule period at calc(1em × this) — they must land together (views/notes.js) */
   --form-narrow: 440px;    /* the Spell answer form, centred in its card */
   --sheet-narrow: 440px;   /* narrow sheets and their kin: toast, install, confirm, word-card toast */
+  --sheet-gutter: 32px;   /* a sheet's side inset: calc(100vw - var(--sheet-gutter)) (overlays.css) */
   /* Provider brands (ai-bits.css tiles): each AI's own mark colours, day and
      night pairs — primitives so no hex lives outside this file. */
   --provider-openai: #0b7a5c;      --provider-openai-soft: #e4f5ef;
   --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
+  /* Share channels (views/share.css tiles): third-party brand primitives,
+     fixed in both themes, like the providers above. (share.css keeps its
+     night X override to --ink.) */
+  --channel-whatsapp: #128c4a;  --channel-telegram: #1f8fc4;
+  --channel-x: #111;            --channel-facebook: #1877f2;
+  --channel-linkedin: #0a66c2;
+  /* Card studio stage (views/word-image.css): the dark desk is fixed in
+     both themes — a print judged under the lamp. --studio-mark is the
+     studio's own gold (#f3cf54), not --mark (#ffe066); --studio-paper is
+     the preview sheet; working/ready/error colour the export line. */
+  --studio-bg:        #0b0f17;  --studio-bg-top: #202838;
+  --studio-bg-mid:    #131925;  --studio-ink:    #f3f5fa;
+  --studio-ink-2:     #eef1f7;  --studio-muted:  #8d97a9;
+  --studio-chip-bg:   rgb(255 255 255 / .055);  --studio-chip-ink: #c8d1e0;
+  --studio-mark:      #f3cf54;  --studio-paper:  #fbf7ed;
+  --studio-working:   #e9cd77;  --studio-ready:  #8dd8b4;
+  --studio-error:     #f0a6a6;
   --state-max: 560px;      /* system states (404, load failure) */
   /* The margin: navigation is the paper edge of the desk, never a strip
      over the page. The rail is 15rem so it widens with the learner's text
@@ -259,7 +299,6 @@
      rail takes its 240px (main columns keep their measure). */
   --home-rail-w: 320px;
   --home-side-w: 196px;   /* the Home hero's cream goal margin: 600–1023px */
-  --add-shelf-w: 380px;
   --print-side-w: 340px;
   --votube-rail-w: 320px;
   --practice-rail-w: 300px; /* the Practice page's Focus rail (≥1200px two-column layout) */
@@ -267,6 +306,7 @@
   --share-rail-w: 300px;    /* Received words: the add margin (≥1200px) */
   --wallet-rail-w: 300px;   /* the Wallet folders rail: drawer tabs (≥1024px) */
   --tap: 44px;             /* minimum touch target */
+  --disabled-opacity: .45; /* the components' disabled value (.btn:disabled, components.css); chip .4 and switch .55 stay their own */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
   --z-base: 1;             /* raised bits inside a card */
@@ -295,7 +335,6 @@
     --dock-clear: 0px;
     --home-rail-w: 300px;
     --home-side-w: 232px;
-    --add-shelf-w: 320px;
     --print-side-w: 300px;
     --votube-rail-w: 300px;
   }
@@ -373,10 +412,8 @@
 
     /* The stage at night: the same pinned logo blue and white ink (one
        stage hex in both themes, logo parity). The hero key softens to the
-       night ink (never pure white glare); the capture field goes to the
-       night paper it sits on. */
+       night ink (never pure white glare). */
     --hero-btn-bg:    var(--ink);
-    --hero-field-bg:  var(--paper);
 
     --mark:      #dcb562;  /* lamp gold for small solid marks */
     --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
@@ -401,8 +438,8 @@
     --provider-claude: #f0a58a;  --provider-claude-soft: #3a251f;
 
     --lvl-a: #6fc3b2;  --lvl-a-soft: #1b322e;
-    --lvl-b: #aab4d6;  --lvl-b-soft: #242c44; /* a step lighter than actions, information only */
-    --lvl-c: #c3aaea;  --lvl-c-soft: #2d2640;
+    --lvl-b: #aab4d6; /* a step lighter than actions, information only */
+    --lvl-c: #c3aaea;
 
     /* Picker dots read at night: the day hexes go dim on a dark track. */
     --sw-blue: #5b76f0; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;
@@ -458,4 +495,7 @@
   --mark: #ffe066; --mark-soft: #fff5c7; --on-mark: #4a3900; --on-mark-soft: #4a3900;
   --good: #0f744f; --bad: #b3302f;
   --brand-fill: #2b48d6; --brand-fill-hover: #2039b5; --on-bad: #ffffff;
+  /* Paper greys (views/print.css): fixed, paper is always light. */
+  --print-ink: #111; --print-mid: #444; --print-mid-soft: #555; --print-soft: #666;
+  --print-line: #ddd; --print-line-strong: #999;
 }

@@ -199,7 +199,10 @@
   display: block; height: 8px; overflow: hidden;
   border-radius: var(--r-sm); background: var(--note-soft);
 }
-.paths-skill-track i { display: block; height: 100%; background: var(--ink-2); }
+.paths-skill-track i {
+  display: block; height: 100%; width: 100%; background: var(--ink-2);
+  transform: scaleX(var(--value, 0)); transform-origin: left;   /* --value: unitless 0-1 fraction, as .progress (components.css) */
+}
 .paths-skill-pct {
   color: var(--ink-2); font-size: var(--text-xs); font-weight: 600;
   font-variant-numeric: tabular-nums; text-align: end;
@@ -221,7 +224,7 @@
   color: var(--brand); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
 }
 .paths-resource-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.paths-resource-link .icon { width: 14px; height: 14px; flex: none; }
+.paths-resource-link .icon { width: var(--icon-xs); height: var(--icon-xs); flex: none; }
 .paths-resource-note { margin-top: calc(var(--s-1) * -1); font-size: var(--text-xs); line-height: 1.45; overflow-wrap: anywhere; }
 
 /* ── Today: stats, week strip, tasks, check-in, rest ───────────── */
@@ -316,7 +319,7 @@
   margin-inline-start: auto;
 }
 .paths-task-open { gap: var(--s-1); }
-.paths-task-open .icon { width: 14px; height: 14px; flex: none; }
+.paths-task-open .icon { width: var(--icon-xs); height: var(--icon-xs); flex: none; }
 .paths-task-done-label {
   display: inline-flex; align-items: center; gap: var(--s-1); flex: none;
   margin-inline-start: auto; min-height: var(--tap);

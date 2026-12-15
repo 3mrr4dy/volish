@@ -247,7 +247,7 @@
   white-space: nowrap; cursor: pointer;
   transition: background var(--fast), color var(--fast);
 }
-.wallet-folder-tag .icon { flex: none; width: 14px; height: 14px; color: var(--ink-3); }
+.wallet-folder-tag .icon { flex: none; width: var(--icon-xs); height: var(--icon-xs); color: var(--ink-3); }
 .wallet-folder-tag span { overflow: hidden; text-overflow: ellipsis; }
 .wallet-folder-tag:hover { background: var(--surface-2); color: var(--ink); }
 

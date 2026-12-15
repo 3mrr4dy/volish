@@ -80,7 +80,7 @@ criteria in [SHARE.md](SHARE.md), and the visual contract in
 | Command | Does |
 | --- | --- |
 | `python3 tools/build.py` | write `_site/index.html` and `_site/sw.js`, then run the checks |
-| `python3 tools/check.py` | missing files, classes without CSS, duplicated helpers, design-token rules (breakpoints, radii, z-index, hex outside `tokens.css`), the web-storage allow-list, vendored font coverage and starter-card shape; it also runs the unit tests in `tools/tests/` |
+| `python3 tools/check.py` | missing files, classes without CSS (app + website sources), duplicated helpers, design-token rules per surface (breakpoints, radii, z-index, hex outside `tokens.css`; lazy hex/radius warn-only), a11y floors + contrast pairs, the web-storage allow-list, vendored font coverage and starter-card shape; it also runs the unit tests in `tools/tests/` |
 | `python3 tools/vendor.py` | download the fonts and the PDF maker into the project (run by hand, commit the result) |
 | `python3 tools/build_icons.py` | app icons from the brand mark |
 | `python3 tools/build_guides.py` | the Arabic and English hub and guide pages, `sitemap.xml`, `llms-full.txt` and JSON-LD (see [SEO-STRATEGY.md](SEO-STRATEGY.md)) |

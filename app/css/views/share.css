@@ -40,12 +40,12 @@
 .share-sources { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
 .share-seg { max-width: 100%; }
 .share-tag select {
-  min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
+  min-height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink); font: inherit; font-size: var(--text-sm);
 }
 .share-tools { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
 .share-search { flex: 1 1 auto; }
-.share-search input { height: 44px; }
+.share-search input { height: var(--tap); }
 .share-tools .btn { flex: none; }
 
 /* A row: tick, the word and a quiet line, its definition at the right edge.
@@ -160,7 +160,6 @@
   min-height: var(--tap); padding: var(--s-2) 0; cursor: pointer; list-style: none;
 }
 .share-setup summary::-webkit-details-marker { display: none; }
-.share-setup summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
 .share-setup-tag { min-width: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
 .share-setup-tag:not(.is-empty)::before { content: "#"; margin-inline-end: 1px; color: var(--brand); font-weight: 700; }
 .share-setup-tag.is-empty { color: var(--ink-3); font-weight: 500; }
@@ -259,7 +258,7 @@
 .share-status.is-warn .icon { color: var(--note); }
 
 .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-.share-actions .btn { gap: var(--s-2); justify-content: center; min-height: 44px; white-space: nowrap; }
+.share-actions .btn { gap: var(--s-2); justify-content: center; min-height: var(--tap); white-space: nowrap; }
 .share-actions .btn-lg, .share-actions .btn-primary { grid-column: 1 / -1; }
 .share-actions .btn-quiet { grid-column: 1 / -1; }
 .share-actions .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -367,11 +366,11 @@
 .app-share-channel .icon { width: 22px; height: 22px; }
 .app-share-channel span { max-width: 100%; font-size: var(--text-2xs); font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Each mark keeps its own colour; the tile stays paper. */
-.app-share-channel.is-whatsapp .icon { color: #128c4a; }
-.app-share-channel.is-telegram .icon { color: #1f8fc4; }
-.app-share-channel.is-x .icon { color: #111; }
-.app-share-channel.is-facebook .icon { color: #1877f2; }
-.app-share-channel.is-linkedin .icon { color: #0a66c2; }
+.app-share-channel.is-whatsapp .icon { color: var(--channel-whatsapp); }
+.app-share-channel.is-telegram .icon { color: var(--channel-telegram); }
+.app-share-channel.is-x .icon { color: var(--channel-x); }
+.app-share-channel.is-facebook .icon { color: var(--channel-facebook); }
+.app-share-channel.is-linkedin .icon { color: var(--channel-linkedin); }
 .app-share-channel.is-email .icon { color: var(--ink-2); }
 .app-share-channel.is-sms .icon { color: var(--brand); }
 :root[data-theme="night"] .app-share-channel.is-x .icon { color: var(--ink); }

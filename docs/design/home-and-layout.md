@@ -74,7 +74,7 @@ Add words is the door, and the one-line word field (`.add-line`,
   (`--activity-max`) — one task, centred. The study card and its answer bar
   cap at 660px (`--card-max`) so the activity header, the card and the bar
   share one edge. Every other width is a named token in `tokens.css`
-  (`--activity-wide`, `--reading-max`, `--narrow-max`, `--word-dialog-max`,
+  (`--activity-wide`, `--narrow-max`, `--word-dialog-max`,
   `--print-max`, `--form-narrow`, `--state-max`); a literal width in a view
   stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).
@@ -166,7 +166,7 @@ Add words is the door, and the one-line word field (`.add-line`,
   to icon-only. Print swaps that bar for Download PDF + an icon-only Print,
   fixed above the dock.
 - Add is two columns from 1024px: form left, a Latest words column right
-  (`--add-shelf-w`, 380px; 320px once the rail takes its 240px).
+  (260px; 300px from 1200px).
 - Touch targets ≥ 44px (`--tap`) everywhere — the touch-floor list in
   `system.css` sets it per control, so a new control joins that list rather
   than sizing itself.

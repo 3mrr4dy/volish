@@ -29,7 +29,7 @@
 .votube-chips { margin-block: var(--s-3) var(--s-1); }   /* block only: phones keep .chip-row's gutter bleed */
 .votube-lists .votube-chips { margin-block: 0; }
 .votube-list-manage { color: var(--ink-2); }
-.votube-list-manage .icon { width: 14px; height: 14px; }
+.votube-list-manage .icon { width: var(--icon-xs); height: var(--icon-xs); }
 
 .votube-status {
   margin: var(--s-2) 0 0; color: var(--ink-3);
@@ -166,7 +166,7 @@
   display: grid; place-items: center;
   width: 16px; height: 16px; border-radius: var(--r-pill);
   border: 1px solid var(--line-strong); background: var(--surface);
-  color: var(--ink-2); font-size: 10px; font-weight: 700; line-height: 1;
+  color: var(--ink-2); font-size: var(--text-badge); font-weight: 700; line-height: 1;
 }
 .votube-strip-item .votube-tile-door .icon { width: 20px; height: 20px; }
 
@@ -178,7 +178,6 @@
   color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.votube-shelf-title h2:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .votube-shelf-more {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3);
   margin-top: var(--s-5);
@@ -260,7 +259,7 @@
   opacity: 0; pointer-events: none;
   transition: opacity var(--fast) var(--ease);
 }
-.votube-play-hint .icon { width: 14px; height: 14px; margin-inline-start: 2px; }
+.votube-play-hint .icon { width: var(--icon-xs); height: var(--icon-xs); margin-inline-start: 2px; }
 .votube-card:hover .votube-play-hint,
 .votube-card:focus-within .votube-play-hint { opacity: 1; }
 @media (hover: none) { .votube-play-hint { display: none; } }
@@ -320,7 +319,7 @@
   display: inline-flex; align-items: center; gap: 4px;
   color: var(--ink-3); font-weight: 600; white-space: nowrap;
 }
-.votube-watched .icon { width: 14px; height: 14px; }
+.votube-watched .icon { width: var(--icon-xs); height: var(--icon-xs); }
 .votube-more {
   display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap);
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
@@ -403,7 +402,6 @@
   font-variant-numeric: tabular-nums;
 }
 .votube-watch-channel:hover .votube-watch-channel-name { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.votube-watch-channel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .votube-watch-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .votube-watch-toggle[aria-pressed="true"] { color: var(--ink); background: var(--surface-2); border-color: var(--line); }
 
@@ -435,7 +433,6 @@
 }
 .votube-play-tile .icon { width: 30px; height: 30px; margin-inline-start: 3px; }
 .votube-player:hover .votube-play-tile { color: var(--brand); border-color: var(--brand); }
-.votube-player:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .votube-player-box {
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
@@ -593,7 +590,6 @@
   position: absolute; inset-block-start: 6px; inset-inline-start: 6px;
   box-shadow: 0 0 0 2px var(--surface);
 }
-.votube-chan-thumb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (hover: hover) {
   .votube-chan-thumb:hover .votube-thumb-img { transform: scale(1.03); }
 }

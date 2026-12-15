@@ -15,13 +15,15 @@ One rule per concern, written once. Screens use them; they never restate them.
 | desktop | ≥ 1024px | `min-width: 1024px` (the rail and its search) |
 | desktop-wide | ≥ 1200px | `min-width: 1200px` (Home's progress rail; the Library's full table columns) |
 
-`about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the four.
+The website surface (`website/css/{site,about,guide,footer}.css`) is gated like the app core, with two documented extra widths: 700px (the `scroll-padding-top` step in `site.css`, where the sticky header wraps to two rows) and 860px (the about hero's two-column measure in `about.css`). Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the four (the lazy four are gated too — see [design-system.md](design-system.md) gate table).
 
 **Documented breakpoint exceptions** (gated in `tools/check.py`):
 
 - Height queries, not widths: Home's tall-viewport rule (`home.css`:
   `min-width: 1200px` + `min-height: 821px`) — the shelf has more room on
-  a tall screen.
+  a tall screen; and the short-landscape rules at `max-height: 540px`
+  (`profile-sheet.css`, `views/start.css` — the first-run stage drops its
+  art and the profile sheet compacts when the screen is short).
 - Week strips: `max-width: 360px` shortens "Today" to "Now" (see Phones first).
 - Container queries, content-driven by definition: the goal margin (`home.css`:
   `@container (max-width: 420px)` on `.home-goal` — the ring becomes a label
@@ -31,11 +33,19 @@ One rule per concern, written once. Screens use them; they never restate them.
   other container widths without a row here. (The first-run
   narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
   corrected to the canonical `max-width: 374px` — no exception needed.)
+- Pairs was the last 768px holdout and is canonical now: the empty
+  state's art + steps sit side by side from 1024px (at 600px the copy
+  column beside the 300px art would crush), and the two uses sit side by
+  side from 600px (≈262px columns — the list's own density at that width).
 
 **Layers (`--z-*`):** base 1 · sticky 10 · scrim 15 (the dimmer behind a
 menu) · bar 20 (the rail and the dock — they stack under sheets) · float 30 · sheet 40 ·
 toast 50 · dialog 60. No raw z-index numbers anywhere (the gate's one
-confetti allowlist aside). The toast, update bar
+confetti allowlist aside). Sheets and dialogs are native `<dialog>`
+elements (`showModal()`), so they live in the top layer and `--z-dialog`
+documents the order rather than applying it; `--z-sheet`'s one real use is
+the selection bar (`.sel-bar`, `forms.css`), the one anchored row that is
+not a dialog. The toast, update bar
 and install card float above the action bar, never over a primary button.
 
 **Type floor:** nothing you read is under 13px (`--text-2xs` = .8125rem).
@@ -51,8 +61,7 @@ fields, segmented controls, speaker squares, tab highlights, the toast;
 it never leaks to cards or tiles inside them. Tiles echo the logo (square,
 corner ⅙–⅓ of size: icon tiles, the Add tile);
 `--r-pill` is only for true circles — the microphone, accent swatches and
-rings. Nothing that carries text is a pill; the Add action is a 16px rounded
-square (`--r-add`, the one documented exception). The desk is paper and
+rings. Nothing that carries text is a pill. The desk is paper and
 index cards, not bubbles. No literal radius values in view CSS — the token
 is the value.
 

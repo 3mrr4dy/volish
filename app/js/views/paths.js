@@ -448,7 +448,7 @@
             return html`
               <li class="paths-skill">
                 <span class="paths-skill-label">${s.label}</span>
-                <span class="paths-skill-track" aria-hidden="true"><i style="width:${pct}%"></i></span>
+                <span class="paths-skill-track" aria-hidden="true"><i style="--value:${pct / 100}"></i></span>
                 <span class="paths-skill-pct">${pct}%</span>
               </li>`;
           })}

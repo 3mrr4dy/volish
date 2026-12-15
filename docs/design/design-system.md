@@ -1,0 +1,152 @@
+# Design - The design system map
+
+Part of [DESIGN.md](../DESIGN.md) - start there. This file is the single map:
+where every token, component and rule lives, how to change the system, and
+exactly what the gate (`tools/check.py` → `check_design_tokens` +
+`check_a11y_floors`, fixture tests in `tools/tests/test_design_tokens.py`)
+enforces per surface. Values live in `app/css/tokens.css`; this file names
+them, it does not restate them.
+
+## Tokens (`app/css/tokens.css`, top to bottom)
+
+| Section in tokens.css | Holds |
+| --- | --- |
+| Surfaces | `--paper`, `--surface`/`-2`/`-3`, `--paper-card`, `--scrim`, `--line`/`-line-strong` |
+| Text | `--ink`, `--ink-2`, `--ink-3` |
+| Brand | `--brand`, `--brand-hover`, `--brand-soft`, `--brand-fill`/`-hover`, `--on-brand`, `--caret`, `--focus-ring` |
+| Logo primitives | `--logo-blue`/`--logo-yellow`/`--logo-white`, `--logo-track` (pinned; never accent/theme-overridden) |
+| The stage | `--hero-bg`, `--hero-ink`/`-2`, `--hero-line`, `--hero-track`, `--hero-focus`, `--hero-btn-bg`/`-ink` (pinned stage, both themes) |
+| Highlighter + notes | `--mark`, `--mark-soft`, `--mark-band`/`--on-mark-band`, `--on-mark`(`-soft`), `--note`/`-soft`/`-line`/`-ink`, `--surface-hover`, `--hairline`, `--shadow-rgb` |
+| Feedback | `--good`, `--good-soft`, `--bad`, `--bad-soft`, `--on-bad` |
+| CEFR badges | `--lvl-a`/`-b`/`-c` (badges pair them with `--surface`, never softs) |
+| Type stacks | `--font-word`/`--font-body`, `--font-brand`, `--font-arabic`, `--font-ipa`, `--font-mono`, `--arabic-scale` |
+| Type scale + leading | `--text-2xs`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed` |
+| Spacing | `--s-1`…`--s-8`, half-steps `--s-05`/`-15`/`-25`/`-45`, `--gutter` |
+| Icons | `--icon-xs` (14px) … `--icon-xl` (32px) |
+| Radii | `--r-xs` 2 · `--r-sm` 6 · `--r-md` 8 · `--r-lg` 12 · `--r-hero` 20 (stage panels only) · `--r-pill` (true circles only) |
+| Shadows + rings | `--shadow-1`, `--shadow-2`, `--shadow-tray`, `--ring-good`, `--ring-bad` |
+| Motion | `--ease`, `--fast`, `--base`, `--slow`, `--draw`, the `--boot-*` beat sheet |
+| Layout widths | `--content-max`, `--site-max` (website measure), `--activity-max`, `--activity-wide`, `--card-max`, `--card-pad`, `--narrow-max`, `--start-panel-max`, `--word-dialog-max`, `--word-page-max`, `--word-pad`, `--word-ar-w`, `--print-max`, `--form-narrow`, `--sheet-narrow`, `--sheet-gutter`, `--state-max`, rail widths (`--rail-*`, `--home-rail-w`, `--home-side-w`, `--print-side-w`, `--votube-rail-w`, `--practice-rail-w`, `--pairs-rail-w`, `--share-rail-w`, `--wallet-rail-w`) |
+| Third-party palettes | `--provider-openai`/`-soft`, `--provider-claude`/`-soft` (AI tiles); `--channel-whatsapp`/`-telegram`/`-x`/`-facebook`/`-linkedin` (share tiles) |
+| Card studio | `--studio-bg`/`-bg-top`/`-bg-mid`, `--studio-ink`/`-2`, `--studio-muted`, `--studio-chip-bg`/`-ink`, `--studio-mark`, `--studio-paper`, `--studio-working`/`-ready`/`-error` (fixed in both themes) |
+| Print | `--print-ink`, `--print-mid`/`-mid-soft`, `--print-soft`, `--print-line`/`-line-strong` (in the `.print-doc` block; paper is always light) |
+| Margin + dock | `--nav-row`, `--nav-card-edge`, `--dock-h`, `--dock-clear`, `--dock-label`, `--switch-off` |
+| Floors + layers | `--tap` (44px), `--disabled-opacity`, `--z-base` 1 · `--z-sticky` 10 · `--z-scrim` 15 · `--z-bar` 20 · `--z-float` 30 · `--z-sheet` 40 · `--z-toast` 50 · `--z-dialog` 60 |
+| Swatches + thumbnails | `--sw-*` (accent picker dots), `--thumb-light`/`-night`/`-night-line` |
+| Accents | `:root[data-accent=…]` blocks (8 alternates to the ink-blue default) |
+| Night | `:root[data-theme="night"]` block + per-accent night blocks (lamplit desk; DESIGN.md → Direction) |
+
+Width tokens retune at the canonical breakpoints inside tokens.css itself
+(dock height from 600px, rail offset and rail widths from 1024px, `--word-pad`
+below 600px). The canonical breakpoints are 374 / 599 / 600 / 1023 / 1024 /
+1199 / 1200 query widths (bands in [system.md](system.md) → Breakpoints).
+
+## Component homes (load order)
+
+`tools/build.py` STYLES: fonts → tokens → base → shell → components →
+overlays → forms → word-bits → ai-bits → profile-sheet → views → word-card →
+motion → celebrate → system. The lazy four (print, word-image studio, share,
+pairs) load on demand with their screens.
+
+| File | Owns |
+| --- | --- |
+| `base.css` | element defaults (body, headings, links, focus reset) |
+| `shell.css` | layout containers, nav rail + dock, `.brand` lockup, `.icon` sizes (`--icon-*`) |
+| `components.css` | buttons, `.card`/`.study-surface`, `.chip`, `.badge`, switches, small parts |
+| `overlays.css` | sheets, scrims, toasts, confirm, the settings page, entrance |
+| `forms.css` | fields, checkboxes, touch sizing; the selection bar (`.sel-bar`, the one `--z-sheet` use) |
+| `word-bits.css` | traps, memory marks, stress, frequency labels |
+| `ai-bits.css` | Fill-it-in-with-AI pieces (provider tiles read `--provider-*`) |
+| `profile-sheet.css` | Your level & Arabic: level scale, tabs, dialect picker |
+| `system.css` | the floors: 44px targets, the one focus ring, reduced-motion + forced-colors blocks |
+| `views/*.css` | that view's own layout only — never a shared component |
+
+## The website surface
+
+About + guides are static pages that load `fonts.css`, `tokens.css` and
+`components.css` from the app, then their own CSS from `website/css/`:
+`site.css` (header, the one `.brand` lockup, breadcrumbs), `about.css` or
+`guide.css` (page), `footer.css`. Because `components.css` loads there, the
+website pill is `.site-pill` (guide.css) so it never collides with the app's
+`.pill`. The wordmark mark is the pinned logo (`.brand-mark`, `--logo-*`
+primitives) — the site follows the learner's theme/accent via the same
+`volish-theme`/`volish-accent` head script as the app.
+
+## Variants
+
+- **Buttons** (components.css): `.btn` base; `.btn-primary` (the one main
+  action), `.btn-tonal` (secondary, brand outline), `.btn-quiet` (small
+  in-content actions), `.btn-danger` / `.btn-danger-quiet` (loss),
+  `.btn-good` / `.btn-bad` (answer buttons — Know/Again, not a fifth kind),
+  `.btn-lg` (52px), `.btn-block` (full width); `.icon-btn` is the icon button
+  (`--tap` square, always `aria-label`). See [system.md](system.md) → Buttons.
+- **`.chip`** (components.css): filter/toggle chips; pressed = pinned logo
+  blue with white ink (`--logo-blue`/`--logo-white`), never the accent.
+- **`.card` vs `.study-surface`**: `.card` is the generic surface (paper
+  white, `--line`, `--shadow-1`). `.study-surface` is the one study face —
+  every screen a learner reads a word on wears it (cream `--paper-card`,
+  `--line-strong` edge) and never `.card`.
+
+## How to…
+
+- **Change the primary colour.** Edit `--brand`/`--brand-hover`/`--brand-soft`
+  in tokens.css `:root`, then the matching pairs in the Night block and the
+  per-accent blocks (`--brand-fill` follows `--brand` in light; night defines
+  its own fill + tint). `--logo-blue` never changes with the accent — it is
+  the favicon, not the action colour. Contrast pairs are gated (below), so a
+  new blue must hold 4.5:1 as `--on-brand` on `--brand-fill` in both themes.
+- **Change a font.** Edit the stacks in tokens.css → Type stacks
+  (`--font-word`/`--font-body` for UI, `--font-brand` for the wordmark only,
+  `--font-arabic`, `--font-ipa`, `--font-mono`). Ship the files via
+  `tools/vendor.py`; `tools/check.py` verifies coverage.
+- **Change the spacing scale.** Edit `--s-1`…`--s-8` and the half-steps in
+  tokens.css → Spacing (4px grid; 1px/3px stay literal hairlines). Screens
+  consume the tokens, so the scale change lands everywhere at once.
+- **Add a token.** Name it by purpose (`--paper-card`, not `--cream`), define
+  it in its section of tokens.css (Night override beside it when it themes),
+  then use `var(--…)`. Document it in [tokens-and-type.md](tokens-and-type.md)
+  in the same change. A token nothing uses is deleted, not kept.
+- **Add a component.** It goes to its home file above (a component another
+  screen uses is never defined in a view stylesheet). Tokens only, all
+  states (hover/focus-visible/disabled), ≥44px (`--tap`), keyboard focus
+  through the shared `--focus-ring`, then `python3 tools/build.py` +
+  `python3 tools/screenshots.py` and a row in the owning doc.
+
+## The gate (enforced vs warn)
+
+`tools/check.py` runs `check_design_tokens` + `check_a11y_floors` on every
+build; `tools/tests/test_design_tokens.py` drives both directions on
+fixtures. Findings print as `rel:line: design-token KIND — detail`.
+
+| Surface | Files | Enforced (build fails) | Warn-only ratchet |
+| --- | --- | --- | --- |
+| app-core | build.py STYLES minus tokens.css minus the lazy four | hex (mask `#000` excepted), radius literals + `var(--r-*)` must be defined in tokens.css, z-index `var(--z-*)` defined in tokens.css (`calc(+≤2)` allowed), canonical breakpoints, negative letter-spacing | `outline:none/0` inventory (delegated rings are sanctioned) |
+| website | `website/css/{site,about,guide,footer}.css` (loads app fonts/tokens/components) | same as app-core, plus widths 700 + 860 allowed | — |
+| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing | hex + radius literals, counted per file |
+
+Warn baselines at unification (2026-12-15; the ratchet only shrinks):
+print hex 9 + radius 2 · word-image hex 23 + radius 6 · share hex 1 +
+radius 1 · pairs 0 + 0. The lazy palettes are mock/print colours by design;
+new literals there still warn, so the count is visible in every check run.
+
+**Allowlisted exceptions** (each tied to its reason in `tools/check.py`):
+confetti `calc(var(--z-dialog) + 10)` (motion.css, the documented inherited
+wart); the website `.final` card `calc(var(--r-lg) + var(--s-1))`
+(site.css); `#000` inside mask-image declarations (scroll fades).
+
+**A11y floors** (`check_a11y_floors`, enforcing): `--tap` ≥ 44px;
+system.css carries a `:focus-visible` rule in `var(--focus-ring)`, a
+`prefers-reduced-motion` block and a `forced-colors` block; contrast pairs
+resolve from tokens.css and must hold — text 4.5:1 (`--ink`/`-2`/`-3` on
+`--surface` and `--paper`, `--on-brand` on `--brand-fill`, `--good` on
+`--good-soft`, `--bad` on `--bad-soft`, `--on-mark` on `--mark`,
+`--note-ink` on `--note-soft`, `--on-bad` on `--bad`; night ink on night
+surfaces) and 3:1 for `--focus-ring` on `--paper`/`--surface`. Unresolvable
+values skip with a warning, never silently. Sizes, spacing, font-family and
+shadows are **not** gated — they stay convention + review
+([CONVENTIONS.md](../CONVENTIONS.md)).
+
+**Undefined classes:** `check_styles` also scans the website sources
+(`website/about.html`, `website/guide.html`, `website/content/**/*.html`)
+against every app + website stylesheet; `guide` and `article` are
+documented hook classes with no rule owed (see `UNSTYLED_OK`).

@@ -45,7 +45,7 @@ every word:
   box: the two index slips (affect / effect, one highlighter mark)
   beside "No pairs yet", the three beats (Write the two words → Ask an
   AI → Keep the answer) as numbered steps, and the one primary. From
-  768px the art and the steps sit side by side.
+  1024px the art and the steps sit side by side.
 
 ### One pair (`#/pairs/<id>`)
 
@@ -59,7 +59,7 @@ every word:
   `--text-xl`), the memory hook on the highlighter, the two words'
   **uses** (one card each: tag, "When to use "X"", hear button, the
   when-line, the italic example with the word marked, and "Open X in
-  your words" when it is in the library; side by side from 768px),
+  your words" when it is in the library; side by side from 600px),
   **The trap** in the note tint (the page's only green and red, for
   the wrong / right sentences), the pasted answer as a closed
   appendix, and a foot with "On this device. It travels in your
