@@ -524,54 +524,69 @@
     }).catch(() => { if (receiveDraftCache === undefined) receiveDraftStarted = false; });
   }
 
+  /* The tick is written, not printed: the two strokes of a teacher's
+     check. The gold band behind it is the highlighter the app uses for
+     "I'm keeping this one", so choosing a word looks like marking it. */
+  const inkTick = () => VS.raw(`<svg class="share-ink" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.6 12.4c1.9 1.2 3.4 2.9 4.5 5 2.4-5.2 5.9-8.9 10.3-11.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+
   function receiveRow(w, i) {
     const have = mine(w);
     const on = r.picked.has(i) && !have;
+    const id = "sharedPick" + i;
+    const main = html`
+      <span class="share-row-top">
+        <b class="share-row-word" lang="en">${VS.cap(w.word)}</b>
+        ${w.type || w.level ? html`<span class="share-row-meta">${[w.type, w.level].filter(Boolean).join(" · ")}</span>` : ""}
+        ${have ? html`<span class="share-row-have">Already yours</span>` : ""}
+      </span>
+      ${w.definition ? html`<span class="share-row-def">${w.definition}</span>` : ""}
+      ${w.example ? html`<span class="share-row-ex">“${w.example}”</span>` : ""}`;
     return html`
-      <label class="share-row is-full ${on ? "is-on" : ""} ${have ? "is-mine" : ""}">
-        <input type="checkbox" data-shared-pick="${i}" ${on ? VS.raw("checked") : ""} ${have ? VS.raw("disabled") : ""}>
-        <span class="share-row-main">
-          <span class="share-row-top">
-            <b class="share-row-word" lang="en">${VS.cap(w.word)}</b>
-            ${w.type || w.level ? html`<span class="share-row-meta">${[w.type, w.level].filter(Boolean).join(" · ")}</span>` : ""}
-            ${have ? html`<span class="share-row-have">${icon("check", "icon-sm")} Already yours</span>` : ""}
-          </span>
-          ${w.definition ? html`<span class="share-row-def">${w.definition}</span>` : ""}
-          ${w.example ? html`<span class="share-row-ex">“${w.example}”</span>` : ""}
-          ${w.context ? html`<span class="share-row-met">Where they met it: “${w.context}”</span>` : ""}
-        </span>
+      <div class="share-row is-full ${on ? "is-on" : ""} ${have ? "is-mine" : ""}">
+        ${have
+          ? html`<div class="share-pick-label is-static">
+                   <span class="share-tick is-static" aria-hidden="true">${inkTick()}</span>
+                   <div class="share-row-main">${main}</div>
+                 </div>`
+          : html`<label class="share-pick-label">
+                   <input type="checkbox" id="${id}" data-shared-pick="${i}" ${on ? VS.raw("checked") : ""}>
+                   <span class="share-tick" aria-hidden="true">${inkTick()}</span>
+                   <span class="share-row-main">${main}</span>
+                 </label>`}
         ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-      </label>`;
+      </div>`;
   }
 
   function receiveScreen() {
-    const head = (title, hint) => html`<header class="page-head"><div><h1>${title}</h1>${hint ? html`<p class="hint">${hint}</p>` : ""}</div></header>`;
     if (r.err) return html`
-      <div class="page share-page view-enter">
-        ${head("This link didn't open", "")}
-        <div class="empty">
-          <h2>${r.err === "old-browser" ? "This browser is too old to open shared words" : r.err === "version" ? "This link is from a newer VOLISH" : "The link is incomplete"}</h2>
+      <div class="page share-page share-receive view-enter">
+        <div class="empty system-state share-error">
+          <h1>This link didn't open</h1>
           <p>${r.err === "old-browser" ? "Open the link in an up-to-date Chrome, Safari, Edge or Firefox."
             : r.err === "version" ? "Reload the app to get the newest version, then open the link again."
             : "Some chat apps cut long links. Ask your friend to send it again with “Words only”, or as a file."}</p>
           <div class="row empty-actions"><a class="btn" href="#/">Go home</a></div>
         </div>
       </div>`;
-    if (!r.list) return html`<div class="page share-page view-enter">${head("Opening the shared words…", "")}</div>`;
+    if (!r.list) return html`
+      <div class="page share-page share-receive view-enter" aria-busy="true">
+        <header class="page-head"><div class="page-head-copy"><h1>Opening the shared words…</h1></div></header>
+      </div>`;
     const L = r.list;
     if (r.done) {
       const walletFolder = r.done.folder || "shared";
       const walletName = VS.store.walletFolderName(walletFolder);
       return html`
-      <div class="page share-page view-enter">
-        ${head(r.done.kind === "wallet" ? "Saved for later" : "Added to your words", "")}
-        <div class="card share-done">
+      <div class="page share-page share-receive view-enter">
+        <div class="share-done">
           <span class="share-done-ico" aria-hidden="true">${icon(r.done.kind === "wallet" ? "wallet" : "check")}</span>
-          <h2>${r.done.kind === "wallet"
+          <h1 tabindex="-1">${r.done.kind === "wallet"
             ? html`${VS.plural(r.done.n, "word")} in ${walletName}`
-            : html`${VS.plural(r.done.n, "word")} added${r.done.tag ? html` with the tag <b>#${r.done.tag}</b>` : ""}`}</h2>
+            : html`${VS.plural(r.done.n, "word")} added${r.done.tag ? html` with the tag <b>#${r.done.tag}</b>` : ""}`}</h1>
           <p>${r.done.kind === "wallet"
-            ? `They wait in ${walletName}, with no schedule, until you choose to learn them.`
+            ? r.done.n === 1
+              ? `It waits in ${walletName}, with no schedule, until you choose to learn it.`
+              : `They wait in ${walletName}, with no schedule, until you choose to learn them.`
             : VS.autofill.enabled() ? "Anything missing fills in by itself. You can edit any word later." : "You can edit any word later."}</p>
           <div class="row share-done-actions">
             ${r.done.kind === "wallet"
@@ -585,52 +600,59 @@
     }
     const have = L.words.filter(mine).length;
     const n = r.picked.size;
+    const hasAr = L.keys.includes("a");
+    const tag = String(r.tag || "").trim();
     return html`
-      <div class="page share-page view-enter">
+      <div class="page share-page share-receive share-receive-main view-enter">
         <header class="page-head">
-          <div>
+          <div class="page-head-copy">
             <h1>${L.title || "Words shared with you"}</h1>
             <p class="hint">${L.from ? html`From <b>${L.from}</b> · ` : ""}${VS.plural(L.words.length, "word")}${have ? html` · ${have} already yours` : ""}</p>
           </div>
         </header>
-        ${L.note ? html`<blockquote class="share-note"><p dir="auto">${L.note}</p>${L.from ? html`<footer>— ${L.from}</footer>` : ""}</blockquote>` : ""}
+        ${L.note ? html`<blockquote class="share-note"><p dir="auto">${L.note}</p></blockquote>` : ""}
 
-        <div class="share-grid is-receive">
-          <section class="share-pick" aria-labelledby="sharedListTitle">
-            <div class="share-step-head">
-              <h2 id="sharedListTitle">Choose what to add</h2>
-              <p class="share-picked" aria-live="polite">${num(n)} of ${num(L.words.length - have)} chosen</p>
-            </div>
+        <details class="share-setup">
+          <summary>
+            <b class="share-setup-tag ${tag ? "" : "is-empty"}" data-shared-tag-label dir="auto">${tag || "No tag"}</b>
+            ${hasAr ? html`<span class="share-setup-sub" data-shared-ar-label>${r.useAr ? "Arabic kept" : "Arabic not kept"}</span>` : ""}
+            ${icon("chevron-down", "icon-sm share-setup-chev")}
+          </summary>
+          <div class="share-setup-body">
+            <label class="form-field"><span>Tag</span>
+              <input data-shared-tag value="${r.tag}" maxlength="40" dir="auto" autocomplete="off" placeholder="e.g. Friends, season 1"></label>
+            ${hasAr ? html`<label class="check share-check"><input type="checkbox" data-shared-ar ${r.useAr ? VS.raw("checked") : ""}>
+              <span class="share-tick" aria-hidden="true">${inkTick()}</span>
+              <span>Keep Arabic meanings for your word cards</span></label>` : ""}
+          </div>
+        </details>
+
+        <section class="share-pick" aria-labelledby="sharedListTitle">
+          <h2 class="sr-only" id="sharedListTitle">Choose what to add</h2>
+          <div class="share-list-head">
+            <p class="share-picked" aria-live="polite">${num(n)} of ${num(L.words.length - have)} chosen</p>
             <div class="share-tools">
-              <button class="btn btn-quiet" type="button" data-action="shared-all">Select all</button>
-              <button class="btn btn-quiet" type="button" data-action="shared-none">None</button>
+              <button class="btn btn-quiet" type="button" data-action="shared-all" aria-label="Select all words">All</button>
+              <button class="btn btn-quiet" type="button" data-action="shared-none" aria-label="Select no words">None</button>
             </div>
-            <div class="word-list share-list">${L.words.map(receiveRow)}</div>
-          </section>
+          </div>
+          <div class="word-list share-list">${L.words.map(receiveRow)}</div>
+        </section>
 
-          <aside class="share-side" aria-label="Add">
-            <section class="card share-card">
-              <h2>Keep them together</h2>
-              <label class="form-field"><span>Tag</span>
-                <input data-shared-tag value="${r.tag}" maxlength="40" dir="auto" autocomplete="off"></label>
-              <p class="hint share-tag-hint">Find them later in Words, and learn them as one list.</p>
-              ${L.keys.includes("a") ? html`<label class="check"><input type="checkbox" data-shared-ar ${r.useAr ? VS.raw("checked") : ""}>
-                <span>Keep Arabic meanings for your word cards${VS.autofill.enabled() ? html` <small>— untick to get your own</small>` : ""}</span></label>` : ""}
-            </section>
-            <section class="card share-card share-send">
-              <button class="btn btn-primary btn-lg btn-block" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
-                ${icon("plus", "icon-sm")}<span data-shared-label="long">Add ${VS.plural(n, "word")} to my words</span></button>
-              <button class="btn btn-block" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
-                title="Keep them in the Shared folder of your wallet">
-                ${icon("wallet", "icon-sm")} Save for later</button>
-              <p class="share-private">${icon("check", "icon-sm")}<span>Nothing is added until you choose. The words came inside the link — no server saw them.</span></p>
-            </section>
-          </aside>
+        <div class="share-recv-actions">
+          <button class="btn btn-primary btn-lg btn-block" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
+            ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.plural(n, "word")}</span></button>
+          <button class="btn btn-block" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
+            title="Keep them in the Shared folder of your wallet">
+            ${icon("wallet", "icon-sm")} Save for later</button>
+          <p class="share-rail-hint">Each word joins your library. You can edit it later.</p>
         </div>
 
-        <div class="share-dock" aria-hidden="true">
-          <button class="btn btn-primary btn-block" type="button" data-action="shared-add" tabindex="-1" ${n ? "" : VS.raw("disabled")}>
-            ${icon("plus", "icon-sm")}<span data-shared-label="short">Add ${VS.plural(n, "word")}</span></button>
+        <div class="share-bar" role="group" aria-label="Add these words">
+          <button class="btn btn-primary btn-lg" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
+            ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.plural(n, "word")}</span></button>
+          <button class="btn share-bar-later" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
+            aria-label="Save for later" title="Save for later">${icon("wallet", "icon-sm")}<span>Later</span></button>
         </div>
       </div>`;
   }
@@ -640,10 +662,26 @@
     if (!root || !r || !r.list) return;
     const n = r.picked.size;
     const have = r.list.words.filter(mine).length;
-    VS.$$("[data-shared-label]", root).forEach((el) => { el.textContent = "Add " + VS.plural(n, "word") + (el.dataset.sharedLabel === "long" ? " to my words" : ""); });
+    VS.$$("[data-shared-label]").forEach((el) => {
+      el.textContent = "Add " + VS.plural(n, "word");
+    });
     const count = VS.$(".share-picked", root);
     if (count) count.textContent = `${num(n)} of ${num(r.list.words.length - have)} chosen`;
-    VS.$$('[data-action="shared-add"], [data-action="shared-later"]', root).forEach((b) => { b.disabled = !n; });
+    VS.$$('[data-action="shared-add"], [data-action="shared-later"]').forEach((b) => { b.disabled = !n; });
+  }
+
+  /* The tag line above the list carries the tag and the Arabic choice, so
+     the learner sees what they will keep without opening the options. */
+  function paintTag() {
+    const el = VS.$("[data-shared-tag-label]");
+    if (!el) return;
+    const tag = String(r.tag || "").trim();
+    el.textContent = tag || "No tag";
+    el.classList.toggle("is-empty", !tag);
+  }
+  function paintAr() {
+    const el = VS.$("[data-shared-ar-label]");
+    if (el) el.textContent = r.useAr ? "Arabic kept" : "Arabic not kept";
   }
 
   function receivedWords() {
@@ -663,6 +701,19 @@
     }
   }
   const dockDown = () => VS.$$("body > .share-dock").forEach((n) => n.remove());
+
+  /* The receive bar is the phone's only add action, so it is a real,
+     reachable group (not the send screen's shortcut dock): it moves to
+     <body> for the same transform reason and sits on the app's dock. It
+     goes before the dock so Tab reaches the action before the app nav. */
+  function barUp(root) {
+    barDown();
+    const bar = VS.$(".share-bar", root);
+    if (!bar) return;
+    const dock = VS.$(".nav-dock");
+    if (dock) dock.before(bar); else document.body.appendChild(bar);
+  }
+  const barDown = () => VS.$$("body > .share-bar").forEach((n) => n.remove());
 
   /* ════════════════════════════ VIEWS ════════════════════════════ */
 
@@ -741,7 +792,14 @@
     start(params) { freshReceive(params); },
     render: () => receiveScreen(),
     mount(root) {
-      if (!r || !r.list || r.done) { dockDown(); return; }
+      /* The add bar lives outside the view, so a re-render cannot carry
+         focus from it; land on the answer instead. */
+      if (r && r.done) {
+        barDown();
+        VS.$(".share-done h1", root)?.focus({ preventScroll: true });
+        return;
+      }
+      if (!r || !r.list) { barDown(); return; }
       root.addEventListener("change", (e) => {
         const t = e.target;
         if (t.dataset.sharedPick != null) {
@@ -750,15 +808,25 @@
           t.closest(".share-row").classList.toggle("is-on", t.checked);
           paintReceive();
           saveReceiveDraft();
-        } else if (t.hasAttribute("data-shared-ar")) { r.useAr = t.checked; saveReceiveDraft(); }
+        } else if (t.hasAttribute("data-shared-ar")) { r.useAr = t.checked; paintAr(); saveReceiveDraft(); }
       });
-      VS.$("[data-shared-tag]", root)?.addEventListener("input", (e) => { r.tag = e.target.value; saveReceiveDraft(); });
-      dockUp(root);
+      VS.$("[data-shared-tag]", root)?.addEventListener("input", (e) => { r.tag = e.target.value; paintTag(); saveReceiveDraft(); });
+      barUp(root);
     },
-    leave() { if (VS.draft) VS.draft.flush(RECEIVE_DRAFT_KEY); dockDown(); },
+    leave() { if (VS.draft) VS.draft.flush(RECEIVE_DRAFT_KEY); barDown(); },
     actions: {
-      "shared-all"() { r.list.words.forEach((w, i) => { if (!mine(w)) r.picked.add(i); }); saveReceiveDraft(); VS.app.render(); },
-      "shared-none"() { r.picked.clear(); saveReceiveDraft(); VS.app.render(); },
+      "shared-all"() {
+        r.list.words.forEach((w, i) => { if (!mine(w)) r.picked.add(i); });
+        saveReceiveDraft();
+        VS.$$("[data-shared-pick]").forEach((b) => { b.checked = true; b.closest(".share-row").classList.add("is-on"); });
+        paintReceive();
+      },
+      "shared-none"() {
+        r.picked.clear();
+        saveReceiveDraft();
+        VS.$$("[data-shared-pick]").forEach((b) => { b.checked = false; b.closest(".share-row").classList.remove("is-on"); });
+        paintReceive();
+      },
       "shared-add"() {
         const tag = VS.parseTags(r.tag)[0] || "";
         const source = r.list.from ? "Shared by " + r.list.from : r.list.title ? "Shared: " + r.list.title : "Shared with you";
