@@ -73,11 +73,12 @@
     milestone: 0,                                  // the highest mastered-words milestone celebrated
     celebrated: { v: 1, streak: 0, goalDate: "", smallDate: "", smallCount: 0, mediumDate: "", firstLearn: false, box6Date: "", lastSeen: "" },
     pathProgress: null,                            // chosen roadmap progress singleton (core/paths.js)
+    wotd: null,                                    // today's word-of-the-day card cache (core/wotd.js)
     best: {},                                      // "match" → best time in ms
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
-                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask" },
+                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", wotdOnline: true },
   };
 
   const unpack = (p) => (Array.isArray(p) ? p : [p.box || 0, p.due || "", p.right || 0, p.wrong || 0]);
@@ -87,6 +88,17 @@
      in: quick saves land in General, words sent by a friend in Shared. The
      learner can rename either, make more, and move slips between them. The
      id never changes, so a link keeps working after a rename. */
+  /* The word-of-the-day cache shape (core/wotd.js): one fetched card or
+     nothing. The restore path shares this one guard (store-library.js). */
+  function validWotdCard(c) {
+    return c === null || c === undefined ||
+      (!!c && typeof c === "object" && !Array.isArray(c) &&
+       typeof c.word === "string" && !!c.word &&
+       typeof c.definition === "string" && !!c.definition &&
+       typeof c.link === "string" && !!c.link &&
+       typeof c.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.date));
+  }
+
   function normalizeSaved(saved) {
     /* Fail safe, never default: a caller that gets null keeps the
        database (and any legacy blob) untouched instead of flushing
@@ -107,6 +119,7 @@
           typeof st.pathProgress.startedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(st.pathProgress.startedAt)) {
         st.pathProgress = null;
       }
+      if (!validWotdCard(st.wotd)) st.wotd = null;
       // Daily goal choices are 20 / 50 / 100 / 200 now: an old 150, 300 or 600 moves to the nearest one.
       // Light for everyone unless they chose Night or Auto themselves: an "auto" saved
       // as the old default (before anyone picked it) goes back to light.
@@ -551,6 +564,10 @@
     settings: () => state.settings,
     setSetting(name, value) { state.settings[name] = value; save(); },
 
+    /* Read access to the working state: core/wotd.js caches today's card
+       there. Screens still change words and settings through the methods. */
+    get state() { return state; },
+
     /* ── The word wallet ──────────────────────────────────────────
        A word the learner met inside an example and kept for later. It is
        not a library word yet: it has no schedule, no note and no place in
@@ -597,6 +614,7 @@
      object, its save queue and the small helpers they share. Screens
      never call these. */
   VS.store._state = () => state;
+  VS.store._validWotdCard = validWotdCard;
   VS.store._setState = (v) => { state = v; };
   VS.store._clearUndo = () => { lastUndo = null; };
   VS.store._flush = flushPersist;

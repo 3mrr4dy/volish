@@ -47,7 +47,7 @@
       "settings-learning": `${st.newPerDay} new a day · goal ${st.dailyGoal || "Off"}`,
       "settings-sound": `${st.voice === "uk" ? "British" : "American"} · effects ${st.effects ? "on" : "off"}`,
       "settings-look": `${theme} · ${accent}`,
-      "settings-online": "Auto-fill, grammar, Votube",
+      "settings-online": "Auto-fill, grammar, Votube, today's word",
       "settings-data": "Backup, move, install",
       "settings-help": "Community, ideas",
       "settings-reset": "Reset or start over",
@@ -171,6 +171,7 @@
             <span>Google Translate isn't answering right now. New words get what the other dictionaries have, and are
             finished when it's back — in about ${Math.max(1, Math.round((VS.google.pausedUntil() - Date.now()) / 60000))} min.</span></p>` : ""}
           ${switchRow("autofill", "Auto-fill meanings", "Fills in the Arabic, definition, example, pronunciation and the words it goes with, from free online dictionaries. Only the English word is sent. Off: no word leaves this device.")}
+          ${switchRow("wotdOnline", "Word of the day", "One new English word a day on Home, from Wiktionary with pronunciation and examples from free dictionaries. No account or key; only that word is looked up. Off: no card on Home and nothing is fetched.")}
           ${row("Grammar check", "In Use it, LanguageTool checks your sentence for grammar and spelling (“She don't”). Only that sentence is sent, only when you press Check, and Ask waits for your yes the first time.",
             seg(choice("grammarOnline", "ask", "Ask"), choice("grammarOnline", true, "On"), choice("grammarOnline", false, "Off")))}
           ${row("Votube feed", "Votube reads a channel's public YouTube feed through a small reader service, which sees only the channel you asked for. Your channels and watched videos stay on this device. Thumbnails come from YouTube; opening a video asks YouTube whether it can play here, and the player itself loads only when you press play. Off: Votube shows what it saved and loads nothing.",

@@ -87,6 +87,7 @@ SCRIPTS = [
     "app/data/overrides.js",       # meanings checked by hand (core/autofill.js uses them first)
     "app/data/starters.js",        # five complete words for each CEFR level (views/start.js)
     "app/js/core/autofill.js",
+    "app/js/core/wotd.js",        # word of the day: feed fetch, parsing and the day cache (views/home.js)
     "app/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "app/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching

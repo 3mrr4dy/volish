@@ -204,6 +204,10 @@
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
       if (typeof VS.store._normalizeVotube === "function") VS.store._normalizeVotube(VS.store._state());
+      // Same word-of-the-day shape guard as normalizeSaved (core/store.js).
+      if (typeof VS.store._validWotdCard === "function" && !VS.store._validWotdCard(VS.store._state().wotd)) {
+        VS.store._state().wotd = null;
+      }
       // Same accent guard as normalizeSaved (core/store.js): a restored backup
       // carrying a removed accent falls back to Ink blue at once, not on reload.
       if (!VS.store._ACCENTS.includes(VS.store._state().settings.accent)) VS.store._state().settings.accent = "blue";
