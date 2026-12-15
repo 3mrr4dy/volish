@@ -17,7 +17,11 @@ const CACHE = "volish-{{VERSION}}";
 const PRECACHE = {{PRECACHE}};
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // cache: "reload" — a new build must not precache a stale body from the
+  // browser's HTTP cache; the lazy views are unversioned URLs, so this is
+  // the only guarantee that a fresh CACHE holds fresh files.
+  const requests = PRECACHE.map((url) => new Request(url, { cache: "reload" }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {

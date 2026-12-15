@@ -256,6 +256,9 @@ def write_service_worker(site: Path, startup: str) -> None:
               "assets/css/views/word-image.css", "assets/css/views/print.css",
               "assets/css/views/pairs.css", "assets/css/views/share.css"]
     stamp_src = "|".join(files)
+    # The worker's own behavior is part of the cache identity: a change to
+    # install/activate must never reuse a cache built by the old worker.
+    stamp_src += "|sw.template.js:" + hashlib.sha1((ROOT / "app" / "sw.template.js").read_bytes()).hexdigest()
     for rel in files:  # unversioned entries: their bytes must move the stamp too
         if "?" not in rel:
             data_file = ROOT / src_of(rel) if rel.startswith("assets/") else site / rel
