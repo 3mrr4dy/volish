@@ -782,5 +782,34 @@ runCase("case14 fix patch", () => {
   hideNow();
 });
 
+runCase("Arabic recovery copy and grouped Undo", () => {
+  reset();
+  const source = "Couldn't copy here. Use Share…, or select the link from a message.";
+  const catalog = require("../../app/data/ui-ar.json");
+  const original = VS.t;
+  VS.t = message => Object.hasOwn(catalog, message) ? catalog[message] : message;
+  try {
+    VS.toast(source);
+    flushAnnounce();
+    eq("blocked clipboard keeps warning severity", toastEl.getAttribute("data-kind"), "warning");
+    eq("blocked clipboard translates the complete recovery message", bodyText(), catalog[source]);
+    eq("blocked clipboard announces Arabic", liveText(), catalog[source]);
+    hideNow();
+
+    for (const queued of [false, true]) {
+      if (queued) dialogEl.open = true;
+      const restored = [];
+      VS.toast("Note deleted.", { label: "Undo", run: () => restored.push(1) });
+      VS.toast("Note deleted.", { label: "Undo", run: () => restored.push(2) });
+      if (queued) { dialogEl.open = false; fireClose(); }
+      flushAnnounce();
+      eq("grouped Undo localizes title and count (queued=" + queued + ")", titleText(), catalog["Note deleted."] + " · " + catalog["count:change:two"]);
+      eq("grouped Undo action is translated", q(".toast-action").textContent.trim(), catalog.Undo);
+      q(".toast-action").click();
+      eq("one Undo restores both notes", restored, [2, 1]);
+    }
+  } finally { VS.t = original; }
+});
+
 console.log(failed ? `notify FAILED: ${failed}/${cases}` : `notify OK (${cases} checks)`);
 process.exit(failed ? 1 : 0);

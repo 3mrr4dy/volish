@@ -140,7 +140,7 @@
         state: next.kind === "today" ? "now"
           : next.kind === "done" ? "done" : "later",
         meta: allPractised ? "All done"
-          : todayCount > 0 ? VS.plural(todayCount, "word")
+          : todayCount > 0 ? VS.uiCount(todayCount, "word")
           : learnToday > 0 ? "After learning" : "Nothing yet",
       },
     ];
@@ -190,7 +190,7 @@
       <span class="practice-ico" aria-hidden="true">${icon(m.icon)}</span>
       <span class="practice-copy">
         <span class="practice-title">${VS.t(m.label)}</span>
-        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${VS.t(m.status)}</span>` : m.status}</span>
+        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${VS.t(m.status)}</span>` : VS.t(m.status)}</span>
       </span>
     </a>`;
 

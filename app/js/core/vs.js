@@ -583,7 +583,7 @@
   function toastTitleOk(sentence) {
     const t = String(sentence || "").trim();
     if (t.length < 15 || t.length > 44) return false;
-    if (/[?!]$/.test(t)) return false;
+    if (/[?!؟]$/.test(t)) return false;
     const words = t.split(/\s+/).filter(Boolean);
     if (words.length < 3) return false;
     const first = words[0].replace(/[^A-Za-z]/g, "").toLowerCase();
@@ -593,9 +593,9 @@
      else multi-sentence (or one long sentence) is a body-only card with no
      title element. Short single sentences stay compact. */
   function toastSplitLegacy(message) {
-    const s = String(message || "").trim();
-    const first = s.match(/^[^.!?]+[.!?]+/);
-    const sentences = (s.match(/[.!?]+/g) || []).length;
+    const s = VS.t(String(message || "").trim());
+    const first = s.match(/^[^.!?؟]+[.!?؟]+/);
+    const sentences = (s.match(/[.!?؟]+/g) || []).length;
     if (first && sentences >= 2) {
       const firstText = first[0].trim();
       const rest = s.slice(first[0].length).trim();
@@ -1104,6 +1104,13 @@
    * notice — it never coalesces and is never Ctrl+Z-eligible, because it is
    * not an undoable change.
    */
+  function groupedUndoTitle(base, count) {
+    if (count < 2) return base;
+    const dualKey = "count:change:two";
+    const dual = VS.t(dualKey);
+    const changes = count === 2 && dual !== dualKey ? dual : VS.uiCount(count, "change");
+    return VS.t(base) + " · " + changes;
+  }
   VS.toast = function (message, action) {
     const el = toastEl();
     if (!el) return;
@@ -1125,7 +1132,7 @@
       if (toastCurrent && toastCurrent.isUndo) {
         undos.push(action.run);
         const base = toastCurrent.spec.baseTitle || toastCurrent.spec.title || msg;
-        const title = undos.length > 1 ? base + " · " + undos.length + " changes" : base;
+        const title = groupedUndoTitle(base, undos.length);
         const spec = Object.assign({}, toastCurrent.spec, {
           title,
           duration: flatDurationMs(toastWordCount([title, label]), true, false),
@@ -1136,8 +1143,7 @@
       const queuedUndo = toastQueue.find((e) => e.isUndo);
       if (queuedUndo) {
         queuedUndo.runs.push(action.run);
-        queuedUndo.title = queuedUndo.runs.length > 1
-          ? queuedUndo.baseTitle + " · " + queuedUndo.runs.length + " changes" : queuedUndo.baseTitle;
+        queuedUndo.title = groupedUndoTitle(queuedUndo.baseTitle, queuedUndo.runs.length);
         queuedUndo.duration = flatDurationMs(toastWordCount([queuedUndo.title, label]), true, false);
         queuedUndo.fingerprint = toastFingerprint(queuedUndo);
         return;

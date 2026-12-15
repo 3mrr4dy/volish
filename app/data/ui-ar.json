@@ -1104,5 +1104,8 @@
   "Note": "ملاحظة",
   "Article": "مقال",
   "Channel": "قناة",
-  "Watch": "مشاهدة"
+  "Watch": "مشاهدة",
+  "count:change": "تغييرًا",
+  "count:change:few": "تغييرات",
+  "count:change:two": "تغييران"
 }
