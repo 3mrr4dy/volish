@@ -66,3 +66,6 @@ backup.json
 
 # Design comps stay local; the app docs are the visual contract
 my-screen-vision/
+
+# Stitch design exports stay local, like the comps above
+.stitch/
