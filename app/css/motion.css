@@ -40,7 +40,7 @@
    so the fallback entrance is opacity-only. Small blocks settling into
    a live screen keep the view-in lift above. */
 @keyframes screen-in { from { opacity: .4; } }
-#view > .view-enter { animation-name: screen-in; animation-duration: var(--base); }
+main[data-view] > .view-enter { animation-name: screen-in; animation-duration: var(--base); }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes badge-in { from { opacity: 0; transform: scale(.84); } }

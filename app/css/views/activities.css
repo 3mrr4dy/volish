@@ -612,7 +612,7 @@
 .spell-retype { margin-top: var(--s-3); }
 .spell-retype input { height: 60px; font-size: var(--text-xl); line-height: 1.2; letter-spacing: var(--track-caps); text-align: start; }
 .spell-retype input.is-right { border-color: var(--good); box-shadow: var(--ring-good); }
-#spellInput::placeholder { text-align: start; }
+.spell-input::placeholder { text-align: start; }
 /* (Match styles live in the Match section above; its rows stay aligned
    through the shared subgrid rhythm.) */
 

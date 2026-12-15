@@ -37,7 +37,7 @@
   function spellRecord(sync) {
     let typed = s.typed || "";
     if (sync && !s.checked) {
-      const input = VS.$("#spellInput");
+      const input = VS.$(".spell-input");
       if (input && typeof input.value === "string") { s.typed = input.value; typed = input.value; }
     }
     return {
@@ -188,7 +188,7 @@
             <form data-form="spell" autocomplete="off">
               <label class="field field-xl field-xl-spell ${s.checked ? (ok ? "is-right" : "is-wrong") : ""}">
                 <span class="sr-only">Type the word you hear</span>
-                <input dir="auto" id="spellInput" type="text" value="${s.typed}" ${s.checked ? "readonly" : ""}
+                <input dir="auto" class="spell-input" type="text" value="${s.typed}" ${s.checked ? "readonly" : ""}
                        spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Type the word"/>
               </label>
             </form>
@@ -229,7 +229,7 @@
 
     mount() {
       if (!s || s.index >= s.words.length) return;
-      const input = VS.$("#spellInput");
+      const input = VS.$(".spell-input");
       const form = VS.$("[data-form='spell']");
       VS.ui.watchKeyboard(input);
       if (input) input.addEventListener("input", () => { if (s.checked) return; s.typed = input.value; saveSpell(false, false); });
@@ -266,7 +266,7 @@
     actions: {
       check() {
         const w = s.words[s.index];
-        s.typed = VS.$("#spellInput").value.trim();
+        s.typed = VS.$(".spell-input").value.trim();
         if (!s.typed) { VS.toast("Type the word first — or use Hint."); return; }
         // Arabic letters mean the keyboard is in Arabic, not that you misspelled.
         // Keyboard left on Arabic: read the keys pressed, and say so once.
@@ -285,7 +285,7 @@
         VS.app.render();
       },
       hint() {
-        s.typed = VS.$("#spellInput").value;
+        s.typed = VS.$(".spell-input").value;
         s.hints++;
         saveSpell(true, false);   // the hint is charged in the snapshot before the render can refund it
         VS.app.render();

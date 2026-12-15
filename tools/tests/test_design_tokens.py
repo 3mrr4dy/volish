@@ -257,5 +257,19 @@ errors, _ = syspages({"website/about.html": syspage(meta_dark="#000000")})
 expect("(xi3) theme-color meta drift fails",
        any("theme-color (dark)" in e for e in errors), "; ".join(errors))
 
+# (xii) ID selectors for styling fail everywhere (Round 2); hex/url/strings don't.
+errors, _ = design({"app/css/components.css": "#x { color: var(--ink); }\n"})
+expect("(xii) ID selector in app-core fails",
+       any("design-token id-selector" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok[href=\"#x\"] { color: var(--ink); }\n"})
+expect("(xii2) href fragment is not an ID selector",
+       not any("id-selector" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": "@media print { #x { color: var(--ink); } }\n"})
+expect("(xii3) ID selector inside @media print still fails",
+       any("design-token id-selector" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/views/print.css": ".ok { color: #888888; content: \"#x\"; }\n"})
+expect("(xii4) hex and content strings are not ID selectors",
+       not any("id-selector" in e for e in errors), "; ".join(errors))
+
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

@@ -229,7 +229,7 @@ body.splashing .update-bar { display: none; }
    out of the stack: solid logo blue, 8px corners, a 2px paper gap to
    its neighbours, --shadow-1. Yellow keeps one meaning — memory, the
    due count — so nothing else in the margin is filled. */
-main#view { padding-inline-start: var(--rail-offset); }
+main[data-view] { padding-inline-start: var(--rail-offset); }
 
 /* The wordmark lockup: the kept mark, then the name written beside it.
    Used by the rail head (≥1024) and the Home masthead (<1024) only. */
@@ -479,8 +479,8 @@ main#view { padding-inline-start: var(--rail-offset); }
     font: 700 var(--text-badge)/1 var(--font-body);
     font-variant-numeric: tabular-nums;
   }
-  body[data-mode="browse"] main#view,
-  body[data-mode="read"] main#view { padding-bottom: var(--dock-clear); }
+  body[data-mode="browse"] main[data-view],
+  body[data-mode="read"] main[data-view] { padding-bottom: var(--dock-clear); }
 }
 
 /* Splash and first run: no chrome, no offset. An activity on a phone
@@ -492,8 +492,8 @@ body.splashing .nav-dock,
 body[data-mode="start"] .nav-rail,
 body[data-mode="start"] .nav-dock,
 body[data-mode="activity"] .nav-dock { display: none; }
-body.splashing main#view,
-body[data-mode="start"] main#view { padding-inline-start: 0; padding-bottom: 0; }
+body.splashing main[data-view],
+body[data-mode="start"] main[data-view] { padding-inline-start: 0; padding-bottom: 0; }
 
 /* ── Icons ─────────────────────────────────────────────────────── */
 .icon { width: var(--icon-md); height: var(--icon-md); flex: none; fill: none; stroke: currentColor;

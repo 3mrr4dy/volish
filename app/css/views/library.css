@@ -110,8 +110,8 @@
 /* The wrapper is a grid item: without this it refuses to shrink below its
    widest chip's min-content, the column outgrows the page, and the chip's
    percentage cap resolves against that blown-out width instead of the row. */
-#libChips { min-width: 0; }
-#libChips:empty { display: none; }
+[data-lib-chips] { min-width: 0; }
+[data-lib-chips]:empty { display: none; }
 .lib-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
 /* A chip here is a filter that is on: ink on paper, its × the way out.
    (Never the logo-blue "chosen" reversal: that marks a pick in a row.) */
@@ -246,7 +246,7 @@
      instead. (Before: Add words took all the slack — a page-wide blue
      bar beside a short Practise, the ⋯ stranded between them.) */
   .lib-page-actions { width: 100%; justify-content: flex-start; }
-  .lib-page-actions #libActions { flex: 1 1 auto; }
+  .lib-page-actions [data-lib-actions] { flex: 1 1 auto; }
   .lib-actions > .lib-more { flex: none; }
   .lib-actions > .lib-practise-more { flex: 1 1 auto; }
   .lib-actions .lib-practise { width: 100%; }
@@ -340,7 +340,7 @@
      More share the first row, Add words takes the second at full width —
      rather than three controls squeezed onto one row (or wrapping by
      accident). */
-  .lib-page-actions #libActions, .lib-page-actions .lib-add { flex: 1 1 100%; }
+  .lib-page-actions [data-lib-actions], .lib-page-actions .lib-add { flex: 1 1 100%; }
   .lib-tab { padding: 0 var(--s-15); gap: var(--gap-icon); font-size: var(--text-xs); }
   .lib-sort-field { padding-inline: var(--s-2); }
   .lib-sort-field > span { display: none; }

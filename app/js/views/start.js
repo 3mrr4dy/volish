@@ -267,7 +267,7 @@
         <label class="start-question" for="startCountry">Where is your Arabic from?</label>
         <div class="start-selectwrap">
           <span class="start-select-flag" data-select-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
-          <select id="startCountry" name="dialect">
+          <select id="startCountry" class="start-country" name="dialect">
             ${countryOptions()}
           </select>
           <span class="start-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
@@ -619,7 +619,7 @@
       if (form) {
         form.addEventListener("change", (e) => {
           const t = e.target;
-          if (t.id === "startCountry") {
+          if (t.name === "dialect") {
             if (!validCountry(t.value)) return;
             country = t.value;
             patchCountry();
@@ -632,7 +632,7 @@
         });
         form.addEventListener("submit", (e) => {
           e.preventDefault();
-          const sel = VS.$("#startCountry", root);
+          const sel = VS.$(".start-country", root);
           if (sel && validCountry(sel.value)) country = sel.value;
           const radio = root.querySelector("input[name=level]:checked");
           if (radio && validLevel(radio.value)) level = radio.value;

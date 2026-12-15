@@ -440,7 +440,7 @@ body[data-mode="start"] main {
 }
 /* A focused field near the fold is scrolled clear of the pinned foot,
    not left half-hidden under it. */
-#startCountry, .start-level-input, .start-level-opt {
+.start-country, .start-level-input, .start-level-opt {
   scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom));
 }
 .start-cta {

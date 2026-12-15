@@ -1280,6 +1280,25 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                          f"hex {m.group(0)} — colours live in tokens.css (provider brands: --provider-*)")
                 else:
                     warn(rel, text, m.start(), "hex")
+            # ID selectors for styling: banned (2026-12-15 Round 2). Scans
+            # selector preludes only (text since the last { } ;), strings
+            # blanked, on the comment-stripped but NOT print-blanked text —
+            # hex colours and url(#…) live in bodies, never preludes, so
+            # they cannot false-positive; @media print gets no blind spot.
+            raw_text = _strip_css_comments(path.read_text(encoding="utf-8"))
+            seg_start = 0
+            for pos, ch in enumerate(raw_text):
+                if ch not in "{};":
+                    continue
+                if ch == "{":
+                    prelude = raw_text[seg_start:pos]
+                    if not prelude.lstrip().startswith("@"):
+                        blanked = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'',
+                                         lambda m: " " * len(m.group(0)), prelude)
+                        for m in re.finditer(r"(?<![\w-])#(-?[A-Za-z_][\w-]*)", blanked):
+                            fail(rel, raw_text, seg_start + m.start(), "id-selector",
+                                 f"ID selector #{m.group(1)} — style with classes or data-* hooks")
+                seg_start = pos + 1
             # Letter-spacing: never negative (DESIGN.md Type).
             for m in re.finditer(r"letter-spacing\s*:\s*-\s*[\d.]", text):
                 fail(rel, text, m.start(), "letter-spacing",

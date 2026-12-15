@@ -247,7 +247,7 @@
         <button type="button" class="profile-tab" role="tab" id="profile-tab-dialect" data-action="profile-tab" data-tab="dialect" aria-controls="profile-panel-dialect" aria-selected="false" tabindex="-1"><span class="profile-tab-label">Arabic dialect</span><span class="profile-tab-value" id="tabDialectValue">${VS.raw(VS.flagChip(draftProfile.dialect))}${dialectDisplayName(draftProfile.dialect)}</span></button>
       </div>
       <div class="profile-panels">
-        <section id="profile-panel-level" class="profile-panel is-on" role="tabpanel" aria-labelledby="profile-tab-level">
+        <section id="profile-panel-level" data-profile-panel="level" class="profile-panel is-on" role="tabpanel" aria-labelledby="profile-tab-level">
           <fieldset class="profile-set">
             <legend>Your English level</legend>
             <div class="level-scale" role="radiogroup" aria-label="English level" style="--k:${LEVEL_CODES.indexOf(info.code)}">
@@ -259,7 +259,7 @@
             <p class="profile-note">Applies to new words. Your saved words and review dates stay as they are.</p>
           </fieldset>
         </section>
-        <section id="profile-panel-dialect" class="profile-panel" role="tabpanel" aria-labelledby="profile-tab-dialect">
+        <section id="profile-panel-dialect" data-profile-panel="dialect" class="profile-panel" role="tabpanel" aria-labelledby="profile-tab-dialect">
         <div class="profile-radio-wrap" role="radiogroup" aria-label="Arabic dialect">
           <div class="dialect-tools">
             <label class="profile-search"><span>Search dialects</span><input id="dialectSearch" type="search" placeholder="Search a country" autocomplete="off"></label>
@@ -273,7 +273,7 @@
         </section>
       </div>
       <div class="sheet-foot profile-foot">
-        <div class="profile-now"><span class="profile-now-label">Your choice</span><span id="nowFlag">${VS.raw(VS.flagChip(draftProfile.dialect))}</span><span id="nowText">${draftProfile.level} · ${dialectDisplayName(draftProfile.dialect)}</span></div>
+        <div class="profile-now"><span class="profile-now-label">Your choice</span><span id="nowFlag">${VS.raw(VS.flagChip(draftProfile.dialect))}</span><span class="profile-now-text">${draftProfile.level} · ${dialectDisplayName(draftProfile.dialect)}</span></div>
         <p class="profile-error form-error" id="profileError" role="alert" hidden></p>
         <button type="button" class="btn btn-primary profile-save" id="profileSave" data-action="profile-save" ${dirty ? "" : VS.raw("disabled")}>${dirty ? "Save changes" : "No changes"}</button>
         <span class="sr-only" id="profileLive" aria-live="polite"></span>
@@ -300,7 +300,7 @@
     if (tabDialect) tabDialect.innerHTML = VS.flagChip(draftProfile.dialect) + VS.escape(name);
     const nowFlag = dlg.querySelector("#nowFlag");
     if (nowFlag) nowFlag.innerHTML = VS.flagChip(draftProfile.dialect);
-    const nowText = dlg.querySelector("#nowText");
+    const nowText = dlg.querySelector(".profile-now-text");
     if (nowText) nowText.textContent = draftProfile.level + " · " + name;
     updateSaveButton(dlg);
   };
@@ -351,9 +351,9 @@
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
     });
-    const lp = dlg.querySelector("#profile-panel-level");
+    const lp = dlg.querySelector('[data-profile-panel="level"]');
     if (lp) lp.classList.toggle("is-on", name === "level");
-    const dp = dlg.querySelector("#profile-panel-dialect");
+    const dp = dlg.querySelector('[data-profile-panel="dialect"]');
     if (dp) dp.classList.toggle("is-on", name === "dialect");
     if (focusIt) { const t = dlg.querySelector('.profile-tab[data-tab="' + name + '"]'); if (t) t.focus(); }
   };
