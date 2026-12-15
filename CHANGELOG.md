@@ -96,6 +96,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- Slow loads no longer show the page summary under the opening screen: on a
+  slow store the splash hands over to the loading card alone, centred,
+  instead of the static summary sprawling below it — and a slow first
+  screen such as Pairs or Print opens on the same card, not a blank page.
 - Votube can add any public channel again: a pasted @handle, channel link
   or video link resolves to its channel and latest videos every time,
   without a YouTube API key. A channel saved before, or one whose check

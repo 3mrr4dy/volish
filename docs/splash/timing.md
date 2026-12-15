@@ -60,8 +60,13 @@ is inert until `finish()`, which removes the overlay, restores the app,
 sets `aria-hidden` on the splash and moves focus to `#view`.
 
 If the store is not ready by the cap, `beginExit("timeout")` runs the
-same exit but reveals `#appLoading` first. Its retry link appears after
-`retryAfterMs`. The splash is never the place a learner waits forever.
+same exit but reveals `#appLoading` first. The controller hides
+`[data-static-summary]` at init, so the handover shows `#appLoading`
+alone; the summary stays visible only with JS off. A ready exit onto a
+lazy first screen that is still loading reveals the same card (the node
+is already disconnected after an eager render, so that is a no-op
+there). Its retry link appears after `retryAfterMs`. The splash is
+never the place a learner waits forever.
 
 A script error calls `VS_BOOT.fail()`: the overlay fades, the app renders
 its error screen, focus lands on `#view`. Slow startup is not an error;

@@ -302,6 +302,26 @@ def check_brand(errors: list[str]) -> None:
             errors.append(f"{rel}: {selector} must use letter-spacing: var(--logo-track)")
 
 
+def check_static_summary(errors: list[str]) -> None:
+    """The static crawlable summary is for no-JS readers / HTML source only:
+    the inline boot controller hides it at init, so it never shows in the
+    slow-store handover (docs/splash/timing.md → Exit and handover)."""
+    page = (ROOT / "app" / "page.html").read_text(encoding="utf-8")
+    if '<div class="page" data-static-summary>' not in page:
+        errors.append(
+            "app/page.html: static summary div must carry data-static-summary "
+            "(docs/splash/timing.md → Exit and handover)")
+    if 'querySelector("[data-static-summary]")' not in page or "summary.hidden = true" not in page:
+        errors.append(
+            "app/page.html: inline boot controller must hide [data-static-summary] "
+            "(docs/splash/timing.md → Exit and handover)")
+    shell = (ROOT / "app" / "css" / "shell.css").read_text(encoding="utf-8")
+    if not re.search(r"\[data-static-summary\]\[hidden\]\s*\{\s*display:\s*none;\s*\}", shell):
+        errors.append(
+            "app/css/shell.css: [data-static-summary][hidden] must be display:none "
+            "(docs/splash/timing.md → Exit and handover)")
+
+
 def check_traps(errors: list[str]) -> None:
     """Every usage trap must catch its own mistake and leave good English alone."""
     node = shutil.which("node")
@@ -1098,6 +1118,7 @@ def main(argv: list[str]) -> int:
     check_system_pages(errors)
     check_fonts(errors)
     check_brand(errors)
+    check_static_summary(errors)
     check_storage(errors)
     check_db(errors)
     check_sessions(errors)
