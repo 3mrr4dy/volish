@@ -54,7 +54,8 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
 - It never feels like a machine: short human sentences, one clear next step.
 
 ## Core features (the current workspace)
-- **Organize your own space.** Your Library and Wallet, notes, your own
+- **Organize your own space.** Your Library and Wallet, paper notes you
+  write and format yourself (saved on the device, printable), your own
   sentences, tags, filters and search. Words arrive by typing, sharing,
   the bookmarks-bar button, From text, import, or With AI. The library
   starts empty apart from 30 removable starter cards (five per level).

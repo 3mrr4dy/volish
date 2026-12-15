@@ -51,6 +51,8 @@ require(path.join(__dirname, "..", "..", "app", "js", "core", "store-wallet.js")
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-pairs.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-articles.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-votube.js"));
+require(path.join(__dirname, "..", "..", "app", "js", "core", "note-format.js"));
+require(path.join(__dirname, "..", "..", "app", "js", "core", "store-notes.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "store-library.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "backup.js"));
 const store = VS.store;
@@ -845,6 +847,100 @@ const E = (id) => store.word(id);
     eq("describe rejects broken JSON", VS.backup.describe("{not json"), null);
     eq("describe rejects a file without words", VS.backup.describe(JSON.stringify({ app: "volish" })), null);
     ok("describe agrees with mergeJSON on a non-backup", store.mergeJSON(JSON.stringify({ app: "volish" })) === false);
+  }
+
+  /* paper notes (core/note-format.js + core/store-notes.js): create,
+     save sanitized, remove/restore, the backup surface, merge by
+     newer-updated, and the reset/startOver split (content vs wipe). */
+  {
+    scenario([{ word: "achieve" }], null);
+    eq("notes: shelf starts empty", store.noteDocs(), []);
+
+    const doc = await store.noteDocCreate();
+    ok("notes: create returns a fresh empty doc",
+      !!doc && /^n[A-Za-z0-9_-]+$/.test(doc.id) && doc.title === "" && doc.body === "");
+    eq("notes: created doc reads back", store.noteDoc(doc.id).id, doc.id);
+
+    const saved = await store.noteDocSave(doc.id, {
+      title: "  My   note  ", body: "<p>Hello <b>bold</b></p><script>alert(1)</script>",
+    });
+    ok("notes: save ok", saved.ok === true);
+    eq("notes: saved title collapsed, body sanitized on save",
+      [store.noteDoc(doc.id).title, store.noteDoc(doc.id).body],
+      ["My note", "<p>Hello <strong>bold</strong></p>"]);
+    ok("notes: no script survives save",
+      store.noteDoc(doc.id).body.indexOf("<script") === -1);
+    eq("notes: save of a missing doc is gone",
+      await store.noteDocSave("nmissing", { title: "x" }), { ok: false, error: "gone" });
+
+    /* the edited day only moves when the words do: re-saving the same
+       title/body (opening, printing) must not re-date the note */
+    const live = store.noteDoc(doc.id);
+    live.updated = 1000;
+    const unchanged = await store.noteDocSave(doc.id, { title: "My note", body: "<p>Hello <b>bold</b></p>" });
+    ok("notes: unchanged save is ok and keeps the edited day",
+      unchanged.ok === true && store.noteDoc(doc.id).updated === 1000);
+    await store.noteDocSave(doc.id, { title: "My note", body: "<p>Hello <strong>bold</strong> again</p>" });
+    ok("notes: changed words move the edited day",
+      store.noteDoc(doc.id).updated > 1000);
+
+    /* backup surface: exports carry the shelf; an old-format backup
+       (written before noteDocs existed) imports to an empty shelf */
+    const exported = JSON.parse(store.exportJSON());
+    ok("notes: exportJSON contains noteDocs",
+      Array.isArray(exported.noteDocs) &&
+      exported.noteDocs.some((d) => d.id === doc.id && d.title === "My note"));
+    const oldBackup = JSON.parse(store.exportJSON());
+    delete oldBackup.noteDocs;
+    store.startOver();
+    eq("notes: startOver empties the shelf (old-backup setup)", store.noteDocs(), []);
+    ok("notes: old-format backup without noteDocs imports",
+      store.importJSON(JSON.stringify(oldBackup)) === true);
+    eq("notes: old-format backup yields an empty shelf", store.noteDocs(), []);
+
+    /* remove → restore (an explicit second doc, saved first) */
+    const doc2 = await store.noteDocCreate();
+    await store.noteDocSave(doc2.id, { title: "To restore", body: "<p>keep me</p>" });
+    eq("notes: remove of a missing id is null", await store.noteDocRemove("nmissing"), null);
+    const gone = await store.noteDocRemove(doc2.id);
+    ok("notes: remove returns the doc", !!gone && gone.id === doc2.id && gone.title === "To restore");
+    eq("notes: removed doc is gone", store.noteDoc(doc2.id), null);
+    eq("notes: restore brings it back", await store.noteDocRestore(gone), true);
+    eq("notes: restored doc reads back",
+      [store.noteDoc(doc2.id).title, store.noteDoc(doc2.id).body],
+      ["To restore", "<p>keep me</p>"]);
+    eq("notes: restore while present is refused", await store.noteDocRestore(gone), false);
+
+    /* merge: the later-edited copy of a document wins whole; a doc
+       only the other device has joins the shelf */
+    const mergeBase = JSON.parse(store.exportJSON());
+    const older = JSON.parse(JSON.stringify(mergeBase));
+    older.noteDocs = [{
+      id: doc2.id, title: "Older copy", body: "<p>old</p>", created: doc2.created, updated: 1,
+    }];
+    ok("notes: merge accepts an older copy", store.mergeJSON(JSON.stringify(older)) === true);
+    eq("notes: merge keeps local over older incoming", store.noteDoc(doc2.id).title, "To restore");
+
+    const newer = JSON.parse(JSON.stringify(mergeBase));
+    newer.noteDocs = [
+      { id: doc2.id, title: "Newer copy", body: "<p>new</p>", created: doc2.created, updated: 9999999999999 },
+      { id: "nmerged1", title: "From other device", body: "<p>added</p>", created: 1765000000000, updated: 1765100000000 },
+    ];
+    ok("notes: merge accepts a newer copy", store.mergeJSON(JSON.stringify(newer)) === true);
+    eq("notes: merge newer incoming wins whole",
+      [store.noteDoc(doc2.id).title, store.noteDoc(doc2.id).body],
+      ["Newer copy", "<p>new</p>"]);
+    ok("notes: merge adds an incoming-only doc",
+      !!store.noteDoc("nmerged1") && store.noteDoc("nmerged1").title === "From other device");
+    eq("notes: merge shelf holds both docs", store.noteDocs().length, 2);
+
+    /* notes are content: Reset progress preserves them; Start over
+       is the deliberate whole wipe and takes them too */
+    const beforeResetNotes = JSON.parse(JSON.stringify(store.noteDocs()));
+    store.resetProgress();
+    eq("notes: resetProgress preserves noteDocs", store.noteDocs(), beforeResetNotes);
+    store.startOver();
+    eq("notes: startOver wipes noteDocs", store.noteDocs(), []);
   }
 
   console.log(failed ? `store FAILED: ${failed}/${cases}` : `store OK (${cases} checks)`);

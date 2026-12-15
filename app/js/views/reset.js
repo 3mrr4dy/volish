@@ -53,6 +53,7 @@
     render() {
       const words = VS.allWords().length;
       const notes = Object.keys(VS.store.notesAll()).length;
+      const docs = (VS.store.noteDocs ? VS.store.noteDocs() : []).length;
       return html`
         <div class="page reset-page view-enter">
           <header class="page-head reset-head"><div>
@@ -65,6 +66,7 @@
             <dl>
               <div><dt>Words</dt><dd>${words}</dd></div>
               <div><dt>Notes</dt><dd>${notes}</dd></div>
+              <div><dt>Paper notes</dt><dd>${docs}</dd></div>
               <div><dt>Answers</dt><dd>${answers()}</dd></div>
               <div><dt>Settings</dt><dd>Back to default</dd></div>
             </dl>

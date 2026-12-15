@@ -131,6 +131,7 @@ called passed.
 | [design/pairs-page.md](design/pairs-page.md) | Words you mix up (Pairs): how it is found, the list, one pair, the compare form |
 | [design/votube.md](design/votube.md) | Votube: the feed, channel strip, video cards, one channel, the watch page |
 | [design/articles-page.md](design/articles-page.md) | Articles, the reader, reading sources and the Easier shelf |
+| [design/notes-page.md](design/notes-page.md) | Paper notes: the shelf, the sheet and its toolbar, AI help, print/PDF/download |
 | [design/motion-and-celebrations.md](design/motion-and-celebrations.md) | Motion, Celebrations |
 
 Brand artwork rules live in [BRAND.md](BRAND.md) and boot timing in

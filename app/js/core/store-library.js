@@ -91,6 +91,21 @@
         pairKeys.add(VS.store._pairKey(p.a, p.b));
       });
       VS.store._normalizePairs(VS.store._state());
+      // Paper notes join by id: the later-edited copy of a document
+      // wins whole (never a text concat — that is for per-word notes);
+      // a document only the other device has is added, capped. The
+      // normalizer re-sanitizes bodies on the way in.
+      if (Array.isArray(data.noteDocs)) {
+        const docs = VS.store._state().noteDocs || (VS.store._state().noteDocs = []);
+        const byId = new Map(docs.map((d) => [d.id, d]));
+        data.noteDocs.forEach((d) => {
+          if (!d || typeof d !== "object" || typeof d.id !== "string") return;
+          const mine = byId.get(d.id);
+          if (!mine) { docs.push(Object.assign({}, d)); return; }
+          if ((Number(d.updated) || 0) > (Number(mine.updated) || 0)) Object.assign(mine, d);
+        });
+        VS.store._normalizeNoteDocs(VS.store._state());
+      }
       // Folders first: the same id wins; a new id with the same name joins
       // the local folder; anything else is added. Entries are remapped.
       const folderMap = {};
@@ -203,6 +218,7 @@
       delete VS.store._state().app; delete VS.store._state().version; delete VS.store._state().exported;
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
+      if (typeof VS.store._normalizeNoteDocs === "function") VS.store._normalizeNoteDocs(VS.store._state());
       if (typeof VS.store._normalizeVotube === "function") VS.store._normalizeVotube(VS.store._state());
       // Same word-of-the-day shape guard as normalizeSaved (core/store.js).
       if (typeof VS.store._validWotdCard === "function" && !VS.store._validWotdCard(VS.store._state().wotd)) {
@@ -546,13 +562,14 @@
     resetProgress() {
       // Words you added are content, not progress: they survive a reset.
       // The wallet and its folders are content too — words kept and organized,
-      // not answers given.
+      // not answers given. Paper notes are content the same way.
       VS.store._setState(Object.assign(JSON.parse(JSON.stringify(VS.store._DEFAULTS)), {
         settings: VS.store._state().settings,
         library: VS.store._state().library,
         wallet: VS.store._state().wallet,
         walletFolders: VS.store._state().walletFolders,
         pairs: VS.store._state().pairs,
+        noteDocs: VS.store._state().noteDocs,
         votube: VS.store._state().votube,
       }));
       VS.store._clearUndo();

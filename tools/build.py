@@ -50,6 +50,7 @@ STYLES = [
     "app/css/views/import.css",
     "app/css/views/data.css",
     "app/css/views/wallet.css",
+    "app/css/views/notes.css",   # Paper notes: the shelf and the sheet (#/notes, #/notes/<id>)
     "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/reset.css",
@@ -68,6 +69,8 @@ SCRIPTS = [
     "app/js/core/store-pairs.js",    # confusing pairs (split from store.js)
     "app/js/core/store-articles.js", # read/saved articles + meta flags (split from store.js)
     "app/js/core/store-votube.js",   # Votube channels + watched videos (split from store.js)
+    "app/js/core/note-format.js",    # paper-note sanitizer + text converters (core/store-notes.js + views/notes.js)
+    "app/js/core/store-notes.js",    # the learner's paper notes (split from store.js)
     "app/js/core/store-library.js", # user-word library + merge/import (split from store.js)
     "app/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
     "app/js/core/backup.js",      # one full backup, shared by Backup & move and Start over
@@ -120,6 +123,7 @@ SCRIPTS = [
     "app/js/views/import-ai.js",    # With AI wizard (split from import.js; loads after it)
     "app/js/views/import-text.js",  # From text (split from import.js; loads after it)
     "app/js/views/wallet.js",
+    "app/js/views/notes.js",     # Paper notes: list + editor (#/notes, #/notes/<id>)
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
     "app/js/views/data.js",
     "app/js/views/more.js",        # You (#/more): profile, numbers and every other place

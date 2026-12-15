@@ -93,6 +93,14 @@
         ? { view: "pairs", mode: "one", id: parts[1], query }
         : { view: "pairs", mode: "list", query };
     }
+    // Paper notes: the shelf (#/notes) and one sheet (#/notes/<id>,
+    // #/notes/new for a fresh sheet).
+    if (parts[0] === "notes") {
+      if (parts[1] === "new") return { view: "note", mode: "new", query };
+      return parts[1]
+        ? { view: "note", id: parts[1], query }
+        : { view: "notes", query };
+    }
     // Articles, and one article inside it (#/articles/<id>).
     if (parts[0] === "articles") {
       return parts[1]
@@ -221,13 +229,14 @@
      already has words keeps their library even if they never chose a
      level; the choice is offered in Settings, not forced in their face. */
   function firstRun() {
-    return !VS.profileSet() && !VS.allWords().length && !VS.store.wallet().length;
+    return !VS.profileSet() && !VS.allWords().length && !VS.store.wallet().length &&
+      !(VS.store.noteDocs && VS.store.noteDocs().length);
   }
 
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today", "notes", "note"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
@@ -513,7 +522,7 @@
   /* The You place in the rail: its profile card stands down where a rail
      row already owns the screen (Settings, Words you mix up) or the Add
      row does (Add). */
-  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import"].includes(current.name);
+  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import", "notes", "note"].includes(current.name);
 
   function profileMarkup(ownCurrent) {
     const level = (VS.myLevel && VS.myLevel()) || "";
@@ -828,6 +837,19 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") Object.keys(notePending).forEach(flushNote);
   });
+
+  /* Input modality: rings are for keyboards. A pointer press marks
+     the document data-modality="pointer" and system.css silences
+     every :focus-visible outline while it stands; any keydown hands
+     it back. Founder request (2026-12-15): no outline on hover,
+     click or tap — keyboard travellers keep their soft ring, mouse
+     users never see one. No attribute (first load) shows rings. */
+  document.addEventListener("pointerdown", () => {
+    document.documentElement.dataset.modality = "pointer";
+  }, { passive: true });
+  document.addEventListener("keydown", () => {
+    if (document.documentElement.dataset.modality) document.documentElement.dataset.modality = "keyboard";
+  }, true);
 
   document.addEventListener("keydown", (e) => {
     // An open dialog owns the keyboard while it is up.

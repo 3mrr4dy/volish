@@ -1,0 +1,394 @@
+/* views/notes.css — paper notes: the shelf (#/notes) and the sheet
+   (#/notes/<id>). Scoped to this view's own layout; shared pieces
+   (page head, fields, buttons, the AI panel) stay in their component
+   files. The sheet is the learner's notebook page: --paper-card cream
+   (lamplit warm charcoal at night), ruled lines under body paragraphs
+   and list items at the writing leading, the highlighter yellow kept
+   for the learner's own marks only. */
+
+/* ── The shelf ─────────────────────────────────────────────────── */
+
+/* No width of its own: the shelf and the sheet sit in the shared
+   .page frame (--content-max) like every other screen. */
+.notes-head { margin-bottom: var(--s-2); }
+
+.note-search { margin-top: var(--s-4); }
+.note-search-clear { flex: none; }
+/* .icon-btn's display would otherwise beat the hidden attribute. */
+.note-search-clear[hidden] { display: none; }
+.note-none { margin-top: var(--s-4); color: var(--ink-2); font-size: var(--text-sm); }
+
+.note-list {
+  list-style: none; margin: var(--s-5) 0 0; padding: 0;
+  display: grid; gap: var(--s-3);
+}
+.note-row-item { min-width: 0; }
+.note-row {
+  display: block; padding: var(--s-4);
+  background: var(--paper-card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); color: inherit; text-decoration: none;
+  transition: background var(--fast), border-color var(--fast);
+}
+.note-row:hover { border-color: var(--line-strong); }
+.note-row-title {
+  display: block; color: var(--ink);
+  font-size: var(--text-lg); font-weight: 600; line-height: 1.35;
+  overflow-wrap: anywhere;
+  padding-bottom: var(--s-2); margin-bottom: var(--s-2);
+  border-bottom: 1px solid var(--hairline);
+}
+.note-row-excerpt {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; margin-top: var(--s-1);
+  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5;
+}
+.note-row-meta {
+  display: block; margin-top: var(--s-2);
+  color: var(--ink-3); font-size: var(--text-xs);
+}
+@media (min-width: 1024px) {
+  .note-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── The sheet head ────────────────────────────────────────────── */
+
+.note-head {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3); min-width: 0;
+}
+.note-saved { margin: 0; color: var(--ink-3); font-size: var(--text-xs); text-align: end; margin-inline-start: auto; }
+.note-head-actions { display: flex; gap: var(--s-2); flex: none; }
+.note-opening { margin-top: var(--s-6); }
+
+/* ── The sheet itself ──────────────────────────────────────────── */
+
+.note-sheet {
+  margin-top: var(--s-4); padding: var(--card-pad);
+  background: var(--paper-card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+}
+/* The body surface wears no ring (caret carries it), but the sheet
+   itself answers focus: border takes the accent while writing. */
+.note-sheet:focus-within {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand), var(--shadow-1);
+}
+.note-title {
+  width: 100%; min-width: 0; padding: var(--s-2) 0;
+  background: none; border: 0; border-bottom: 1px solid var(--line);
+  color: var(--ink); font: 700 var(--text-xl)/1.3 var(--font-body);
+  resize: none; overflow: hidden;
+  max-height: calc(var(--text-xl) * 1.3 * 2 + var(--s-4));
+}
+.note-title::placeholder { color: var(--ink-3); font-weight: 600; }
+.note-title:focus { border-bottom-color: var(--brand); }
+
+/* ── The formatting toolbar ────────────────────────────────────── */
+
+.note-toolbar {
+  position: sticky; top: var(--s-2); z-index: var(--z-sticky);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1);
+  margin: var(--s-2) calc(-1 * var(--s-2)) var(--s-3);
+  padding: var(--s-2) var(--s-2);
+  background: var(--paper-card); border-bottom: 1px solid var(--hairline);
+}
+.note-tb-group { display: flex; align-items: center; gap: var(--s-1); flex: none; }
+.note-tb-sep { flex: none; width: 1px; height: 28px; margin-inline: var(--s-1); background: var(--line); }
+/* Labeled buttons size to their word; letter buttons stay square-ish. */
+.note-tb-btn { flex: none; width: auto; min-width: var(--tap); padding-inline: var(--s-3); gap: var(--s-2); }
+.note-tb-word { font-size: var(--text-xs); font-weight: 600; line-height: 1.1; }
+/* Letter buttons carry a ghost word line so every button shares one
+   two-row baseline (icon buttons stack icon over word). */
+.note-tb-word.is-ghost { visibility: hidden; }
+@media (max-width: 1023px) {
+  .note-tb-sep { display: none; }
+  .note-toolbar { row-gap: var(--s-2); }
+}
+/* Print/Save PDF live at the toolbar's trailing end from 600px up, so
+   they stay reachable mid-note (the toolbar sticks); the head pair
+   stands down there. Below 600px the head pair carries printing. */
+.note-tb-finish { display: none; }
+@media (min-width: 600px) {
+  .note-tb-finish { display: flex; margin-inline-start: auto; }
+  .note-head-actions { display: none; }
+}
+.note-tb-btn[aria-pressed="true"] {
+  background: var(--brand-soft); color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.note-tb-letter { font-weight: 700; font-size: var(--text-md); line-height: 1; }
+.note-tb-letter.is-i { font-family: var(--font-ipa); font-style: italic; }
+.note-tb-letter.is-u { text-decoration: underline; text-underline-offset: .15em; }
+.note-tb-letter.is-h { font-size: var(--text-sm); }
+.note-tb-letter.is-h i { font-style: normal; font-size: .8em; }
+.note-tb-letter.is-body { font-size: var(--text-xs); font-weight: 600; }
+@media (max-width: 599px) {
+  /* Two rows, all controls reachable, and the bar scrolls away so it
+     never eats the small writing viewport above the keyboard. The
+     head Print/PDF pair stays compact (natural width, wraps under
+     the saved line) instead of a full-width row over the writing. */
+  .note-toolbar { position: static; }
+}
+
+/* ── The writing ───────────────────────────────────────────────── */
+
+.note-body {
+  min-block-size: calc(var(--text-md) * var(--note-leading) * 4);
+  color: var(--ink); font-size: var(--text-md); line-height: var(--note-leading);
+  overflow-wrap: break-word; caret-color: var(--caret);
+}
+.note-body.is-empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-3); pointer-events: none;
+}
+/* Ruled lines ride under each body paragraph and list item, at the
+   writing leading, so the rule lands under the line it belongs to.
+   Headings and quotes sit on the sheet bare, like a notebook. Live
+   typing can still produce div paragraphs in some browser dialects
+   (the sanitizer folds them to p on save), so divs rule and space
+   exactly like paragraphs while writing. */
+.note-body p, .note-body li, .note-body div {
+  background-image: linear-gradient(to bottom, transparent calc(1em * var(--note-leading) - 1px), var(--hairline) calc(1em * var(--note-leading)));
+  background-size: 100% calc(1em * var(--note-leading));
+}
+.note-body p, .note-body div, .note-print-body p { margin: 0 0 calc(1em * var(--note-leading) * 0.5); }
+/* Blank paragraphs a paste leaves behind are spacing, not content:
+   the half-line margin above already separates paragraphs. */
+.note-body p:has(> br:only-child) { display: none; }
+/* The sheet surface itself never wears the app ring: the caret and
+   the sheet's own border carry focus here (founder request). */
+.note-body:focus { outline: none; }
+.note-body:focus-visible { outline: none; }
+.note-body li, .note-print-body li { margin: 0; }
+.note-body ul, .note-body ol, .note-print-body ul, .note-print-body ol {
+  margin: 0 0 calc(1em * var(--note-leading)); padding-inline-start: var(--s-6);
+}
+.note-body h2, .note-print-body h2 {
+  margin: var(--s-4) 0 var(--s-2); color: var(--ink);
+  font-size: var(--text-xl); font-weight: 700; line-height: 1.3;
+}
+.note-body h3, .note-print-body h3 {
+  margin: var(--s-4) 0 var(--s-2); color: var(--ink);
+  font-size: var(--text-lg); font-weight: 600; line-height: 1.35;
+}
+.note-body blockquote, .note-print-body blockquote {
+  margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4);
+  background: var(--note-soft); color: var(--note-ink); border-radius: var(--r-md);
+}
+.note-body blockquote p, .note-print-body blockquote p { margin-bottom: 0; }
+.note-body mark, .note-print-body mark {
+  background: var(--mark); color: var(--on-mark);
+  border-radius: var(--r-xs); padding-inline: var(--s-1);
+}
+.note-body hr, .note-print-body hr {
+  margin: var(--s-4) 0; border: 0; border-top: 1px solid var(--line-strong);
+}
+/* Comparison tables (Wrong | Correct) set like a ruled exercise row:
+   hairline cells, the header on the note-soft slip tone. */
+.note-body table, .note-print-body table {
+  border-collapse: collapse; width: 100%;
+  margin: 0 0 calc(1em * var(--note-leading) * 0.5);
+}
+.note-body th, .note-body td, .note-print-body th, .note-print-body td {
+  border: 1px solid var(--line); padding: var(--s-2) var(--s-3);
+  text-align: start; vertical-align: top; overflow-wrap: anywhere;
+}
+.note-body th, .note-print-body th { background: var(--note-soft); color: var(--note-ink); font-weight: 600; }
+.note-body ::selection { background: var(--brand-soft); }
+/* The learner's own Arabic gets its own voice at its own scale,
+   block by block (dir=auto is set live; storage stays attribute-free). */
+.note-body p:dir(rtl), .note-body li:dir(rtl), .note-body div:dir(rtl),
+.note-print-body p:dir(rtl), .note-print-body li:dir(rtl) {
+  font-family: var(--font-arabic);
+  font-size: calc(1em * var(--arabic-scale));
+}
+/* Headings scale from their own size, not the parent's em. */
+.note-body h2:dir(rtl), .note-print-body h2:dir(rtl) {
+  font-family: var(--font-arabic);
+  font-size: calc(var(--text-xl) * var(--arabic-scale));
+}
+.note-body h3:dir(rtl), .note-print-body h3:dir(rtl) {
+  font-family: var(--font-arabic);
+  font-size: calc(var(--text-lg) * var(--arabic-scale));
+}
+
+.note-sheet-foot {
+  display: flex; flex-wrap: wrap; gap: var(--s-2);
+  margin-top: var(--s-4); padding-top: var(--s-3);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-3); font-size: var(--text-xs);
+}
+.note-chars { font-weight: 600; color: var(--ink-2); }
+.note-help { margin-top: var(--s-3); color: var(--ink-3); font-size: var(--text-xs); }
+.note-help summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+.note-help p { margin: var(--s-1) 0 0; line-height: 1.6; }
+
+/* ── AI panel and the note's own actions ───────────────────────── */
+
+/* The AI slip: the teacher's margin note under the sheet — slate
+   (--note-*) ground, ink-blue actions, its own numbered steps.
+   Shared pieces (level chip, provider tiles) keep their behavior;
+   this composition is the sheet's own. */
+.ai2 {
+  margin-top: var(--s-5);
+  background: var(--note-soft); color: var(--note-ink);
+  border: 1px solid var(--note-line); border-radius: var(--r-lg);
+}
+.ai2[open] { box-shadow: var(--shadow-1); }
+.ai2-head {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: 64px; padding: var(--s-3) var(--s-4);
+  list-style: none; cursor: pointer;
+}
+.ai2-head::-webkit-details-marker { display: none; }
+.ai2-ico {
+  display: grid; place-items: center; flex: none;
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--note-line); color: var(--brand);
+}
+.ai2-head-copy { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.ai2-head-copy b { font-size: var(--text-sm); font-weight: 600; color: var(--note-ink); }
+.ai2-head-copy small { font-size: var(--text-xs); font-weight: 500; line-height: 1.5; color: var(--ink-2); }
+.ai2-open {
+  display: flex; align-items: center; gap: var(--s-1); flex: none;
+  color: var(--brand); font-size: var(--text-xs); font-weight: 600;
+}
+.ai2-open .icon { transition: transform var(--fast); }
+.ai2[open] .ai2-open .icon { transform: rotate(90deg); }
+.ai2-body {
+  display: grid; gap: var(--s-4);
+  padding: var(--s-4); border-top: 1px solid var(--note-line);
+}
+.ai2-mode { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.ai2-choice {
+  display: grid; gap: 2px; min-height: var(--tap); padding: var(--s-3);
+  text-align: start; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--note-line);
+  border-radius: var(--r-md); color: var(--ink);
+  transition: border-color var(--fast), box-shadow var(--fast);
+}
+.ai2-choice small { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.45; }
+.ai2-choice-t { font-size: var(--text-sm); font-weight: 600; }
+.ai2-choice[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+.ai2-choice[aria-pressed="true"] .ai2-choice-t { color: var(--brand); }
+.ai2-level { min-width: 0; }
+.ai2-step { display: flex; align-items: flex-start; gap: var(--s-3); min-width: 0; }
+.ai2-n {
+  display: grid; place-items: center; flex: none;
+  width: 26px; height: 26px; border-radius: var(--r-pill);
+  background: var(--surface); border: 1px solid var(--note-line);
+  color: var(--brand); font-size: var(--text-xs); font-weight: 600;
+}
+.ai2-step-body { display: grid; gap: var(--s-2); flex: 1; min-width: 0; }
+.ai2-step-body h3 { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--note-ink); }
+.ai2-step-note { margin: 0; font-size: var(--text-xs); font-weight: 500; line-height: 1.55; color: var(--ink-2); }
+.ai2-prompt { border: 1px solid var(--note-line); border-radius: var(--r-md); background: var(--surface); }
+.ai2-prompt summary {
+  display: flex; align-items: center; min-height: var(--tap);
+  padding: 0 var(--s-3); cursor: pointer;
+  color: var(--brand); font-size: var(--text-xs); font-weight: 600;
+}
+.ai2-prompt-text {
+  margin: 0; padding: var(--s-3); border-top: 1px solid var(--hairline);
+  max-height: 180px; overflow: auto;
+  color: var(--ink-2); font: 400 var(--text-xs)/1.6 var(--font-body);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ai2-input {
+  width: 100%; min-height: 110px; padding: var(--s-3); resize: vertical;
+  border: 1px solid var(--note-line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--text-sm); line-height: 1.6;
+}
+.ai2-apply-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.ai2-apply-row .hint { margin: 0; flex: 1 1 220px; color: var(--ink-2); }
+@media (max-width: 599px) {
+  .ai2-mode { grid-template-columns: 1fr; }
+}
+/* After "Put it on the page": a persistent strip (not a fading
+   toast) until the next edit or dismiss — the replaced writing
+   stays recoverable beyond the toast's few seconds. */
+.ai2-undo {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
+  background: var(--surface); border: 1px solid var(--note-line);
+  font-size: var(--text-xs); font-weight: 500; color: var(--ink-2);
+}
+.ai2-undo[hidden] { display: none; }
+.ai2-undo-text { flex: 1 1 180px; }
+/* The rendered-result preview reuses the sheet's own typography. */
+.ai2-result { min-block-size: 0; padding: var(--s-3); }
+.ai2-result-box {
+  border: 1px solid var(--note-line); border-radius: var(--r-md);
+  background: var(--paper-card);
+}
+.ai2-result-box summary {
+  display: flex; align-items: center; min-height: var(--tap);
+  padding: 0 var(--s-3); cursor: pointer;
+  color: var(--brand); font-size: var(--text-xs); font-weight: 600;
+}
+/* The selection bar: formatting where the thumb already is, shown
+   only while words are selected in the sheet on phone widths. */
+.note-selbar {
+  position: fixed; left: var(--gutter); right: var(--gutter);
+  bottom: calc(var(--dock-clear) + var(--s-2)); z-index: var(--z-float);
+  display: flex; align-items: center; justify-content: center; gap: var(--s-1);
+  padding: var(--s-2);
+  background: var(--paper-card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-2);
+}
+.note-selbar[hidden] { display: none; }
+@media (min-width: 600px) {
+  .note-selbar { display: none; }
+}
+.note-actions {
+  display: flex; flex-wrap: wrap; gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+.note-delete { margin-inline-start: auto; }
+/* Phones: the row wraps, and the auto margin would strand Delete alone
+   on its own line. A 2×2 grid instead — every button fills its cell. */
+@media (max-width: 599px) {
+  .note-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .note-delete { margin-inline-start: 0; }
+}
+
+/* ── The printed sheet (always light: .print-doc pins the day ink) ── */
+
+.note-print-doc { display: none; }
+.note-print-doc, .note-pdf-doc {
+  background: var(--surface); color: var(--ink);
+  padding: var(--s-6); border-radius: var(--r-lg);
+}
+.note-print-title {
+  margin: 0 0 var(--s-2); font-size: var(--text-2xl); font-weight: 700; line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.note-print-meta {
+  margin: 0 0 var(--s-5); padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3); font-size: var(--text-xs);
+}
+.note-print-body { font-size: var(--text-md); line-height: var(--note-leading); }
+.note-print-foot {
+  margin-top: var(--s-6); padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3); font-size: var(--text-xs);
+}
+.note-pdf-doc { width: 186mm; padding: 0; border-radius: 0; }
+.note-pdf-doc .ar-word { display: inline-block; margin-inline-start: .28em; }
+.note-pdf-doc .ar-word:first-child { margin-inline-start: 0; }
+
+@media print {
+  body { background: #fff; }
+  .nav-rail, .nav-dock, .update-bar, .install-nudge, .no-print, .toast, .added-pop, .break-card, .confetti, .skip-link { display: none !important; }
+  .page:has(> .note-print-doc) { display: block; padding: 0; max-width: none; }
+  .page:has(> .note-print-doc) > *:not(.note-print-doc) { display: none !important; }
+  .note-print-doc {
+    display: block; width: auto; padding: 0;
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  .view-enter { animation: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@page { size: A4; margin: 12mm; }

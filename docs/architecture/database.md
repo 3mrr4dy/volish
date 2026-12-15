@@ -4,11 +4,11 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 
 ## The database (`core/db.js`, `core/store.js`)
 
-The learner's data lives in one IndexedDB database (`volish`, v1; the pre-rebrand `vocabstudy` database is copy-migrated into an empty `volish` on first open — verified by counts and record fingerprints, re-checked against the legacy database before it is deleted; a bare rename would orphan learner data) with
+The learner's data lives in one IndexedDB database (`volish`, v2 — v2 added the `noteDocs` store for paper notes; the upgrade creates only missing stores, so v1 data is untouched; the pre-rebrand `vocabstudy` database is copy-migrated into an empty `volish` on first open — verified by counts and record fingerprints, re-checked against the legacy database before it is deleted; a bare rename would orphan learner data) with
 an object store per kind: `library` (the word fields plus a derived `_id`
 and the learner's own `seq` order), `progress` (box, due, right, wrong per
-word), `notes`, `wallet`, `walletFolders`, `pairs` (with its `pairKey`
-index), `history` (one row per study day), `meta` (settings, streak,
+word), `notes` (per-word memory tricks — not documents), `wallet`, `walletFolders`, `pairs` (with its `pairKey`
+index), `noteDocs` (the learner's paper notes: title + sanitized body HTML, `core/store-notes.js` / `core/note-format.js`), `history` (one row per study day), `meta` (settings, streak,
 today, done, best, article marks, the word-of-the-day card cache and the
 other singletons) and `kv` for
 small screen-owned values (the pairs draft).

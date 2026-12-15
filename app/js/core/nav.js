@@ -18,7 +18,7 @@
      label      visible label
      icon       core/icons.js name
      route      base href, or a function resolving it (Community)
-     count      null | "due" | "learnReady" | "library" | "wallet" | "articles"
+     count      null | "due" | "learnReady" | "library" | "wallet" | "notes" | "articles"
      group      rail group: "action" | "top" | "Study" | "Your words" |
                 "Explore" | "pinned"
      youGroup   You page group: "Your words" | "Plan" | "Explore" | "App" |
@@ -46,6 +46,7 @@
     { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", dock: "library" },
     { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", dock: "wallet" },
     { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", group: "Your words", youGroup: "Your words" },
+    { id: "notes", label: "Notes", icon: "pen", route: "#/notes", count: "notes", group: "Your words", youGroup: "Your words" },
     { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
     { id: "votube", label: "Votube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
     { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", youGroup: "Plan" },
@@ -91,6 +92,7 @@
             ? Math.min(VS.newLeftToday(), VS.store.newWords().length) : 0;
         case "library": return VS.store.totals().words || 0;
         case "wallet": return VS.store.wallet().length;
+        case "notes": return VS.store.noteDocs ? VS.store.noteDocs().length : 0;
         case "articles": return (window.VS_ARTICLES || []).length;
         default: return 0;
       }
@@ -102,7 +104,7 @@
      (the profile card stands down there), so this predicate is broader
      than the rail's profile-card current rule. */
   const YOU_STACK = ["more", "settings", "share", "shared", "backup", "data", "transfer", "progress",
-    "paths", "path", "today", "pairs", "import"];
+    "paths", "path", "today", "pairs", "notes", "note", "import"];
 
   /* Is this place the screen on show? Read through VS.app (app.js owns
      the router state). Practice owns its activities; Recall owns due
@@ -127,6 +129,7 @@
       case "library": return c === "library";
       case "wallet": return c === "wallet";
       case "pairs": return c === "pairs";
+      case "notes": return c === "notes" || c === "note";
       case "articles": return c === "articles" || c === "article";
       case "votube": return ["votube", "votubeChannels", "votubeChannel", "votubeWatch"].includes(c);
       case "share": return c === "share" || c === "shared";
@@ -150,6 +153,7 @@
         case "learnReady": label += " — " + count + " ready"; break;
         case "library": label += " — " + VS.plural(count, "word"); break;
         case "wallet": label += " — " + VS.plural(count, "word"); break;
+        case "notes": label += " — " + VS.plural(count, "paper note"); break;
         case "articles": label += " — " + VS.plural(count, "article"); break;
         default: break;
       }

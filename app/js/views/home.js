@@ -372,6 +372,7 @@
     if (newCount && nextKey !== "learn") doors.push({ href: "#/new/cards", key: "new", ico: "cards-new", name: "New words", note: newCount + " ready to learn" });
     if (quickN) doors.push({ href: "#/quick", key: "quick", ico: "bolt", name: "Quick 5", note: VS.plural(quickN, "word") + " to keep warm" });
     if (trickyN) doors.push({ href: "#/tricky/quiz", key: "tricky", ico: "swap", name: "Mix-ups", note: VS.plural(trickyN, "word") + " to fix" });
+    doors.push({ href: "#/notes", key: "notes", ico: "pen", name: "Notes", note: "Write on paper, saved here" });
     const shown = doors.filter((d) => d.href !== act.href);
     return html`
       <section class="home-tools" aria-labelledby="homeToolsTitle">

@@ -97,6 +97,7 @@
   function hereCard() {
     const t = VS.store.totals();
     const notes = Object.keys(VS.store.notesAll()).length;
+    const docs = (VS.store.noteDocs ? VS.store.noteDocs() : []).length;
     const age = backupAge();
     const warn = age === null
       ? html`<b>No copy yet.</b> If this browser's data is cleared, your words go with it.`
@@ -116,6 +117,7 @@
           <div><dt>Words</dt><dd>${VS.allWords().length}</dd></div>
           <div><dt>Studied</dt><dd>${t.started}</dd></div>
           <div><dt>Notes</dt><dd>${notes}</dd></div>
+          <div><dt>Paper notes</dt><dd>${docs}</dd></div>
           <div><dt>Last backup</dt><dd>${age === null ? "Never" : ageText(age)}</dd></div>
         </dl>
         ${warn ? html`<p class="data-warn">${warn}</p>` : ""}
@@ -147,6 +149,7 @@
         VS.plural(i.words, "word"),
         i.studied + " studied",
         VS.plural(i.notes, "note"),
+        i.docs ? VS.plural(i.docs, "paper note") : "",
       ].filter(Boolean).join(" · ");
       return html`
         <div class="data-picked" role="group" aria-labelledby="data-picked-name">

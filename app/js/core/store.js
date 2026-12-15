@@ -53,6 +53,7 @@
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
     pairs: [],                                     // two words the learner mixes up, with the AI's comparison (views/pairs.js)
+    noteDocs: [],                                  // the learner's own paper notes: [{ id, title, body, created, updated }] (core/store-notes.js)
     votube: {
       channels: [],                                // the learner's channels, seeded once with starter channels (core/store-votube.js)
       lists: [                                       // starter shelves; the learner can rename or delete any of them
@@ -106,6 +107,7 @@
        normalizers are exactly the failure this guards against. */
     if (!VS.store || typeof VS.store._normalizeWallet !== "function" ||
         typeof VS.store._normalizePairs !== "function" ||
+        typeof VS.store._normalizeNoteDocs !== "function" ||
         typeof VS.store._normalizeVotube !== "function") return null;
     try {
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved, {
@@ -138,6 +140,7 @@
       // everything else to General.
       VS.store._normalizeWallet(st);
       VS.store._normalizePairs(st);
+      VS.store._normalizeNoteDocs(st);
       VS.store._normalizeVotube(st);
       // The old "this word has more than one meaning" question is gone. Drop
       // its stored flag so an old save never resurrects it; a spelling flag stays.
@@ -648,6 +651,7 @@
     while (Date.now() < normalizersDeadline) {
       if (VS.store && typeof VS.store._normalizeWallet === "function" &&
           typeof VS.store._normalizePairs === "function" &&
+          typeof VS.store._normalizeNoteDocs === "function" &&
           typeof VS.store._normalizeVotube === "function") break;
       await new Promise((resolve) => setTimeout(resolve, 25));
     }

@@ -577,6 +577,21 @@ def check_store(errors: list[str]) -> None:
         errors.extend(fails or ["test_store.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
 
 
+def check_notes(errors: list[str]) -> None:
+    """Paper-note sanitizer + converters (core/note-format.js) behave as pinned."""
+    node = shutil.which("node")
+    if not node:
+        return
+    try:
+        run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_notes.js")], capture_output=True, text=True, timeout=40)
+    except subprocess.TimeoutExpired:
+        errors.append("test_notes.js: timed out")
+        return
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        errors.extend(fails or [f"test_notes.js crashed: {((run.stderr or run.stdout).strip().splitlines() or ['?'])[-1]}"])
+
+
 def check_wotd(errors: list[str]) -> None:
     """Word-of-the-day parsing, enrichment picks and the day cache behave as pinned."""
     node = shutil.which("node")
@@ -1121,6 +1136,7 @@ def main(argv: list[str]) -> int:
     check_static_summary(errors)
     check_storage(errors)
     check_db(errors)
+    check_notes(errors)
     check_sessions(errors)
     check_store(errors)
     check_wotd(errors)

@@ -10,6 +10,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Paper notes: your own notebook page in Notes (the You page, the
+  desktop rail and a Home door). Write anything — a grammar rule, a
+  plan, words to keep — on a ruled sheet, format it (headings, lists,
+  highlight, quote), and it saves itself on this device. Ask AI to
+  write or tidy it from its title at your level and in your spoken
+  Arabic, paste the answer back onto the sheet, then print it,
+  download it as PDF or as a text file. Notes ride along in your
+  backup file. See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-15).
 - Word of the day on Home: one new English word a day from Wiktionary
   (free, no account or key), with pronunciation and an example when free
   dictionaries have them. Add it to your words like any word from Add, or

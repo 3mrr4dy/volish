@@ -91,10 +91,12 @@
     const box = (p) => (Array.isArray(p) ? p[0] : (p && p.box)) || 0;
     const library = Array.isArray(data.library) ? data.library.filter((w) => w && w.word) : [];
     const notes = data.notes && typeof data.notes === "object" ? Object.values(data.notes).filter(Boolean).length : 0;
+    const docs = Array.isArray(data.noteDocs) ? data.noteDocs.length : 0;
     return {
       words: library.length,
       studied: Object.values(data.words).filter((p) => box(p) > 0).length,
       notes,
+      docs,
       exported: /^\d{4}-\d{2}-\d{2}$/.test(data.exported || "") ? data.exported : "",
     };
   }

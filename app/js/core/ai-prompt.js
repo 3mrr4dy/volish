@@ -177,6 +177,28 @@
     VS.aiLearnerLine() + " Choose the " + n + " most useful English words and phrases about “" + topic + "” for my level.",
     "Every word you choose must be CEFR " + (VS.levelCode() || "B1") + " or easier — never above my level, unless the topic has no word at my level for something people there really need (then, and only then, take the common word everyone uses). Pick the words people really use in that situation. One block per word, with the meaning that fits this topic:",
     ...answerShape(false)].join("\n");
+  /** A paper note (views/notes.js): write one from my title, or tidy
+      the draft I already have. The answer comes straight back onto the
+      sheet, so the shape is pinned: only the note, light markdown the
+      app can set (headings, lists, bold, ==highlight==), English at my
+      level, and any Arabic help in my own spoken dialect. */
+  VS.aiPromptNote = (title, bodyText, mode) => {
+    const d = VS.myDialect();
+    const dialectLine = d
+      ? "I speak " + d[1] + " at home. If a short Arabic help line would genuinely help me remember a rule, write it in that spoken Arabic — the way a friend there would say it, not news or textbook Arabic. Keep such lines rare and short; the note itself stays in English."
+      : "Any short Arabic help line must be in clear, simple Modern Standard Arabic with everyday words. Keep such lines rare; the note itself stays in English.";
+    const mine = String(bodyText || "").trim();
+    const task = mode === "tidy" && mine
+      ? "Here is my draft note. Tidy it into a clean study note: keep every fact and example I wrote, fix the English, and format it so I can revise from it."
+      : "Write a complete study note on this topic for me: the rule in one clear sentence first, then how to use it, with short everyday examples (at most three per point), and the mistakes Arabic speakers usually make with it, each with the correct form. Keep it as short as the topic allows — a note I can revise in two minutes, not an essay.";
+    return [
+      VS.aiLearnerLine() + " " + task,
+      dialectLine,
+      "Reply with the finished note inside ONE markdown code block (```markdown … ```) so I can copy it in one tap — nothing outside the block: no introduction, no explanation of what you did, no closing words. Format it in simple markdown: a \"#\" heading only if the note truly needs sections, \"##\" for a part title, \"-\" for bullet lists, \"1.\" for numbered steps, \"**bold**\" for the few words that carry the rule, \"==highlighted==\" for one thing to remember, \">\" for one short line to say to myself, and a \"| Wrong | Correct |\" markdown table (with a --- separator row) when comparing mistakes with their fixes. Short paragraphs, one idea each.",
+      "Title: " + title,
+      mine ? "My draft:\n" + mine.slice(0, 6000) : "",
+    ].filter(Boolean).join("\n\n");
+  };
   /** Arabic I know → the natural English for it. */
   VS.aiPromptArabic = (arabic) => [
     VS.aiLearnerLine() + " For EACH Arabic word or phrase below, give the most natural English word or phrase with that meaning.",

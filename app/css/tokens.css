@@ -44,6 +44,11 @@
   --chart-brand: var(--brand-fill);
   --on-brand:   #ffffff;
   --caret:        var(--brand-fill);   /* text caret: the accent fill by day, soft ink at night */
+  /* The focus ring's colour: the accent softened toward white — still
+     ≥3:1 on paper/surface (AA for focus indicators) but a calm light
+     blue instead of the solid accent at ~8:1. Follows the chosen
+     accent automatically; Night keeps the pale tint (below). */
+  --focus-ring:   color-mix(in srgb, var(--brand) 66%, white);
 
   /* Logo primitives (brand identity): sampled exact from
      assets/favicon.svg + icon-192.png — blue field, yellow dash, white
@@ -224,6 +229,7 @@
   --word-pad: 40px;
   --word-ar-w: 240px;
   --print-max: 1320px;     /* print controls beside their sheet */
+  --note-leading: 1.65;   /* the ruled sheet's line: editor body leading, and the rule period at calc(1em × this) — they must land together (views/notes.js) */
   --form-narrow: 440px;    /* the Spell answer form, centred in its card */
   --sheet-narrow: 440px;   /* narrow sheets and their kin: toast, install, confirm, word-card toast */
   /* Provider brands (ai-bits.css tiles): each AI's own mark colours, day and
@@ -357,6 +363,7 @@
        old night fill so a full-width button glows less in a dark room;
        white labels keep ≥ 5:1 on fill and hover. */
     --brand:      #aab6dd; /* quiet slate-blue tint: links, icons, focus rings */
+    --focus-ring: #aab6dd; /* already a soft tint: high contrast on the dark desk, nothing to soften */
     --brand-fill: #3a54cf;
     --brand-fill-hover: #4a63d6;
     --on-brand:   #ffffff;

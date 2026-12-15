@@ -126,6 +126,7 @@ function loadStore(split) {
        starts, so the poll passes at once and normalizeSaved fails. */
     VS.store._normalizeWallet = () => { throw new Error("wallet boom"); };
     VS.store._normalizePairs = (st) => st;
+    VS.store._normalizeNoteDocs = (st) => st;
     VS.store._normalizeVotube = (st) => st;
     return;
   }
@@ -133,6 +134,8 @@ function loadStore(split) {
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-pairs.js"));
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-articles.js"));
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-votube.js"));
+  require(path.join(__dirname, "..", "..", "app", "js", "core", "note-format.js"));
+  require(path.join(__dirname, "..", "..", "app", "js", "core", "store-notes.js"));
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-library.js"));
 }
 

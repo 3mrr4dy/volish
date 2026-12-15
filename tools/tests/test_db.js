@@ -66,6 +66,10 @@ const state = {
     bExample: "A good effect.", trap: "Effected as a verb.", wrong: "", right: "", memory: "",
     answer: "difference: …", added: "2026-12-05",
   }],
+  noteDocs: [
+    { id: "nabc123", title: "First note", body: "<p>Hello <strong>bold</strong></p>", created: 1765000000000, updated: 1765100000000 },
+    { id: "ndef456", title: "Second note", body: "<p>Fish &amp; chips</p>", created: 1765200000000, updated: 1765300000000 },
+  ],
   history: { "2026-12-08": [40, 31, 1800, 3, 2], "2026-12-09": [12, 9, 540, 2, 3] },
   votube: {
     channels: [{ id: "UCabcdefghijklmnopqrstuv", title: "BBC Learning", handle: "bbclearning", lists: ["ielts"], added: "2026-12-01" }],
@@ -90,6 +94,7 @@ eq("notes", back.notes, state.notes);
 eq("wallet order+fields", back.wallet, state.wallet);
 eq("folders order", back.walletFolders, state.walletFolders);
 eq("pairs (no seq/pairKey leaks)", back.pairs, state.pairs);
+eq("noteDocs (no seq leaks)", back.noteDocs, state.noteDocs);
 eq("history", back.history, state.history);
 db.META_KEYS.forEach((k) => eq("meta " + k, back[k], state[k]));
 eq("votube meta round-trip", back.votube, state.votube);
@@ -99,6 +104,9 @@ eq("library _id of variant", records.library[2]._id, "bank~ضفه");
 eq("library seq", records.library.map((r) => r.seq), [0, 1, 2]);
 eq("progress record", records.progress.find((r) => r.id === "bank"),
   { id: "bank", box: 5, due: "2027-01-08", right: 9, wrong: 0 });
+eq("noteDoc seq", records.noteDocs.map((r) => r.seq), [0, 1]);
+eq("noteDoc record", records.noteDocs[0], Object.assign({}, state.noteDocs[0], { seq: 0 }));
+ok("noteDocs is a diff store", db.DIFF_STORES.includes("noteDocs"));
 eq("pairKey on record", records.pairs[0].pairKey, VS.pairKey("affect", "effect"));
 ok("pairKey is order-insensitive", VS.pairKey("effect", "affect") === VS.pairKey("affect", "effect"));
 ok("meta has settings sentinel", records.meta.some((r) => r.key === "settings"));
@@ -119,6 +127,22 @@ ok("grade writes no library rows", !d1.puts.library);
 ok("grade writes changed meta (today)", (d1.puts.meta || []).some((r) => r.key === "today"));
 ok("grade writes changed history row", (d1.puts.history || []).some((r) => r.date === "2026-12-09"));
 ok("grade deletes nothing", !Object.keys(d1.deletes).length);
+
+/* Editing one paper note → its noteDocs row is put; deleting one → deleted. */
+const editedNote = JSON.parse(JSON.stringify(state));
+editedNote.noteDocs[0].title = "First note (edited)";
+editedNote.noteDocs[0].updated = 1765400000000;
+const dNote1 = db.diffRecords(db.toRecords(editedNote), acked);
+eq("edit a noteDoc puts only that record", (dNote1.puts.noteDocs || []).map((r) => r.id), ["nabc123"]);
+eq("edit a noteDoc record carries the new title",
+  dNote1.puts.noteDocs && dNote1.puts.noteDocs[0].title, "First note (edited)");
+ok("edit a noteDoc deletes nothing", !Object.keys(dNote1.deletes).length);
+
+const deletedNote = JSON.parse(JSON.stringify(state));
+deletedNote.noteDocs = deletedNote.noteDocs.filter((d) => d.id !== "ndef456");
+const dNote2 = db.diffRecords(db.toRecords(deletedNote), acked);
+eq("delete a noteDoc deletes its row", dNote2.deletes.noteDocs, ["ndef456"]);
+ok("delete a noteDoc puts nothing", !dNote2.puts.noteDocs);
 
 /* A field reordered by hand is still the same record. */
 const shuffled = JSON.parse(JSON.stringify(records.progress[0]));
