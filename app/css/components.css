@@ -784,7 +784,13 @@
     scroll-margin-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--s-6) + var(--s-2) + 52px + var(--s-3));
   }
 }
-.word-row-flag { white-space: nowrap; display: inline-block; }
+.today-long { display: inline; }
+.today-short { display: none; }
+@media (max-width: 374px) {
+  .today-long { display: none; }
+  .today-short { display: inline; }
+}
+.word-row-flag { white-space: nowrap; display: inline-block; color: var(--note-ink); background: var(--note-soft); border: 1px solid var(--note-line); border-radius: var(--r-sm); padding: 0 var(--s-2); font-weight: 600; }
 /* Tags: your own groups of words. A tag chip opens the library filtered by it. */
 .tag {
   display: inline-flex; align-items: center; gap: var(--s-1); min-height: 28px; padding: 0 var(--s-2);

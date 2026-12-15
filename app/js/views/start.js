@@ -512,7 +512,7 @@
         });
         form.addEventListener("submit", (e) => {
           e.preventDefault();
-          const sel = VS.$(".start-country", root);
+          const sel = root.querySelector("select[name=dialect]");
           if (sel && validCountry(sel.value)) country = sel.value;
           const radio = root.querySelector("input[name=level]:checked");
           if (radio && validLevel(radio.value)) level = radio.value;

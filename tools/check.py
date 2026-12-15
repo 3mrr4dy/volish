@@ -1224,6 +1224,14 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                     pass
         return out
 
+    duration_token_values = set()
+    for _dn in ("--fast", "--base", "--slow", "--draw"):
+        _dv = _root_props.get(_dn, "")
+        if _dv.endswith("ms"):
+            try:
+                duration_token_values.add(float(_dv[:-2]))
+            except ValueError:
+                pass
     lh_token_values = _num_values("--lh-", "")
     track_token_values = _num_values("--track-", "em")
     spacing_token_values = _num_values("--s-", "px")
@@ -1473,7 +1481,7 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                 raw_durs = [(float(n) * (1000 if u == "s" else 1), n + u)
                             for n, u in re.findall(r"(\d+(?:\.\d+)?)(ms|s)\b", blanked)]
                 for ms, tok in raw_durs:
-                    if ms in (140.0, 240.0, 320.0, 560.0):
+                    if ms in duration_token_values:
                         fail(rel, raw_text, decl_pos, "duration",
                              f"raw duration {tok!r} equals a motion token — use var(--fast/--base/--slow/--draw)")
                 if re.search(r"cubic-bezier\(|\b(linear|ease-in-out|ease-in|ease-out|ease|step-start|step-end)\b", blanked):

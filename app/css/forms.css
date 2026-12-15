@@ -201,7 +201,6 @@
 .word-check > span > .icon, .spell-check-q > .icon { flex: none; display: inline-block; vertical-align: -3px; margin-inline-end: var(--s-1); }
 .word-check b { color: var(--ink); }
 .word-check .btn { min-height: var(--tap); }
-.word-row-flag { color: var(--note-ink); background: var(--note-soft); border: 1px solid var(--note-line); border-radius: var(--r-sm); padding: 0 var(--s-2); font-weight: 600; }
 
 /* ── Add-word line (moved from views/home.css 2026-12-15: it is the
    .field-xl row the Add screen emits, beside the field components). ── */

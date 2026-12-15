@@ -47,6 +47,7 @@ TOKENS = """:root {
   --note-soft: #eef2f8; --note-ink: #22344f;
   --lh-normal: 1.5; --lh-none: 1;
   --text-sm: .9375rem; --font-body: sans-serif; --shadow-1: 0 1px 2px #000; --ease: linear;
+  --fast: 140ms; --base: 240ms; --slow: 320ms; --draw: 560ms;
   --track-word: .01em;
   --s-1: 4px; --s-2: 8px; --s-3: 12px;
 }
@@ -328,6 +329,18 @@ expect("(xviii) unused token fails",
        any("--dead-token" in e for e in errors), "; ".join(errors))
 expect("(xviii2) used token --ink not flagged",
        not any("--ink is defined" in e for e in errors), "; ".join(errors))
+
+# (xix) keyword easings and undefined font tokens also fail (V1 flags).
+errors, _ = design({"app/css/components.css": ".bad { transition: opacity 99ms ease; }\n"})
+expect("(xix) raw ease keyword fails",
+       any("design-token easing" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".bad { font-family: var(--font-nope); }\n"})
+expect("(xix2) undefined --font-* fails",
+       any("design-token font-family" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/views/print.css": ".ok { box-shadow: 0 2px 8px #000; }\n"})
+expect("(xix3) lazy pure shadow warns, does not error",
+       not any("box-shadow" in e for e in errors)
+       and any("box-shadow-pure" in w for w in warnings), f"errors={errors} warnings={warnings}")
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

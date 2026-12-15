@@ -107,12 +107,9 @@
 .wk-days li { display: grid; justify-items: center; gap: var(--s-1); }
 .wk-days small { font-size: var(--text-2xs); color: var(--ink-3); white-space: nowrap; }
 /* Seven columns and "Today" collide on a 320px phone with Larger text;
-   "Now" says the same thing in three letters. */
-.today-long { display: inline; }
-.today-short { display: none; }
+   "Now" says the same thing in three letters. (.today-long/-short live
+   in components.css with the other small parts.) */
 @media (max-width: 374px) {
-  .today-long { display: none; }
-  .today-short { display: inline; }
   .wk-days { gap: var(--s-05); }
   .fc-bars { padding-inline: var(--s-3); gap: var(--s-1); }
 }
