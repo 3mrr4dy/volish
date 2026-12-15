@@ -62,7 +62,7 @@
 }
 .practice-kicker {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600; line-height: 1.30;
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
 }
 
 /* The chain as three numbered stages in equal columns: the node on
@@ -75,7 +75,7 @@
 }
 .practice-stage { position: relative; display: grid; gap: var(--s-2); justify-items: start; min-width: 0; }
 .practice-stage:not(:last-child)::after {
-  content: ""; position: absolute; top: 12px; height: 1px;
+  content: ""; position: absolute; top: var(--s-3); height: 1px;
   inset-inline-start: calc(24px + var(--s-2)); inset-inline-end: 0;
   background: var(--line-strong);
 }
@@ -88,8 +88,8 @@
   line-height: 1; font-variant-numeric: tabular-nums;
 }
 .practice-stage-node .icon { width: 13px; height: 13px; }
-.practice-stage-copy { display: grid; gap: 2px; min-width: 0; }
-.practice-stage-label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; }
+.practice-stage-copy { display: grid; gap: var(--s-05); min-width: 0; }
+.practice-stage-label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-word); }
 .practice-stage-meta { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .practice-stage.is-done .practice-stage-node { background: var(--surface-2); color: var(--ink-2); }
 .practice-stage.is-now .practice-stage-node {
@@ -105,9 +105,9 @@
 .practice-next-copy { display: grid; gap: var(--s-1); min-width: 0; }
 .practice-sentence {
   margin: 0; font-family: var(--font-body); font-size: var(--text-lg);
-  font-weight: 600; line-height: 1.30; letter-spacing: .005em; text-wrap: pretty;
+  font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); text-wrap: pretty;
 }
-.practice-quiet { margin: 0; color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }
+.practice-quiet { margin: 0; color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); }
 .practice-next-btn { width: 100%; }
 /* From 600px the button sits beside the sentence instead of under it. */
 @media (min-width: 600px) {
@@ -145,8 +145,8 @@
   border-radius: var(--r-md); background: var(--surface-3); color: var(--brand);
 }
 .practice-ico .icon { width: 20px; height: 20px; }
-.practice-copy { display: grid; gap: 2px; min-width: 0; }
-.practice-title { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; }
+.practice-copy { display: grid; gap: var(--s-05); min-width: 0; }
+.practice-title { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-word); }
 .practice-detail {
   display: flex; align-items: center; gap: var(--s-1);
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
@@ -221,6 +221,6 @@
   padding: var(--s-5);
 }
 .practice-empty .practice-ico { width: 48px; height: 48px; }
-.practice-empty h2 { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.30; }
-.practice-empty p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; max-width: 42ch; }
+.practice-empty h2 { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); }
+.practice-empty p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 42ch; }
 .practice-empty-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }

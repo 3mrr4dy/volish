@@ -23,12 +23,12 @@
 .learn-head-titles { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .learn-head h1 {
   font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600;
-  line-height: 1.25; letter-spacing: .005em;
+  line-height: var(--lh-word); letter-spacing: var(--track-head);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .learn-head-under { display: flex; align-items: center; min-width: 0; }
 .learn-head-sub {
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em;
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: var(--track-word);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .learn-head-side { display: flex; align-items: center; gap: var(--s-1); flex: none; margin-inline-start: auto; }
@@ -40,7 +40,7 @@
 }
 .learn-count b { color: var(--ink); font-weight: 700; }
 .learn-count-sep { color: var(--ink-3); font-weight: 500; }
-.learn-count-again { margin-inline-start: 4px; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; }
+.learn-count-again { margin-inline-start: var(--s-1); color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; }
 .learn-track { height: 4px; border-radius: var(--r-xs); background: var(--line); overflow: hidden; }
 .learn-track i {
   display: block; width: 100%; height: 100%; border-radius: inherit;
@@ -51,7 +51,7 @@
 /* The round has two steps and the head says where you are in them. */
 .learn-steps { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
 .learn-steps li {
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; gap: var(--gap-icon);
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 600; white-space: nowrap;
 }
 .learn-steps li + li::before {
@@ -98,7 +98,7 @@
 .learn-sheet-top {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--s-1) var(--s-3); min-width: 0;
-  padding: 12px var(--card-pad);
+  padding: var(--s-3) var(--card-pad);
   border-bottom: 1px solid var(--line);
 }
 .learn-kicker {
@@ -126,7 +126,7 @@
    meaning to name (Check after Meet). Nothing is hidden above the fold. */
 .learn-prompt {
   display: grid; align-content: start; gap: var(--s-3); min-width: 0; text-align: start;
-  padding: clamp(24px, 4.6vw, 42px) var(--card-pad);
+  padding: clamp(var(--s-5), 4.6vw, 42px) var(--card-pad);
 }
 .learn-prompt-label {
   margin: 0; color: var(--ink-3);
@@ -138,7 +138,7 @@
   text-wrap: pretty; overflow-wrap: anywhere;
 }
 @media (min-width: 600px) {
-  .learn-prompt-def { font-size: var(--text-2xl); line-height: 1.4; }
+  .learn-prompt-def { font-size: var(--text-2xl); line-height: var(--lh-compact); }
 }
 
 /* The headword: one size on every sheet (--text-word), always on its
@@ -151,14 +151,14 @@
   margin: 0; max-width: 100%;
   font-family: var(--font-word); font-weight: 700;
   font-size: clamp(1.25rem, calc((100vw - 5.5rem) * var(--word-fit, .2)), var(--text-word));
-  line-height: 1.22; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto;
+  line-height: 1.22; letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto;
 }
 .learn-sound { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: var(--tap); max-width: 100%; }
 .learn-sound .ipa { min-width: 0; color: var(--ink-2); font-size: var(--text-md); }
 .learn-sound.is-bare { min-height: 0; }
 .learn-sense {
   margin: calc(var(--s-1) * -1) 0 0; max-width: 46ch;
-  color: var(--ink-3); font-size: var(--text-lg); line-height: 1.4; overflow-wrap: anywhere;
+  color: var(--ink-3); font-size: var(--text-lg); line-height: var(--lh-compact); overflow-wrap: anywhere;
 }
 .learn-answer .learn-hero { padding: clamp(22px, 4vw, 34px) var(--card-pad) var(--s-5); }
 
@@ -177,7 +177,7 @@
 .learn-fold .icon { flex: none; color: var(--ink-3); transition: transform var(--fast) var(--ease); }
 .learn-fold-text { font-size: var(--text-sm); font-weight: 600; }
 .learn-fold-key {
-  margin-inline-start: auto; padding: 3px 6px;
+  margin-inline-start: auto; padding: 3px var(--s-15);
   border: 1px solid var(--line); border-radius: var(--r-sm);
   background: var(--surface); color: var(--ink-3);
   font: 600 var(--text-xs)/1 var(--font-mono);
@@ -229,7 +229,7 @@
 .learn-label {
   margin: 0; color: var(--ink-3);
   font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  line-height: 1.4;
+  line-height: var(--lh-compact);
 }
 @media (min-width: 600px) {
   .learn-block {
@@ -237,7 +237,7 @@
     column-gap: var(--s-4); row-gap: 0;
     align-items: start;
   }
-  .learn-label { padding-top: 4px; }
+  .learn-label { padding-top: var(--s-1); }
 }
 
 .learn-def {
@@ -246,7 +246,7 @@
   text-wrap: pretty; overflow-wrap: anywhere;
 }
 @media (min-width: 600px) {
-  .learn-def { font-size: var(--text-xl); line-height: 1.5; }
+  .learn-def { font-size: var(--text-xl); line-height: var(--lh-normal); }
 }
 
 /* In use: a dictionary quotation, the highlighter only on the word. */
@@ -271,7 +271,7 @@
 .learn-met .met figcaption { color: var(--ink-3); }
 .learn-met .met blockquote {
   font-family: var(--font-ipa); font-style: italic; font-weight: 400;
-  font-size: var(--text-md); line-height: 1.6; color: var(--ink);
+  font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink);
 }
 /* The quote is on the paper here, so the word keeps its band at night
    (the .met panel rule that removes it only applies on the gold panel). */
@@ -282,12 +282,12 @@
 
 /* Word partners: one dictionary line, not pills. */
 .learn-chips { margin: 0; min-width: 0; }
-.learn-chip { color: var(--ink); font-size: var(--text-md); font-weight: 500; line-height: 1.6; overflow-wrap: anywhere; }
+.learn-chip { color: var(--ink); font-size: var(--text-md); font-weight: 500; line-height: var(--lh-relaxed); overflow-wrap: anywhere; }
 
 /* The foot of the sheet: one quiet reading instruction. */
 .learn-foot {
-  display: flex; align-items: center; gap: 6px; margin: 0;
-  padding: 12px var(--card-pad);
+  display: flex; align-items: center; gap: var(--s-15); margin: 0;
+  padding: var(--s-3) var(--card-pad);
   border-top: 1px dashed var(--line-strong);
   color: var(--ink-3); font-size: var(--text-sm); line-height: 1.45;
 }

@@ -13,7 +13,7 @@
 .recall { display: grid; min-width: 0; gap: var(--s-3); padding: var(--card-pad); }
 .recall-badges { gap: var(--s-2); }
 .recall-from { margin-inline-start: auto; overflow-wrap: anywhere; }
-.recall-gap { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.recall-gap { font-size: var(--text-xl); font-weight: 500; line-height: var(--lh-compact); overflow-wrap: anywhere; }
 .recall-def { font-size: var(--text-lg); color: var(--ink-2); overflow-wrap: anywhere; }
 .recall-form { margin-top: var(--s-3); }
 .recall-form .field { min-height: 56px; border-color: var(--line-strong); }
@@ -22,9 +22,9 @@
   display: grid; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-4);
   border-top: 1px dashed var(--line-strong);
 }
-.recall-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
-.recall-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
-.verdict { font-weight: 600; font-size: var(--text-md); line-height: 1.4; }
+.recall-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto; }
+.recall-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink-2); overflow-wrap: anywhere; }
+.verdict { font-weight: 600; font-size: var(--text-md); line-height: var(--lh-compact); }
 .verdict.is-right { color: var(--good); }
 .verdict.is-wrong { color: var(--bad); }
 
@@ -38,14 +38,14 @@
    prompt — not as separate white cards floating on the page. */
 .question .options { margin-top: 0; }
 .q-label { color: var(--ink-2); font-size: var(--text-md); font-weight: 600; }
-.q-def, .q-sentence { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.q-def, .q-sentence { font-size: var(--text-xl); font-weight: 500; line-height: var(--lh-compact); overflow-wrap: anywhere; }
 @media (min-width: 600px) { .recall-gap, .q-sentence { font-size: var(--text-2xl); } }
-.q-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
+.q-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto; }
 .q-word-row { gap: var(--s-3); align-items: flex-start; }
 /* The word and its sense: two lines, like a dictionary entry — the sense
    never inflates to the word's size (it did on phones). */
-.q-word-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.q-sense { font-size: var(--text-sm); font-weight: 500; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+.q-word-text { display: grid; gap: var(--s-05); flex: 1; min-width: 0; }
+.q-sense { font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); color: var(--ink-2); overflow-wrap: anywhere; }
 .gap {
   display: inline-block; min-width: 4ch; height: 1.1em; vertical-align: -.18em; padding: 0 .2em;
   border-bottom: 2px solid var(--focus-ring);
@@ -58,13 +58,13 @@
   color: var(--on-mark);
 }
 
-.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: var(--s-2); grid-auto-rows: 1fr; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-25); margin-top: var(--s-2); grid-auto-rows: 1fr; }
 .option {
   display: grid; grid-template-columns: 27px minmax(0, 1fr) 20px; align-items: center;
   gap: var(--s-3); text-align: start;
   min-height: 62px; padding: 11px var(--s-4);
   background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
-  font-size: var(--text-md); font-weight: 500; line-height: 1.4; letter-spacing: 0;
+  font-size: var(--text-md); font-weight: 500; line-height: var(--lh-compact); letter-spacing: 0;
   transition: border-color var(--fast), background var(--fast), transform var(--fast);
 }
 .option:hover:not(:disabled) { border-color: var(--brand); }
@@ -74,8 +74,8 @@
 /* Word first, sense quiet beneath it — the Match tile grammar. The mark
    slot is always reserved, so ✓/✗ never shift the text when they appear. */
 .option .opt-label { display: grid; gap: 1px; min-width: 0; }
-.opt-word { font-family: var(--font-word); font-weight: 600; line-height: 1.3; letter-spacing: .01em; color: var(--ink); overflow-wrap: anywhere; }
-.opt-sense { font-size: var(--text-sm); font-weight: 400; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+.opt-word { font-family: var(--font-word); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-word); color: var(--ink); overflow-wrap: anywhere; }
+.opt-sense { font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-compact); color: var(--ink-2); overflow-wrap: anywhere; }
 .opt-mark { display: grid; place-items: center; width: 20px; height: 20px; }
 .option kbd.opt-key {
   display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: var(--r-sm);
@@ -113,12 +113,12 @@
    hours of study a pink card reads as punishment. */
 .feedback.is-wrong { border-color: var(--line); border-inline-start: 4px solid var(--bad); background: var(--surface); }
 /* What the teaching says is body text, not a grey hint. */
-.feedback .hint { font-size: var(--text-sm); color: var(--ink-2); line-height: 1.5; }
-.feedback-title { font-weight: 600; line-height: 1.3; }
+.feedback .hint { font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-normal); }
+.feedback-title { font-weight: 600; line-height: var(--lh-tight); }
 .feedback.is-right .feedback-title { color: var(--good); }
 .feedback.is-wrong .feedback-title { color: var(--bad); }
-.feedback-word { font-family: var(--font-word); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; letter-spacing: .01em; overflow-wrap: anywhere; }
-.feedback-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6; color: var(--ink-2); }
+.feedback-word { font-family: var(--font-word); font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-word); overflow-wrap: anywhere; }
+.feedback-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink-2); }
 
 /* Quiz feedback: a teacher's margin note ruled across the desk — no
    floating box, no side bar. The colour lives in the verdict icon and
@@ -134,11 +134,11 @@
 .feedback-quiz.is-settled .mark { animation: none; }
 .feedback-quiz-head { display: grid; gap: var(--s-1); }
 .feedback-quiz .feedback-title { display: flex; align-items: center; gap: var(--s-2); font-size: var(--text-lg); }
-.feedback-quiz .feedback-def { font-size: var(--text-md); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+.feedback-quiz .feedback-def { font-size: var(--text-md); line-height: var(--lh-normal); color: var(--ink-2); max-width: 52ch; }
 /* The example as a margin quote, the study card's recipe. */
 .feedback-quiz .feedback-example {
   border-inline-start: 2px solid var(--mark); padding-inline-start: var(--s-3);
-  font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6;
+  font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: var(--lh-relaxed);
 }
 .feedback-quiz .usage-trap { background: none; border-radius: 0; border-top: 1px solid var(--line); padding: var(--s-3) 0 0; }
 
@@ -156,14 +156,14 @@
 .spell-hint b { font-family: var(--font-word); letter-spacing: .12em; }
 .spell form { width: 100%; max-width: var(--form-narrow); }
 /* Spell resizes the shared .field-xl (forms.css): poster size, centred. */
-.field-xl-spell input { height: 60px; font-size: var(--text-xl); line-height: 1.2; text-align: center; letter-spacing: .06em; font-family: var(--font-word); }
+.field-xl-spell input { height: 60px; font-size: var(--text-xl); line-height: 1.2; text-align: center; letter-spacing: var(--track-caps); font-family: var(--font-word); }
 .spell .feedback { width: 100%; text-align: start; }
 .spell-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .spell-line .hint { min-width: 72px; }
 .spell-typed { font-family: var(--font-word); font-size: var(--text-md); overflow-wrap: anywhere; }
 /* One span per letter has no break opportunity between the spans: a 22-letter
    word would push the whole card past the screen. Let it break when needed. */
-.spell-diff { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 700; letter-spacing: .06em; line-height: 1.2; overflow-wrap: anywhere; }
+.spell-diff { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 700; letter-spacing: var(--track-caps); line-height: 1.2; overflow-wrap: anywhere; }
 /* The right spelling is never red (critique v10): it is what the learner must
    keep. The letters they had stay in ink; the ones to learn wear the
    highlighter — memory, not failure. */
@@ -211,7 +211,7 @@
 }
 .match-cols-head {
   display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); padding-inline: var(--s-4);
-  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .06em;
+  font-size: var(--text-2xs); font-weight: 700; letter-spacing: var(--track-caps);
   text-transform: uppercase; color: var(--ink-3);
 }
 .match-cols-head span:last-child { text-align: end; }
@@ -240,11 +240,11 @@
 .tile-text { display: grid; gap: 1px; min-width: 0; }
 /* The English is what is being learned: the word face, a step bigger and
    bolder, with its sense quiet underneath — no brackets, like a word row. */
-.tile-word { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: 1.3; letter-spacing: .01em; color: var(--ink); overflow-wrap: anywhere; }
-.tile-sense { font-size: var(--text-sm); font-weight: 500; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+.tile-word { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-tight); letter-spacing: var(--track-word); color: var(--ink); overflow-wrap: anywhere; }
+.tile-sense { font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); color: var(--ink-2); overflow-wrap: anywhere; }
 /* A definition is a sentence, not a gloss: body voice at body size, wrapping
    freely (the shared subgrid rows grow with the tallest tile in the row). */
-.tile-deftext { font-weight: 500; font-size: var(--text-md); line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.tile-deftext { font-weight: 500; font-size: var(--text-md); line-height: var(--lh-compact); color: var(--ink); overflow-wrap: anywhere; }
 /* The mark slot is always there, so a check or cross never shifts the text.
    Empty when idle; a dot when selected; ✓/✗ when the pair is settled. */
 .tile-mark { display: grid; place-items: center; width: 20px; height: 20px; color: var(--ink-3); }
@@ -275,9 +275,9 @@
   margin: 0; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 700;
   letter-spacing: .09em; text-transform: uppercase;
 }
-.summary h1 { font-family: var(--font-body); font-size: var(--text-3xl); font-weight: 700; line-height: 1.25; letter-spacing: 0; max-width: 18ch; }
+.summary h1 { font-family: var(--font-body); font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0; max-width: 18ch; }
 .summary-title .mark { padding-inline: .04em; }
-.summary-lead { margin: 0; max-width: 54ch; color: var(--ink-2); font-size: var(--text-lg); line-height: 1.5; }
+.summary-lead { margin: 0; max-width: 54ch; color: var(--ink-2); font-size: var(--text-lg); line-height: var(--lh-normal); }
 .summary-tally {
   display: flex; flex-wrap: wrap; align-items: stretch;
   width: 100%; margin-block: var(--s-1);
@@ -291,7 +291,7 @@
 .summary-stat + .summary-stat { padding-inline-start: var(--s-4); border-inline-start: 1px solid var(--line); }
 .summary-stat b {
   font-family: var(--font-body); font-size: var(--text-xl); font-weight: 600;
-  line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap;
+  line-height: var(--lh-word); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .summary-stat span {
   order: -1; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600;
@@ -324,7 +324,7 @@
 .summary-score .summary-tally { margin-block: 0; }
 /* The score as one line: remembered against missed. The numbers above
    carry it; green and red only repeat them. */
-.summary-split { display: flex; gap: 2px; width: 100%; height: 6px; }
+.summary-split { display: flex; gap: var(--s-05); width: 100%; height: 6px; }
 .summary-split i { flex: var(--share) 1 0%; min-width: 0; border-radius: var(--r-xs); }
 .summary-split .is-good { background: var(--good); }
 .summary-split .is-bad { background: var(--bad); }
@@ -343,8 +343,8 @@
 
 /* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .options { grid-template-columns: 1fr; gap: 8px; }
-  .option { min-height: 56px; padding: 10px 12px; gap: 10px; border-width: 1px; grid-template-columns: 30px minmax(0, 1fr) 18px; }
+  .options { grid-template-columns: 1fr; gap: var(--s-2); }
+  .option { min-height: 56px; padding: var(--s-25) var(--s-3); gap: var(--s-25); border-width: 1px; grid-template-columns: 30px minmax(0, 1fr) 18px; }
   .option kbd.opt-key { width: 30px; height: 30px; border-radius: var(--r-md); background: var(--paper); }
   .opt-num { display: none; }
   .opt-letter { display: inline; }
@@ -359,15 +359,15 @@
   .match-col { gap: var(--s-2); }
   .tile { min-height: 58px; padding: var(--s-2) var(--s-3); grid-template-columns: minmax(0, 1fr) 18px; }
   /* The learned word keeps its size; the definition steps down with it. */
-  .tile-deftext { font-size: var(--text-sm); line-height: 1.4; }
+  .tile-deftext { font-size: var(--text-sm); line-height: var(--lh-compact); }
   .summary { padding-top: var(--s-4); gap: var(--s-4); }
   .summary-main { gap: var(--s-4); }
   .summary h1 { font-size: var(--text-2xl); }
   .summary-lead { font-size: var(--text-md); }
-  .summary-stat { padding: 12px var(--s-2) 12px 0; }
+  .summary-stat { padding: var(--s-3) var(--s-2) var(--s-3) 0; }
   .summary-stat + .summary-stat { padding-inline-start: var(--s-2); }
   .summary-stat b { font-size: var(--text-lg); }
-  .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
   .summary-actions > .btn:first-child { grid-column: 1 / -1; }
   .summary-actions > .btn:last-child:nth-child(2),
   .summary-actions > .btn:last-child:nth-child(4) { grid-column: 1 / -1; }
@@ -381,7 +381,7 @@
    .spell-def recipe, in Speak's own section rather than a shared class —
    the two prompt rules live far apart in this file). */
 .speak-def { font-size: var(--text-lg); font-weight: 500; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; max-width: 46ch; }
-.speak-word { font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
+.speak-word { font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); line-height: var(--lh-word); letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto; }
 .speak-fresh .speak-word .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
 .speak-sound { justify-content: center; }
 .speak-sound .ipa { font-size: var(--text-md); }
@@ -428,19 +428,19 @@
 .recall-how-to { margin: var(--s-2) 0 0; }
 /* Each answer says what it does to the word: the label on top, "back
    tomorrow" / "back in 7 days" under it, in the button's own colour. */
-.btn-grade { flex-direction: column; gap: 2px; line-height: 1.2; padding-block: var(--s-2); }
+.btn-grade { flex-direction: column; gap: var(--s-05); line-height: 1.2; padding-block: var(--s-2); }
 .btn-grade .grade-main { display: inline-flex; align-items: center; gap: var(--s-2); }
 .grade-when { font-size: var(--text-xs); font-weight: 500; }
 
 /* Nothing to recall: the results page anatomy with the spaced days under
    it (views/recall.js restPage), never a dashed box. */
-.summary-note { margin: 0; max-width: 54ch; color: var(--ink-2); font-size: var(--text-md); line-height: 1.5; }
+.summary-note { margin: 0; max-width: 54ch; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-normal); }
 .recall-days {
   display: grid; gap: var(--s-3); width: 100%;
   padding-top: var(--s-5); border-top: 1px solid var(--line);
 }
 .recall-days .summary-sub { margin: 0; }
-.recall-days .hint { max-width: 54ch; line-height: 1.5; }
+.recall-days .hint { max-width: 54ch; line-height: var(--lh-normal); }
 
 /* Quiz: what the wrong pick means — ruled lines of its own, so no
    Arabic chip has to survive inside an English sentence. The learner's
@@ -449,8 +449,8 @@
 .feedback-picked-label { display: flex; align-items: center; gap: var(--s-1); margin: 0; font-size: var(--text-xs); font-weight: 700; color: var(--ink-3); }
 .feedback-picked-label .icon { color: var(--bad); }
 .feedback-picked-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
-.feedback-picked-name { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: 1.3; letter-spacing: .01em; color: var(--ink); }
-.feedback-picked-def { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+.feedback-picked-name { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-tight); letter-spacing: var(--track-word); color: var(--ink); }
+.feedback-picked-def { margin: 0; font-size: var(--text-sm); line-height: var(--lh-normal); color: var(--ink-2); max-width: 52ch; }
 
 .feedback-usage { margin-top: var(--s-2); }
 
@@ -481,26 +481,26 @@
 }
 .write-meta .badge { background: transparent; border: 0; padding: 0; min-height: 0; font-weight: 600; }
 .write-meta-sep { color: var(--line-strong); }
-.write-headword { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
+.write-headword { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto; }
 .write-headword .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
 .write-wordrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); min-height: var(--tap); }
-.write-def { color: var(--ink-2); font-size: var(--text-md); line-height: 1.5; }
+.write-def { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-normal); }
 .write-rule { border-top: 1px solid var(--line); }
-.write-prompt { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
+.write-prompt { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
 .write-prompt-line { font-size: var(--text-sm); color: var(--ink-3); }
 .write-form { min-width: 0; }
 .write-box {
   width: 100%; min-height: 130px; resize: none;
   padding: var(--s-3) var(--s-4);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
-  color: var(--ink); font: inherit; font-size: var(--text-lg); line-height: 1.5;
+  color: var(--ink); font: inherit; font-size: var(--text-lg); line-height: var(--lh-normal);
 }
 /* Live checks: quiet ink until a check is met, then ink-2 text with only
    the tick in green. Unmet is hollow, never red — nothing has failed. */
 .write-live {
   display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4);
   min-height: calc(var(--text-xs) * 1.5);
-  font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3);
+  font-size: var(--text-xs); line-height: var(--lh-normal); color: var(--ink-3);
 }
 .write-live-item { display: inline-flex; align-items: center; gap: var(--s-1); }
 .write-live-item.is-met { color: var(--ink-2); }
@@ -516,13 +516,13 @@
   min-height: var(--tap); padding: 0 var(--s-3);
   border: 1px solid var(--line); border-radius: var(--r-sm);
   background: var(--surface); color: var(--ink);
-  font-size: var(--text-sm); font-weight: 600; line-height: 1.5;
+  font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-normal);
   transition: border-color var(--fast), background var(--fast), color var(--fast);
 }
 .write-chip:hover { border-color: var(--line-strong); }
 .write-consent { display: grid; gap: var(--s-1); }
 .write-consent .switch-row > span { font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
-.write-consent-hint { font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3); }
+.write-consent-hint { font-size: var(--text-xs); line-height: var(--lh-normal); color: var(--ink-3); }
 
 /* Mistakes attached under the sheet: a closed footnote row continuing
    the page — no gap and no second rule (the sheet's own bottom edge is
@@ -550,7 +550,7 @@
 .write-verdict.is-fail .write-verdict-title.is-bad { color: var(--bad); }
 .write-verdict-title {
   display: flex; align-items: center; gap: var(--s-2);
-  font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em; color: var(--ink);
+  font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); color: var(--ink);
 }
 .write-verdict-title.is-bad { color: var(--bad); }
 .write-verdict-title .icon { flex: none; margin-top: var(--s-2); }
@@ -558,14 +558,14 @@
 .write-sentence-wrote { font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); }
 .write-saved { font-size: var(--text-lg); line-height: 1.55; }
 .write-verdict .write-say { font-size: var(--text-lg); line-height: 1.55; }
-.write-verdict .hint { font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
+.write-verdict .hint { font-size: var(--text-sm); line-height: var(--lh-normal); color: var(--ink-2); }
 .write-use-fix { justify-self: start; margin-top: var(--s-1); }
 .write-note {
   display: grid; gap: var(--s-2);
   padding: var(--s-3) var(--s-4);
   background: var(--note-soft); color: var(--note-ink);
   border: 1px solid var(--note-line); border-radius: var(--r-md);
-  font-size: var(--text-sm); line-height: 1.5;
+  font-size: var(--text-sm); line-height: var(--lh-normal);
 }
 .write-note-title { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; color: var(--note-ink); }
 .write-keep-hint { color: var(--note-ink); }
@@ -594,7 +594,7 @@
 .summary-moved { justify-self: stretch; text-align: start; }
 .summary-moved ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; border-block: 1px solid var(--line); }
 .summary-moved li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3);
-  padding: 10px 0; }
+  padding: var(--s-25) 0; }
 .summary-moved li + li { border-top: 1px solid var(--line); }
 .summary-moved li .mark { font-weight: 600; font-size: var(--text-md); }
 .summary-moved li span { color: var(--ink-2); font-size: var(--text-sm); }
@@ -602,7 +602,7 @@
 
 /* Spell: after a miss, type it once more (V2.10). The placeholder shows the length, one dot a letter. */
 .spell-retype { margin-top: var(--s-3); }
-.spell-retype input { height: 60px; font-size: var(--text-xl); line-height: 1.2; letter-spacing: .06em; text-align: start; }
+.spell-retype input { height: 60px; font-size: var(--text-xl); line-height: 1.2; letter-spacing: var(--track-caps); text-align: start; }
 .spell-retype input.is-right { border-color: var(--good); box-shadow: var(--ring-good); }
 #spellInput::placeholder { text-align: start; }
 /* (Match styles live in the Match section above; its rows stay aligned
@@ -611,9 +611,9 @@
 /* Recall in English (v11.7): the sentence, then its meaning as the clue, and the
    word's length — never a blind blank, never the Arabic. */
 .recall-meta { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
-.recall-clue { display: grid; gap: 2px; margin: 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font-size: var(--text-md); line-height: 1.5; }
+.recall-clue { display: grid; gap: var(--s-05); margin: 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font-size: var(--text-md); line-height: var(--lh-normal); }
 .recall-clue > span { font-size: var(--text-xs); font-weight: 600; letter-spacing: .02em; color: var(--ink-3); }
-.recall-def-q { font-size: var(--text-xl); font-weight: 600; color: var(--ink); line-height: 1.4; }
+.recall-def-q { font-size: var(--text-xl); font-weight: 600; color: var(--ink); line-height: var(--lh-compact); }
 @media (max-width: 599px) { .recall-def-q { font-size: var(--text-lg); } }
 
 /* The practice desk: Recall (incl. 5-minute review), Quiz, Spell, Cards
@@ -655,7 +655,7 @@
   .pd-side .met, .pd-side .pd-rail-met { border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); max-width: none; }
 }
 .pd-side-title { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
-.pd-side-facts { margin: 0; font-size: var(--text-sm); color: var(--ink-3); line-height: 1.5; }
+.pd-side-facts { margin: 0; font-size: var(--text-sm); color: var(--ink-3); line-height: var(--lh-normal); }
 .pd-rows { display: grid; gap: var(--s-2); }
 .pd-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); font-size: var(--text-md); color: var(--ink-2); }
 .pd-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -664,11 +664,11 @@
 .pd-ladder-row i { flex: none; width: 16px; height: 16px; border-radius: var(--r-pill); background: var(--surface-2); }
 .pd-ladder-row.is-done i { background: var(--line-strong); }
 .pd-ladder-row.is-now { font-weight: 700; color: var(--ink); }
-.pd-ladder-row.is-now i { background: var(--brand-fill); box-shadow: 0 0 0 3px var(--brand-soft); }
+.pd-ladder-row.is-now i { background: var(--brand-fill); box-shadow: var(--ring-brand); }
 .pd-side-sec { display: grid; gap: var(--s-3); }
 .pd-side-sec + .pd-side-sec { border-top: 1px solid var(--line); padding-top: var(--s-4); }
-.pd-side-big { margin: 0; font-size: var(--text-3xl); font-weight: 700; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pd-side-big { margin: 0; font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-word); color: var(--ink); font-variant-numeric: tabular-nums; }
 .pd-side-big span { font-size: var(--text-lg); font-weight: 500; color: var(--ink-3); }
-.pd-note { background: var(--note-soft); border: 1px solid var(--note-line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); color: var(--note-ink); font-size: var(--text-md); line-height: 1.5; }
+.pd-note { background: var(--note-soft); border: 1px solid var(--note-line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); color: var(--note-ink); font-size: var(--text-md); line-height: var(--lh-normal); }
 .pd-note b { display: block; font-size: var(--text-sm); margin-bottom: var(--s-1); }
-.pd-rail-goes { margin: 0; font-size: var(--text-md); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.pd-rail-goes { margin: 0; font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink); overflow-wrap: anywhere; }
