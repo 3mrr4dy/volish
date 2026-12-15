@@ -556,7 +556,7 @@
 .home-backup .home-backup-btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
 
 /* ── Word of the day: one fetched word, quiet under the stage ──── */
-.home-wotd { min-width: 0; }
+.home-wotd { display: grid; gap: var(--s-3); min-width: 0; }
 .home-wotd-card {
   display: grid; gap: var(--s-3); min-width: 0;
   padding: var(--s-4);
@@ -564,10 +564,17 @@
   border: 1px solid var(--line); border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
 }
+.home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
   margin: 0; color: var(--ink);
   font-size: var(--text-xl); font-weight: 700; line-height: 1.2;
   overflow-wrap: anywhere; hyphens: auto;
+}
+.home-wotd-block { display: grid; gap: var(--s-1); min-width: 0; }
+.home-wotd-label {
+  margin: 0; color: var(--ink-3);
+  font-size: var(--text-2xs); font-weight: 600;
+  letter-spacing: .06em; line-height: 1.3; text-transform: uppercase;
 }
 
 .home-wotd-meta {
@@ -584,16 +591,15 @@
   font-family: var(--font-ipa); font-size: var(--text-sm);
   font-style: italic; line-height: 1.55;
 }
-.home-wotd-foot {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s-3); min-width: 0;
-  border-top: 1px solid var(--line); padding-top: var(--s-3);
-}
 .home-wotd-source {
   margin: 0; color: var(--ink-3);
   font-size: var(--text-2xs); line-height: 1.45;
-  overflow-wrap: anywhere;
 }
+.home-wotd-source summary {
+  min-height: var(--tap); padding-block: var(--s-2);
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.home-wotd-source-more { margin: var(--s-2) 0 0; overflow-wrap: anywhere; }
 .home-wotd-source a { color: var(--brand); text-underline-offset: 2px; }
 .home-wotd-source a:hover { text-decoration: underline; }
 .home-wotd-note {
@@ -748,7 +754,6 @@
   .home-word-card-meta i { background: CanvasText; }
   .home-cta:focus-visible { outline-color: Highlight; }
   .home-wotd-card { border-color: ButtonText; }
-  .home-wotd-foot { border-top-color: ButtonText; }
   .home-wotd .speak-btn { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
 }
 

@@ -43,7 +43,8 @@ today's word for every learner. Provenance is recorded on the saved word
 - **Add to my words** saves the full record through the normal add path:
   it enters Learn and counts toward the daily new-words limit and goal
   like any added word. A quieter **Keep in wallet** action saves it for
-  later through the normal wallet seam instead, without joining the
+  later through the normal wallet seam instead — into a dedicated
+  "Word of the day" wallet folder, created on first keep — without joining the
   library or its daily limits. After adding, the button becomes
   **Study now** (the word page). If the word is already in the library, the card shows Study now.
 - The fetched card is cached on the device keyed by its UTC date after

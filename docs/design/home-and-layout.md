@@ -36,8 +36,8 @@ side column below.
 
 Under the stage sits the **Word of the day** card (2026-12-15): a quiet
 secondary index card — word, part of speech and pronunciation when known,
-the English definition, an example when a free dictionary has one, and a
-small source line crediting Wiktionary (CC BY-SA 4.0) and any dictionary
+the labelled English definition and example (when a free dictionary has
+one), and a folded source line crediting Wiktionary (CC BY-SA 4.0) and any dictionary
 its IPA or example came from. It shows even with an empty library, never
 competes with the stage CTA (the page's one primary action), and carries
 quiet actions: add the word to the library like any word from Add, keep

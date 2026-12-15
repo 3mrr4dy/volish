@@ -602,18 +602,24 @@
       <section class="home-wotd" aria-labelledby="homeWotdTitle">
         ${secHead("homeWotdTitle", "Word of the day")}
         <div class="home-wotd-card">
-          <p class="home-wotd-word" lang="en">${VS.cap(card.word)}</p>
-          ${card.pos || card.ipa ? html`<p class="home-wotd-meta">${card.pos ? VS.cap(card.pos) : ""}${card.pos && card.ipa ? " · " : ""}${card.ipa ? html`<span class="home-wotd-ipa">${ipaShown}</span>` : ""}</p>` : ""}
-          <p class="home-wotd-def" lang="en">${card.definition}</p>
-          ${card.example ? html`<p class="home-wotd-ex" lang="en">“${card.example}”</p>` : ""}
-          <div class="home-wotd-act">
-            ${existing ? html`<button class="btn" type="button" data-action="word-open" data-id="${existing.id}" data-name="wotd-primary">${icon("cards-new", "icon-sm")} Study now</button>`
-              : html`<button class="btn" type="button" data-action="wotd-add" data-name="wotd-primary">${icon("plus", "icon-sm")} Add to my words</button>${kept ? html`<a class="btn btn-quiet" href="#/wallet?folder=${encodeURIComponent(kept.folder || "general")}">${icon("check", "icon-sm")} In your wallet</a>` : html`<button class="btn btn-quiet" type="button" data-action="wotd-keep">${icon("wallet", "icon-sm")} Keep in wallet</button>`}`}
-          </div>
-          <div class="home-wotd-foot">
-            <p class="home-wotd-source">From ${entryOk ? html`<a href="${card.link}" target="_blank" rel="noopener">Wiktionary</a>` : "Wiktionary"} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>${card.ipa ? html` · Pronunciation from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.exampleSource === "dictionary" ? html` · Example from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.exampleSource === "tatoeba" ? html` · Example from ${tatoId ? html`<a href="https://tatoeba.org/en/sentences/show/${tatoId}" target="_blank" rel="noopener">Tatoeba</a>` : "Tatoeba"}${card.exampleOwner ? html` by ${card.exampleOwner}` : ""}${card.exampleLicense ? html` (${card.exampleLicense})` : ""}` : ""}</p>
+          <div class="home-wotd-head">
+            <p class="home-wotd-word" lang="en">${VS.cap(card.word)}</p>
             ${VS.ui.speakButton(card.word, `Hear “${card.word}”`)}
           </div>
+          ${card.pos || card.ipa ? html`<p class="home-wotd-meta">${card.pos ? VS.cap(card.pos) : ""}${card.pos && card.ipa ? " · " : ""}${card.ipa ? html`<span class="home-wotd-ipa">${ipaShown}</span>` : ""}</p>` : ""}
+          <div class="home-wotd-block">
+            <p class="home-wotd-label">Definition</p>
+            <p class="home-wotd-def" lang="en">${card.definition}</p>
+          </div>
+          ${card.example ? html`<div class="home-wotd-block"><p class="home-wotd-label">Example</p><p class="home-wotd-ex" lang="en">“${card.example}”</p></div>` : ""}
+          <div class="home-wotd-act">
+            ${existing ? html`<button class="btn" type="button" data-action="word-open" data-id="${existing.id}" data-name="wotd-primary">${icon("cards-new", "icon-sm")} Study now</button>`
+              : html`<button class="btn" type="button" data-action="wotd-add" data-name="wotd-primary">${icon("plus", "icon-sm")} Add to my words</button>${kept ? html`<a class="btn" href="#/wallet?folder=${encodeURIComponent(kept.folder || "general")}" data-name="wotd-primary">${icon("check", "icon-sm")} In your wallet</a>` : html`<button class="btn" type="button" data-action="wotd-keep" data-name="wotd-primary">${icon("wallet", "icon-sm")} Keep in wallet</button>`}`}
+          </div>
+          <details class="home-wotd-source">
+            <summary>From ${entryOk ? html`<a href="${card.link}" target="_blank" rel="noopener">Wiktionary</a>` : "Wiktionary"} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></summary>
+            ${card.ipa || card.exampleSource ? html`<p class="home-wotd-source-more">${card.ipa ? html`Pronunciation from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.ipa && card.exampleSource ? " · " : ""}${card.exampleSource === "dictionary" ? html`Example from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.exampleSource === "tatoeba" ? html`Example from ${tatoId ? html`<a href="https://tatoeba.org/en/sentences/show/${tatoId}" target="_blank" rel="noopener">Tatoeba</a>` : "Tatoeba"}${card.exampleOwner ? html` by ${card.exampleOwner}` : ""}${card.exampleLicense ? html` (${card.exampleLicense})` : ""}` : ""}</p>` : ""}
+          </details>
         </div>
       </section>`;
   }
@@ -638,7 +644,13 @@
   VS.actions["wotd-keep"] = () => {
     const card = VS.wotd && VS.wotd.cachedToday();
     if (!card) return;
-    const r = VS.store.walletAdd(card.word, card.example || card.definition, "Word of the day", "", "");
+    let folder = (VS.store.walletFolders() || []).find((f) => f.name.toLowerCase() === "word of the day");
+    if (!folder) {
+      const made = VS.store.walletFolderCreate("Word of the day");
+      folder = made.ok ? made.folder : null;
+    }
+    const r = VS.store.walletAdd(card.word, card.example || card.definition, "Word of the day", "", "", folder ? folder.id : "");
+    if (r.ok && r.entry && folder && r.entry.folder !== folder.id) VS.store.walletSetFolder(r.entry.id, folder.id);
     if (r.inLibrary) {
       VS.toast(`“${card.word}” is already one of your words.`);
       if (VS.app.current() === "home") VS.app.render();
