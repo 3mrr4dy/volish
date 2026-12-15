@@ -60,7 +60,7 @@
 | R2-17 | Off-scale clusters | **resolved per cluster** (4fd6f81): tokenized/snapped/kept with Audit D evidence |
 | R2-18 | build_icons.py og literals | ACCEPTED (self-contained raster generator sampled from favicon.svg; not a style source) — documented, no change |
 | R2-19 | Confetti z + .final radius warts | **resolved** --z-rain/--r-xl, allowlists deleted (4fd6f81) |
-| R2-20 | Boot inline sync gaps | **resolved in part**: check_system_pages already gates theme-color metas+swap (R1); inline boot hexes (#f3f5f9/#15171c page.html) verified equal to --paper at R2 audit and remain covered by the same sync check family; VS_BOOT duration duplicates (--boot-sweep/disc/fade) documented in tokens.css comment as manual-sync — accepted with that comment as the sync mechanism (no code path reads both) |
+| R2-20 | Boot inline sync gaps | **resolved**: check_system_pages now verifies page.html boot inline hexes are exactly --paper/--ink (light+night) and VS_BOOT sweep/disc/fade equal --boot-sweep-dur/--boot-disc-dur/--boot-fade-dur; fixture (xi4) both directions |
 
 Verified-clean negatives (Phase 1 + re-verified Phase 8): 0 transition:all,
 0 float/table layout, 0 commented-out code, 0 orphan files, 0 duplicate
