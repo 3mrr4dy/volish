@@ -32,7 +32,7 @@
   };
 
   const minutes = (n) => Math.max(1, Math.round((n * 20) / 60));
-  const est = (n) => "about " + VS.plural(minutes(n), "minute");
+  const est = (n) => VS.msg("About {time}", { time: VS.uiCount(minutes(n), "minute") });
 
   /* ── What is open today ───────────────────────────────────────── */
   function plan() {
@@ -83,18 +83,18 @@
       };
     }
     if (n.key === "recall") {
-      const noun = VS.plural(n.count, "word");
+      const noun = VS.uiCount(n.count, "word");
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${n.count === 1 ? "is" : "are"} due.</span>`,
+        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${VS.t("due today")}</span>`,
         line: "Pull them from memory, one at a time. Then check.",
       };
     }
     if (n.key === "learn") {
-      const noun = VS.plural(n.count, "new word");
+      const noun = VS.uiCount(n.count, "new word");
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${n.count === 1 ? "is" : "are"} waiting.</span>`,
+        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${VS.t("Ready")}</span>`,
         line: "Meet each one once: meaning, example, sound.",
       };
     }
@@ -110,11 +110,11 @@
     if (n) {
       if (n.key === "recall") return {
         href: "#/recall", label: "Start recall", icon: "review",
-        sub: VS.plural(n.count, "word") + " · " + est(n.count),
+        sub: VS.uiCount(n.count, "word") + " · " + est(n.count),
       };
       if (n.key === "learn") return {
         href: "#/new/cards", label: "Learn new words", icon: "cards-new",
-        sub: VS.plural(n.count, "new word") + " · " + est(n.count),
+        sub: VS.uiCount(n.count, "new word") + " · " + est(n.count),
       };
       if (PRACTICE[n.key]) return {
         href: "#/today/" + n.key, label: PRACTICE[n.key].cta, icon: PRACTICE[n.key].icon,
@@ -140,8 +140,8 @@
     const inner = html`
       <span class="home-cta-ico" aria-hidden="true">${icon(act.icon)}</span>
       <span class="home-cta-copy">
-        <span class="home-cta-label">${act.label}</span>
-        <span class="home-cta-sub">${act.sub}</span>
+        <span class="home-cta-label">${VS.t(act.label)}</span>
+        <span class="home-cta-sub">${VS.t(act.sub)}</span>
       </span>
       <span class="home-cta-go" aria-hidden="true">${icon("arrow-right")}</span>`;
     return html`<a class="home-cta" href="${act.href}">${inner}</a>`;
@@ -384,8 +384,8 @@
             <a class="home-tool" href="${d.href}" data-shortcut="${d.key}">
               <span class="home-tool-ico" aria-hidden="true">${icon(d.ico)}</span>
               <span class="home-tool-copy">
-                <span class="home-tool-name">${d.name}</span>
-                <span class="home-tool-note">${d.note}</span>
+                <span class="home-tool-name">${VS.t(d.name)}</span>
+                <span class="home-tool-note">${VS.t(d.note)}</span>
               </span>
               <span class="home-tool-go" aria-hidden="true">${icon("arrow-right", "icon-sm")}</span>
             </a>`)}
@@ -396,8 +396,8 @@
   function secHead(id, title, href, label) {
     return html`
       <header class="home-sec-head">
-        <h2 id="${id}">${title}</h2>
-        ${href ? html`<a class="home-card-link" href="${href}">${label}${icon("arrow-right", "icon-sm")}</a>` : ""}
+        <h2 id="${id}">${VS.t(title)}</h2>
+        ${href ? html`<a class="home-card-link" href="${href}">${VS.t(label)}${icon("arrow-right", "icon-sm")}</a>` : ""}
       </header>`;
   }
 
@@ -423,8 +423,8 @@
               ${week.days.map((d) => {
                 const n = d.row ? d.row.answered : 0;
                 const dayDate = new Date(d.date + "T12:00:00");
-                const short = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
-                const long = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
+                const short = dayDate.toLocaleDateString("ar", { weekday: "short" }).slice(0, 2);
+                const long = dayDate.toLocaleDateString("ar", { weekday: "long" });
                 const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
                 return html`
                   <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
@@ -477,7 +477,7 @@
                 </button>
                 <div class="home-word-card-foot">
                   <span class="home-word-card-meta" data-s="${s}">
-                    <i aria-hidden="true"></i>${label}${w.added ? html` · ${VS.ui.dateText(w.added)}` : ""}
+                    <i aria-hidden="true"></i>${VS.t(label)}${w.added ? html` · ${VS.ui.dateText(w.added)}` : ""}
                   </span>
                   ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
                 </div>
@@ -681,7 +681,7 @@
     const h = new Date().getHours();
     return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   };
-  const dateText = () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const dateText = () => new Date().toLocaleDateString("ar", { weekday: "long", day: "numeric", month: "long" });
 
   VS.views.home = {
     title: () => "Home",
@@ -718,22 +718,22 @@
               <a class="brand home-brand" href="${VS.homeHref}" aria-label="VOLISH — home">${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span></a>
               <div class="home-head-row">
                 <div class="home-head-copy">
-                  <p class="home-hello">${greeting()}.</p>
+                  <p class="home-hello">${VS.t(greeting())}.</p>
                   <p class="home-date"><time datetime="${VS.todayKey()}">${dateText()}</time></p>
                 </div>
                 ${streak ? html`
                   <span class="home-streak ${streakFresh ? "is-fresh" : ""}" aria-label="Streak: ${VS.plural(streak, "day")}">
                     <span class="home-streak-ico" aria-hidden="true">${icon("flame")}</span>
-                    <span class="home-streak-copy"><b>${streak}</b><span>${streak === 1 ? "day" : "days"}<br>streak</span></span>
+                    <span class="home-streak-copy"><b>${streak}</b><span>${VS.t("Days")}<br>streak</span></span>
                   </span>` : ""}
               </div>
             </header>
 
             <div class="home-stage">
               <div class="home-stage-main">
-                <p class="home-kicker"><span class="home-kicker-dot" aria-hidden="true"></span>${c.kicker}</p>
+                <p class="home-kicker"><span class="home-kicker-dot" aria-hidden="true"></span>${VS.t(c.kicker)}</p>
                 <h1 id="home-title" tabindex="-1">${c.markup}</h1>
-                <p class="home-stage-line">${c.line}</p>
+                <p class="home-stage-line">${VS.t(c.line)}</p>
                 ${actionTile(act)}
                 ${cheer ? html`
                   <p class="home-cheer" role="status">${icon("flame", "icon-sm")}<span>${cheer}</span></p>` : ""}

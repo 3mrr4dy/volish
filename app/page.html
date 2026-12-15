@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta name="google-site-verification" content="BxGIGgYgIAEDpfUP1RiTUpCBy_e0Reas2aukQHyE3bI" />
 <meta charset="utf-8">
@@ -43,7 +43,7 @@ html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
 </style>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="https://volish.nagdista.com/">
-<link rel="alternate" hreflang="en" href="https://volish.nagdista.com/">
+<link rel="alternate" hreflang="ar" href="https://volish.nagdista.com/">
 <link rel="alternate" hreflang="x-default" href="https://volish.nagdista.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VOLISH">
@@ -122,7 +122,7 @@ html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
         "JSON backup, CSV export and QR device transfer",
         "Light, Night and Auto themes with nine accent colours"
       ],
-      "inLanguage": "en",
+      "inLanguage": "ar",
       "availableLanguage": ["ar", "en"],
       "isAccessibleForFree": true,
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -135,7 +135,7 @@ html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
       "url": "https://volish.nagdista.com/",
       "name": "VOLISH — Free App to Learn English for Arabic Speakers",
       "description": "Free app for Arabic speakers learning English: vocabulary with spaced review, reading articles and VoTube channels. No account, works offline.",
-      "inLanguage": "en",
+      "inLanguage": "ar",
       "isPartOf": {"@id": "https://volish.nagdista.com/#website"},
       "about": {"@id": "https://volish.nagdista.com/#app"},
       "primaryImageOfPage": {"@type": "ImageObject", "url": "https://volish.nagdista.com/assets/icons/og.png"}
@@ -152,6 +152,7 @@ html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
 <meta name="apple-mobile-web-app-title" content="VOLISH">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 {{STYLES}}
+{{UI_LOCALE}}
 <noscript><style>/* No script can run the splash or release it: show the real fallback. */#bootSplash{display:none !important}</style></noscript>
 </head>
 <body class="splashing"{{BODY_ATTRS}}>
@@ -235,6 +236,7 @@ html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
    a brand motif built from the real review days; it is not a progress bar,
    and the status line is the only loading indicator. */
 window.VS_BOOT = (function () {
+  var uiText = window.VOLISH_UI ? window.VOLISH_UI.t : function (s) { return s; };
   var cfg = {
     firstMinMs: 1800,
     firstMaxMs: 3500,
@@ -252,10 +254,10 @@ window.VS_BOOT = (function () {
     retryAfterMs: 10000,
     days: [1, 3, 7, 14, 30, 60],
     copy: {
-      opening: "Opening your library",
-      words: "Loading your words",
-      plan: "Getting today ready",
-      ready: "Ready"
+      opening: uiText("Opening your library"),
+      words: uiText("Loading your words"),
+      plan: uiText("Getting today ready"),
+      ready: uiText("Ready")
     }
   };
 
@@ -422,7 +424,7 @@ window.VS_BOOT = (function () {
        state. Show it rather than lifting the splash onto a blank view.
        After an eager render the node is already disconnected: no-op. */
     else if (loading && loading.isConnected) showLoading();
-    if (status) status.textContent = kind === "timeout" ? "Still opening your library" : cfg.copy.ready;
+    if (status) status.textContent = kind === "timeout" ? uiText("Still opening your library") : cfg.copy.ready;
     markOrigin();
     boot.classList.add("is-revealing");
 
@@ -461,7 +463,7 @@ window.VS_BOOT = (function () {
     clearTimeout(maxTimer);
     clearTimeout(retryTimer);
     clearTimeout(exitTimer);
-    if (status) status.textContent = "Couldn't open your library";
+    if (status) status.textContent = uiText("Couldn't open your library");
     boot.classList.add("is-failed");
     setTimeout(finish, fadeMs + 20);
     return released;

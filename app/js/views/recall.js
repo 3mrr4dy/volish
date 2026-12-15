@@ -260,7 +260,7 @@
                  <p class="recall-gap">${gapText(w)}</p>
                  ${w.definition ? html`<p class="recall-clue"><span>Meaning</span>${w.definition}</p>` : ""}`
           : html`<p class="q-label">Which English word means…</p>
-                 <p class="recall-def recall-def-q">${cue.text || w.definition || w.sense}</p>`}
+                 <p class="recall-def recall-def-q" dir="ltr" lang="en">${cue.text || w.definition || w.sense}</p>`}
         ${w.sense ? html`<p class="hint">Sense: ${w.sense}</p>` : ""}
         ${hintMarkup(w)}
 
@@ -276,7 +276,7 @@
                 ${VS.ui.speakButton(w.word)}
               </div>
               ${VS.ui.ipa(w)}
-              ${!gap && w.example ? html`<p class="recall-example">${VS.ui.quote(w)}</p>` : ""}
+              ${!gap && w.example ? html`<p class="recall-example" dir="ltr" lang="en">${VS.ui.quote(w)}</p>` : ""}
               ${VS.ui.similar(w)}
               ${VS.ui.usage(w, 1)}
             </div>`

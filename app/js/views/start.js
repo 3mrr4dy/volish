@@ -174,7 +174,7 @@
     if (note.includes("clear everyday")) {
       return "Meanings will be in clear everyday Arabic.";
     }
-    return `Meanings will be in ${c.dialect}.`;
+    return `Meanings will be in ${VS.t(c.dialect)}.`;
   }
 
   function ctaLabel() {
@@ -195,7 +195,7 @@
   }
 
   function stepLabel(index) {
-    return `Step ${index + 1} of 3`;
+    return VS.msg("Step {step} of 3", { step: index + 1 });
   }
 
   /* ── The illustration ─────────────────────────────────────────────
@@ -275,8 +275,8 @@
         <div class="start-dialect" aria-live="polite">
           <span class="start-dialect-flag" data-dialect-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
           <span class="start-dialect-text">
-            <strong class="start-dialect-name" data-dialect-name>${c.dialect}</strong>
-            <span class="start-dialect-line" data-dialect-line>${dialectLine(c)}</span>
+            <strong class="start-dialect-name" data-dialect-name>${VS.t(c.dialect)}</strong>
+            <span class="start-dialect-line" data-dialect-line>${VS.t(dialectLine(c))}</span>
           </span>
         </div>
         <p class="start-hint">You can change this any time in Settings.</p>
@@ -295,7 +295,7 @@
               <label class="start-level-card" for="lvl-${code}">
                 <span class="start-level-code">${code}</span>
                 <span class="start-level-text">
-                  <span class="start-level-name">${name}</span>
+                  <span class="start-level-name">${VS.t(name)}</span>
                   <span class="start-level-note">${note}</span>
                 </span>
                 <span class="start-level-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
@@ -370,7 +370,7 @@
     const name = rootEl.querySelector("[data-dialect-name]");
     if (name) name.textContent = c.dialect;
     const line = rootEl.querySelector("[data-dialect-line]");
-    if (line) line.textContent = dialectLine(c);
+    if (line) line.textContent = VS.t(dialectLine(c));
     restart(rootEl.querySelector(".start-dialect"), "is-swapping");
   }
 
@@ -420,9 +420,9 @@
       seg.classList.toggle("is-done", i <= index);
     });
     const cta = rootEl.querySelector("[data-cta-label]");
-    if (cta) cta.textContent = ctaLabel();
+    if (cta) cta.textContent = VS.t(ctaLabel());
     const reassure = rootEl.querySelector("[data-reassure]");
-    if (reassure) reassure.textContent = reassureText();
+    if (reassure) reassure.textContent = VS.t(reassureText());
     if (step === "ready") {
       const active = rootEl.querySelector('.start-step[data-step="ready"]');
       restart(active, "is-entering");
@@ -593,10 +593,10 @@
 
                 <footer class="start-actions">
                   <button class="btn btn-primary btn-lg start-cta" type="submit">
-                    <span data-cta-label>${ctaLabel()}</span>
+                    <span data-cta-label>${VS.t(ctaLabel())}</span>
                     ${icon("arrow-right", "icon-sm")}
                   </button>
-                  <p class="start-reassure">${icon("lock", "icon-sm")}<span data-reassure>${reassureText()}</span></p>
+                  <p class="start-reassure">${icon("lock", "icon-sm")}<span data-reassure>${VS.t(reassureText())}</span></p>
                 </footer>
               </form>
             </div>

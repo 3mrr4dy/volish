@@ -130,3 +130,18 @@ input, textarea { caret-color: var(--caret); }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Arabic chrome uses the existing Arabic face. Explicit English runs
+   are isolated so punctuation and numbers stay with learning content. */
+:root[lang="ar"] { --font-body: var(--font-arabic); }
+:root[lang="ar"] :is(.nav-rail, .nav-dock, .page-head, .btn, .chip) {
+  letter-spacing: normal;
+}
+[lang="en"][dir="ltr"], .ipa, .tap-line[lang="en"] {
+  unicode-bidi: isolate;
+  font-family: var(--font-word);
+}
+:root[dir="rtl"] :is(.nav-profile, .word-prev, .word-next) .icon {
+  transform: scaleX(-1);
+}

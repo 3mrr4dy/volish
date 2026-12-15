@@ -37,7 +37,7 @@ progress — free, private and working offline.
 This line is the product's tagline. The search-facing positioning (Arabic and
 English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
 
-- **English immersion (D-019).** Every screen is practice. Definitions,
+- **Arabic interface, English study material (D-019).** Use Arabic for navigation, instructions, controls and recovery. Definitions,
   examples, recall cues and mistake explanations are in English. The app
   displays Arabic meanings in exactly three places: the Library word card's
   "In Arabic" field, the word/selection lookup page when the learner opens
@@ -45,8 +45,7 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
   image exported from a word (the learner's Arabic meaning on the
   card; the rest of the image is English). A short
   Arabic help line may appear inside that lookup page only when a lookup
-  cannot be completed or no gloss exists — still the same lookup home. No
-  fourth home, no ambient Arabic, no toggle. The learner's own Arabic (typed
+  cannot be completed or no gloss exists — still the same lookup home. No fourth home for a word’s Arabic meaning and no change to exercise answers. The learner's own Arabic (typed
   words, notes) is shown as they wrote it. The marketing pages (`about.html`,
   the `/ar/` guides) are Arabic by design and are not the app.
 - It knows the mistakes Arabs make: P/B, V/F, silent letters, false friends
@@ -88,8 +87,7 @@ Progress, Paths, and the Explore satellites Articles and Votube.
 2. Remember, not just recognise: active recall first.
 3. The learner's library, progress and notes never leave the device unless
    the learner exports or shares them.
-4. English everywhere, with no exception for app chrome, celebrations or
-   onboarding: the immersion rule above is the whole rule.
+4. Arabic for the interface and instructions; English for the material being learned.
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 6. Free forever: a founding commitment (2026-12-13) — offered as charity
    from the founder's knowledge and as a benefit to Arabic-speaking

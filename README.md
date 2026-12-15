@@ -35,8 +35,7 @@ print/PDF layouts, square and story card images with QR codes, sharing of up to
 and speaking practice, progress charts, tags, JSON backup, themes, and an
 installable PWA whose core works offline. No account, no ads, no tracking; words stay
 in the learner's browser. MIT licensed.
-Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
-meaning is shown in exactly three places — the Library word card's "In Arabic"
+Display rule (`docs/PRODUCT.md` Principle 4): Arabic for the interface, English for the study material. A word’s Arabic meaning is shown in exactly three places — the Library word card's "In Arabic"
 field, the lookup page when the learner opens it, and the card image exported
 from a word.
 
@@ -89,8 +88,7 @@ Read the complete machine-readable sources here:
   Arab learners slip. **More examples** brings real sentences from Tatoeba.
 - **Know it in Arabic? Type it in Arabic.** «تحدي» → challenge, «طيارة» →
   plane: the add box shows English candidates, with your typed Arabic
-  echoed in the heading, and you pick one. The interface stays English;
-  Arabic is only the way in (and, once stored, is shown in the Library card).
+  echoed in the heading, and you pick one. The interface is Arabic; the suggested English words and examples stay in English.
 - **Did you mean…?** A typo is caught before it becomes a lesson: type
   "recieve" and the app asks "Did you mean **receive**?" (online, or offline
   from its own list of common words). Words already saved with a likely typo
@@ -271,7 +269,7 @@ app/fonts, app/vendor     self-hosted fonts, PDF maker and QR libraries (tools/v
 app/data/frequency.js     the 30,000 most used English words (tools/frequency.py, wordfreq, CC BY-SA 4.0)
 app/data/articles.js      real articles from The Conversation and Simple English Wikipedia (tools/articles.py), lazy-loaded after the first screen and precached offline
 app/page.html             the app shell the build fills in
-website/about.html        the Arabic introduction page (the app itself stays English; published at /about.html)
+website/about.html        the Arabic introduction page (published at /about.html)
 website/facts.md, website/features.md, website/pricing.md   published at the site root for search/AI crawlers
 website/llms.txt, website/robots.txt  AI-search map and crawler policy, published at the site root
 website/<key>.txt         IndexNow key (engines fetch /<key>.txt from the published site)

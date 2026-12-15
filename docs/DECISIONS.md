@@ -135,3 +135,11 @@ transfer happens.
   management source before this log is complete.
 - The next numbered ID (for decisions after D-019) is TBD until the
   management numbering is transferred.
+
+### Arabic interface proposal (2026-12-15)
+
+Translate the controls, navigational copy, guidance and system states into
+Arabic and use right-to-left layout by default. This changes the interface
+portion of D-019, not the English study material or the three homes for
+a word's Arabic meaning. The PR does not change URLs, the local data model,
+answer checking, or the language of fetched lessons and articles.

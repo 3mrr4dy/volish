@@ -15,12 +15,11 @@ work, travel and everyday situations — and it governs screens, copy,
 examples, images and every generated asset. Arab identity is one of the
 most important parts of the design and the
 look, and it will keep growing in the coming rounds. It is carried by
-materials, marks and language support - not by translating the app UI: the
-app stays an English-immersion environment (see Mixed direction in
+materials, marks and Arabic interface copy. Keep English study content intact (see Mixed direction in
 [design/patterns-screens.md](design/patterns-screens.md)), with Arabic
 meaning in its three sanctioned homes — the Library card, the lookup page
 and the card image exported from a word — while the external marketing
-pages are Arabic by design so anyone can quickly understand and find
+pages retain their Arabic and English versions so anyone can quickly understand and find
 VOLISH.
 
 The system below is the current base, not the ceiling. Spacing, radii,

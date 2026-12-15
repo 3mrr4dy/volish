@@ -106,11 +106,11 @@
   }
 
   function select(name, label, options) {
-    return html`<label class="form-field"><span>${label}</span>
-      <select data-filter="${name}">${options.map(([v, l]) => html`<option value="${v}" ${f[name] === v ? VS.raw("selected") : ""}>${l}</option>`)}</select></label>`;
+    return html`<label class="form-field"><span>${VS.t(label)}</span>
+      <select data-filter="${name}">${options.map(([v, l]) => html`<option value="${v}" ${f[name] === v ? VS.raw("selected") : ""}>${VS.t(l)}</option>`)}</select></label>`;
   }
   function toggle(name, label) {
-    return html`<label class="check"><input type="checkbox" data-filter="${name}" ${f[name] ? VS.raw("checked") : ""}><span>${label}</span></label>`;
+    return html`<label class="check"><input type="checkbox" data-filter="${name}" ${f[name] ? VS.raw("checked") : ""}><span>${VS.t(label)}</span></label>`;
   }
 
   /* The sort control's display names: the comp's "Recently added" first,
@@ -186,7 +186,7 @@
             <p class="lib-menu-head">Practise ${n === 1 ? "this word" : "these " + n + " words"}</p>
             <div class="lib-modes">
               ${modes.map(([m, l, hint, ico]) => html`<a class="lib-mode" href="${pickHref(m)}">
-                <span class="lib-mode-ico">${icon(ico, "icon-sm")}</span><b>${l}</b><small>${hint}</small></a>`)}
+                <span class="lib-mode-ico">${icon(ico, "icon-sm")}</span><b>${VS.t(l)}</b><small>${VS.t(hint)}</small></a>`)}
             </div>
           </div>
         </details>
@@ -425,7 +425,7 @@
               <p class="lib-count" id="libCount">${countText(words())}</p>
               <label class="lib-sort-field"><span>Sort</span>
                 <select data-filter="sort" aria-label="Sort the list">
-                  ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${l}</option>`)}
+                  ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${VS.t(l)}</option>`)}
                 </select>
               </label>
             </div>

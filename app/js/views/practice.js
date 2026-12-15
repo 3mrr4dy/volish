@@ -104,7 +104,7 @@
       // which, so a first-time learner knows what the button starts.
       const open = todayModes.find((m) => m.now) || todayModes.find((m) => !m.done) || todayModes[0];
       next = {
-        kind: "today", count: todayCount, href: open.href, label: `Practise with ${open.label}`,
+        kind: "today", count: todayCount, href: open.href, label: VS.msg("Practise with {mode}", { mode: VS.t(open.label) }),
         ariaLabel: `Practise today's words with ${open.label}, ${VS.plural(todayCount, "word")} studied today`,
         quiet: "",
       };
@@ -179,29 +179,29 @@
         <li class="practice-stage is-${s.state}" ${s.state === "now" ? VS.raw('aria-current="step"') : ""}>
           <span class="practice-stage-node" aria-hidden="true">${s.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
           <span class="practice-stage-copy">
-            <span class="practice-stage-label">${s.label}<span class="sr-only">, ${STAGE_STATE[s.state]}</span></span>
-            <span class="practice-stage-meta">${s.meta}</span>
+            <span class="practice-stage-label">${VS.t(s.label)}<span class="sr-only">, ${VS.t(STAGE_STATE[s.state])}</span></span>
+            <span class="practice-stage-meta">${VS.t(s.meta)}</span>
           </span>
         </li>`)}
     </ol>`;
 
   const modeTile = (m) => html`
-    <a class="practice-tile${m.now ? " is-next" : ""}" href="${m.href}" aria-label="${m.label}, ${m.status}">
+    <a class="practice-tile${m.now ? " is-next" : ""}" href="${m.href}" aria-label="${VS.t(m.label)}, ${VS.t(m.status)}">
       <span class="practice-ico" aria-hidden="true">${icon(m.icon)}</span>
       <span class="practice-copy">
-        <span class="practice-title">${m.label}</span>
-        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${m.status}</span>` : m.status}</span>
+        <span class="practice-title">${VS.t(m.label)}</span>
+        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${VS.t(m.status)}</span>` : m.status}</span>
       </span>
     </a>`;
 
   // Mode links recur by name across scopes (today's grid, the Tricky
   // pane, the Library pane), so each one names its scope aloud.
   const modeLink = (m, scopeLabel) => html`
-    <a class="practice-mode" href="${m.href}" aria-label="${m.label}, ${scopeLabel}">${icon(m.icon, "icon-sm")}<span>${m.label}</span></a>`;
+    <a class="practice-mode" href="${m.href}" aria-label="${VS.t(m.label)}, ${VS.t(scopeLabel)}">${icon(m.icon, "icon-sm")}<span>${VS.t(m.label)}</span></a>`;
 
   const rowInner = (ico, title, detail, count, go) => html`
     <span class="practice-ico" aria-hidden="true">${icon(ico)}</span>
-    <span class="practice-copy"><span class="practice-title">${title}</span><span class="practice-detail">${detail}</span></span>
+    <span class="practice-copy"><span class="practice-title">${VS.t(title)}</span><span class="practice-detail">${VS.t(detail)}</span></span>
     ${count === null ? "" : html`<span class="practice-count" aria-hidden="true">${count}</span>`}
     ${go ? html`<span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>` : ""}`;
 
@@ -221,7 +221,7 @@
     return html`
       <button class="practice-row" type="button" data-action="practice-toggle"
         aria-expanded="false" aria-controls="${id}"
-        aria-label="${title}, ${detail}, ${VS.plural(count, "word")}">
+        aria-label="${VS.t(title)}, ${VS.t(detail)}, ${VS.uiCount(count, "word")}">
         ${rowInner(ico, title, detail, count, true)}
       </button>
       <div class="practice-modes" id="${id}" hidden>${modes.map((m) => modeLink(m, scopeLabel))}</div>`;
@@ -258,9 +258,9 @@
         <div class="practice-next-body">
           <div class="practice-next-copy">
             <p class="practice-sentence">${sentence(next)}</p>
-            ${next.quiet ? html`<p class="practice-quiet">${next.quiet}</p>` : ""}
+            ${next.quiet ? html`<p class="practice-quiet">${VS.t(next.quiet)}</p>` : ""}
           </div>
-          ${next.href ? html`<a class="btn btn-primary practice-next-btn" href="${next.href}" aria-label="${next.ariaLabel || next.label}"><span>${next.label}</span>${icon("chevron-right", "icon-sm")}</a>` : ""}
+          ${next.href ? html`<a class="btn btn-primary practice-next-btn" href="${next.href}" aria-label="${VS.t(next.label)}"><span>${VS.t(next.label)}</span>${icon("chevron-right", "icon-sm")}</a>` : ""}
         </div>
       </section>`;
   };

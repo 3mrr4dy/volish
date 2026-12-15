@@ -400,6 +400,18 @@ def check_tapwords(errors: list[str]) -> None:
             errors.append("test_tapwords.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_ui_locale(errors: list[str]) -> None:
+    node = shutil.which("node")
+    if not node:
+        return
+    test = ROOT / "tools" / "tests" / "test_ui_ar.js"
+    run = subprocess.run([node, str(test)], capture_output=True, text=True, timeout=15)
+    if run.returncode:
+        errors.append("Arabic UI test failed: " + (run.stderr or run.stdout).strip())
+    else:
+        print(run.stdout.strip())
+
+
 def check_arabic_gate(errors: list[str]) -> None:
     """The Arabic-display gate itself, driven both directions on fixtures."""
     run = subprocess.run([sys.executable, str(ROOT / "tools" / "tests" / "test_arabic_gate.py")], capture_output=True, text=True)
@@ -1513,6 +1525,7 @@ def main(argv: list[str]) -> int:
     check_traps(errors)
     check_tapwords(errors)
     check_arabic_gate(errors)
+    check_ui_locale(errors)
     check_articles_tool(errors)
     check_pairs(errors)
     check_votube(errors)

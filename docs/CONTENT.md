@@ -9,10 +9,11 @@ links to those owners instead of restating them.
 
 | Surface | Language |
 | --- | --- |
-| The app (all screens, chrome, celebrations, onboarding) | English only |
+| App chrome, onboarding, controls, prompts and system messages | Arabic via the reviewed UI catalogue |
+| Study text (word forms, articles, definitions, examples, recall cues and typed answers) | English; mark English blocks with `lang="en"` when useful |
 | App-supplied Arabic meaning | Exactly three places: the Library word card's "In Arabic" field, the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists), and the card image exported from a word (the learner's Arabic meaning; the rest of the image is English) — D-019, enforced by `tools/check.py` |
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
-| Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
+| Reading the learner's chosen dialect | Localize the UI label when it is in the catalogue; the stable dialect ID anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
 | TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `volish.nagdista.com` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
 
@@ -55,7 +56,7 @@ fix the SEO line when those files are reviewed.
 - Empty states keep the same order and wording the design contract fixes
   (e.g. "No definition yet. Add a definition", then "More examples" on the
   word page); do not invent a second empty-state voice per screen.
-- Celebration copy is English only (founder ruling, 2026-12-09).
+- Localize display copy without changing card data, exercise validation, or the stored language/dialect IDs.
 - Warnings stay calm and action-first, never scolding: the Arabic-keyboard
   line asks the learner to switch keyboard layout, in `--note` ink — it is
   not marked wrong. A cut or damaged share link opens a calm page saying

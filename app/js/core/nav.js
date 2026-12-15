@@ -146,11 +146,11 @@
     const n = byId(item);
     if (!n) return "";
     const count = VS.navCount(n);
-    let label = n.label;
+    let label = VS.t(n.label);
     if (count > 0) {
       switch (n.count) {
-        case "due": label += " — " + count + " due"; break;
-        case "learnReady": label += " — " + count + " ready"; break;
+        case "due": label += " — " + count + " " + VS.t("due today"); break;
+        case "learnReady": label += " — " + count + " " + VS.t("Ready"); break;
         case "library": label += " — " + VS.plural(count, "word"); break;
         case "wallet": label += " — " + VS.plural(count, "word"); break;
         case "notes": label += " — " + VS.plural(count, "paper note"); break;
@@ -158,7 +158,7 @@
         default: break;
       }
     }
-    if (n.external) label += " (opens in a new tab)";
+    if (n.external) label += " " + VS.t("(opens in a new tab)");
     return label;
   };
 })();

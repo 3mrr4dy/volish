@@ -18,6 +18,9 @@ app, and it stays on their device. Then it runs tools/check.py.
 
 from __future__ import annotations
 
+import html
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -170,13 +173,37 @@ def bundle_url(bundle: bytes) -> str:
     return STARTUP_BUNDLE + "?v=" + hashlib.sha1(bundle).hexdigest()[:12]
 
 
+def localize_shell(page: str, messages: dict[str, str]) -> str:
+    """Translate the fixed app shell (including no-JS states), never SEO or code."""
+    head, sep, body = page.partition("<body")
+    chrome, sep_script, tail = body.partition("<script>")
+    def copy(value: str) -> str:
+        return messages.get(" ".join(html.unescape(value).split()), value)
+    def text(match: re.Match[str]) -> str:
+        value = match[1]
+        localized = copy(value)
+        if localized == value:
+            return match[0]
+        return ">" + re.match(r"\s*", value)[0] + html.escape(localized) + re.search(r"\s*$", value)[0]
+    chrome = re.sub(r">([^<>]+)(?=<)", text, chrome)
+    chrome = re.sub(r'\b(aria-label|placeholder|title)="([^"]*)"', lambda m:
+        m[1] + '="' + (m[2] if copy(m[2]) == m[2] else html.escape(copy(m[2]))) + '"', chrome)
+    return head + sep + chrome + sep_script + tail
+
+
 def render(root: str, title: str, description: str, body_attrs: str, startup: str) -> str:
     styles = "\n".join(f'<link rel="stylesheet" href="{root}{url_of(p)}?v={version(p)}">' for p in STYLES)
     scripts = f'<script src="{root}{startup}"></script>'
-    page = TEMPLATE.read_text(encoding="utf-8")
+    messages = json.loads((ROOT / "app/data/ui-ar.json").read_text(encoding="utf-8"))
+    page = localize_shell(TEMPLATE.read_text(encoding="utf-8"), messages)
+    # Inline the small locale catalogue before boot to keep offline/error copy
+    # independent of the main startup download. Escape script delimiters.
+    payload = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    locale = (ROOT / "app/js/core/ui-ar.js").read_text(encoding="utf-8")
+    ui_script = f"<script>window.VOLISH_AR_MESSAGES={payload};\n{locale}</script>"
     for key, value in {
         "{{ROOT}}": root, "{{TITLE}}": title, "{{DESCRIPTION}}": description,
-        "{{BODY_ATTRS}}": body_attrs, "{{STYLES}}": styles, "{{SCRIPTS}}": scripts,
+        "{{UI_LOCALE}}": ui_script, "{{BODY_ATTRS}}": body_attrs, "{{STYLES}}": styles, "{{SCRIPTS}}": scripts,
         "{{GENERATED_NOTE}}": NOTE + " Template: app/page.html",
     }.items():
         page = page.replace(key, value)
@@ -227,17 +254,20 @@ def collect_site(site: Path) -> None:
     import re as _re
     _style = _re.search(r"<style>(.*?)</style>",
                         (ROOT / "app/404.html").read_text(encoding="utf-8"), _re.S)
+    ui_messages = json.loads((ROOT / "app/data/ui-ar.json").read_text(encoding="utf-8"))
     for src, dst in SITE_COPIES:
-        if dst == "offline.html" and _style:
+        if dst in {"offline.html", "404.html"}:
             text = (ROOT / src).read_text(encoding="utf-8")
-            text = _re.sub(r"<style>.*?</style>",
-                           lambda m: "<style>" + _style.group(1) + "</style>",
-                           text, count=1, flags=_re.S)
-            (site / dst).write_text(text, encoding="utf-8")
+            if dst == "offline.html" and _style:
+                text = _re.sub(r"<style>.*?</style>",
+                               lambda m: "<style>" + _style.group(1) + "</style>",
+                               text, count=1, flags=_re.S)
+            text = text.replace('<html lang="en">', '<html lang="ar" dir="rtl">', 1)
+            text = text.replace('id="lostPath" class=', 'id="lostPath" dir="ltr" class=')
+            (site / dst).write_text(localize_shell(text, ui_messages), encoding="utf-8")
         else:
             shutil.copy2(ROOT / src, site / dst)
     # Chromium expects an explicit form encoding for GET share targets.
-    import json
 
     manifest = site / "manifest.webmanifest"
     config = json.loads(manifest.read_text(encoding="utf-8"))
@@ -259,7 +289,6 @@ def collect_site(site: Path) -> None:
 def write_service_worker(site: Path, startup: str) -> None:
     """sw.js lists every file the app needs offline, with the same ?v= URLs the pages use."""
     import hashlib
-    import json
     files = ["index.html", "offline.html", "manifest.webmanifest", "assets/favicon.svg",
              "assets/icons/icon-192.png", "assets/icons/icon-512.png",
              "assets/icons/maskable-512.png", "assets/icons/apple-touch-icon.png"]

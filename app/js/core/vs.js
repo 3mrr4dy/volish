@@ -370,7 +370,16 @@
     if (v === false || v == null) return "";
     return VS.escape(v);
   }
+  VS.t = window.VOLISH_UI ? window.VOLISH_UI.t : (source) => source;
+  VS.msg = (key, params) => VS.t(key).replace(/\{([a-z]+)\}/g, (_, name) =>
+    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : "");
+  VS.uiCount = (n, unit) => {
+    const localized = VS.t("count:" + unit);
+    return localized === "count:" + unit
+      ? VS.plural(n, unit) : n + " " + localized;
+  };
   VS.html = function (strings, ...values) {
+    if (window.VOLISH_UI) strings = window.VOLISH_UI.markup(strings);
     let out = strings[0];
     values.forEach((v, i) => {
       // Inside an attribute (aria-pressed="${on}", data-value="${false}") a
@@ -620,9 +629,9 @@
     if (!el) return;   // stale shell without announcers: degrade silent
     const prefix = spec.kind === "error" ? "Error: " : (spec.kind === "warning" && !spec.guessed) ? "Warning: " : "";
     const parts = [];
-    if (spec.title) parts.push(prefix + spec.title);
+    if (spec.title) parts.push(prefix + VS.t(spec.title));
     else if (prefix && spec.body) parts.push(prefix.trim());
-    if (spec.body) parts.push(spec.body);
+    if (spec.body) parts.push(VS.t(spec.body));
     const text = parts.join(" ");
     if (!text.trim()) return;
     try { el.textContent = ""; } catch (e) { /* announcer gone */ }
@@ -755,14 +764,14 @@
       const a = document.createElement("a");
       a.href = String(actionSpec.href);
       a.className = cls;
-      a.textContent = label;
+      a.textContent = VS.t(label);
       a.addEventListener("click", () => hideToast("action"));
       return a;
     }
     const b = document.createElement("button");
     b.type = "button";
     b.className = cls;
-    b.textContent = label;
+    b.textContent = VS.t(label);
     b.addEventListener("click", () => {
       if (spec && spec.isUndo) { undoAll(); return; }
       const tk = toastCurrent ? toastCurrent.token : null;
@@ -820,7 +829,7 @@
       titleEl.className = "toast-title";
       titleTextEl = document.createElement("span");
       titleTextEl.className = "toast-title-text";
-      titleTextEl.textContent = spec.title;
+      titleTextEl.textContent = VS.t(spec.title);
       titleEl.appendChild(titleTextEl);
       head.appendChild(titleEl);
     }
@@ -828,7 +837,7 @@
       dismissEl = document.createElement("button");
       dismissEl.type = "button";
       dismissEl.className = "toast-dismiss";
-      dismissEl.setAttribute("aria-label", "Dismiss notification");
+      dismissEl.setAttribute("aria-label", VS.t("Dismiss notification"));
       dismissEl.innerHTML = iconSvg("x");
       dismissEl.addEventListener("click", () => hideToast("dismissed"));
       head.appendChild(dismissEl);
@@ -837,7 +846,7 @@
     if (spec.body) {
       bodyEl = document.createElement("p");
       bodyEl.className = "toast-body";
-      bodyEl.textContent = spec.body;
+      bodyEl.textContent = VS.t(spec.body);
       copy.appendChild(bodyEl);
     }
     el.appendChild(copy);
@@ -916,24 +925,24 @@
     cur.deadline = null;
     cur.fingerprint = spec.fingerprint;
     if (el) el.setAttribute("data-kind", spec.kind);
-    if (dom.titleTextEl) dom.titleTextEl.textContent = spec.title || "";
+    if (dom.titleTextEl) dom.titleTextEl.textContent = VS.t(spec.title || "");
     if (!dom.titleTextEl && spec.title && dom.headEl) {
       const t = document.createElement("p");
       t.className = "toast-title";
       const s = document.createElement("span");
       s.className = "toast-title-text";
-      s.textContent = spec.title;
+      s.textContent = VS.t(spec.title);
       t.appendChild(s);
       if (dom.headEl.insertBefore) dom.headEl.insertBefore(t, dom.dismissEl || null);
       else dom.headEl.appendChild(t);
       cur.dom.titleEl = t;
       cur.dom.titleTextEl = s;
     }
-    if (dom.bodyEl) dom.bodyEl.textContent = spec.body || "";
+    if (dom.bodyEl) dom.bodyEl.textContent = VS.t(spec.body || "");
     if (!dom.bodyEl && spec.body && dom.copyEl) {
       const b = document.createElement("p");
       b.className = "toast-body";
-      b.textContent = spec.body;
+      b.textContent = VS.t(spec.body);
       dom.copyEl.appendChild(b);
       cur.dom.bodyEl = b;
     }
@@ -1214,10 +1223,10 @@
           <button class="btn" type="button" data-confirm="no"></button>
           <button class="btn btn-danger" type="button" data-confirm="yes"></button>
         </div>`;
-      dlg.querySelector("#confirmTitle").textContent = title;
-      dlg.querySelector("#confirmBody").textContent = body;
-      dlg.querySelector('[data-confirm="no"]').textContent = cancelLabel;
-      dlg.querySelector('[data-confirm="yes"]').textContent = confirmLabel;
+      dlg.querySelector("#confirmTitle").textContent = VS.t(title);
+      dlg.querySelector("#confirmBody").textContent = VS.t(body);
+      dlg.querySelector('[data-confirm="no"]').textContent = VS.t(cancelLabel);
+      dlg.querySelector('[data-confirm="yes"]').textContent = VS.t(confirmLabel);
 
       let answered = false;
       const answer = (yes) => {

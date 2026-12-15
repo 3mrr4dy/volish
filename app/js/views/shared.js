@@ -1006,8 +1006,8 @@
               <div class="meaning-head">
                 ${m.type ? html`<span class="meaning-type">${m.type}</span>` : ""}
               </div>
-              <p class="meaning-def">${m.definition}</p>
-              ${m.example ? html`<p class="meaning-ex">“${m.example}”</p>` : ""}
+              <p class="meaning-def" dir="ltr" lang="en">${m.definition}</p>
+              ${m.example ? html`<p class="meaning-ex" dir="ltr" lang="en">“${m.example}”</p>` : ""}
               <div class="meaning-foot">${current
                 ? html`<span class="meaning-this">${icon("check", "icon-sm")} In use</span>`
                 : html`<button class="btn btn-tonal meaning-use" type="button" data-action="meaning-use" data-id="${w.id}" data-index="${i}"
@@ -1762,7 +1762,7 @@
     /** The English meaning, every word tappable, kept with the meaning as its sentence. */
     defTap(w, o) {
       if (!w.definition) return "";
-      return html`<span class="tap-line" data-sentence="${w.definition}" data-source="${w.word}" data-kind="meaning">${VS.ui.tapWords(w.definition, o)}</span>`;
+      return html`<span class="tap-line" dir="ltr" lang="en" data-sentence="${w.definition}" data-source="${w.word}" data-kind="meaning">${VS.ui.tapWords(w.definition, o)}</span>`;
     },
 
     /** The example with its headword highlighted and every other word tappable. */
@@ -1774,7 +1774,7 @@
       const prep = VS.ui.prepOf(w);
       const m = prep && new RegExp("^(\\s+" + prep + ")\\b", "i").exec(hit.after);
       const tail = m ? m[1] : "";
-      return html`<span class="tap-line" data-sentence="${w.example}" data-source="${w.word}">${VS.ui.tapWords(hit.before, o)}<mark class="mark">${hit.answer}${tail}</mark>${VS.ui.tapWords(hit.after.slice(tail.length), o)}</span>`;
+      return html`<span class="tap-line" dir="ltr" lang="en" data-sentence="${w.example}" data-source="${w.word}">${VS.ui.tapWords(hit.before, o)}<mark class="mark">${hit.answer}${tail}</mark>${VS.ui.tapWords(hit.after.slice(tail.length), o)}</span>`;
     },
 
     /** English text that may quote Arabic («يعتمد على»): each Arabic run is isolated,
@@ -2160,7 +2160,7 @@
         </div>`;
       const meaningBody = html`
         ${w.definition
-          ? html`<p class="word-definition" dir="auto">${VS.ui.defTap(w)}</p>`
+          ? html`<p class="word-definition" dir="ltr" lang="en">${VS.ui.defTap(w)}</p>`
           : html`<p class="word-band-note">No definition yet.
               <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add a definition</button></p>`}
         ${VS.autofill.enabled() ? html`<button class="link-btn word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${w.definition ? "Other meanings" : "Find a meaning"}</button>` : ""}

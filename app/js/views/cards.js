@@ -193,7 +193,7 @@
     if (!w.definition && !w.sense) return "";
     return html`<section class="learn-block">
       <p class="learn-label">Meaning</p>
-      <p class="learn-def">${w.definition ? VS.ui.defTap(w, { tab: false }) : w.sense}</p>
+      <p class="learn-def" dir="ltr" lang="en">${w.definition ? VS.ui.defTap(w, { tab: false }) : w.sense}</p>
     </section>`;
   }
 
@@ -258,7 +258,7 @@
         <div class="learn-prompt">
           ${meaningFirst
             ? html`<p class="learn-prompt-label">Which word means</p>
-                <p class="learn-prompt-def">${w.definition || w.sense}</p>`
+                <p class="learn-prompt-def" dir="ltr" lang="en">${w.definition || w.sense}</p>`
             : hero(w)}
         </div>
         <button class="learn-fold" type="button" data-action="flip"
