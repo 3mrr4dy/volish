@@ -49,7 +49,7 @@ PAGES = [
         "reading": "6 دقائق",
         "pair": "en/index.html",
         "kind": "hub",
-        "modified": "2026-12-14",
+        "modified": "2026-12-15",
         "crumb": "الدليل العربي",
         "nav": "hub",
     },
@@ -123,7 +123,7 @@ PAGES = [
         "reading": "10 دقائق",
         "pair": "en/features/index.html",
         "kind": "guide",
-        "modified": "2026-12-13",
+        "modified": "2026-12-15",
         "crumb": "كل المميزات",
         "nav": "features",
     },
@@ -155,7 +155,7 @@ PAGES = [
         "reading": "6 min read",
         "pair": "ar/index.html",
         "kind": "hub",
-        "modified": "2026-12-14",
+        "modified": "2026-12-15",
         "crumb": "English guide",
         "nav": "hub",
     },
@@ -229,7 +229,7 @@ PAGES = [
         "reading": "10 min read",
         "pair": "ar/features/index.html",
         "kind": "guide",
-        "modified": "2026-12-13",
+        "modified": "2026-12-15",
         "crumb": "All features",
         "nav": "features",
     },
@@ -308,18 +308,22 @@ def lastmod(*rels: str) -> str:
 
 def nav_html(page: dict) -> str:
     ar = page["lang"] == "ar"
-    guide = ("/ar/", "الدليل") if ar else ("/en/", "Guide")
-    features = ("/ar/features/", "المميزات") if ar else ("/en/features/", "Features")
-    compare = ("/ar/best-vocabulary-apps/", "المقارنة") if ar else ("/en/best-vocabulary-apps/", "Compare")
-    if page["nav"] == "hub":
-        links = [("/ar/#how", "كيف يعمل")] if ar else [("/en/#how", "How it works")]
-        links += [features, compare]
-    elif page["nav"] == "guide":
-        links = [guide, features]
-    elif page["nav"] == "features":
-        links = [guide, compare]
+    if ar:
+        links = [
+            ("/ar/", "الدليل"),
+            ("/ar/features/", "المميزات"),
+            ("/ar/best-vocabulary-apps/", "المقارنة"),
+            ("/ar/how-to-memorize-english-words/", "طريقة الحفظ"),
+            ("/about.html", "عن التطبيق"),
+        ]
     else:
-        links = [guide, features]
+        links = [
+            ("/en/", "Guide"),
+            ("/en/features/", "Features"),
+            ("/en/best-vocabulary-apps/", "Compare"),
+            ("/en/how-to-memorize-english-words/", "How to memorize"),
+            ("/about.html", "About"),
+        ]
     pair_url = url_for_output(page["pair"])
     pair_lang = other_lang(page)
     label = "English" if ar else "العربية"

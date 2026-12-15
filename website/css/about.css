@@ -83,7 +83,7 @@ main, .top-inner {
 }
 .brand:hover { color: var(--brand); }
 .brand-mark { width: 32px; height: 32px; }
-.top-nav { display: flex; justify-content: center; gap: 2px; margin: 0; }
+.top-nav { display: flex; flex-wrap: wrap; row-gap: 2px; justify-content: center; gap: 2px; margin: 0; max-width: 100%; }
 .top-nav a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px;
   border-radius: var(--r-sm); color: var(--ink-2); font-size: 1rem;
@@ -103,6 +103,41 @@ main, .top-inner {
      at these widths simply land a little lower. The main ancestor keeps
      this ahead of the later base section[id] rule on specificity. */
   main section[id] { scroll-margin-top: 144px; }
+}
+@media (max-width: 700px) {
+  /* The six-link header wraps to two rows above 420px too, and a two-row
+     header is taller than the 120px base anchor offset. Same 144px clear
+     as the <=420px rule above; single-row widths just land a little lower. */
+  main section[id] { scroll-margin-top: 144px; }
+}
+
+/* ── Breadcrumbs (shared by the guides and the about page) ── */
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--line-strong);
+  font-family: var(--font-word);
+}
+.breadcrumbs a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.breadcrumbs a:hover {
+  color: var(--brand);
+  text-decoration: underline;
 }
 
 /* ── Buttons (this page loads no app styles) ───────────────────── */

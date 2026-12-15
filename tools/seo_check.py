@@ -419,10 +419,64 @@ def check_discovery(errors: list[str]) -> None:
             errors.append(f"llms-full.txt: missing {url_for(rel)}")
 
 
+def check_guide_header_nav(errors: list[str]) -> None:
+    """Each guide's header nav must carry the same-language hub, features,
+    best-vocabulary-apps and how-to-memorize links, the About page, and the
+    lang-switch link to the pair page — and no fragment links — so every
+    guide links the same sitelink set."""
+    pair_by_rel: dict[str, str] = {}
+    for ar_rel, en_rel in PAIRS:
+        pair_by_rel[ar_rel] = en_rel
+        pair_by_rel[en_rel] = ar_rel
+    for rel in PAGES:
+        if rel in ("index.html", "about.html") or not rel.startswith(("ar/", "en/")):
+            continue
+        if not (OUT / rel).exists():
+            continue
+        text = read(rel)
+        nav = re.search(
+            r'<nav\b[^>]*\bclass\s*=\s*"[^"]*\btop-nav\b[^"]*"[^>]*>(.*?)</nav>',
+            text,
+            re.S | re.I,
+        )
+        if not nav:
+            errors.append(f"{rel}: no header nav (nav.top-nav) on the page")
+            continue
+        lang = rel.split("/")[0]
+        expected = {
+            f"/{lang}/",
+            f"/{lang}/features/",
+            f"/{lang}/best-vocabulary-apps/",
+            f"/{lang}/how-to-memorize-english-words/",
+            "/about.html",
+        }
+        pair_rel = pair_by_rel.get(rel)
+        if pair_rel:
+            expected.add(urlparse(url_for(pair_rel)).path)
+        paths: set[str] = set()
+        for tag in re.findall(r"<a\b[^>]*>", nav.group(1), re.I):
+            href = tag_attr(tag, "href")
+            if not href:
+                continue
+            if "#" in href:
+                errors.append(f"{rel}: header nav link {href!r} has a fragment; expected plain page links")
+                continue
+            resolved = urlparse(urljoin(url_for(rel), href))
+            if resolved.netloc != urlparse(SITE).netloc:
+                paths.add(resolved.geturl())
+            else:
+                paths.add(resolved.path)
+        for required in sorted(expected - paths):
+            errors.append(f"{rel}: header nav has no link to {required}")
+        for path in sorted(paths - expected):
+            errors.append(f"{rel}: header nav has an unexpected link to {path}")
+
+
 def check_homepage_links(errors: list[str]) -> None:
     """The app shell's raw HTML must link (outside <noscript>) to the
-    English and Arabic guides and the About page, so crawlers that do
-    not run JavaScript can still reach them from the homepage."""
+    English and Arabic hubs, their features pages and the About page, so
+    crawlers that do not run JavaScript can still reach them from the
+    homepage."""
     if not (OUT / "index.html").exists():
         return
     text = re.sub(r"<noscript\b[^>]*>.*?</noscript>", "", read("index.html"), flags=re.S | re.I)
@@ -431,7 +485,7 @@ def check_homepage_links(errors: list[str]) -> None:
         href = tag_attr(tag, "href")
         if href:
             paths.add(urlparse(urljoin(SITE + "/", href)).path)
-    for required in ("/en/", "/ar/", "/about.html"):
+    for required in ("/en/", "/ar/", "/en/features/", "/ar/features/", "/about.html"):
         if required not in paths:
             errors.append(f"index.html: no non-noscript link to {required} (crawlers without JavaScript cannot reach it)")
 
@@ -466,6 +520,56 @@ def check_about(errors: list[str]) -> None:
     if not canonical_of(text):
         errors.append("about.html: no canonical")
 
+    breadcrumbs = re.search(
+        r'<nav\b[^>]*\bclass\s*=\s*"[^"]*\bbreadcrumbs\b[^"]*"[^>]*>(.*?)</nav>',
+        text,
+        re.S | re.I,
+    )
+    if not breadcrumbs:
+        errors.append("about.html: no visible breadcrumbs nav (nav.breadcrumbs)")
+    else:
+        block = breadcrumbs.group(1)
+        has_root_link = False
+        for tag in re.findall(r"<a\b[^>]*>", block, re.I):
+            href = tag_attr(tag, "href")
+            if not href:
+                continue
+            resolved = urlparse(urljoin(SITE + "/about.html", href))
+            if href in ("./", "/", SITE + "/") or (
+                resolved.netloc == urlparse(SITE).netloc and resolved.path == "/"
+            ):
+                has_root_link = True
+                break
+        if not has_root_link:
+            errors.append("about.html: breadcrumbs nav has no link to the site root")
+        visible_text = " ".join(re.sub(r"<[^>]+>", " ", block).split())
+        if "عن التطبيق" not in visible_text:
+            errors.append("about.html: breadcrumbs nav does not name عن التطبيق")
+
+    expected_crumbs = [("VOLISH", SITE + "/"), ("عن التطبيق", SITE + "/about.html")]
+    found_crumbs: list[list[tuple[str | None, str | None]]] = []
+    for script in re.findall(r'<script\s+type="application/ld\+json">(.*?)</script>', text, re.S | re.I):
+        try:
+            data = json.loads(script)
+        except json.JSONDecodeError:
+            continue  # check_pages already reports invalid JSON-LD
+        for node in jsonld_nodes(data):
+            if node.get("@type") == "BreadcrumbList":
+                items = [
+                    (item.get("name"), item.get("item") or item.get("@id"))
+                    for item in node.get("itemListElement", [])
+                    if isinstance(item, dict)
+                ]
+                found_crumbs.append(items)
+    if expected_crumbs not in found_crumbs:
+        if found_crumbs:
+            errors.append(
+                f"about.html: BreadcrumbList items are {found_crumbs[0]!r}, "
+                f"expected {expected_crumbs!r}"
+            )
+        else:
+            errors.append("about.html: no BreadcrumbList JSON-LD node")
+
 
 def main() -> int:
     errors: list[str] = []
@@ -476,13 +580,14 @@ def main() -> int:
     check_discovery(errors)
     check_about(errors)
     check_homepage_links(errors)
+    check_guide_header_nav(errors)
     check_system_pages(errors)
     if errors:
         print(f"SEO check failed with {len(errors)} error(s):")
         for error in errors:
             print(f"  ERROR {error}")
         return 1
-    print(f"SEO check passed · {len(PAGES)} pages · sitemap · hreflang · JSON-LD · FAQ equality · homepage links · discovery files")
+    print(f"SEO check passed · {len(PAGES)} pages · sitemap · hreflang · JSON-LD · FAQ equality · homepage links · header nav · discovery files")
     return 0
 
 

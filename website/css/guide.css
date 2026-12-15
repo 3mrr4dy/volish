@@ -37,33 +37,6 @@ html[lang="en"] .dek {
   gap: 12px;
   padding-block: clamp(26px, 4.5vw, 46px) clamp(10px, 2vw, 18px);
 }
-.breadcrumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  color: var(--ink-3);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
-.breadcrumbs li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.breadcrumbs li + li::before {
-  content: "/";
-  color: var(--line-strong);
-  font-family: var(--font-word);
-}
-.breadcrumbs a {
-  color: var(--ink-2);
-  text-decoration: none;
-}
-.breadcrumbs a:hover {
-  color: var(--brand);
-  text-decoration: underline;
-}
 .kicker {
   color: var(--brand);
   font-size: var(--text-xs);
