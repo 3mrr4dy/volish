@@ -117,8 +117,6 @@
 .feedback-title { font-weight: 600; line-height: 1.3; }
 .feedback.is-right .feedback-title { color: var(--good); }
 .feedback.is-wrong .feedback-title { color: var(--bad); }
-.feedback.is-note { border-color: var(--note-line); background: var(--note-soft); }
-.feedback.is-note .feedback-title { color: var(--note-ink); }
 .feedback-word { font-family: var(--font-word); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; letter-spacing: .01em; overflow-wrap: anywhere; }
 .feedback-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6; color: var(--ink-2); }
 

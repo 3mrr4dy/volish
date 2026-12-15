@@ -17,13 +17,13 @@
 .nav-add, .nav-link, .nav-profile, .dock-link, .you-row,
 .practice-tile, .practice-row, .practice-mode,
 .settings-nav-item, .settings-thumb, .settings-swatch, .shortcuts summary,
-.word-reset, .meaning-this, .meaning-use, .wallet-folder-tag,
+.meaning-this, .meaning-use, .wallet-folder-tag,
 .home-word-open, .home-backup-btn, .home-card-link, .home-wotd-source a {
   min-height: var(--tap);
 }
 .speak-btn, .icon-btn, .mine-del,
 .settings-thumb, .settings-swatch,
-.word-reset, .meaning-this, .meaning-use, .word-hear, .wallet-folder-tag { min-width: var(--tap); }
+.meaning-this, .meaning-use, .word-hear, .wallet-folder-tag { min-width: var(--tap); }
 .skip-link:focus { min-height: var(--tap); display: inline-flex; align-items: center; }
 .brand { min-height: var(--tap); display: inline-flex; align-items: center; }
 
@@ -124,4 +124,4 @@ html[data-modality="pointer"] .votube-card:has(> .votube-card-link:focus-visible
 
 /* No text box shows a resize handle (owner's call): boxes keep their size and
    scroll inside; the app sizes them for what they hold. */
-textarea { resize: none !important; }
+textarea { resize: none; }

@@ -166,6 +166,18 @@
   --lh-compact: 1.4;
   --lh-normal:  1.5;
   --lh-relaxed: 1.6;
+  /* Unification (2026-12-15): the other documented tiers, tokenised so no
+     raw leading remains (docs/design/tokens-and-type.md → Type). */
+  --lh-word:    1.25;  /* the word / hero tier */
+  --lh-none:    1;     /* single-line numerals and discs */
+  --lh-display: 1.12;  /* first-run display */
+  --lh-arabic:  1.7;   /* Arabic in the app */
+  --lh-guide:   1.75;  /* Arabic guide body (website) */
+
+  /* Letter-tracking tiers (negative tracking is banned; DESIGN.md → Type) */
+  --track-word: .01em;  /* the word being learned */
+  --track-head: .005em; /* 20/24px heading tiers */
+  --track-caps: .06em;  /* uppercase group labels */
 
   /* Space — 4px grid */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
@@ -194,6 +206,9 @@
   --r-md: 8px;
   --r-lg: 12px;
   --r-hero: 20px;         /* the stage panels only (home + start heroes): the primary surface reads softer than every card inside it */
+  --r-1: 1px;             /* micro radii: studio hairline boxes (word-image.css) */
+  --r-3: 3px;             /* print tick/box outlines (print.css) */
+  --r-5: 5px;             /* share tick outline (share.css) */
   --r-pill: 999px;
 
   /* Depth — two levels only */
@@ -204,6 +219,8 @@
      spell-retype, library word-edit, reset word field). */
   --ring-good: 0 0 0 3px var(--good-soft);
   --ring-bad: 0 0 0 3px var(--bad-soft);
+  --ring-brand: 0 0 0 3px var(--brand-soft); /* the chosen/hover halo family */
+  --ring-inset-brand: inset 0 0 0 1px var(--brand); /* selected-card edge (×9 sites) */
 
   /* Motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -265,6 +282,7 @@
   --channel-whatsapp: #128c4a;  --channel-telegram: #1f8fc4;
   --channel-x: #111;            --channel-facebook: #1877f2;
   --channel-linkedin: #0a66c2;
+  --qr-bg: #fff;             /* QR canvas ground: white in both themes or it will not scan */
   /* Card studio stage (views/word-image.css): the dark desk is fixed in
      both themes — a print judged under the lamp. --studio-mark is the
      studio's own gold (#f3cf54), not --mark (#ffe066); --studio-paper is
@@ -272,7 +290,18 @@
   --studio-bg:        #0b0f17;  --studio-bg-top: #202838;
   --studio-bg-mid:    #131925;  --studio-ink:    #f3f5fa;
   --studio-ink-2:     #eef1f7;  --studio-muted:  #8d97a9;
-  --studio-chip-bg:   rgb(255 255 255 / .055);  --studio-chip-ink: #c8d1e0;
+  --studio-chip-ink: #c8d1e0;
+  /* Studio paper/desk literals unified from word-image.css (2026-12-15):
+     exact values, so the lazy hex ratchet reaches zero. */
+  --studio-paper-line: #e5ddcc;  --studio-paper-soft: #f4eee1;
+  --studio-paper-edge: #b9ae99;  --studio-paper-frame: #ded3bd;
+  --studio-paper-ink: #5f6673;   --studio-muted-2: #7f899b;
+  --studio-desk-2: #1a2231;      --studio-desk-3: #121926;
+  --studio-tile: #2c3444;        --studio-book-edge: #cfc6b5;
+  --studio-book-edge-2: #d8d0c1; --studio-mark-soft: #ffe9a3;
+  --studio-paper-dark: #1b2230;  --studio-paper-dark-line: #394355;
+  --studio-paper-dark-ink: #e7e0d1; --studio-veil-off: #e9e1d2;
+  --studio-marker-ink: #9aabff;
   --studio-mark:      #f3cf54;  --studio-paper:  #fbf7ed;
   --studio-working:   #e9cd77;  --studio-ready:  #8dd8b4;
   --studio-error:     #f0a6a6;
@@ -306,6 +335,8 @@
   --share-rail-w: 300px;    /* Received words: the add margin (≥1200px) */
   --wallet-rail-w: 300px;   /* the Wallet folders rail: drawer tabs (≥1024px) */
   --tap: 44px;             /* minimum touch target */
+  --btn-lg-h: 52px;        /* .btn-lg height (components.css) */
+  --gap-icon: 5px;         /* icon + label optical gap (off the 4px grid by intent) */
   --disabled-opacity: .45; /* the components' disabled value (.btn:disabled, components.css); chip .4 and switch .55 stay their own */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
@@ -470,21 +501,9 @@
   :root[data-theme="night"][data-accent="amber"]    { --brand: #cdb185; --brand-fill: #b97d16; --brand-fill-hover: #c38f37; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="graphite"] { --brand: #a6b0be; --brand-fill: #7d8aa0; --brand-fill-hover: #8f9aad; --on-brand: #0d1017; }
 
-  /* Messages and the update bar are a raised dark panel at night, not a
-     bright block in a dark room. */
-  :root[data-theme="night"] .toast,
-  :root[data-theme="night"] .update-bar { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); }
-  :root[data-theme="night"] .update-bar .icon-btn { color: var(--ink-2); }
-
-  /* The highlighter at night: a full lamplit glow behind the word with
-     cream ink — a half band under light letters would cut every word in
-     two, and a solid gold block behind a 50px word is the glare we left. */
-  :root[data-theme="night"] .mark {
-    background-image: linear-gradient(var(--mark-band), var(--mark-band));
-    color: var(--on-mark-band); border-radius: var(--r-xs);
-    animation: none !important;   /* the band is the mark at night: drawn at once, never letters before their glow */
-    background-size: 100% 100% !important;
-  }
+  /* Night component rules live with their components, not here:
+     .toast/.update-bar in overlays.css, .mark in motion.css (moved
+     2026-12-15 — tokens.css defines values, it does not style components). */
 }
 
 /* Paper is always light: the printed page, the PDF and its preview keep
@@ -498,4 +517,7 @@
   /* Paper greys (views/print.css): fixed, paper is always light. */
   --print-ink: #111; --print-mid: #444; --print-mid-soft: #555; --print-soft: #666;
   --print-line: #ddd; --print-line-strong: #999;
+  /* Print-sheet literals unified from print.css (2026-12-15), exact values. */
+  --print-faint: #888; --print-fainter: #aaa; --print-track: #eee;
+  --print-hairline: #b9b9b9; --print-gold-ink: #5a4a00; --print-box: #777;
 }

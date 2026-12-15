@@ -199,8 +199,10 @@ h1 {
 .privacy-lead p + p { margin-top: var(--s-2); }
 .backup-line {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-25);
-  margin-top: var(--s-3) !important; font-size: var(--text-sm) !important;
+  margin-top: var(--s-3); font-size: var(--text-sm);
 }
+/* Beats .privacy-lead p (0,1,1) without !important (2026-12-15). */
+.privacy-lead p.backup-line { margin-top: var(--s-3); font-size: var(--text-sm); }
 .backup-line a { font-weight: 600; white-space: nowrap; }
 .privacy-online {
   border-top: 1px solid var(--line);

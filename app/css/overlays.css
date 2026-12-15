@@ -421,3 +421,11 @@ kbd {
 .traps li { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.45; text-align: start; }
 .traps li .icon { flex: none; color: var(--ink-3); transform: translateY(2px); }
 .traps b { color: var(--ink); font-weight: 600; }
+
+/* Night messages (moved from tokens.css 2026-12-15): the toast and update
+   bar are a raised dark panel at night, not a bright block in a dark room. */
+@media screen {
+  :root[data-theme="night"] .toast,
+  :root[data-theme="night"] .update-bar { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); }
+  :root[data-theme="night"] .update-bar .icon-btn { color: var(--ink-2); }
+}

@@ -208,7 +208,6 @@ body.splashing .update-bar { display: none; }
   }
 }
 .row     { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
-.muted   { color: var(--ink-2); }
 .rail-later { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
 .hint    { color: var(--ink-3); font-size: var(--text-sm); }
 .section-title {

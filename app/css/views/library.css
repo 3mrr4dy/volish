@@ -607,14 +607,8 @@
    comfortable line length. */
 .word-definition, .word-example { max-width: 68ch; }
 
-/* Reset to new: a quiet icon at the end of the memory line. */
-.word-reset {
-  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; margin: -7px -6px -7px 0;
-  border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); cursor: pointer;
-}
-.word-reset .icon { width: 15px; height: 15px; }
-.word-reset:hover { background: var(--surface); color: var(--ink); }
-@media (pointer: coarse) { .word-reset { width: 40px; height: 40px; margin: -11px -8px -11px 0; } }
+/* Reset to new is .link-btn.word-reset-btn (word-card.css) — the old
+   .word-reset box class was deleted in the 2026-12-15 unification (dead). */
 
 /* Meaning and example */
 .word-definition { color: var(--ink); font-size: var(--text-md); font-weight: 500; line-height: 1.55; text-wrap: pretty; }
@@ -652,7 +646,6 @@
 .word-memory .ruler-mini.is-compact li.is-now { background: var(--mark); }
 
 .word-write { justify-self: start; }
-.word-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .word-edit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .word-edit .is-wide { grid-column: 1 / -1; }

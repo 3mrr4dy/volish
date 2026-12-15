@@ -299,7 +299,6 @@ html[lang="en"] .prose li {
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
-  -webkit-overflow-scrolling: touch;
 }
 .table-wrap table {
   width: 100%;
@@ -565,25 +564,8 @@ html[lang="en"] .related p {
   background: var(--surface-2);
   color: var(--ink-2);
 }
-.lang-switch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap);
-  padding: 0 var(--s-25);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  color: var(--brand);
-  font-family: var(--font-word);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.lang-switch:hover {
-  background: var(--brand-soft);
-  border-color: color-mix(in srgb, var(--brand) 20%, var(--line));
-}
+/* The language switch is .foot-lang (footer.css); the old .lang-switch
+   box was deleted in the 2026-12-15 unification (never rendered). */
 
 /* ── The closing card reuses .final from site.css ─────────────────────── */
 .final .fine {

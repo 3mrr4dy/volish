@@ -206,7 +206,6 @@
   92% { opacity: 1; }
   100% { transform: translateX(0); opacity: 0; }
 }
-@keyframes boot-rise { to { transform: translateY(0); } }
 @keyframes boot-soft-in {
   to { opacity: 1; transform: translateY(0); }
 }
@@ -368,7 +367,6 @@ html[data-boot="warm"] .boot-status {
    (scale .985 → 1, the only entrance in the margin); there is no sliding
    indicator between places: a high-frequency control should acknowledge, not perform. */
 @keyframes card-land { from { transform: scale(.985); } }
-@keyframes count-pop { from { opacity: .35; transform: scale(.7); } }
 .dock-link.is-arriving .dock-ico,
 .nav-link.is-arriving { animation: card-land var(--base) var(--ease); }
 
@@ -440,6 +438,17 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
   0% { opacity: 0; transform: translateY(-6px); background-color: var(--mark-soft); }
   18% { opacity: 1; transform: none; background-color: var(--mark-soft); }
   100% { background-color: transparent; }
+}
+/* Night highlighter (moved from tokens.css 2026-12-15): a full lamplit glow
+   behind the word with cream ink — a half band under light letters would cut
+   every word in two, and a solid gold block behind a 50px word is the glare
+   we left. Last in the file so it beats the mark-draw rule above at equal
+   specificity, no !important needed. */
+:root[data-theme="night"] .mark {
+  background-image: linear-gradient(var(--mark-band), var(--mark-band));
+  color: var(--on-mark-band); border-radius: var(--r-xs);
+  animation: none;   /* the band is the mark at night: drawn at once, never letters before their glow */
+  background-size: 100% 100%;
 }
 @media (prefers-reduced-motion: reduce) {
   .added-pop, .added-pop.is-on { transition: none; }

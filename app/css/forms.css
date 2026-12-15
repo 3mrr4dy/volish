@@ -87,9 +87,7 @@
   .ai-row-fields input:not([lang="ar"]),
   .ai-row-fields textarea:not([lang="ar"]),
   .ai-fill-input:not([lang="ar"]),
-  .wallet-keep-sentence textarea:not([lang="ar"]),
-  .ai-in input:not([lang="ar"]),
-  .ai-in select:not([lang="ar"]) { font-size: var(--text-md); }
+  .wallet-keep-sentence textarea:not([lang="ar"]) { font-size: var(--text-md); }
 }
 
 /* Goes with / Similar — one phrase per chip, never one dotted paragraph.
