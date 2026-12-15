@@ -1,5 +1,11 @@
 # Product
 
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
 ## What it is
 VOLISH is a completely free, open-source, local-first workspace for learning
 English, built specifically for Arabic speakers. It is the learner's own
@@ -53,6 +59,16 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
   (actually ≠ currently), an Arabic keyboard left on.
 - It never feels like a machine: short human sentences, one clear next step.
 
+## Positioning
+
+One owned, free, offline place for an Arabic speaker's English words,
+notes, reading and listening — with spaced recall built in and the
+mistakes Arabic speakers actually make taught explicitly. Neighboring
+tools fragment those needs across subscriptions and accounts, store the
+library on their server, or are generic translations; VOLISH's claim is
+the combination: private on-device ownership, free forever, and teaching
+pitched at Arabic speakers (see The problem it solves and The promise).
+
 ## Core features (the current workspace)
 - **Organize your own space.** Your Library and Wallet, paper notes you
   write and format yourself (saved on the device, printable), your own
@@ -83,7 +99,15 @@ rail from 1024px and a five-stop dock below it, with the You page holding
 every place the dock cannot. Around them sit the activities, Wallet,
 Progress, Paths, and the Explore satellites Articles and Votube.
 
-## Principles
+## Operating Context
+
+The learner studies on a phone in short bursts and on a laptop in long
+sessions, alongside a course or teacher when they have one (see Who it is
+for). The workspace home is the learner's own device: words, notes and
+progress live in IndexedDB there and the app works offline as an
+installable PWA; connected features are optional and off until used.
+
+## Product Principles
 1. One next step on every screen.
 2. Remember, not just recognise: active recall first.
 3. The learner's library, progress and notes never leave the device unless
@@ -116,6 +140,16 @@ Quantitative targets are TBD (set by the founder). Being found and cited is
 measured separately in [seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §1 and
 [seo-strategy/measurement-and-plan.md](seo-strategy/measurement-and-plan.md) §8; this
 file does not duplicate those measures.
+
+## Evidence on Hand
+
+No analytics or telemetry are collected (Principle 3): success is observed
+on the learner's own device — library growth, recall completion, mastered
+counts, streaks (Success criteria) — and quantitative targets are TBD,
+set by the founder. Being found and cited is measured separately in the
+SEO docs linked under Success criteria; this file does not duplicate
+those measures. No testimonials, benchmarks or usage data are claimed
+anywhere in this record.
 
 ## Constraints
 - **Free forever, open source.** Completely free for the learner's lifetime

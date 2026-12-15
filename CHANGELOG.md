@@ -44,6 +44,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   in forms share one style, and hover feedback no longer sticks on touch
   screens. Nothing you learned moves; the desk just reads as one desk.
   See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-15).
+- Round 2 of the same pass: the level and dialect pickers are now one
+  shared component in first run and in Settings (same look, same keyboard
+  behavior), small icons and fields snapped to the shared sizes (a few
+  1–2px adjustments you won't notice), the dock's current-stop focus ring
+  is now visible in light themes, and printing from any screen uses one
+  shared paper layout. Intentional visual changes are listed in
+  `design-system/VISUAL_REPORT.md`.
 
 - Votube's channel strip is now a row of channel pictures: All channels
   comes first, then your channels, with a blue dot for unwatched videos

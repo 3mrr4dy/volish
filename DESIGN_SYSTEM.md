@@ -18,21 +18,35 @@ system can be found from the repo root).
 - **One token source:** `app/css/tokens.css` (surfaces, ink, brand, type,
   spacing, radii, shadows, motion, z-index, light + Night + 9 accents).
   Components consume tokens only; `tools/check.py` enforces hex/radius/
-  z-index/breakpoints everywhere and exact-match literals
-  (line-height/tracking/spacing) in the enforced surfaces, plus WCAG AA
-  contrast for the core pairs and all sixteen accent blocks.
-- **One component set:** buttons/chips/cards/badges in `components.css`,
-  overlays in `overlays.css`, fields in `forms.css`, shell in `shell.css`;
-  view CSS holds only that view's layout. All interactive components carry
+  z-index/breakpoints, exact-match literals (leading/tracking/spacing),
+  font-size/font-family mapping, pure-literal shadows, motion-token
+  durations/easings, `!important` media sanction, ID-selector ban and
+  unused tokens — plus WCAG AA contrast for the core pairs, all sixteen
+  accent blocks and the focus ring on every common surface.
+- **One component set:** buttons/chips/cards/badges/level-picker/
+  summary/word-rows in `components.css`, overlays (sheets, toasts,
+  confirm, settings, reminder) in `overlays.css`, fields + field-select
+  in `forms.css`, shell + practice desk in `shell.css`; view CSS holds
+  only that view's layout. All interactive components carry
   default/hover/focus-visible/active/disabled(/pressed) states from tokens;
   touch targets ≥44px (`--tap`); one focus ring (`--focus-ring`);
   `prefers-reduced-motion` collapses animation.
 - **Change it once:** to retune colour, type or spacing, edit the token in
   `tokens.css` (+ its Night/accent pair), document the row in
   `docs/design/tokens-and-type.md`, then run `python3 tools/build.py`.
-  A token nothing uses is deleted, not kept.
+  A token nothing uses is deleted, not kept (the gate fails on it).
+- **Add a component:** put it in its home file above (never a view file),
+  tokens only, all states, ≥44px, one focus ring; add a fixture if you
+  add a pattern the gate must recognise; document it in
+  `docs/design/design-system.md` in the same change.
+- **Add an exception:** only as a tuple in `DESIGN_TOKEN_ALLOWLIST` with a
+  written, falsifiable reason beside it — or better, tokenise it
+  (precedents: `--z-rain`, `--r-xl`, `--lh-145`).
 - **Legacy policy:** delete and rebuild correctly — never override old
   styles. The register of what was removed, and why, is
   [design-system/LEGACY.md](design-system/LEGACY.md); git history is the
-  backup. Open follow-ups (level-picker unification, component-home moves
-  for the practice desk/word page) are listed there as P5/P6 with reasons.
+  backup. **Do not reintroduce:** hand-synced inline palettes (the build
+  splices and the gate verifies), per-view copies of shared components,
+  ID selectors for styling, raw values equal to a token, print rules
+  outside the `system.css` paper floor + per-surface blocks, or a second
+  implementation of anything (pickers, chips, errors, hide-lists).

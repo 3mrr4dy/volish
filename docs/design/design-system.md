@@ -11,7 +11,7 @@ them, it does not restate them.
 
 | Section in tokens.css | Holds |
 | --- | --- |
-| Surfaces | `--paper`, `--surface`/`-2`/`-3`, `--paper-card`, `--scrim`, `--line`/`-line-strong` |
+| Surfaces | `--paper`, `--surface`/`-2`/`-3`, `--paper-card`, `--scrim`, `--scrim-menu`, `--line`/`-line-strong` |
 | Text | `--ink`, `--ink-2`, `--ink-3` |
 | Brand | `--brand`, `--brand-hover`, `--brand-soft`, `--brand-fill`/`-hover`, `--on-brand`, `--caret`, `--focus-ring` |
 | Logo primitives | `--logo-blue`/`--logo-yellow`/`--logo-white`, `--logo-track` (pinned; never accent/theme-overridden) |
@@ -20,18 +20,18 @@ them, it does not restate them.
 | Feedback | `--good`, `--good-soft`, `--bad`, `--bad-soft`, `--on-bad` |
 | CEFR badges | `--lvl-a`/`-b`/`-c` (badges pair them with `--surface`, never softs) |
 | Type stacks | `--font-word`/`--font-body`, `--font-brand`, `--font-arabic`, `--font-ipa`, `--font-mono`, `--arabic-scale` |
-| Type scale + leading | `--text-2xs`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed`/`-word`/`-none`/`-display`/`-arabic`/`-guide`, `--track-word`/`-head`/`-caps` |
+| Type scale + leading | `--text-2xs`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed`/`-word`/`-none`/`-display`/`-arabic`/`-guide`/`-145`/`-155`, `--track-word`/`-head`/`-caps`, `--text-brand` (wordmark 18px) |
 | Spacing | `--s-1`…`--s-8`, half-steps `--s-05`/`-15`/`-25`/`-45`, `--gutter` |
 | Icons | `--icon-xs` (14px) … `--icon-xl` (32px) |
-| Radii | `--r-xs` 2 · `--r-sm` 6 · `--r-md` 8 · `--r-lg` 12 · `--r-hero` 20 (stage panels only) · `--r-1`/`-3`/`-5` micro radii (studio/print/share outlines) · `--r-pill` (true circles only) |
-| Shadows + rings | `--shadow-1`, `--shadow-2`, `--shadow-tray`, `--ring-good`, `--ring-bad`, `--ring-brand`, `--ring-inset-brand` |
-| Motion | `--ease`, `--fast`, `--base`, `--slow`, `--draw`, the `--boot-*` beat sheet |
-| Layout widths | `--content-max`, `--site-max` (website measure), `--activity-max`, `--activity-wide`, `--card-max`, `--card-pad`, `--narrow-max`, `--start-panel-max`, `--word-dialog-max`, `--word-page-max`, `--word-pad`, `--word-ar-w`, `--print-max`, `--form-narrow`, `--sheet-narrow`, `--sheet-gutter`, `--state-max`, rail widths (`--rail-*`, `--home-rail-w`, `--home-side-w`, `--print-side-w`, `--votube-rail-w`, `--practice-rail-w`, `--pairs-rail-w`, `--share-rail-w`, `--wallet-rail-w`) |
-| Third-party palettes | `--provider-openai`/`-soft`, `--provider-claude`/`-soft` (AI tiles); `--channel-whatsapp`/`-telegram`/`-x`/`-facebook`/`-linkedin` (share tiles) |
+| Radii | `--r-xs` 2 · `--r-sm` 6 · `--r-md` 8 · `--r-lg` 12 · `--r-hero` 20 (stage panels only) · `--r-1`/`-3`/`-5` micro radii (studio/print/share outlines) · `--r-xl` 16 (website closing card) · `--r-pill` (true circles only) |
+| Shadows + rings | `--shadow-1`, `--shadow-2`, `--shadow-tray`, `--shadow-mic`, `--ring-good`, `--ring-bad`, `--ring-brand`, `--ring-inset-brand`/`-logo`/`-sw` |
+| Motion | `--ease`, `--ease-spring`, `--ease-out`, `--ease-linear`, `--fast`, `--base`, `--slow`, `--draw`, the `--boot-*` beat sheet |
+| Layout widths | `--content-max`, `--site-max` (website measure), `--activity-max`, `--activity-wide`, `--card-max`, `--card-pad`, `--narrow-max`, `--start-panel-max`, `--word-dialog-max`, `--word-page-max`, `--word-pad`, `--word-ar-w`, `--print-max`, `--form-narrow`, `--sheet-narrow`, `--sheet-gutter`, `--state-max`, `--row-lg`/`--box-36`/`--dot`/`--field-lg`/`--qr-max`/`--reset-step` (Round 2 geometry), rail widths (`--rail-*`, `--home-rail-w`, `--home-side-w`, `--print-side-w`, `--votube-rail-w`, `--practice-rail-w`, `--pairs-rail-w`, `--share-rail-w`, `--wallet-rail-w`) |
+| Third-party palettes | `--provider-openai`/`-soft`, `--provider-claude`/`-soft` (AI tiles); `--channel-whatsapp`/`-telegram`/`-x`/`-facebook`/`-linkedin` + `--channel-linkedin-night` (share tiles) |
 | Card studio | `--studio-bg`/`-bg-top`/`-bg-mid`, `--studio-ink`/`-2`, `--studio-muted`, `--studio-chip-ink`, `--studio-mark`, `--studio-paper`, `--studio-working`/`-ready`/`-error`, the `--studio-paper-*`/`-desk-*`/`-book-*`/`-marker-ink`/`-veil-off`/`-ink-blue` completions (fixed in both themes) |
 | Print | `--print-ink`, `--print-mid`/`-mid-soft`, `--print-soft`, `--print-line`/`-line-strong`, `--print-faint`/`-fainter`/`-track`/`-hairline`/`-gold-ink`/`-box` (in the `.print-doc` block; paper is always light) |
-| Margin + dock | `--nav-row`, `--nav-card-edge`, `--dock-h`, `--dock-clear`, `--dock-label`, `--switch-off` |
-| Floors + layers | `--tap` (44px), `--disabled-opacity`, `--z-base` 1 · `--z-sticky` 10 · `--z-scrim` 15 · `--z-bar` 20 · `--z-float` 30 · `--z-sheet` 40 · `--z-toast` 50 · `--z-dialog` 60 |
+| Margin + dock | `--nav-row`, `--nav-card-edge`, `--dock-h`, `--dock-clear`, `--switch-off` |
+| Floors + layers | `--tap` (44px), `--disabled-opacity`, `--z-base` 1 · `--z-sticky` 10 · `--z-scrim` 15 · `--z-bar` 20 · `--z-float` 30 · `--z-sheet` 40 · `--z-toast` 50 · `--z-dialog` 60 · `--z-rain` 70 (celebration rain) |
 | Swatches + thumbnails | `--sw-*` (accent picker dots), `--thumb-light`/`-night`/`-night-line` |
 | Accents | `:root[data-accent=…]` blocks (8 alternates to the ink-blue default) |
 | Night | `:root[data-theme="night"]` block + per-accent night blocks (lamplit desk; DESIGN.md → Direction) |
@@ -51,15 +51,17 @@ pairs) load on demand with their screens.
 | File | Owns |
 | --- | --- |
 | `base.css` | element defaults (body, headings, links, focus reset) |
-| `shell.css` | layout containers, nav rail + dock, `.brand` lockup, `.icon` sizes (`--icon-*`) |
-| `components.css` | buttons, `.card`/`.study-surface`, `.chip`, `.badge`, switches, small parts |
-| `overlays.css` | sheets, scrims, toasts, confirm, the settings page, entrance |
-| `forms.css` | fields, checkboxes, touch sizing; the selection bar (`.sel-bar`, the one `--z-sheet` use) |
-| `word-bits.css` | traps, memory marks, stress, frequency labels |
-| `ai-bits.css` | Fill-it-in-with-AI pieces (provider tiles read `--provider-*`) |
-| `profile-sheet.css` | Your level & Arabic: level scale, tabs, dialect picker |
-| `system.css` | the floors: 44px targets, the one focus ring, reduced-motion + forced-colors blocks |
-| `views/*.css` | that view's own layout only — never a shared component |
+| `shell.css` | layout containers, the practice-desk slab, nav rail + dock, `.brand` lockup, `.icon` sizes (`--icon-*`) |
+| `components.css` | buttons, `.card`/`.study-surface`, `.chip`, `.badge`, switches, level picker (card+rail), summary/feedback, word rows, `.tag`, `.step-n`, small parts |
+| `overlays.css` | sheets (incl. the study-reminder sheet), scrims, toasts, confirm, the settings page, sound traps, entrance |
+| `forms.css` | fields, `.field-select`, checkboxes, touch sizing, tap-words; the selection bar (`.sel-bar`, the one `--z-sheet` use) |
+| `word-bits.css` | usage traps, memory marks, stress, frequency labels (the sound-trap base `.traps` lives in overlays.css) |
+| `ai-bits.css` | Fill-it-in-with-AI pieces (provider tiles read `--provider-*`), `.me-chip` level chip |
+| `profile-sheet.css` | Your level & Arabic sheet: tabs, dialect list/search/regions, level bands + description (the rail itself is in components.css) |
+| `system.css` | the floors: 44px targets, the one focus ring, reduced-motion + forced-colors blocks, the shared paper/print floor |
+| `word-card.css` | the word page (#/word): reading column, edit form, chapter/rail |
+| `motion.css` / `celebrate.css` | shared keyframes/transitions; the celebration rain overlay |
+| `views/*.css` (incl. `lookup.css`, `today.css`) | that view's own layout only — never a shared component (the settings page in overlays.css is the one sanctioned exception) |
 
 ## The website surface
 
@@ -120,9 +122,9 @@ fixtures. Findings print as `rel:line: design-token KIND — detail`.
 
 | Surface | Files | Enforced (build fails) | Warn-only ratchet |
 | --- | --- | --- | --- |
-| app-core | build.py STYLES minus tokens.css minus the lazy four | hex (mask `#000` excepted), radius literals + `var(--r-*)` must be defined in tokens.css, z-index `var(--z-*)` defined in tokens.css (`calc(+≤2)` allowed), canonical breakpoints, negative letter-spacing, **exact-match literals**: a raw line-height/letter-spacing/spacing value equal to a `--lh-*`/`--track-*`/`--s-*` token must use the token (2026-12-15) | `outline:none/0` inventory (delegated rings are sanctioned) |
+| app-core | build.py STYLES minus tokens.css minus the lazy four | hex (mask `#000` excepted), radius literals + `var(--r-*)` must be defined in tokens.css, z-index `var(--z-*)` defined in tokens.css (`calc(+≤2)` allowed), canonical breakpoints, negative letter-spacing, **exact-match literals**: a raw line-height/letter-spacing/spacing value equal to a `--lh-*`/`--track-*`/`--s-*` token must use the token (2026-12-15), **font-size** must be a defined `--text-*` token or a documented pattern/tuple, **font-family** must be a defined `--font-*` token, **pure-literal box-shadow** fails, **raw durations equal to motion tokens and raw easings** fail outside boot scope, **`!important`** only under reduced-motion/forced-colors/print or a reasoned tuple, **ID selectors** banned (prelude scan), **unused tokens** anywhere in tokens.css fail (`check_unused_tokens`) | `outline:none/0` inventory (delegated rings are sanctioned); box-shadow composites (29 decls) + non-token durations (26 decls) warn-ratchets |
 | website | `website/css/{site,about,guide,footer}.css` (loads app fonts/tokens/components) | same as app-core, plus widths 700 + 860 allowed | — |
-| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing, exact-match literals (since 2026-12-15 fix loop) | hex + radius literals, counted per file (zero since 2026-12-15; any new literal warns) |
+| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing, exact-match literals, font-size/font-family patterns, ID selectors, `!important` media rule (since Round 2) | hex + radius literals (zero); pure-literal box-shadow (4, studio canvas shadows); composites + durations counted per file |
 
 Warn baselines at unification (2026-12-15; the ratchet only shrinks):
 **zero across all four lazy files** — the print/studio/share palettes moved
@@ -133,10 +135,14 @@ every check run. The only raw hexes left outside tokens.css sit inside
 gate-blanked `@media print` blocks (6 occurrences: the system.css paper
 floor body + articles reading rules — paper colours by design).
 
-**Allowlisted exceptions** (each tied to its reason in `tools/check.py`):
-confetti `calc(var(--z-dialog) + 10)` (motion.css, the documented inherited
-wart); the website `.final` card `calc(var(--r-lg) + var(--s-1))`
-(site.css); `#000` inside mask-image declarations (scroll fades).
+**Allowlisted exceptions** (each entry in `tools/check.py` carries its
+written reason; the confetti z-index and `.final` radius wart entries were
+tokenised away in Round 2 `--z-rain`/`--r-xl`): the about-page `.mini-*`
+mock specimen sizes; the profile-search and print 16px iOS/print floors;
+Learn's word-fit clamp; the articles reader `--read-face` alias; four
+`!important` tuples (warm-boot lockup ×2 in motion.css, pointer-modality
+outline suppression in system.css, pdf-render hide in print.css); `#000`
+inside mask-image declarations (scroll fades).
 
 **A11y floors** (`check_a11y_floors`, enforcing): `--tap` ≥ 44px;
 system.css carries a `:focus-visible` rule in `var(--focus-ring)`, a
@@ -145,19 +151,26 @@ resolve from tokens.css and must hold — text 4.5:1 (`--ink`/`-2`/`-3` on
 `--surface` and `--paper`, `--on-brand` on `--brand-fill`, `--good` on
 `--good-soft`, `--bad` on `--bad-soft`, `--on-mark` on `--mark`,
 `--note-ink` on `--note-soft`, `--on-bad` on `--bad`; night ink on night
-surfaces) and 3:1 for `--focus-ring` on `--paper`/`--surface`, and since 2026-12-15 the
+surfaces) and 3:1 for `--focus-ring` on `--paper`/`--surface`/`--surface-2`/`--brand-soft`
+(worst 3.20:1 after the 72% mix tune, Round 2), and since 2026-12-15 the
 same brand pairs for **all sixteen accent blocks** (light + night:
 `--on-brand`/`--brand-fill`, `--brand`/`--surface`, `--brand`/`--brand-soft`;
 worst 4.72:1). Unresolvable values skip with a warning, never silently.
-Font-size, font-family and shadows are **not** gated by value — they stay
-convention + review ([CONVENTIONS.md](../CONVENTIONS.md)) — but leading,
-tracking and spacing are gated by the exact-match rule (a literal equal to
-a token must use it; off-scale values and hairlines stay literal by
-design). `check_system_pages` verifies every inline token block in
+Font-size, font-family and pure-literal shadows are gated by value
+(Round 2): a raw size/stack/shadow must map to a token or a documented
+pattern (Arabic-scale calcs, iOS floors, em tiers, hero clamps, boot
+cqmin in shell.css only); composite shadows (token + bespoke geometry)
+warn-ratchet at 29 decls. Leading, tracking and spacing are gated by the
+exact-match rule (a literal equal to a token must use it; off-scale
+values and hairlines stay literal by documented decision). `check_system_pages` verifies every inline token block in
 404/offline (both mechanisms, plus the print block's presence) and the
 first-paint theme colours in page/about/404/offline.
 
-**Undefined classes:** `check_styles` also scans the website sources
-(`website/about.html`, `website/guide.html`, `website/content/**/*.html`)
-against every app + website stylesheet; `guide` and `article` are
-documented hook classes with no rule owed (see `UNSTYLED_OK`).
+**Undefined classes:** `check_styles` scans app JS, `page.html`, the
+website sources (`about.html`, `guide.html`, `content/**`) and the guide
+generator (`tools/build_guides.py`, since Round 2) against every app +
+website stylesheet; `guide`, `article`, `spell-meta`, `p-backs` and
+`p-empty` are documented hook classes with no rule owed (see
+`UNSTYLED_OK`). Dynamic-class channels (`${...}` interpolations,
+`"is-" + x`, classList) remain outside the static scan — dead hooks
+there are caught by audit, and Round 2 removed the known set.

@@ -46,12 +46,19 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
 | `--lh-tight` / `-compact` / `-normal` / `-relaxed` | `1.3` / `1.4` / `1.5` / `1.6` | leading steps (1.45/1.55 stay literal: they sit between steps) |
 | `--lh-word` / `-none` / `-display` / `-arabic` / `-guide` | `1.25` / `1` / `1.12` / `1.7` / `1.75` | the remaining documented tiers, tokenised 2026-12-15 (exact-match gate: a raw value equal to any `--lh-*` must use the var) |
+| `--lh-145` / `-155` | `1.45` / `1.55` | the between-steps tiers, tokenised in Round 2 (66 enforced decls at identical values; the gate now enforces them) |
 | `--track-word` / `-head` / `-caps` | `.01em` / `.005em` / `.06em` | tracking tiers (the word, 20/24px heads, uppercase labels); same exact-match gate |
 | `--s-05` / `-15` / `-25` / `-45` | `2px` / `6px` / `10px` / `20px` | half-steps of the 4px grid (name = the lower step + 5) |
 | `--icon-xs` … `--icon-xl` | `14px` … `32px` | the shell icon sizes (`.icon` steps in `shell.css`) |
 | `--ring-good` / `--ring-bad` | `0 0 0 3px` soft halos | right/wrong answer rings |
+| `--ring-inset-logo` / `--ring-inset-sw` + `--shadow-mic` | inset 1px logo/sw-blue edges; `0 0 0 14px transparent` | level-card selected edges; mic-pulse keyframe ring |
 | `--ring-brand` / `--ring-inset-brand` | `0 0 0 3px var(--brand-soft)` / `inset 0 0 0 1px var(--brand)` | the chosen halo and the selected-card edge (named 2026-12-15) |
 | `--btn-lg-h` / `--gap-icon` | `52px` / `5px` | `.btn-lg` height; the icon+label optical gap (off-grid by intent) |
+| `--row-lg` / `--box-36` / `--dot` / `--field-lg` | `56px` / `36px` / `7px` / `58px` | Round 2 geometry tokenisations at exact values (two-line rows, square discs, status dots, large fields) |
+| `--qr-max` / `--reset-step` | `360px` / `36px` | QR/transfer cap; reset checkbox-row step (grid column + calc pair) |
+| `--r-xl` / `--z-rain` | `16px` / `70` | website closing-card radius; celebration rain layer (replaces two Round 1 allowlist warts) |
+| `--ease-out` / `--ease-spring` / `--ease-linear` | `.2,.8,.2,1` / `.2,1.35,.35,1` / `linear` | the three non-boot easings, tokenised in Round 2 |
+| `--text-brand` | `1.125rem` | the wordmark lockup size only (`.brand`) |
 | `--shadow-tray` | a soft seat shadow | the word tray's named exception to the two shadow levels |
 | `--site-max` / `--sheet-gutter` / `--disabled-opacity` | `1080px` / `32px` / `.45` | website reading measure / a sheet's side inset / the components' disabled value |
 | `--channel-whatsapp` / `-telegram` / `-x` / `-facebook` / `-linkedin` | third-party brand hexes | share tiles' primitives, fixed in both themes |
