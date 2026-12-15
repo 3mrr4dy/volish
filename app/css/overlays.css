@@ -429,3 +429,24 @@ kbd {
   :root[data-theme="night"] .update-bar { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); }
   :root[data-theme="night"] .update-bar .icon-btn { color: var(--ink-2); }
 }
+
+/* ── Study reminder sheet (moved from ai-bits.css 2026-12-15: a sheet,
+   not an AI piece; emitter is views/home.js). ── */
+/* The study reminder sheet: a time, the days of the week, then the calendar. */
+.remind-body { gap: var(--s-4); }
+.remind-time { display: grid; gap: var(--s-15); font-weight: 600; font-size: var(--text-sm); }
+.remind-time input { min-height: 52px; font-size: var(--text-lg); font-weight: 600; padding: 0 var(--s-3); max-width: 220px; }
+.remind-days { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.remind-days legend { padding: 0; margin-bottom: var(--s-2); font-weight: 600; font-size: var(--text-sm); }
+.remind-presets { display: flex; flex-wrap: wrap; gap: var(--s-15); }
+.remind-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-15); }
+.remind-week button { min-width: 0; min-height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+/* Selected = pinned logo blue (the one reversal), as .chip (2026-12-15). */
+.remind-week button[aria-pressed="true"] { background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); }
+.remind-week button:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
+.remind-sum { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
+  background: var(--brand-soft); color: var(--ink); font-size: var(--text-sm); }
+.remind-sum .icon { color: var(--brand); flex: none; }
+
+

@@ -281,19 +281,6 @@
   font-size: var(--text-2xs); font-weight: 500; line-height: 1.45;
 }
 
-/* ── The one-line word field (shared with Add and Spell) ─────── */
-.add-line {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s-2); align-items: stretch;
-}
-.add-line .field {
-  min-width: 0;
-  background: var(--surface);
-  border-color: var(--line-strong);
-  border-radius: var(--r-md);
-}
-.add-line .field:focus-within { border-color: var(--brand); }
-.add-line .field input { width: 100%; min-width: 0; }
 /* The shared .field-xl base lives in forms.css (Spell resizes it in activities.css). */
 
 /* ── Below the stage: a main column and a side column ────────── */

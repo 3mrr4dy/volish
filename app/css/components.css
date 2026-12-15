@@ -795,3 +795,11 @@
   .tag:hover { background: var(--surface); color: var(--brand); }
 }
 .tag small { font-weight: 500; opacity: .75; }
+
+/* ── Text-style button (moved from forms.css 2026-12-15, beside .btn). ── */
+/* A text-style button: a small secondary action inside running content */
+.link-btn { justify-self: start; padding: var(--s-2) 0; min-height: var(--tap); border: 0; background: none; font: inherit;
+  font-size: var(--text-sm); font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (hover: hover) { .link-btn:hover { color: var(--brand-hover); } }
+.link-btn:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
+
