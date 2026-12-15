@@ -13,15 +13,15 @@ Owner: Lead Orchestrator (shared files: tokens.css, tools/check.py, build config
 ## Task list (owner, status)
 | # | Task (brief §) | Owner | Status |
 |---|---|---|---|
-| A | Level+Dialect picker merge (ONE component each); rescan behavioral duplicates | Executor A (after audit R2-A) | pending audit |
-| B | Relocate .pd-*/.summary/.word-* to shared homes; rescan views; docs agree | Executor B | pending audit |
-| C | 9 #id selectors → classes/data-*; JS hooks migrated first; gate rule | Orchestrator/executor | pending audit |
-| D | Print hide-list single source; verify print/studio/share | Orchestrator | pending audit |
-| E | Gate rules: font-size, font-family, box-shadow, IDs, !important, durations/easings; z-index exists + fix confetti wart (--z-rain token); bidirectional fixtures; warnings → sanctioned list | Orchestrator (single owner, tools/check.py) | pending |
-| F | Off-scale literals decision per cluster; re-validate exceptions (final radius → --r-final token candidate; mastery transition; website reset subset: attempt base.css load with screenshot proof, else evidence-keep) | Orchestrator + audit R2-D | pending |
-| G | Visual harness (MCP browser verified working + headless width matrix); BEFORE set; /impeccable doctor clean | Orchestrator | harness in progress |
-| P4 | Documentation sync (DESIGN_SYSTEM, docs/DESIGN family, DECISIONS, CHANGELOG, style-guide, how-to-add + do-not-reintroduce) | Orchestrator | pending |
-| P5 | Independent verification ×6 reviewer axes + fix loop | Reviewers V1–V6 | pending |
+| A | Level+Dialect picker merge (ONE component each); rescan behavioral duplicates | Orchestrator (audit A) | DONE cef3506 — native-radio variants card\|rail + core dialect select; behavior verified live (click/keyboard/save). Duplicates register R1–R11 in AUDIT; cheap merges done (region-chip compose), rest documented with reasons |
+| B | Relocate .pd-*/.summary/.word-* to shared homes; rescan views; docs agree | Orchestrator (audit B) | DONE d2560be/3ab7c0c/7fcb3b4 — P0–P5 incl. lookup.css/today.css split; decl-multiset proofs per commit |
+| C | 18 ID-selector occurrences → classes/data-*; JS hooks migrated first; gate rule | Orchestrator (audit C) | DONE 9de4f68 — zero ID selectors in CSS; gate enforced + fixtures |
+| D | Print hide-list single source; verify print/studio/share | Orchestrator (audit C) | DONE 07eed75 — system.css floor; V5 PASS |
+| E | Gate rules: font-size, font-family, box-shadow, IDs, !important, durations/easings; confetti wart fixed (--z-rain); bidirectional fixtures; warnings → sanctioned list | Orchestrator (audit D) | DONE b6a2152 + fix loop — 43+ fixture cases pass; warnings = sanctioned ratchets (41 lines: outline 13, shadow composites 29decl/17files, durations 26decl, lazy pure 4) |
+| F | Off-scale literals per cluster; exceptions re-validated | Orchestrator + F1/F2 builders (audit D) | DONE 4fd6f81 — tokenized/snapped/kept per Audit D table; .final→--r-xl; mastery kept (evidence); website reset kept + 3 drifts synced |
+| G | Visual harness + BEFORE/AFTER; /impeccable doctor clean | Orchestrator | DONE — doctor "No drift found"; BEFORE/AFTER 20-frame sets + 42-file width matrices; V4 comparison in VISUAL_REPORT.md |
+| P4 | Documentation sync (DESIGN_SYSTEM, docs/DESIGN family, DECISIONS, CHANGELOG, style-guide, how-to-add + do-not-reintroduce) | Orchestrator | DONE 2613d6f (+fix-loop doc nits) |
+| P5 | Independent verification ×6 reviewer axes + fix loop | Reviewers V1–V6 | DONE — V1/V3/V5/V6 PASS first pass; V2 PARTIALs fixed+re-verified PASS; V4 re-run after AFTER capture |
 
 ## Evidence
 - Visual: design-system/VISUAL_REPORT.md (BEFORE/AFTER sets; gitignored capture dir tools/.visual-r2/ + committed key frames TBD)

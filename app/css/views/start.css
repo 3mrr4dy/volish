@@ -418,10 +418,8 @@ body[data-mode="start"] main {
   .start-actions { margin-top: var(--s-6); }
 }
 
-/* 1024–1199: beside the stage the reading panel is narrower than a
-   tablet's column. Two-up level cards hyphenate names and three-line
-   every note, so the six stops stay one per row until the panel has its
-   full measure at 1200. */
+/* 1024–1199 level-card column rule lives with the picker in
+   components.css (the two-up cards hyphenate beside the stage). */
 
 /* ── Narrowest phones: nothing below 13px, nothing clipped ─────── */
 @media (max-width: 599px) {
