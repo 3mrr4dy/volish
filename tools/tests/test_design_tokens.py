@@ -45,6 +45,9 @@ TOKENS = """:root {
   --bad: #b3302f; --bad-soft: #fce3e3; --on-bad: #ffffff;
   --mark: #ffe066; --on-mark: #4a3900;
   --note-soft: #eef2f8; --note-ink: #22344f;
+  --lh-normal: 1.5; --lh-none: 1;
+  --track-word: .01em;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px;
 }
 @media screen {
   :root[data-theme="night"] {
@@ -163,6 +166,96 @@ expect("(viii) lazy print hex warns, does not error",
        not any("print.css" in e and "design-token hex" in e for e in errors)
        and any("print.css" in w and "hex" in w and "warn-only" in w for w in warnings),
        f"errors={errors} warnings={warnings}")
+
+# (ix) Exact-match gate (2026-12-15): a raw leading/tracking/spacing value
+# equal to a token must use the token; off-token values stay literal.
+errors, _ = design({"app/css/components.css": ".bad { line-height: 1.5; }\n"})
+expect("(ix) line-height equal to --lh-normal fails",
+       any("design-token line-height" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok { line-height: 1.45; }\n"})
+expect("(ix2) off-token line-height 1.45 passes",
+       not any("design-token line-height" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".bad { gap: 8px; }\n"})
+expect("(ix3) gap equal to --s-2 fails",
+       any("design-token spacing" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok { gap: 5px; padding: 1px 3px; }\n"})
+expect("(ix4) off-scale gap and hairlines pass",
+       not any("design-token spacing" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".bad { letter-spacing: .01em; }\n"})
+expect("(ix5) letter-spacing equal to --track-word fails",
+       any("design-token letter-spacing" in e and "equals a --track" in e for e in errors),
+       "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok { border-bottom: 2px solid var(--ink); }\n"})
+expect("(ix6) border widths are not spacing props",
+       not any("design-token spacing" in e for e in errors), "; ".join(errors))
+
+# (x) Accent contrast: a failing Settings accent fails the a11y floors.
+bad_accent = ':root[data-accent="badacc"] { --brand: #ffffff; --brand-fill: #ffffff; --on-brand: #ffffff; --brand-soft: #ffffff; }\n'
+errors, _ = a11y({"app/css/tokens.css": TOKENS + bad_accent})
+expect("(x) failing accent contrast fails",
+       any("accent badacc" in e for e in errors), "; ".join(errors))
+errors, _ = a11y({})
+expect("(x2) no accents, benign passes", not errors, "; ".join(errors))
+
+# (xi) System pages: data-theme block drift and first-paint meta drift fail.
+SYS_VALUES = {
+    "--paper": "#f3f5f9", "--surface": "#ffffff", "--surface-2": "#eaeef5",
+    "--surface-3": "#eaeef5", "--line": "#d9dfe9", "--line-strong": "#b9c2d3",
+    "--ink": "#141b2d", "--ink-2": "#465066", "--ink-3": "#56617a",
+    "--brand": "#2b48d6", "--brand-hover": "#2039b5", "--brand-soft": "#e5eaff",
+    "--on-brand": "#ffffff", "--brand-fill": "var(--brand)",
+    "--brand-fill-hover": "var(--brand-hover)", "--on-bad": "#ffffff",
+    "--mark": "#ffe066", "--mark-soft": "#fff5c7", "--on-mark": "#4a3900",
+    "--on-mark-soft": "#4a3900", "--good": "#0f744f", "--good-soft": "#dcf4e9",
+    "--bad": "#b3302f", "--bad-soft": "#fce3e3", "--note": "#3b5b8c",
+    "--note-soft": "#eef2f8", "--note-line": "#c8d3e6", "--note-ink": "#22344f",
+    "--r-xs": "2px", "--r-sm": "6px", "--r-md": "8px", "--r-lg": "12px",
+    "--font-word": "sans-serif", "--font-body": "sans-serif",
+    "--font-arabic": "sans-serif", "--font-ipa": "serif", "--font-mono": "monospace",
+}
+NIGHT_VALUES = {"--paper": "#15171c", "--surface": "#1c1f25", "--ink": "#e6e3dc",
+                "--ink-2": "#b8b4ac", "--ink-3": "#a3a097"}
+
+
+def _block(selector, values):
+    body = " ".join(f"{k}: {v};" for k, v in values.items())
+    return f"{selector} {{ {body} }}"
+
+
+def syspage(meta_dark="#15171c", night_theme_paper="#15171c"):
+    night = dict(SYS_VALUES)
+    night.update(NIGHT_VALUES)
+    night_theme = dict(night)
+    night_theme["--paper"] = night_theme_paper
+    return (
+        "<!doctype html><html><head>"
+        '<meta name="robots" content="noindex">'
+        '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">'
+        f'<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{meta_dark}">'
+        "<style>"
+        + _block(":root", SYS_VALUES)
+        + "@media (prefers-color-scheme: dark) { " + _block(":root", night) + " }"
+        + _block(':root[data-theme="light"]', SYS_VALUES)
+        + _block(':root[data-theme="night"]', night_theme)
+        + "@media print { :root { --paper: #ffffff; } }"
+        + "</style><script>m.content=night?\"#15171c\":\"#f3f5f9\";</script>"
+        "</head><body><h1>Lost</h1><a href=\"/\">Home</a></body></html>")
+
+
+def syspages(overrides):
+    files = {"app/404.html": syspage(), "app/offline.html": syspage(),
+             "app/page.html": syspage(), "website/about.html": syspage()}
+    return run_fixture({**files, **overrides}, lambda e, w: check.check_system_pages(e))
+
+
+errors, _ = syspages({})
+expect("(xi) benign system pages pass", not errors, "; ".join(errors))
+errors, _ = syspages({"app/404.html": syspage(night_theme_paper="#000000")})
+expect("(xi2) data-theme night drift fails",
+       any("night-theme" in e and "drifted" in e for e in errors), "; ".join(errors))
+errors, _ = syspages({"website/about.html": syspage(meta_dark="#000000")})
+expect("(xi3) theme-color meta drift fails",
+       any("theme-color (dark)" in e for e in errors), "; ".join(errors))
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

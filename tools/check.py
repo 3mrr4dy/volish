@@ -172,8 +172,14 @@ def check_system_pages(errors: list[str]) -> None:
                 "light": _first_css_block(stripped, r":root\s*\{"),
                 "night": _first_css_block(
                     stripped, r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{"),
+                # The data-theme duplicates (the head script sets data-theme,
+                # so these are the blocks that actually paint): checked too
+                # since 2026-12-15 — they were hand-synced and unverified.
+                "light-theme": _first_css_block(stripped, r':root\[data-theme="light"\]\s*\{'),
+                "night-theme": _first_css_block(stripped, r':root\[data-theme="night"\]\s*\{'),
             }
-            for label, reference in (("light", tokens_light), ("night", tokens_night)):
+            for label, reference in (("light", tokens_light), ("night", tokens_night),
+                                     ("light-theme", tokens_light), ("night-theme", tokens_night)):
                 if not inline_blocks[label]:
                     errors.append(f"{name}: inline {label} :root token block not found")
                     continue
@@ -188,9 +194,44 @@ def check_system_pages(errors: list[str]) -> None:
                             f"{name}: token {token} drifted from tokens.css ({label}): "
                             f"inline {inline[token]!r} != tokens.css {reference[token]!r}")
                 for token in SYSTEM_PAGE_TOKENS:
-                    if (label == "light" or token in reference) and token not in inline:
+                    if (label.startswith("light") or token in reference) and token not in inline:
                         errors.append(
                             f"{name}: missing inline token {token} ({label}) — copy it from tokens.css")
+            # The print palette block is deliberately divergent paper colours
+            # (not tokens.css values); it must exist but is not value-checked.
+            print_at = stripped.find("@media print")
+            if print_at < 0 or ":root" not in stripped[print_at:print_at + 3000]:
+                errors.append(f"{name}: inline @media print :root token block not found")
+
+
+    # First-paint colours (2026-12-15): theme-color metas and the swap script
+    # in the app/website heads must equal --paper in both themes, or the
+    # first paint flashes the wrong desk colour.
+    if tokens_light and tokens_night:
+        for rel in ("app/page.html", "website/about.html", "app/404.html", "app/offline.html"):
+            path = ROOT / rel
+            if not path.exists():
+                errors.append(f"{rel} is missing — first-paint colours cannot be checked")
+                continue
+            head = path.read_text(encoding="utf-8")
+            for scheme, reference in (("light", tokens_light), ("dark", tokens_night)):
+                m = re.search(
+                    r'<meta name="theme-color"[^>]*media="\(prefers-color-scheme: '
+                    + scheme + r'\)"[^>]*content="(#[0-9a-fA-F]+)"', head)
+                want = reference.get("--paper", "")
+                if not m:
+                    errors.append(f"{rel}: theme-color meta ({scheme}) not found")
+                elif m.group(1).lower() != want.lower():
+                    errors.append(
+                        f"{rel}: theme-color ({scheme}) {m.group(1)!r} != tokens.css --paper {want!r}")
+            swap = re.search(r'm\.content=night\?"(#[0-9a-fA-F]+)":"(#[0-9a-fA-F]+)"', head)
+            if not swap:
+                errors.append(f"{rel}: theme-color swap script not found")
+            elif (swap.group(1).lower(), swap.group(2).lower()) != (
+                    tokens_night.get("--paper", "").lower(), tokens_light.get("--paper", "").lower()):
+                errors.append(
+                    f"{rel}: theme-color swap {swap.groups()!r} != tokens.css --paper "
+                    f"night {tokens_night.get('--paper')!r} / light {tokens_light.get('--paper')!r}")
 
 
 def check_fonts(errors: list[str]) -> None:
@@ -1140,6 +1181,25 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
         entry[0] += 1
 
     defined_r, defined_z = _design_defined_tokens()
+    # Token values for the exact-match gate (first :root block of tokens.css).
+    _tokens_text = _strip_css_comments(
+        (ROOT / "app/css/tokens.css").read_text(encoding="utf-8")) \
+        if (ROOT / "app/css/tokens.css").exists() else ""
+    _root_props, _ = _css_custom_properties(_first_css_block(_tokens_text, r":root\s*\{"))
+
+    def _num_values(prefix: str, suffix: str) -> set[float]:
+        out: set[float] = set()
+        for name, value in _root_props.items():
+            if name.startswith(prefix) and value.endswith(suffix):
+                try:
+                    out.add(float(value[:-len(suffix)] if suffix else value))
+                except ValueError:
+                    pass
+        return out
+
+    lh_token_values = _num_values("--lh-", "")
+    track_token_values = _num_values("--track-", "em")
+    spacing_token_values = _num_values("--s-", "px")
     surfaces = [
         ("app-core", _design_styles_scope(), True, _DESIGN_MEDIA_WIDTHS),
         ("website", _website_surface_files(), True, _DESIGN_WEBSITE_WIDTHS),
@@ -1221,6 +1281,37 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
             for m in re.finditer(r"letter-spacing\s*:\s*-\s*[\d.]", text):
                 fail(rel, text, m.start(), "letter-spacing",
                      "negative letter-spacing — DESIGN.md forbids it on learner-facing text")
+            # Exact-match literals (2026-12-15 unification): a raw value that
+            # equals a token exactly must use the token, or the scale drifts
+            # silently. Enforced surfaces only; off-scale values, hairlines
+            # (1px/3px), calc() interiors and negatives stay literal.
+            if strict:
+                for m in re.finditer(r"line-height\s*:\s*([^;{}]+);", text):
+                    value = m.group(1).strip()
+                    try:
+                        if float(value) in lh_token_values:
+                            fail(rel, text, m.start(), "line-height",
+                                 f"line-height {value!r} equals a --lh-* token — use var(--lh-*)")
+                    except ValueError:
+                        pass
+                for m in re.finditer(r"letter-spacing\s*:\s*([^;{}]+);", text):
+                    value = m.group(1).strip()
+                    if value.endswith("em"):
+                        try:
+                            if float(value[:-2]) in track_token_values:
+                                fail(rel, text, m.start(), "letter-spacing",
+                                     f"letter-spacing {value!r} equals a --track-* token — use var(--track-*)")
+                        except ValueError:
+                            pass
+                for m in re.finditer(
+                        r"(?<![a-z-])(?:margin|padding|gap|row-gap|column-gap|top|right|bottom|left|inset)[a-z-]*\s*:\s*([^;{}]+);",
+                        text):
+                    value = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", m.group(1))
+                    for pm in re.finditer(r"(?<![\d.-])(\d+(?:\.\d+)?)px", value):
+                        if float(pm.group(1)) in spacing_token_values:
+                            fail(rel, text, m.start(), "spacing",
+                                 f"spacing {pm.group(0)!r} in {m.group(0).strip()[:60]!r} equals a --s-* token — use var(--s-*)")
+                            break
     for (rel, kind), (count, first_line) in sorted(warn_counts.items()):
         warnings.append(
             f"{rel}:{first_line}: design-token {kind} (warn-only ratchet) — "
@@ -1250,12 +1341,23 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
         return
     tokens_css = _strip_css_comments(tokens_path.read_text(encoding="utf-8"))
     light, _ = _css_custom_properties(_first_css_block(tokens_css, r":root\s*\{"))
+    # Night = the generic blocks only (main + the shared derived block).
+    # Per-accent night blocks are collected separately and contrast-checked
+    # below (2026-12-15: previously they merged into one dict, so the
+    # "night" brand pair silently tested whichever accent block came last).
     night = dict(light)
-    for match in re.finditer(
-            r':root\[data-theme="night"\](?:\s*,\s*:root\[data-theme="night"\]\[data-accent\])?\s*\{',
-            tokens_css):
+    night_accents: dict[str, dict[str, str]] = {}
+    for match in re.finditer(r'(:root\[data-theme="night"\][^{]*)\{', tokens_css):
         block, _ = _css_custom_properties(_css_block_body(tokens_css, match.end() - 1))
-        night.update(block)
+        accent = re.search(r'data-accent="([^"]+)"', match.group(1))
+        if accent:
+            night_accents[accent.group(1)] = block
+        else:
+            night.update(block)
+    light_accents: dict[str, dict[str, str]] = {}
+    for match in re.finditer(r':root\[data-accent="([^"]+)"\]\s*\{', tokens_css):
+        block, _ = _css_custom_properties(_css_block_body(tokens_css, match.end() - 1))
+        light_accents.setdefault(match.group(1), {}).update(block)
     if not light:
         errors.append("app/css/tokens.css: could not parse its :root token block — a11y floors cannot run")
         return
@@ -1344,9 +1446,9 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
                    ("--bad", "--bad-soft"), ("--on-mark", "--mark"),
                    ("--note-ink", "--note-soft"), ("--on-bad", "--bad")]
     worst_text, worst_focus = None, None
-    for theme_name, theme in (("light", light), ("night", night)):
-        pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
-        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0)]
+
+    def check_pairs(theme_name: str, theme: dict[str, str], pairs: list) -> None:
+        nonlocal worst_text, worst_focus
         for fg, bg, threshold in pairs:
             fgc, bgc = hexrgb(resolve(theme.get(fg, ""), theme)), hexrgb(resolve(theme.get(bg, ""), theme))
             if fgc is None or bgc is None:
@@ -1365,6 +1467,22 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
                     f"app/css/tokens.css: design-token a11y — contrast {fg} on {bg} "
                     f"({theme_name}) is {value:.2f}:1, below the {threshold}:1 floor; "
                     "report, do not silently retune (docs/design/design-system.md)")
+    for theme_name, theme in (("light", light), ("night", night)):
+        pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
+        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0)]
+        check_pairs(theme_name, theme, pairs)
+    # Every accent (Settings → Look), light and night (2026-12-15): the
+    # brand pairs must hold AA in all nine colours, not just the default.
+    accent_pairs = [("--on-brand", "--brand-fill", 4.5), ("--brand", "--surface", 4.5),
+                    ("--brand", "--brand-soft", 4.5)]
+    for accent_name, overrides in sorted(light_accents.items()):
+        theme = dict(light)
+        theme.update(overrides)
+        check_pairs(f"light accent {accent_name}", theme, accent_pairs)
+    for accent_name, overrides in sorted(night_accents.items()):
+        theme = dict(night)
+        theme.update(overrides)
+        check_pairs(f"night accent {accent_name}", theme, accent_pairs)
     if worst_text is not None and worst_focus is not None:
         print(f"  INFO     a11y floors: contrast holds — worst text pair "
               f"{worst_text:.2f}:1 (floor 4.5:1), worst focus-ring pair "
