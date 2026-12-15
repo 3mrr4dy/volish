@@ -17,7 +17,9 @@
   text-decoration: underline; text-decoration-thickness: 1px;
   text-underline-offset: 3px; cursor: pointer;
 }
-.you-edit:hover { color: var(--brand-hover); }
+@media (hover: hover) {
+  .you-edit:hover { color: var(--brand-hover); }
+}
 
 /* ── The day, at a glance: three numbers on one white card ────── */
 .you-summary {

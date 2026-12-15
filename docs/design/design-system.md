@@ -28,8 +28,8 @@ them, it does not restate them.
 | Motion | `--ease`, `--fast`, `--base`, `--slow`, `--draw`, the `--boot-*` beat sheet |
 | Layout widths | `--content-max`, `--site-max` (website measure), `--activity-max`, `--activity-wide`, `--card-max`, `--card-pad`, `--narrow-max`, `--start-panel-max`, `--word-dialog-max`, `--word-page-max`, `--word-pad`, `--word-ar-w`, `--print-max`, `--form-narrow`, `--sheet-narrow`, `--sheet-gutter`, `--state-max`, rail widths (`--rail-*`, `--home-rail-w`, `--home-side-w`, `--print-side-w`, `--votube-rail-w`, `--practice-rail-w`, `--pairs-rail-w`, `--share-rail-w`, `--wallet-rail-w`) |
 | Third-party palettes | `--provider-openai`/`-soft`, `--provider-claude`/`-soft` (AI tiles); `--channel-whatsapp`/`-telegram`/`-x`/`-facebook`/`-linkedin` (share tiles) |
-| Card studio | `--studio-bg`/`-bg-top`/`-bg-mid`, `--studio-ink`/`-2`, `--studio-muted`, `--studio-chip-bg`/`-ink`, `--studio-mark`, `--studio-paper`, `--studio-working`/`-ready`/`-error` (fixed in both themes) |
-| Print | `--print-ink`, `--print-mid`/`-mid-soft`, `--print-soft`, `--print-line`/`-line-strong` (in the `.print-doc` block; paper is always light) |
+| Card studio | `--studio-bg`/`-bg-top`/`-bg-mid`, `--studio-ink`/`-2`, `--studio-muted`, `--studio-chip-ink`, `--studio-mark`, `--studio-paper`, `--studio-working`/`-ready`/`-error`, the `--studio-paper-*`/`-desk-*`/`-book-*`/`-marker-ink`/`-veil-off`/`-ink-blue` completions (fixed in both themes) |
+| Print | `--print-ink`, `--print-mid`/`-mid-soft`, `--print-soft`, `--print-line`/`-line-strong`, `--print-faint`/`-fainter`/`-track`/`-hairline`/`-gold-ink`/`-box` (in the `.print-doc` block; paper is always light) |
 | Margin + dock | `--nav-row`, `--nav-card-edge`, `--dock-h`, `--dock-clear`, `--dock-label`, `--switch-off` |
 | Floors + layers | `--tap` (44px), `--disabled-opacity`, `--z-base` 1 · `--z-sticky` 10 · `--z-scrim` 15 · `--z-bar` 20 · `--z-float` 30 · `--z-sheet` 40 · `--z-toast` 50 · `--z-dialog` 60 |
 | Swatches + thumbnails | `--sw-*` (accent picker dots), `--thumb-light`/`-night`/`-night-line` |
@@ -122,15 +122,16 @@ fixtures. Findings print as `rel:line: design-token KIND — detail`.
 | --- | --- | --- | --- |
 | app-core | build.py STYLES minus tokens.css minus the lazy four | hex (mask `#000` excepted), radius literals + `var(--r-*)` must be defined in tokens.css, z-index `var(--z-*)` defined in tokens.css (`calc(+≤2)` allowed), canonical breakpoints, negative letter-spacing, **exact-match literals**: a raw line-height/letter-spacing/spacing value equal to a `--lh-*`/`--track-*`/`--s-*` token must use the token (2026-12-15) | `outline:none/0` inventory (delegated rings are sanctioned) |
 | website | `website/css/{site,about,guide,footer}.css` (loads app fonts/tokens/components) | same as app-core, plus widths 700 + 860 allowed | — |
-| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing | hex + radius literals, counted per file (zero since 2026-12-15; any new literal warns) |
+| lazy | print, word-image, share, pairs view CSS | z-index, breakpoints, letter-spacing, exact-match literals (since 2026-12-15 fix loop) | hex + radius literals, counted per file (zero since 2026-12-15; any new literal warns) |
 
 Warn baselines at unification (2026-12-15; the ratchet only shrinks):
 **zero across all four lazy files** — the print/studio/share palettes moved
 into `--print-*`/`--studio-*`/`--qr-bg` tokens and the micro radii into
 `--r-1`/`-3`/`-5` at identical values (was print 9+2, word-image 23+6,
 share 1+1). New literals there still warn, so the count stays visible in
-every check run. The one remaining print hex (`@media print` body white in
-print.css) is inside a gate-blanked print block by design.
+every check run. The only raw hexes left outside tokens.css sit inside
+gate-blanked `@media print` blocks (7 occurrences across print/articles/
+notes — paper colours by design).
 
 **Allowlisted exceptions** (each tied to its reason in `tools/check.py`):
 confetti `calc(var(--z-dialog) + 10)` (motion.css, the documented inherited

@@ -35,7 +35,7 @@
   border: 1px solid var(--line-strong); border-radius: var(--r-sm);
   background: var(--surface); color: var(--ink-3);
   font-family: var(--font-body); font-size: var(--text-2xs);
-  font-weight: 700; line-height: 1;
+  font-weight: 700; line-height: var(--lh-none);
 }
 .pairs-vs {
   color: var(--ink-3); font-family: var(--font-body); font-style: normal;
@@ -174,7 +174,7 @@
   display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand);
   font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
-  line-height: 1; font-variant-numeric: tabular-nums;
+  line-height: var(--lh-none); font-variant-numeric: tabular-nums;
 }
 
 /* ── One pair ─────────────────────────────────────────────────────
@@ -279,7 +279,7 @@
 .pairs-trap > p:last-child { margin-bottom: 0; }
 .pairs-wrong-right { display: grid; gap: var(--s-15); }
 .pairs-wrong, .pairs-right {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-2); align-items: start;
+  display: grid; grid-template-columns: var(--s-45) minmax(0, 1fr); gap: var(--s-2); align-items: start;
   margin: 0; padding: var(--s-05) 0;
   border: 0; background: none;
   font-size: var(--text-sm); line-height: var(--lh-normal);
@@ -398,7 +398,9 @@
 .pairs-word-field input::placeholder { color: var(--ink-3); font-weight: 400; }
 .pairs-word-field input[aria-invalid="true"], .pairs-paste[aria-invalid="true"] { border-color: var(--bad); }
 .pairs-swap { align-self: end; margin-bottom: var(--s-15); color: var(--ink-3); flex: none; }
-.pairs-swap:hover { color: var(--brand); background: var(--brand-soft); }
+@media (hover: hover) {
+  .pairs-swap:hover { color: var(--brand); background: var(--brand-soft); }
+}
 
 .pairs-error { margin: 0; color: var(--bad); font-size: var(--text-xs); line-height: 1.45; }
 .pairs-error[hidden] { display: none; }

@@ -189,9 +189,11 @@ html[lang="en"] .toc h2 {
   line-height: var(--lh-normal);
   text-decoration: none;
 }
-.toc a:hover {
-  color: var(--brand);
-  text-decoration: underline;
+@media (hover: hover) {
+  .toc a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+  }
 }
 @media (min-width: 600px) {
   .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -500,9 +502,11 @@ html[lang="en"] .app-card li {
   text-decoration: none;
   transition: border-color var(--fast), background var(--fast);
 }
-.related a:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
+@media (hover: hover) {
+  .related a:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-hover);
+  }
 }
 .related h3 {
   margin: 0;

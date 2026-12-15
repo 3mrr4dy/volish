@@ -28,7 +28,9 @@
   gap: var(--s-3) var(--s-5); flex-wrap: wrap; min-width: 0;
 }
 .home-brand { justify-self: start; padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2)); }
-.home-brand:hover { background: var(--surface-2); }
+@media (hover: hover) {
+  .home-brand:hover { background: var(--surface-2); }
+}
 @media (min-width: 1024px) { .home-head .home-brand { display: none; } }
 .home-head-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .home-hello {
@@ -131,7 +133,9 @@
   transition: background var(--fast), transform var(--fast), box-shadow var(--fast);
 }
 .home-cta:visited { color: var(--on-brand); }
-.home-cta:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
+@media (hover: hover) {
+  .home-cta:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
+}
 .home-cta:active { transform: translateY(1px); box-shadow: var(--shadow-1); }
 .home-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .home-cta-ico {
@@ -157,9 +161,11 @@
   color: var(--on-brand);
   transition: transform var(--fast) var(--ease), background var(--fast);
 }
-.home-cta:hover .home-cta-go {
-  transform: translateX(2px);
-  background: color-mix(in srgb, var(--on-brand) 10%, transparent);
+@media (hover: hover) {
+  .home-cta:hover .home-cta-go {
+    transform: translateX(2px);
+    background: color-mix(in srgb, var(--on-brand) 10%, transparent);
+  }
 }
 .home-cheer {
   display: flex; align-items: flex-start; gap: var(--s-2);
@@ -321,9 +327,13 @@
   color: var(--brand); font-size: var(--text-2xs);
   font-weight: 600; line-height: var(--lh-tight); text-decoration: none;
 }
-.home-card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .home-card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 .home-card-link .icon { transition: transform var(--fast) var(--ease); }
-.home-card-link:hover .icon { transform: translateX(2px); }
+@media (hover: hover) {
+  .home-card-link:hover .icon { transform: translateX(2px); }
+}
 /* One door per row on a phone; side by side once each door has room
    for its name and note on two short lines. */
 .home-tools-grid {
@@ -342,7 +352,9 @@
   transition: background var(--fast), border-color var(--fast);
 }
 .home-tool:visited { color: var(--ink); }
-.home-tool:hover { background: var(--surface-2); border-color: var(--line-strong); }
+@media (hover: hover) {
+  .home-tool:hover { background: var(--surface-2); border-color: var(--line-strong); }
+}
 .home-tool:active { background: var(--surface-3); }
 .home-tool-ico {
   display: grid; place-items: center; flex: none;
@@ -354,7 +366,9 @@
 .home-tool-name { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
 .home-tool-note { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.35; }
 .home-tool-go { color: var(--ink-3); transition: transform var(--fast) var(--ease), color var(--fast); }
-.home-tool:hover .home-tool-go { transform: translateX(2px); color: var(--brand); }
+@media (hover: hover) {
+  .home-tool:hover .home-tool-go { transform: translateX(2px); color: var(--brand); }
+}
 @container (min-width: 680px) {
   .home-tools-grid { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--s-3); }
 }
@@ -463,7 +477,9 @@
 .home-word-card[data-status="new"]::before { background: var(--brand); }
 .home-word-card[data-status="learning"]::before { background: var(--mark); }
 .home-word-card[data-status="mastered"]::before { background: var(--ink-3); }
-.home-word-card:hover { border-color: var(--line-strong); }
+@media (hover: hover) {
+  .home-word-card:hover { border-color: var(--line-strong); }
+}
 .home-word-open {
   display: grid; align-content: start; gap: var(--s-1); flex: 1;
   width: 100%; min-height: var(--tap); padding: 0;
@@ -496,7 +512,9 @@
 .home-word-card-meta[data-s="learning"] i { background: var(--mark); }
 .home-word-card-meta[data-s="mastered"] i { background: var(--ink-3); }
 .home-word-card .speak-btn, .home-wotd .speak-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); flex: none; }
-.home-word-card .speak-btn:hover, .home-wotd .speak-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+@media (hover: hover) {
+  .home-word-card .speak-btn:hover, .home-wotd .speak-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+}
 
 /* ── Roadmap and backup ──────────────────────────────────────── */
 .home-strip {
@@ -583,7 +601,9 @@
 }
 .home-wotd-source-more { margin: var(--s-2) 0 0; overflow-wrap: anywhere; }
 .home-wotd-source a { color: var(--brand); text-underline-offset: 2px; }
-.home-wotd-source a:hover { text-decoration: underline; }
+@media (hover: hover) {
+  .home-wotd-source a:hover { text-decoration: underline; }
+}
 .home-wotd-note {
   margin: 0; color: var(--ink-2);
   font-size: var(--text-sm); line-height: var(--lh-normal);

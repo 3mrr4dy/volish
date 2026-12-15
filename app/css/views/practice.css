@@ -134,7 +134,9 @@
   text-align: start; text-decoration: none;
   transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
-.practice-tile:hover { background: var(--surface-hover); }
+@media (hover: hover) {
+  .practice-tile:hover { background: var(--surface-hover); }
+}
 .practice-tile:active { transform: scale(.985); }
 /* The step up next is named in words; its edge takes the action blue
    so the eye finds the same step the primary button opens. */
@@ -177,14 +179,18 @@
    inside the row instead of outside the card — the library rows'
    own pattern. */
 .practice-row:focus-visible { outline-offset: -3px; }
-.practice-row:hover { background: var(--surface-hover); }
+@media (hover: hover) {
+  .practice-row:hover { background: var(--surface-hover); }
+}
 .practice-row:active { transform: scale(.985); }
 .practice-row .practice-copy { flex: 1 1 auto; }
 .practice-row .practice-go { margin-inline-start: 0; }
 /* A scope with no words yet is a plain line that says why: no press,
    no hover, no chevron — never a drawer of activities that open empty. */
 .practice-row.is-empty { cursor: default; }
-.practice-row.is-empty:hover { background: transparent; }
+@media (hover: hover) {
+  .practice-row.is-empty:hover { background: transparent; }
+}
 .practice-row.is-empty:active { transform: none; }
 .practice-row.is-empty .practice-ico { color: var(--ink-3); }
 .practice-row[aria-expanded="true"] .practice-go .icon { transform: rotate(90deg); }
@@ -210,7 +216,9 @@
   font-size: var(--text-sm); font-weight: 600; text-decoration: none;
   transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-.practice-mode:hover { background: var(--surface-hover); }
+@media (hover: hover) {
+  .practice-mode:hover { background: var(--surface-hover); }
+}
 .practice-mode:active { transform: scale(.985); }
 .practice-mode .icon { width: 18px; height: 18px; color: var(--brand); }
 

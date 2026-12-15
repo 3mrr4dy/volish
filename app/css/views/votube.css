@@ -101,7 +101,9 @@
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
   text-decoration: none;
 }
-.votube-back:hover { color: var(--brand); }
+@media (hover: hover) {
+  .votube-back:hover { color: var(--brand); }
+}
 
 /* ── Channel tiles: the picture over its initial ──────────────── */
 .votube-tile {
@@ -149,7 +151,9 @@
   width: 100%; height: 100%; border-radius: inherit;
   transition: border-color var(--fast), background var(--fast);
 }
-.votube-strip-item:hover .votube-tile { border-color: var(--line-strong); }
+@media (hover: hover) {
+  .votube-strip-item:hover .votube-tile { border-color: var(--line-strong); }
+}
 /* The row scrolls (overflow clips), so the ring sits inside the door. */
 .votube-strip-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
 .votube-strip-item.is-door { color: var(--ink-2); }
@@ -259,8 +263,10 @@
   transition: opacity var(--fast) var(--ease);
 }
 .votube-play-hint .icon { width: var(--icon-xs); height: var(--icon-xs); margin-inline-start: var(--s-05); }
-.votube-card:hover .votube-play-hint,
-.votube-card:focus-within .votube-play-hint { opacity: 1; }
+@media (hover: hover) {
+  .votube-card:hover .votube-play-hint,
+  .votube-card:focus-within .votube-play-hint { opacity: 1; }
+}
 @media (hover: none) { .votube-play-hint { display: none; } }
 /* Duration sits bottom-end. Surface + ink (the play tile's pairing)
    rather than white on a scrim: that contrast would depend on the
@@ -286,10 +292,12 @@
 }
 .votube-card-link { color: inherit; text-decoration: none; }
 .votube-card-link::after { content: ""; position: absolute; inset: 0; }
-.votube-card:hover .votube-card-link,
-.votube-card-link:focus-visible {
-  color: var(--brand); text-decoration: underline;
-  text-decoration-thickness: 1px; text-underline-offset: 3px;
+@media (hover: hover) {
+  .votube-card:hover .votube-card-link,
+  .votube-card-link:focus-visible {
+    color: var(--brand); text-decoration: underline;
+    text-decoration-thickness: 1px; text-underline-offset: 3px;
+  }
 }
 .votube-card-channel {
   margin: var(--s-05) 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -324,7 +332,9 @@
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
   text-decoration: none; white-space: nowrap;
 }
-.votube-more:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .votube-more:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+}
 
 /* ── One channel: a channel head, then its videos ─────────────── */
 .votube-chan-head {
@@ -400,7 +410,9 @@
   color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-normal);
   font-variant-numeric: tabular-nums;
 }
-.votube-watch-channel:hover .votube-watch-channel-name { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .votube-watch-channel:hover .votube-watch-channel-name { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+}
 .votube-watch-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .votube-watch-toggle[aria-pressed="true"] { color: var(--ink); background: var(--surface-2); border-color: var(--line); }
 
@@ -431,7 +443,9 @@
   transition: color var(--fast), border-color var(--fast);
 }
 .votube-play-tile .icon { width: 30px; height: 30px; margin-inline-start: 3px; }
-.votube-player:hover .votube-play-tile { color: var(--brand); border-color: var(--brand); }
+@media (hover: hover) {
+  .votube-player:hover .votube-play-tile { color: var(--brand); border-color: var(--brand); }
+}
 
 .votube-player-box {
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
@@ -477,7 +491,9 @@
 .votube-desc a {
   color: var(--brand); text-decoration: underline; text-underline-offset: 2px;
 }
-.votube-desc a:hover { color: var(--brand-hover); }
+@media (hover: hover) {
+  .votube-desc a:hover { color: var(--brand-hover); }
+}
 .votube-desc-toggle { justify-self: start; margin-inline-start: calc(var(--s-3) * -1); }
 
 /* Up next: beside the video from 1024px (--votube-rail-w), under it
@@ -529,7 +545,9 @@
   color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-normal);
   font-variant-numeric: tabular-nums;
 }
-.votube-mini:hover .votube-mini-title { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .votube-mini:hover .votube-mini-title { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+}
 
 @media (min-width: 600px) and (max-width: 1023px) {
   /* Tablet: Up next as two columns of rows under the video. */
@@ -547,10 +565,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .votube-thumb, .votube-thumb-img, .votube-play-hint, .votube-mini, .votube-strip-item, .votube-play-tile { transition: none; }
-  .votube-card:hover .votube-thumb-img,
-  .votube-card:focus-within .votube-thumb-img,
-  .votube-mini:hover .votube-thumb-img,
-  .votube-mini:focus-visible .votube-thumb-img { transform: none; }
+  @media (hover: hover) {
+    .votube-card:hover .votube-thumb-img,
+    .votube-card:focus-within .votube-thumb-img,
+    .votube-mini:hover .votube-thumb-img,
+    .votube-mini:focus-visible .votube-thumb-img { transform: none; }
+  }
   .votube-card:active .votube-thumb, .votube-mini:active { transform: none; }
 }
 
@@ -599,10 +619,12 @@
   overflow-wrap: anywhere;
 }
 .votube-chan-link::after { content: ""; position: absolute; inset: 0; }
-.votube-chan-row:hover .votube-chan-link,
-.votube-chan-link:focus-visible {
-  color: var(--brand); text-decoration: underline;
-  text-decoration-thickness: 1px; text-underline-offset: 3px;
+@media (hover: hover) {
+  .votube-chan-row:hover .votube-chan-link,
+  .votube-chan-link:focus-visible {
+    color: var(--brand); text-decoration: underline;
+    text-decoration-thickness: 1px; text-underline-offset: 3px;
+  }
 }
 .votube-chan-meta {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-15);
@@ -623,8 +645,10 @@
   cursor: pointer; font-variant-numeric: tabular-nums;
   text-decoration: none; text-underline-offset: 2px;
 }
-.votube-timestamp:hover,
-.votube-timestamp:focus-visible { text-decoration: underline; }
+@media (hover: hover) {
+  .votube-timestamp:hover,
+  .votube-timestamp:focus-visible { text-decoration: underline; }
+}
 
 /* ── Sheets: add a channel, lists, one channel's lists ────────── */
 .votube-sheet { max-width: var(--sheet-narrow); }
@@ -654,7 +678,9 @@
   cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--ink);
 }
 .votube-check-row:last-of-type { border-bottom: 1px solid var(--line); }
-.votube-check-row:hover { background: var(--surface-hover); }
+@media (hover: hover) {
+  .votube-check-row:hover { background: var(--surface-hover); }
+}
 .votube-check-row input { width: 20px; height: 20px; flex: none; accent-color: var(--brand-fill); }
 .votube-check-row .votube-check-name { min-width: 0; overflow-wrap: anywhere; }
 .votube-new-list { display: grid; gap: var(--s-2); }

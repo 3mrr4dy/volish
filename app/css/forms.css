@@ -68,7 +68,6 @@
   font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-normal);
 }
 .form-error[hidden] { display: none; }
-.form-field.is-error input, .form-field.is-error select, .form-field.is-error textarea { border-color: var(--bad); }
 .form-field input:disabled, .form-field select:disabled, .form-field textarea:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 /* ── Touch screens ───────────────────────────────────────────────
@@ -148,7 +147,9 @@
   border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2);
 }
-.lookup-back:hover { color: var(--brand); }
+@media (hover: hover) {
+  .lookup-back:hover { color: var(--brand); }
+}
 .word-pop-page {
   position: static; width: auto;
   display: grid; gap: var(--s-4);

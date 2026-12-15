@@ -29,7 +29,9 @@
   border-radius: var(--r-lg); color: inherit; text-decoration: none;
   transition: background var(--fast), border-color var(--fast);
 }
-.note-row:hover { border-color: var(--line-strong); }
+@media (hover: hover) {
+  .note-row:hover { border-color: var(--line-strong); }
+}
 .note-row-title {
   display: block; color: var(--ink);
   font-size: var(--text-lg); font-weight: 600; line-height: 1.35;
@@ -112,6 +114,8 @@
   .note-tb-finish { display: flex; margin-inline-start: auto; }
   .note-head-actions { display: none; }
 }
+/* Toolbar toggles keep the pale pressed fill (documented exception to the
+   solid-reversal rule: a toolbar is not a filter — 2026-12-15). */
 .note-tb-btn[aria-pressed="true"] {
   background: var(--brand-soft); color: var(--brand);
   box-shadow: var(--ring-inset-brand);
@@ -269,6 +273,7 @@
 }
 .ai2-choice small { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.45; }
 .ai2-choice-t { font-size: var(--text-sm); font-weight: 600; }
+/* Choice cards: paper + brand edge family (DESIGN.md exception), not the solid reversal. */
 .ai2-choice[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: var(--ring-inset-brand); }
 .ai2-choice[aria-pressed="true"] .ai2-choice-t { color: var(--brand); }
 .ai2-level { min-width: 0; }

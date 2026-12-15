@@ -71,7 +71,9 @@
   flex: none; width: 36px; height: 36px; min-width: 36px; border-radius: var(--r-sm);
   background: transparent; color: var(--ink-3);
 }
-.more-ex-items .speak-btn:hover { background: var(--surface-2); color: var(--brand); }
+@media (hover: hover) {
+  .more-ex-items .speak-btn:hover { background: var(--surface-2); color: var(--brand); }
+}
 .more-ex-items .speak-btn .icon { width: 15px; height: 15px; }
 .more-ex-items .speak-btn.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
 .more-ex-credit { margin-top: var(--s-3); padding-inline-start: 15px; color: var(--ink-3); font-size: var(--text-xs); }
@@ -85,7 +87,9 @@
 .ar-pick-top { display: flex; align-items: flex-start; gap: var(--s-2); }
 .ar-pick-top .spell-check-q { flex: 1; min-width: 0; }
 .ar-pick-close { flex: none; margin-top: -4px; margin-inline-end: -4px; color: var(--ink-3); }
-.ar-pick-close:hover { color: var(--ink); background: var(--surface); }
+@media (hover: hover) {
+  .ar-pick-close:hover { color: var(--ink); background: var(--surface); }
+}
 .ar-pick-list { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
 .ar-pick-opt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3);
   padding: var(--s-2) var(--s-3); }
@@ -184,4 +188,6 @@
 /* The maker's credit (VS.credit): ink, never the brand colour — it is a
    signature, not an action. */
 .credit-link { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.credit-link:hover { color: var(--ink); }
+@media (hover: hover) {
+  .credit-link:hover { color: var(--ink); }
+}

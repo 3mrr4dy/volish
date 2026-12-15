@@ -49,7 +49,9 @@
   line-height: var(--lh-tight);
   text-decoration: none;
 }
-.foot-brand-link:hover { color: var(--brand); }
+@media (hover: hover) {
+  .foot-brand-link:hover { color: var(--brand); }
+}
 .foot-mark { width: var(--icon-xl); height: var(--icon-xl); flex: none; }
 .foot-tagline {
   margin: 0;
@@ -123,9 +125,11 @@ html[lang="ar"] .foot-head {
   text-underline-offset: 3px;
   transition: color var(--fast);
 }
-.foot-links a:hover {
-  color: var(--brand);
-  text-decoration: underline;
+@media (hover: hover) {
+  .foot-links a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+  }
 }
 .foot-links a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .foot-links a[lang="ar"] {
@@ -186,7 +190,9 @@ html[lang="ar"] .foot-fine,
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 2px;
 }
-.foot-meta a:hover { color: var(--brand); text-decoration-color: currentColor; }
+@media (hover: hover) {
+  .foot-meta a:hover { color: var(--brand); text-decoration-color: currentColor; }
+}
 .foot-lang {
   display: inline-flex;
   align-items: center;
@@ -208,7 +214,9 @@ html[lang="ar"] .foot-fine,
 }
 .foot-fine p { margin: 0; max-width: none; }
 .foot-fine a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
-.foot-fine a:hover { color: var(--brand); }
+@media (hover: hover) {
+  .foot-fine a:hover { color: var(--brand); }
+}
 .foot-fine p + p { margin-top: var(--s-05); }
 .foot-nowrap { white-space: nowrap; }
 

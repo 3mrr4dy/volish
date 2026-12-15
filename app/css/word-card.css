@@ -24,7 +24,9 @@
   border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2);
 }
-.word-back:hover { color: var(--brand); }
+@media (hover: hover) {
+  .word-back:hover { color: var(--brand); }
+}
 
 /* ── The page itself ────────────────────────────────────────────── */
 .word-card-body { min-width: 0; }
@@ -54,7 +56,9 @@
   min-height: var(--tap); color: var(--ink-2); text-decoration: none;
   font-size: var(--text-sm); font-weight: 600;
 }
-.word-slow:hover { color: var(--brand); }
+@media (hover: hover) {
+  .word-slow:hover { color: var(--brand); }
+}
 
 .word-sense {
   margin: var(--s-3) 0 0; max-width: 46ch;
@@ -149,13 +153,17 @@
   border-radius: var(--r-md);
   color: var(--ink); text-decoration: none; text-align: start;
 }
-.word-menu-item:hover { background: var(--surface-2); }
+@media (hover: hover) {
+  .word-menu-item:hover { background: var(--surface-2); }
+}
 .word-menu-ico {
   width: 32px; height: 32px; display: grid; place-items: center;
   border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink-2);
 }
-.word-menu-item:hover .word-menu-ico,
-.word-menu-item:focus-visible .word-menu-ico { color: var(--brand); }
+@media (hover: hover) {
+  .word-menu-item:hover .word-menu-ico,
+  .word-menu-item:focus-visible .word-menu-ico { color: var(--brand); }
+}
 .word-menu-text b { display: block; font-size: var(--text-sm); font-weight: 600; }
 .word-menu-text small { display: block; font-size: var(--text-2xs); color: var(--ink-3); line-height: 1.35; }
 .word-menu-panel .btn { justify-content: flex-start; }
@@ -165,10 +173,12 @@
 .word-menu-danger {
   background: transparent; border-color: transparent; color: var(--ink-2);
 }
-.word-menu-panel .btn-danger-quiet:hover,
-.word-menu-panel .btn-danger-quiet:focus-visible,
-.word-menu-danger:hover,
-.word-menu-danger:focus-visible { background: var(--surface-2); color: var(--ink); }
+@media (hover: hover) {
+  .word-menu-panel .btn-danger-quiet:hover,
+  .word-menu-panel .btn-danger-quiet:focus-visible,
+  .word-menu-danger:hover,
+  .word-menu-danger:focus-visible { background: var(--surface-2); color: var(--ink); }
+}
 
 /* ── The running head: word, chapters, and the wheel tools ──────── */
 .word-rail {
@@ -202,7 +212,9 @@
   font-size: var(--text-xs); font-weight: 600; color: var(--ink-2);
   text-decoration: none; white-space: nowrap;
 }
-.word-chapter-link:hover { color: var(--ink); }
+@media (hover: hover) {
+  .word-chapter-link:hover { color: var(--ink); }
+}
 .word-chapter-link.is-active {
   color: var(--ink); font-weight: 700;
   text-decoration: underline; text-decoration-color: var(--brand);
@@ -273,13 +285,17 @@
   font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer;
 }
 .word-hear .icon { width: 15px; height: 15px; }
-.word-hear:hover { background: none; color: var(--brand); }
+@media (hover: hover) {
+  .word-hear:hover { background: none; color: var(--brand); }
+}
 .word-hear.is-speaking { background: var(--brand-fill); color: var(--on-brand); border-radius: var(--r-sm); }
 .word-ex-tools .more-ex { display: contents; }
 .word-ex-tools .more-ex-list { flex: 1 1 100%; min-width: 0; }
 .word-ex-tools .more-ex-list:empty { display: none; }
 .word-ex-tools .more-ex .link-btn { min-height: var(--tap); color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
-.word-ex-tools .more-ex .link-btn:hover { color: var(--brand); }
+@media (hover: hover) {
+  .word-ex-tools .more-ex .link-btn:hover { color: var(--brand); }
+}
 .word-ex-tools .more-ex-items { margin-top: var(--s-3); padding-inline-start: 0; border-inline-start: 0; }
 .word-ex-tools .more-ex-items li + li { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-no-ex { margin: 0; }
@@ -377,7 +393,9 @@
 }
 .word-recall-score { font-size: var(--text-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .word-reset-btn { color: var(--ink-2); font-size: var(--text-sm); }
-.word-reset-btn:hover { color: var(--ink); }
+@media (hover: hover) {
+  .word-reset-btn:hover { color: var(--ink); }
+}
 
 /* Note and tags: a ruled field on the cream page, never a white card. */
 .word-memory-register .note {
@@ -389,7 +407,9 @@
   border: 0; background: transparent; box-shadow: none;
   resize: none; min-height: 48px; padding: 0;
 }
-.word-memory-register .note textarea:hover { border-color: transparent; }
+@media (hover: hover) {
+  .word-memory-register .note textarea:hover { border-color: transparent; }
+}
 .word-memory-register .note textarea:focus-visible { outline-offset: 3px; }
 .word-memory-register .note-label .icon {
   width: 16px; height: 16px; padding: 0; border-radius: 0;
@@ -408,9 +428,13 @@
   text-decoration: underline 1px dotted color-mix(in srgb, var(--ink-3) 46%, transparent);
   text-underline-offset: 4px;
 }
-.word-tags-list .tag:hover { background: none; color: var(--brand); text-decoration-color: var(--brand); }
+@media (hover: hover) {
+  .word-tags-list .tag:hover { background: none; color: var(--brand); text-decoration-color: var(--brand); }
+}
 .word-tag-add-btn { color: var(--ink-2); font-size: var(--text-sm); }
-.word-tag-add-btn:hover { color: var(--brand); }
+@media (hover: hover) {
+  .word-tag-add-btn:hover { color: var(--brand); }
+}
 .word-tag-form {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--s-2); margin-top: var(--s-3);
@@ -453,7 +477,9 @@
   border: 0; border-radius: var(--r-sm); background: transparent;
   color: var(--mark); font: inherit; font-weight: 700; cursor: pointer;
 }
-.word-card-toast-action:hover { background: color-mix(in srgb, var(--paper) 8%, transparent); }
+@media (hover: hover) {
+  .word-card-toast-action:hover { background: color-mix(in srgb, var(--paper) 8%, transparent); }
+}
 .word-card-toast-action[hidden] { display: none; }
 :root[data-theme="night"] .word-card-toast {
   background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong);
@@ -473,7 +499,9 @@
   min-width: 0; max-width: 48%; min-height: var(--tap);
   color: var(--ink); text-decoration: none;
 }
-.word-prevnext a:hover .word-prevnext-word { color: var(--brand); }
+@media (hover: hover) {
+  .word-prevnext a:hover .word-prevnext-word { color: var(--brand); }
+}
 .word-prevnext-label {
   display: inline-flex; align-items: center; gap: var(--s-1);
   font-size: var(--text-2xs); font-weight: 700;

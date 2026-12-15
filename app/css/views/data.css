@@ -163,7 +163,9 @@
 }
 .transfer-pick b { grid-area: title; font-size: var(--text-md); }
 .transfer-pick .hint { grid-area: text; line-height: var(--lh-compact); }
-.transfer-pick:hover b { color: var(--brand); }
+@media (hover: hover) {
+  .transfer-pick:hover b { color: var(--brand); }
+}
 .transfer-steps {
   margin: var(--s-3) 0 var(--s-3); padding: var(--s-4) var(--s-4) var(--s-4) 2.2em;
   display: grid; gap: var(--s-2); color: var(--ink-2); background: var(--surface-2); border-radius: var(--r-md);

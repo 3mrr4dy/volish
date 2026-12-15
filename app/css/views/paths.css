@@ -55,7 +55,9 @@
   text-decoration: underline; text-underline-offset: 3px;
 }
 .paths-featured-link:focus-visible { outline-color: var(--hero-focus); }
-.paths-featured-btn:hover { background: var(--hero-btn-bg); border-color: transparent; }
+@media (hover: hover) {
+  .paths-featured-btn:hover { background: var(--hero-btn-bg); border-color: transparent; }
+}
 
 /* How Paths work / How you follow it: numbered steps on the phase
    node, so the chooser and the plan speak the same visual language. */
@@ -110,7 +112,9 @@
   min-height: var(--tap); padding-inline: var(--s-1);
   color: var(--brand); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
 }
-.paths-card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .paths-card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 .paths-card-link .icon { width: 16px; height: 16px; flex: none; }
 .paths-empty { margin-top: var(--s-5); }
 
@@ -120,7 +124,9 @@
   margin-bottom: var(--s-2);
   color: var(--ink-2); font-weight: 600; text-decoration: none;
 }
-.paths-back:hover { color: var(--brand); }
+@media (hover: hover) {
+  .paths-back:hover { color: var(--brand); }
+}
 .paths-back .icon { width: 18px; height: 18px; }
 .paths-detail-head { margin-bottom: var(--s-4); }
 .paths-badge-row { margin: 0 0 var(--s-2); }
@@ -223,7 +229,9 @@
   min-height: var(--tap); justify-self: start;
   color: var(--brand); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
 }
-.paths-resource-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .paths-resource-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 .paths-resource-link .icon { width: var(--icon-xs); height: var(--icon-xs); flex: none; }
 .paths-resource-note { margin-top: calc(var(--s-1) * -1); font-size: var(--text-xs); line-height: 1.45; overflow-wrap: anywhere; }
 

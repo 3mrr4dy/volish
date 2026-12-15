@@ -333,7 +333,7 @@ def nav_html(page: dict) -> str:
         f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{text}</a>'
         for href, text in links
     ]
-    out.append(f'<a class="lang-switch" href="{pair_url}"{attrs}>{label}</a>')
+    out.append(f'<a href="{pair_url}"{attrs}>{label}</a>')
     return "\n      ".join(out)
 
 

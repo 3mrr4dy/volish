@@ -40,13 +40,17 @@
 .bars + .chart-table { margin-top: var(--s-4); }
 
 /* Tooltip: the column is the hit target, wider and taller than the bar. */
-.bar-col:hover .bar { background: var(--brand-fill-hover); }
-.bar-col:hover::after {
-  content: attr(data-tip);
-  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: var(--z-base);
-  padding: var(--s-15) var(--s-25); border-radius: var(--r-sm); white-space: nowrap;
-  background: var(--ink); color: var(--paper); font-size: var(--text-xs); font-weight: 500;
-  box-shadow: var(--shadow-2); pointer-events: none;
+@media (hover: hover) {
+  .bar-col:hover .bar { background: var(--brand-fill-hover); }
+}
+@media (hover: hover) {
+  .bar-col:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: var(--z-base);
+    padding: var(--s-15) var(--s-25); border-radius: var(--r-sm); white-space: nowrap;
+    background: var(--ink); color: var(--paper); font-size: var(--text-xs); font-weight: 500;
+    box-shadow: var(--shadow-2); pointer-events: none;
+  }
 }
 
 /* Memory strength: one hue, light → dark as memory gets stronger. */

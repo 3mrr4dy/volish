@@ -15,7 +15,7 @@
 }
 /* Options scroll, the two actions stay in reach at the bottom of the card. */
 .print-options { display: grid; gap: var(--s-4); padding: var(--s-5); overflow-y: auto; min-height: 0; }
-.print-controls h1 { font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
+.print-controls h1 { font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
 .print-lead { margin-top: calc(var(--s-2) * -1); }
 .print-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s-3); min-width: 0; }
 .print-controls legend { font-weight: 600; font-size: var(--text-sm); margin-bottom: var(--s-2); padding: 0; }
@@ -25,7 +25,7 @@
 .checks { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
 
 .ctl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-.ctl-grid label { display: grid; gap: 4px; font-size: var(--text-sm); color: var(--ink-2); }
+.ctl-grid label { display: grid; gap: var(--s-1); font-size: var(--text-sm); color: var(--ink-2); }
 .ctl-grid select {
   min-height: var(--tap); padding: 0 var(--s-2); border-radius: var(--r-sm);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: var(--text-sm);
@@ -35,12 +35,15 @@
 
 .layout-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 .layout-opt {
-  display: grid; gap: 2px; text-align: start; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
+  display: grid; gap: var(--s-05); text-align: start; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
   border: 1.5px solid var(--line); background: var(--surface); transition: border-color var(--fast);
 }
 .layout-opt b { font-size: var(--text-sm); font-weight: 600; }
-.layout-opt span { font-size: var(--text-xs); color: var(--ink-3); line-height: 1.3; }
-.layout-opt:hover { border-color: var(--line-strong); }
+.layout-opt span { font-size: var(--text-xs); color: var(--ink-3); line-height: var(--lh-tight); }
+@media (hover: hover) {
+  .layout-opt:hover { border-color: var(--line-strong); }
+}
+/* Choice cards: paper + brand edge family (DESIGN.md exception). */
 .layout-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
 .layout-opt[aria-pressed="true"] b { color: var(--brand); }
 .print-go {
@@ -67,18 +70,18 @@
 .print-doc p { max-width: none; }
 
 .p-head {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding-bottom: 8px; margin-bottom: 10px; border-bottom: 2px solid var(--print-ink); font-size: .95em;
+  display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap;
+  padding-bottom: var(--s-2); margin-bottom: var(--s-25); border-bottom: var(--s-05) solid var(--print-ink); font-size: .95em;
 }
-.p-brand { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-brand); font-weight: 700; letter-spacing: var(--logo-track); }
+.p-brand { display: inline-flex; align-items: center; gap: var(--s-15); font-family: var(--font-brand); font-weight: 700; letter-spacing: var(--logo-track); }
 .p-brand .brand-mark { width: 18px; height: 18px; }
 /* The maker's credit on paper: one grey line at the end. The PDF stamps it
    on every page itself, so the drawn copy leaves it out. */
-.p-foot { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--print-line); color: var(--print-soft); font-size: .85em; }
+.p-foot { margin-top: 14px; padding-top: var(--s-15); border-top: 1px solid var(--print-line); color: var(--print-soft); font-size: .85em; }
 .print-doc.pdf-render .p-foot, .layout-cards .p-foot { display: none; }
-.p-name { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 12px; font-size: .85em; color: var(--print-mid-soft); }
-.p-name span { border-bottom: 1px solid var(--print-line-strong); padding: 10px 0 2px; }
-.p-howto { margin-bottom: 10px; color: var(--print-mid); font-size: .9em; }
+.p-name { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-3); margin-bottom: var(--s-3); font-size: .85em; color: var(--print-mid-soft); }
+.p-name span { border-bottom: 1px solid var(--print-line-strong); padding: var(--s-25) 0 var(--s-05); }
+.p-howto { margin-bottom: var(--s-25); color: var(--print-mid); font-size: .9em; }
 .p-meta { display: block; color: var(--print-soft); font-size: .85em; }
 /* Size-small is 9pt: .85em would be 7.65pt, so meta/th and the other
    .85em lines hold an 8pt floor. */
@@ -91,18 +94,18 @@
 .print-doc.size-small .p-name { font-size: 8pt; }
 .p-sense { color: var(--print-mid-soft); font-weight: 400; }
 .p-w { font-family: var(--font-word); font-size: 1.1em; font-weight: 600; }
-.p-ipa { display: block; font-family: var(--font-ipa); color: var(--print-mid); font-size: 1em; letter-spacing: .01em; }
+.p-ipa { display: block; font-family: var(--font-ipa); color: var(--print-mid); font-size: 1em; letter-spacing: var(--track-word); }
 .p-note { display: block; margin-top: 3px; color: var(--print-gold-ink); font-size: .85em; }
 .p-n { color: var(--print-faint); font-size: .85em; width: 2.2em; }
-.p-empty-note { color: var(--print-soft); padding: 24px 0; }
+.p-empty-note { color: var(--print-soft); padding: var(--s-5) 0; }
 
 /* Word sheet and self-test tables */
 .p-table { width: 100%; border-collapse: collapse; }
-.p-table th { text-align: start; font-size: .85em; font-weight: 600; color: var(--print-mid-soft); border-bottom: 1px solid var(--print-line-strong); padding: 4px 6px; }
-.p-table td { padding: 6px; border-bottom: 1px solid var(--print-line); vertical-align: top; }
+.p-table th { text-align: start; font-size: .85em; font-weight: 600; color: var(--print-mid-soft); border-bottom: 1px solid var(--print-line-strong); padding: var(--s-1) var(--s-15); }
+.p-table td { padding: var(--s-15); border-bottom: 1px solid var(--print-line); vertical-align: top; }
 .p-table tr { break-inside: avoid; }
 .p-sheet .p-word { width: 26%; }
-.p-sheet .p-def i { display: block; color: var(--print-mid); margin-top: 2px; }
+.p-sheet .p-def i { display: block; color: var(--print-mid); margin-top: var(--s-05); }
 
 .p-test .p-prompt { width: 30%; }
 .p-test .p-line { width: 28%; }
@@ -110,48 +113,48 @@
    when html2canvas drew the PDF, so the rule is a real border instead.) */
 .p-answer-rule { display: block; height: 1.15em; margin-top: .15em; border-bottom: 1px solid var(--print-hairline); }
 .p-test .p-fold { width: 0; padding: 0; border-left: 1.5px dashed var(--print-faint); }
-.p-test .p-answer { width: 30%; padding-inline-start: 10px; }
+.p-test .p-answer { width: 30%; padding-inline-start: var(--s-25); }
 .p-test .p-tick { width: 2.4em; }
-.p-test .p-tick span { display: block; width: 14px; height: 14px; border: 1.2px solid var(--print-faint); border-radius: var(--r-3); margin: 2px auto 0; }
+.p-test .p-tick span { display: block; width: 14px; height: 14px; border: 1.2px solid var(--print-faint); border-radius: var(--r-3); margin: var(--s-05) auto 0; }
 
 /* Compact list: two columns, one line per word. Tighter than the table
    layouts so a typical 25–30 word list still fits on one A4 page. */
-.p-compact { columns: 2; column-gap: 10mm; padding-inline-start: 1.6em; line-height: 1.3; }
-.p-compact li { break-inside: avoid; padding: 2px 0; border-bottom: 1px solid var(--print-track); }
-.p-compact .ipa { color: var(--print-mid-soft); font-size: .95em; letter-spacing: .01em; }
+.p-compact { columns: 2; column-gap: 10mm; padding-inline-start: 1.6em; line-height: var(--lh-tight); }
+.p-compact li { break-inside: avoid; padding: var(--s-05) 0; border-bottom: 1px solid var(--print-track); }
+.p-compact .ipa { color: var(--print-mid-soft); font-size: .95em; letter-spacing: var(--track-word); }
 
 /* Fill the gap */
-.p-bank { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; margin-bottom: 12px; border: 1.2px solid var(--print-line-strong); border-radius: var(--r-sm); }
+.p-bank { display: flex; flex-wrap: wrap; gap: var(--s-15) var(--s-25); padding: var(--s-2) var(--s-25); margin-bottom: var(--s-3); border: 1.2px solid var(--print-line-strong); border-radius: var(--r-sm); }
 .p-bank b { width: 100%; font-size: .85em; font-weight: 600; color: var(--print-mid-soft); }
 .p-bank span { font-family: var(--font-word); }
 .p-gaps { display: grid; gap: 7px; padding-inline-start: 1.6em; }
 .p-gaps li { break-inside: avoid; }
-.p-blank { display: inline-block; width: 30mm; border-bottom: 1.2px solid var(--print-mid); margin: 0 4px; }
+.p-blank { display: inline-block; width: 30mm; border-bottom: 1.2px solid var(--print-mid); margin: 0 var(--s-1); }
 .p-blank.is-tight { margin-inline-end: 0; }   /* "Eventually, …" not "____ ," */
 .p-hint { color: var(--print-soft); font-size: .95em; }
 
 /* Matching: words (numbers) | meanings (letters) */
-.p-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; padding: 4px 0 8px; border-bottom: 1px solid var(--print-line); margin-bottom: 8px; break-inside: avoid; }
-.p-match .p-meta { line-height: 1.3; }
-.p-match ol { display: grid; gap: 5px; padding-inline-start: 1.8em; }
-.p-box { display: inline-block; width: 18px; height: 18px; border: 1.2px solid var(--print-box); border-radius: var(--r-3); vertical-align: middle; margin-inline-end: 8px; }
+.p-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; padding: var(--s-1) 0 var(--s-2); border-bottom: 1px solid var(--print-line); margin-bottom: var(--s-2); break-inside: avoid; }
+.p-match .p-meta { line-height: var(--lh-tight); }
+.p-match ol { display: grid; gap: var(--gap-icon); padding-inline-start: 1.8em; }
+.p-box { display: inline-block; width: 18px; height: 18px; border: 1.2px solid var(--print-box); border-radius: var(--r-3); vertical-align: middle; margin-inline-end: var(--s-2); }
 
 /* Write a sentence: two ruled lines per word, tight enough to keep the
    sheet to a sensible number of pages. */
-.p-write { display: grid; gap: 10px; padding-inline-start: 1.6em; }
+.p-write { display: grid; gap: var(--s-25); padding-inline-start: 1.6em; }
 .p-write li { break-inside: avoid; }
-.p-write-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.p-write-head { display: flex; align-items: baseline; gap: var(--s-25); flex-wrap: wrap; }
 .p-rule { display: block; height: 8mm; border-bottom: 1px solid var(--print-fainter); }
 
 /* Answer key: flows after the last question on a fold line. A learner can
    fold the paper there to hide the answers; no extra blank page. */
-.p-answers { margin-top: 16px; break-inside: avoid; }
+.p-answers { margin-top: var(--s-4); break-inside: avoid; }
 .p-fold-hint {
-  border-top: 1.5px dashed var(--print-line-strong); padding-top: 4px; margin-bottom: 8px;
+  border-top: 1.5px dashed var(--print-line-strong); padding-top: var(--s-1); margin-bottom: var(--s-2);
   color: var(--print-soft); font-size: .85em;
 }
 .p-key { margin-top: 0; padding-top: 0; border-top: 0; }
-.p-key h3 { font-size: 1em; margin-bottom: 6px; }
+.p-key h3 { font-size: 1em; margin-bottom: var(--s-15); }
 .p-key ol { columns: 4; padding-inline-start: 1.6em; font-size: .9em; }
 
 /* Cut-out cards: 2 × 4 per A4 page */
@@ -160,7 +163,7 @@
   margin-bottom: 14mm;
 }
 .p-card {
-  display: grid; align-content: center; justify-items: center; gap: 4px; text-align: center;
+  display: grid; align-content: center; justify-items: center; gap: var(--s-1); text-align: center;
   padding: 8mm; border-right: 1px dashed var(--print-line-strong); border-bottom: 1px dashed var(--print-line-strong);
 }
 /* The cutting grid is drawn by the cells, not the container, and the top
@@ -202,7 +205,7 @@
     position: fixed; z-index: var(--z-sticky); left: 0; right: 0;
     bottom: calc(var(--dock-clear) + var(--s-2));
     display: flex; align-items: center; gap: var(--s-2);
-    padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom) / 2);
+    padding: var(--s-2) var(--gutter) calc(var(--s-2) + env(safe-area-inset-bottom) / 2);
     background: var(--surface); border-top: 1px solid var(--line);
     box-shadow: 0 -8px 24px -20px rgb(var(--shadow-rgb) / .45);
   }

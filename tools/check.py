@@ -1283,9 +1283,11 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                      "negative letter-spacing — DESIGN.md forbids it on learner-facing text")
             # Exact-match literals (2026-12-15 unification): a raw value that
             # equals a token exactly must use the token, or the scale drifts
-            # silently. Enforced surfaces only; off-scale values, hairlines
-            # (1px/3px), calc() interiors and negatives stay literal.
-            if strict:
+            # silently. Enforced surfaces and (since the fix loop) the lazy
+            # four; off-scale values, hairlines (1px/3px), calc() interiors
+            # and negatives stay literal. @media print blocks are blanked
+            # above, so paper rules are exempt by construction.
+            if strict or _label == "lazy":
                 for m in re.finditer(r"line-height\s*:\s*([^;{}]+);", text):
                     value = m.group(1).strip()
                     try:

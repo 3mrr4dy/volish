@@ -34,7 +34,9 @@
   display: flex; align-items: center; gap: var(--s-2); height: auto; min-height: 64px;
   padding: var(--s-2) var(--s-3); text-align: start; white-space: normal; line-height: 1.2;
 }
-.ai-provider:hover:not(:disabled) { border-color: color-mix(in srgb, var(--provider, var(--brand)) 42%, var(--line)); background: color-mix(in srgb, var(--provider-soft, var(--brand-soft)) 55%, var(--surface)); }
+@media (hover: hover) {
+  .ai-provider:hover:not(:disabled) { border-color: color-mix(in srgb, var(--provider, var(--brand)) 42%, var(--line)); background: color-mix(in srgb, var(--provider-soft, var(--brand-soft)) 55%, var(--surface)); }
+}
 .ai-provider-ico {
   display: grid; place-items: center; flex: none; width: 36px; height: 36px;
   border-radius: var(--r-sm); background: var(--provider-soft, var(--brand-soft)); color: var(--provider, var(--brand));
@@ -97,8 +99,12 @@
 .me-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me-chip-text b { color: var(--ink); }
 .me-chip-edit { flex: none; font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.me-chip:hover { border-color: var(--line-strong); }
-.me-chip:hover .me-chip-edit { text-decoration-thickness: 2px; }
+@media (hover: hover) {
+  .me-chip:hover { border-color: var(--line-strong); }
+}
+@media (hover: hover) {
+  .me-chip:hover .me-chip-edit { text-decoration-thickness: 2px; }
+}
 .me-chip.is-unset { border-color: var(--note-line); background: var(--note-soft); color: var(--note-ink); }
 .me-chip.is-unset > .icon { color: var(--note-ink); }
 .me-chip.is-unset .me-chip-edit { color: var(--note-ink); }

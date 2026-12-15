@@ -52,7 +52,9 @@ dialog.sheet.profile-sheet[open]::backdrop {
   font: inherit; text-align: start; cursor: pointer;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
-.profile-tab:hover { border-color: var(--line-strong); }
+@media (hover: hover) {
+  .profile-tab:hover { border-color: var(--line-strong); }
+}
 /* Selected tab: paper fill, brand edge (the form-control exception). */
 .profile-tab[aria-selected="true"] {
   background: var(--surface); border-color: var(--brand); color: var(--ink);
@@ -240,7 +242,9 @@ dialog.sheet.profile-sheet[open]::backdrop {
   animation: opt-in var(--base) var(--ease) both;
 }
 .dialect-opt[hidden] { display: none; }
-.dialect-opt:hover { border-color: var(--line-strong); }
+@media (hover: hover) {
+  .dialect-opt:hover { border-color: var(--line-strong); }
+}
 /* Selected option: paper fill, brand edge and the check — never a pale
    fill and never a solid brand card (docs/DESIGN.md form exception). */
 .dialect-opt[aria-checked="true"] {

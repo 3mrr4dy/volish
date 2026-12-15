@@ -182,8 +182,12 @@
   background: var(--surface); color: var(--ink-3);
   font: 600 var(--text-xs)/1 var(--font-mono);
 }
-.learn-fold:hover { background: color-mix(in srgb, var(--paper-card) 58%, var(--surface-2)); }
-.learn-fold:hover .icon { transform: translateY(2px); color: var(--ink-2); }
+@media (hover: hover) {
+  .learn-fold:hover { background: color-mix(in srgb, var(--paper-card) 58%, var(--surface-2)); }
+}
+@media (hover: hover) {
+  .learn-fold:hover .icon { transform: translateY(2px); color: var(--ink-2); }
+}
 .learn-fold:active { transform: translateY(1px); }
 .learn-fold:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; border-radius: 0; }
 .learn-sheet.is-open .learn-fold { display: none; }

@@ -110,7 +110,9 @@
 }
 .wallet-folder-chip[aria-current="true"] .chip-n { color: inherit; }
 .wallet-folder-new { border-style: dashed; color: var(--brand); }
-.wallet-folder-new:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+@media (hover: hover) {
+  .wallet-folder-new:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+}
 @media (min-width: 600px) {
   .wallet-folders { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 }
@@ -249,7 +251,9 @@
 }
 .wallet-folder-tag .icon { flex: none; width: var(--icon-xs); height: var(--icon-xs); color: var(--ink-3); }
 .wallet-folder-tag span { overflow: hidden; text-overflow: ellipsis; }
-.wallet-folder-tag:hover { background: var(--surface-2); color: var(--ink); }
+@media (hover: hover) {
+  .wallet-folder-tag:hover { background: var(--surface-2); color: var(--ink); }
+}
 
 /* The doors: the main door first (tonal), the AI door plain, remove at
    the far end. On a phone the two doors share the row in equal halves. */
@@ -372,7 +376,9 @@ li.wallet-folder-row {
   border-radius: var(--r-md);
   transition: background var(--fast);
 }
-li.wallet-folder-row:hover { background: var(--surface-2); }
+@media (hover: hover) {
+  li.wallet-folder-row:hover { background: var(--surface-2); }
+}
 .wallet-folder-ico { display: inline-flex; flex: none; color: var(--ink-3); }
 li.wallet-folder-row .wallet-folder-name {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -400,7 +406,9 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
   min-height: 48px; padding: 0 var(--s-2); border-radius: var(--r-md);
   cursor: pointer;
 }
-.wallet-move-row:hover { background: var(--surface-2); }
+@media (hover: hover) {
+  .wallet-move-row:hover { background: var(--surface-2); }
+}
 .wallet-move-row:has(input:checked) { background: var(--brand-soft); }
 .wallet-move-row input { flex: none; width: 18px; height: 18px; accent-color: var(--brand-fill); }
 .wallet-move-name {

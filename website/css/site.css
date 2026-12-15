@@ -120,7 +120,9 @@ mark {
   color: var(--ink); text-decoration: none; white-space: nowrap;
   border-radius: var(--r-md);
 }
-.brand:hover { color: var(--brand); }
+@media (hover: hover) {
+  .brand:hover { color: var(--brand); }
+}
 .brand-mark { width: var(--icon-xl); height: var(--icon-xl); flex: none; }
 .brand-text { display: inline-flex; align-items: center; line-height: var(--lh-none); }
 .brand-name { line-height: 1.1; }
@@ -130,7 +132,9 @@ mark {
   border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--text-md);
   font-weight: 500; text-decoration: none; white-space: nowrap;
 }
-.top-nav a:hover { background: var(--surface-2); color: var(--ink); }
+@media (hover: hover) {
+  .top-nav a:hover { background: var(--surface-2); color: var(--ink); }
+}
 .top-nav a[aria-current="page"] { color: var(--ink); font-weight: 700; }
 @media (max-width: 599px) {
   .brand { gap: var(--s-15); }
@@ -169,9 +173,11 @@ mark {
   color: var(--ink-2);
   text-decoration: none;
 }
-.breadcrumbs a:hover {
-  color: var(--brand);
-  text-decoration: underline;
+@media (hover: hover) {
+  .breadcrumbs a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+  }
 }
 
 /* ── Sections ─────────────────────────────────────────────────── */
@@ -275,7 +281,9 @@ h2 { font-size: var(--text-2xl); line-height: 1.45; }
   color: var(--ink-3);
 }
 .faq details[open] summary::after { content: "−"; color: var(--brand); }
-.faq summary:hover { background: var(--surface-2); }
+@media (hover: hover) {
+  .faq summary:hover { background: var(--surface-2); }
+}
 .faq details p { padding: 0 var(--s-45) var(--s-45); color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 
 /* ── Final call: a tinted card, not a dark band ───────────────── */
