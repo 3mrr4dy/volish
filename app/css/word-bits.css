@@ -39,7 +39,7 @@
 
 /* ── Word stress drawn the way teachers do: o O o o ── */
 .stress { display: inline-flex; align-items: center; gap: var(--s-1); margin-inline-start: var(--s-2); vertical-align: middle; }
-.stress i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink-3); }
+.stress i { width: var(--dot); height: var(--dot); border-radius: 50%; border: 1.5px solid var(--ink-3); }
 .stress i.is-on { width: 12px; height: 12px; border: 0; background: var(--brand-fill); }
 
 /* A milestone reached (100, 500, 1000… mastered): shown once, on the results screen */
@@ -68,13 +68,13 @@
 }
 .more-ex-text { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .more-ex-items .speak-btn {
-  flex: none; width: 36px; height: 36px; min-width: 36px; border-radius: var(--r-sm);
+  flex: none; width: var(--box-36); height: var(--box-36); min-width: var(--box-36); border-radius: var(--r-sm);
   background: transparent; color: var(--ink-3);
 }
 @media (hover: hover) {
   .more-ex-items .speak-btn:hover { background: var(--surface-2); color: var(--brand); }
 }
-.more-ex-items .speak-btn .icon { width: 15px; height: 15px; }
+.more-ex-items .speak-btn .icon { width: var(--icon-xs); height: var(--icon-xs); }
 .more-ex-items .speak-btn.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
 .more-ex-credit { margin-top: var(--s-3); padding-inline-start: 15px; color: var(--ink-3); font-size: var(--text-xs); }
 .goes > span { color: var(--ink-3); }
@@ -141,7 +141,7 @@
   color: var(--brand); font-size: var(--text-sm); font-weight: 700;
 }
 .meaning-this .icon { width: 16px; height: 16px; }
-.meaning-list .meaning-use { min-height: 36px; padding-inline: var(--s-4); font-size: var(--text-sm); }
+.meaning-list .meaning-use { min-height: var(--box-36); padding-inline: var(--s-4); font-size: var(--text-sm); }
 @media (pointer: coarse) { .meaning-list .meaning-use { min-height: var(--tap); } }
 .meaning-list .meaning-group {
   padding: var(--s-2) var(--s-4); border-top: 1px solid var(--line); background: var(--surface-2);

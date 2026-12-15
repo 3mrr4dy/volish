@@ -47,7 +47,7 @@ button { cursor: pointer; background: none; border: 0; }
 a { color: var(--brand); text-underline-offset: 3px; }
 
 /* Arabic text always reads right-to-left in its own font. */
-[lang="ar"] {
+[lang="ar"]:not(html) {
   font-family: var(--font-arabic);
   font-size: calc(1em * var(--arabic-scale));
   line-height: var(--lh-arabic);
@@ -67,7 +67,7 @@ a { color: var(--brand); text-underline-offset: 3px; }
 
 /* The main region gets focus on every screen change (for screen readers);
    it should not draw a ring around the whole page. */
-#view:focus { outline: none; }
+main[data-view]:focus { outline: none; }
 
 /* Scrollbars: none drawn, anywhere — the learner asked for a page with no
    bar at its edge. Scrolling itself is untouched: wheel, trackpad, touch,

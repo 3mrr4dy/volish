@@ -115,7 +115,7 @@
 }
 .home-stage-line {
   margin: 0; max-width: 46ch;
-  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155);
   text-wrap: pretty;
 }
 
@@ -278,22 +278,9 @@
 .home-goal.is-done .home-goal-bar i { background: var(--mark); }
 .home-goal-unit {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 500; line-height: 1.45;
+  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-145);
 }
 
-/* ── The one-line word field (shared with Add and Spell) ─────── */
-.add-line {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s-2); align-items: stretch;
-}
-.add-line .field {
-  min-width: 0;
-  background: var(--surface);
-  border-color: var(--line-strong);
-  border-radius: var(--r-md);
-}
-.add-line .field:focus-within { border-color: var(--brand); }
-.add-line .field input { width: 100%; min-width: 0; }
 /* The shared .field-xl base lives in forms.css (Spell resizes it in activities.css). */
 
 /* ── Below the stage: a main column and a side column ────────── */
@@ -393,7 +380,7 @@
 .home-week-meta {
   margin: 0; max-width: 26ch;
   color: var(--ink-3); font-size: var(--text-2xs);
-  font-weight: 500; line-height: 1.45;
+  font-weight: 500; line-height: var(--lh-145);
 }
 .home-week-days {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -444,7 +431,7 @@
   font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-compact);
 }
 .home-mastery-counts span { display: inline-flex; align-items: center; gap: var(--gap-icon); white-space: nowrap; }
-.home-mastery-counts i { display: block; flex: none; width: 7px; height: 7px; border-radius: var(--r-pill); }
+.home-mastery-counts i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); }
 .home-mastery-counts i.is-mastered { background: var(--chart-brand); }
 .home-mastery-counts i.is-learning { background: var(--mark); }
 .home-mastery-counts i.is-new { background: var(--line-strong); }
@@ -495,7 +482,7 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden;
   color: var(--ink-2); font-family: var(--font-ipa);
-  font-size: var(--text-sm); font-style: italic; line-height: 1.55;
+  font-size: var(--text-sm); font-style: italic; line-height: var(--lh-155);
 }
 .home-word-card-foot {
   display: flex; align-items: center; justify-content: space-between;
@@ -507,7 +494,7 @@
   min-width: 0; color: var(--ink-3);
   font-size: var(--text-2xs); font-weight: 500; line-height: 1.35;
 }
-.home-word-card-meta i { display: block; flex: none; width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--ink-3); }
+.home-word-card-meta i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); background: var(--ink-3); }
 .home-word-card-meta[data-s="new"] i { background: var(--brand); }
 .home-word-card-meta[data-s="learning"] i { background: var(--mark); }
 .home-word-card-meta[data-s="mastered"] i { background: var(--ink-3); }
@@ -589,11 +576,11 @@
 .home-wotd-ex {
   margin: 0; color: var(--ink-2);
   font-family: var(--font-ipa); font-size: var(--text-sm);
-  font-style: italic; line-height: 1.55;
+  font-style: italic; line-height: var(--lh-155);
 }
 .home-wotd-source {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); line-height: 1.45;
+  font-size: var(--text-2xs); line-height: var(--lh-145);
 }
 .home-wotd-source summary {
   min-height: var(--tap); padding-block: var(--s-2);
@@ -636,7 +623,7 @@
   .home-cta { min-height: 84px; padding: 14px var(--s-4) 14px 14px; gap: var(--s-3) var(--s-4); }
   .home-cta-ico { width: 46px; height: 46px; }
   .home-cta-label { font-size: var(--text-lg); }
-  .home-cta-go { width: 34px; height: 34px; }
+  .home-cta-go { width: var(--icon-xl); height: var(--icon-xl); }
 
   .home-week-card { padding: var(--s-5); }
   .home-week-grid { grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: var(--s-4) var(--s-5); }
@@ -774,7 +761,7 @@
 }
 .empty-home-ico {
   display: grid; place-items: center;
-  width: 56px; height: 56px;
+  width: 56px; height: var(--row-lg);
   margin: 0 auto var(--s-3);
   border-radius: var(--r-lg);
   background: var(--surface-2); color: var(--brand);

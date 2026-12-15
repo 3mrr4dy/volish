@@ -37,6 +37,10 @@ dist/
 
 # Design-review artifacts (impeccable skill and card reviews write these)
 .impeccable/
+!.impeccable/
+!.impeccable/config.json
+!docs/.impeccable/
+!docs/.impeccable/design-full.md
 review-cards/
 
 # Local marketing renders (story images, source slides) — not part of the site
@@ -73,3 +77,6 @@ marketing/
 
 # Stitch design exports stay local, like the comps above
 .stitch/
+
+# Round 2 visual captures (generated evidence, not shipped)
+tools/.visual-r2/

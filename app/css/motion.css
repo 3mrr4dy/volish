@@ -40,7 +40,7 @@
    so the fallback entrance is opacity-only. Small blocks settling into
    a live screen keep the view-in lift above. */
 @keyframes screen-in { from { opacity: .4; } }
-#view > .view-enter { animation-name: screen-in; animation-duration: var(--base); }
+main[data-view] > .view-enter { animation-name: screen-in; animation-duration: var(--base); }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes badge-in { from { opacity: 0; transform: scale(.84); } }
@@ -151,11 +151,11 @@
 
 /* One celebration for a perfect round: a gentle swaying fall, soft rain over
    the whole screen — mixed shapes (strips/dots/squares) + flutter scale, per-piece --d/--sway/--o. */
-.confetti { position: fixed; inset: 0; pointer-events: none; z-index: calc(var(--z-dialog) + 10); overflow: hidden; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-rain); overflow: hidden; }
 .confetti i {
   position: absolute; top: -20px; width: 8px; height: 13px; border-radius: var(--r-xs);
   background: var(--mark); opacity: .9;
-  animation: fall var(--d, 2600ms) linear forwards;
+  animation: fall var(--d, 2600ms) var(--ease-linear) forwards;
 }
 .confetti i:nth-child(3n)   { background: var(--brand-fill); }
 .confetti i:nth-child(3n+1) { background: var(--good); }
@@ -228,7 +228,7 @@
 
 .boot-glow { animation: boot-glow-in 1200ms ease 200ms both; }
 .boot-mark {
-  animation: boot-pop 380ms cubic-bezier(.2, .8, .2, 1) var(--boot-tile) both;
+  animation: boot-pop 380ms var(--ease-out) var(--boot-tile) both;
 }
 .boot-mark-bar {
   stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
@@ -331,7 +331,7 @@ html[data-boot="warm"] .boot-status {
    refresh). The splash's own .boot-mark uses the same keyframes. */
 .logo-anim { display: inline-flex; }
 .logo-anim .brand-mark {
-  animation: boot-pop 380ms cubic-bezier(.2, .8, .2, 1) var(--boot-tile) both;
+  animation: boot-pop 380ms var(--ease-out) var(--boot-tile) both;
 }
 .logo-anim .brand-mark-bar,
 .logo-anim .brand-mark-v {
@@ -352,7 +352,7 @@ html[data-boot="warm"] .boot-status {
 /* 9. The one loop: the live mic. It is a listening status, not decoration. */
 @keyframes mic-pulse {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 40%, transparent); }
-  50% { box-shadow: 0 0 0 14px transparent; }
+  50% { box-shadow: var(--shadow-mic); }
 }
 
 /* 10. Small, direct presses: the page answers the thumb without moving
@@ -395,10 +395,8 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
   ::view-transition-new(root) { animation: none !important; }
 }
 
-/* 11. Paper never animates. */
-@media print {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+/* Paper never animates: the shared floor in system.css kills animation
+   and transition under @media print for every screen. */
 
 /* ── The moment a word is added (VS.celebrateAdded) ─────────────────
    A small card drops in under the bar: a green check draws itself, the word
@@ -412,7 +410,7 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
   transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
 }
 .added-pop.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.added-check { flex: none; width: 36px; height: 36px; }
+.added-check { flex: none; width: var(--box-36); height: var(--box-36); }
 .added-check circle { fill: var(--good-soft); stroke: var(--good); stroke-width: 2; stroke-dasharray: 101; stroke-dashoffset: 101; }
 .added-check path { fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
 .added-pop.is-on .added-check circle { animation: added-draw 420ms var(--ease) 80ms forwards; }

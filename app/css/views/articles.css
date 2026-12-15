@@ -47,7 +47,7 @@
   margin: var(--s-3) 0 0; max-width: 60ch;
   color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal);
 }
-.articles-fit .icon { flex: none; width: 18px; height: 18px; margin-top: var(--s-05); color: var(--ink-2); }
+.articles-fit .icon { flex: none; width: var(--icon-sm); height: var(--icon-sm); margin-top: var(--s-05); color: var(--ink-2); }
 .articles-fit-link {
   position: relative;
   padding: 0; border: 0; background: none;
@@ -337,7 +337,7 @@
 }
 .reading-aa {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-15);
-  min-width: var(--tap); min-height: var(--tap); padding: 0 9px;
+  min-width: var(--tap); min-height: var(--tap); padding: 0 var(--s-2);
   border: 1px solid transparent; border-radius: var(--r-md);
   background: transparent; color: var(--ink-2); font: inherit; font-size: var(--text-sm);
   cursor: pointer;
@@ -379,7 +379,7 @@
 }
 .reading-byline {
   margin: var(--s-4) 0 0; color: var(--ink-2);
-  font-size: var(--text-xs); line-height: 1.55; max-width: 68ch;
+  font-size: var(--text-xs); line-height: var(--lh-155); max-width: 68ch;
 }
 .reading-byline summary {
   display: inline-flex; align-items: baseline; gap: var(--s-15);
@@ -654,7 +654,7 @@
 .reading-pref-title { margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
 .reading-pref .seg { width: 100%; }
 .reading-pref .seg button { flex: 1; }
-.reading-pref-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.55; }
+.reading-pref-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-155); }
 .reading-pref-reset { justify-self: start; min-height: var(--tap); }
 
 /* ── Phones: room to read, not room for chrome ────────────────────
@@ -666,14 +666,14 @@
   .articles-control { padding: 0 var(--s-3); }
   .article-slip { padding: var(--s-4) 0; }
   .article-slip-title { font-size: var(--text-lg); line-height: var(--lh-tight); }
-  .article-slip-deck { font-size: var(--text-sm); line-height: 1.55; }
+  .article-slip-deck { font-size: var(--text-sm); line-height: var(--lh-155); }
   .article-meta { font-size: var(--text-2xs); line-height: var(--lh-normal); }
 
   .reading { padding-inline: var(--gutter); }
   .reading-mini-title { display: none; }
   .reading-head { padding-top: var(--s-5); }
   .reading-title { max-width: none; font-size: var(--text-2xl); line-height: var(--lh-word); }
-  .reading-deck { font-size: var(--text-md); line-height: 1.55; }
+  .reading-deck { font-size: var(--text-md); line-height: var(--lh-155); }
   .reading-byline { font-size: var(--text-xs); line-height: var(--lh-relaxed); }
   .reading-hint { font-size: var(--text-xs); }
   .reading[data-read-size="md"] {

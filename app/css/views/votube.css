@@ -33,7 +33,7 @@
 
 .votube-status {
   margin: var(--s-2) 0 0; color: var(--ink-3);
-  font-size: var(--text-xs); line-height: 1.55;
+  font-size: var(--text-xs); line-height: var(--lh-155);
   font-variant-numeric: tabular-nums;
 }
 .votube-status .votube-status-lists { color: var(--ink-2); font-weight: 600; }
@@ -112,7 +112,7 @@
   border: 1px solid var(--line); border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--ink-2);
 }
-.votube-tile-sm { width: 36px; height: 36px; }
+.votube-tile-sm { width: var(--box-36); height: var(--box-36); }
 .votube-initials { width: 40px; height: 40px; }
 .votube-tile-md { width: 44px; height: var(--tap); }
 .votube-tile-xl { width: 72px; height: 72px; border-radius: var(--r-lg); }
@@ -188,14 +188,14 @@
 .votube-shelf-left { color: var(--ink-3); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .votube-section-note {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2);
-  margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.55;
+  margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-155);
 }
 /* Per-channel check state: quiet ink-3, with its Retry in the same
    line so the fix is always beside the report. */
 .votube-section-state {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2);
   margin: var(--s-3) 0 0; color: var(--ink-3);
-  font-size: var(--text-xs); line-height: 1.55;
+  font-size: var(--text-xs); line-height: var(--lh-155);
 }
 .votube-channels-list-wrap .votube-section-state { margin: 0; }
 
@@ -301,7 +301,7 @@
 }
 .votube-card-channel {
   margin: var(--s-05) 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .votube-meta {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-15);
@@ -313,7 +313,7 @@
 /* Unwatched is a dot, watched is a word: neither wears the yellow. */
 .votube-new-dot {
   display: inline-block; flex: none;
-  width: 7px; height: 7px; border-radius: var(--r-pill);
+  width: var(--dot); height: var(--dot); border-radius: var(--r-pill);
   background: var(--brand-fill);
 }
 .votube-short-chip {
@@ -361,7 +361,7 @@
 .votube-chan-facts {
   display: flex; flex-wrap: wrap; gap: 0 var(--s-05);
   margin: var(--s-05) 0 0; color: var(--ink-3);
-  font-size: var(--text-xs); line-height: 1.55; font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs); line-height: var(--lh-155); font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .votube-channel-actions {
@@ -629,7 +629,7 @@
 .votube-chan-meta {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-15);
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); line-height: 1.55;
+  font-size: var(--text-xs); line-height: var(--lh-155);
   font-variant-numeric: tabular-nums;
 }
 .votube-chan-actions {
@@ -653,7 +653,7 @@
 /* ── Sheets: add a channel, lists, one channel's lists ────────── */
 .votube-sheet { max-width: var(--sheet-narrow); }
 /* Error text is .form-error (forms.css, 2026-12-15). */
-.votube-find-status { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55; }
+.votube-find-status { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155); }
 .votube-sheet .votube-ask { margin: 0; }
 
 .votube-duplicate-block { display: grid; gap: var(--s-2); }
@@ -705,7 +705,7 @@
 .votube-list-actions { display: flex; flex: none; align-items: center; gap: var(--s-1); }
 .votube-rename-form { display: grid; gap: var(--s-3); width: 100%; min-width: 0; }
 .votube-rename-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.votube-no-lists { margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.55; }
+.votube-no-lists { margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-155); }
 
 /* ── Phones ───────────────────────────────────────────────────── */
 @media (max-width: 599px) {
@@ -715,7 +715,7 @@
   .votube-shelf-title { margin-top: var(--s-4); }
   .votube-grid { gap: var(--s-5); }
   /* Channel head: tile beside the name, the actions on their own row. */
-  .votube-tile-xl { width: 56px; height: 56px; border-radius: var(--r-md); }
+  .votube-tile-xl { width: 56px; height: var(--row-lg); border-radius: var(--r-md); }
   .votube-tile-xl .votube-tile-initial { font-size: var(--text-xl); }
   .votube-channel-actions .votube-remove { margin-inline-start: 0; }
   /* One channel a phone can scan: the latest still would crowd the

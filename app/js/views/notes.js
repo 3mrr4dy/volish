@@ -793,9 +793,10 @@
   const tbSep = html`<span class="note-tb-sep" role="separator" aria-orientation="vertical" aria-hidden="true"></span>`;
 
   VS.views.note = {
-    title: (p) => {
+    title: () => "Note",
+    contentTitle: (p) => {
       const doc = p && p.id ? VS.store.noteDoc(p.id) : null;
-      return doc && doc.title ? doc.title : "Note";
+      return doc && doc.title;
     },
 
     start(p) {
@@ -831,7 +832,7 @@
       }
       return html`
         <div class="page view-enter">
-          <header class="note-head">
+          <header class="note-sheet-head">
             <a class="btn btn-quiet" href="#/notes">${icon("arrow-left", "icon-sm")}<span>Notes</span></a>
             <p class="note-saved" id="noteSaved">Saved on this device</p>
             <span class="sr-only" id="noteSavedLive" role="status"></span>

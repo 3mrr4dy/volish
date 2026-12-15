@@ -37,6 +37,31 @@
 - Lazy four exact-match literals migrated (108) and gate extended to lazy surface; one residual fixed (print.go padding).
 - Docs: --studio-chip-bg row removed; print-block hex count corrected (7 occ in 3 files, gate-blanked).
 
+## Round 2 register (from re-audit A–E; statuses updated as work lands)
+
+| # | Item | Decision |
+|---|---|---|
+| R2-01 | Level picker ×2 semantics | **resolved REWRITE** (cef3506) + V2/V3 PASS; behavior verified live (click/keyboard/save) |
+| R2-02 | Dialect data/helpers in start view | **resolved MIGRATE** (cef3506) |
+| R2-03 | Pressed-chip clones | **resolved** region-chip composes .chip; articles/tok aligned R1; remind-week aligned R1 (geometry variants intentionally local per Audit A R1) |
+| R2-04 | pd/summary/feedback in activities.css | **resolved MIGRATE** (d2560be) |
+| R2-05 | Word families in library.css; .word-memory dead | **resolved MIGRATE/DELETE** (3ab7c0c) |
+| R2-06 | Lookup/remind/link-btn/add-line wrong homes | **resolved MIGRATE** (7fcb3b4) |
+| R2-07 | Today rules in paths.css | **resolved MIGRATE** views/today.css (7fcb3b4) |
+| R2-08 | .note-head collision | **resolved REWRITE** .note-sheet-head (37ccac1) |
+| R2-09 | 18 ID-selector occurrences / 8 IDs | **resolved MIGRATE + gate** (9de4f68); V1 recount 0 |
+| R2-10 | Print duplication 8 sites | **resolved MIGRATE** system.css floor (07eed75); V5 PASS |
+| R2-11 | Dead emitted hooks + UNSTYLED_OK stale | **resolved DELETE** (37ccac1) — tap-word-common retained as test-asserted hook (evidence: test_tapwords.js:162) |
+| R2-12 | Dock focus ring ~1.0:1 | **resolved** --hero-focus = 7.0:1 (37ccac1) |
+| R2-13 | --focus-ring on --surface-2 2.88 | **resolved** 72% mix, gate pairs added, worst 3.20 (37ccac1) |
+| R2-14 | Sub-44 residuals | **resolved** (37ccac1) |
+| R2-15 | Forced-colors holes | **resolved rules** (37ccac1); visual emulation unverified (VISUAL_REPORT) |
+| R2-16 | --print-faint 3.54 / LinkedIn night 2.90 | **resolved tokens** = 4.54 / 6.07 (37ccac1) |
+| R2-17 | Off-scale clusters | **resolved per cluster** (4fd6f81): tokenized/snapped/kept with Audit D evidence |
+| R2-18 | build_icons.py og literals | ACCEPTED (self-contained raster generator sampled from favicon.svg; not a style source) — documented, no change |
+| R2-19 | Confetti z + .final radius warts | **resolved** --z-rain/--r-xl, allowlists deleted (4fd6f81) |
+| R2-20 | Boot inline sync gaps | **resolved**: check_system_pages now verifies page.html boot inline hexes are exactly --paper/--ink (light+night) and VS_BOOT sweep/disc/fade equal --boot-sweep-dur/--boot-disc-dur/--boot-fade-dur; fixture (xi4) both directions |
+
 Verified-clean negatives (Phase 1 + re-verified Phase 8): 0 transition:all,
 0 float/table layout, 0 commented-out code, 0 orphan files, 0 duplicate
 loads, 0 hex in enforced surfaces, 0 non-canonical breakpoints.

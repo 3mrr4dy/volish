@@ -31,7 +31,7 @@
 .page-head .page-desc,
 .page-head h1 + .hint {
   max-width: 70ch; margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 400; line-height: 1.45;
+  font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-145);
   text-wrap: pretty;
 }
 .page-head .page-desc b,
@@ -103,7 +103,7 @@ body.splashing .update-bar { display: none; }
 }
 .boot-tagline {
   max-width: 24ch; margin: 0; font-family: var(--font-body); font-weight: 600;
-  font-size: clamp(15px, 3.3cqmin, 21px); line-height: 1.45; text-wrap: balance;
+  font-size: clamp(15px, 3.3cqmin, 21px); line-height: var(--lh-145); text-wrap: balance;
   color: var(--ink); opacity: 0; transform: translateY(8px);
 }
 .boot-easy {
@@ -132,7 +132,7 @@ body.splashing .update-bar { display: none; }
   opacity: 0;
 }
 .boot-node i {
-  display: block; width: 15px; height: 15px; border-radius: var(--r-pill);
+  display: block; width: var(--icon-xs); height: var(--icon-xs); border-radius: var(--r-pill);
   border: 3px solid var(--logo-blue); background: var(--paper);
 }
 .boot-node em {
@@ -229,13 +229,13 @@ body.splashing .update-bar { display: none; }
    out of the stack: solid logo blue, 8px corners, a 2px paper gap to
    its neighbours, --shadow-1. Yellow keeps one meaning — memory, the
    due count — so nothing else in the margin is filled. */
-main#view { padding-inline-start: var(--rail-offset); }
+main[data-view] { padding-inline-start: var(--rail-offset); }
 
 /* The wordmark lockup: the kept mark, then the name written beside it.
    Used by the rail head (≥1024) and the Home masthead (<1024) only. */
 .brand {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  font-family: var(--font-brand); font-weight: 700; font-size: 1.125rem;
+  font-family: var(--font-brand); font-weight: 700; font-size: var(--text-brand);
   line-height: 1.1; letter-spacing: var(--logo-track);
   color: var(--ink); text-decoration: none; white-space: nowrap;
   border-radius: var(--r-md);
@@ -388,7 +388,7 @@ main#view { padding-inline-start: var(--rail-offset); }
   }
   .nav-profile {
     display: flex; align-items: center; gap: var(--s-3);
-    min-height: 56px; margin-top: var(--s-1); padding: var(--s-2) var(--s-3);
+    min-height: var(--row-lg); margin-top: var(--s-1); padding: var(--s-2) var(--s-3);
     border-radius: var(--r-md); color: var(--ink-2); text-decoration: none;
     transition: background-color var(--fast), color var(--fast), box-shadow var(--fast);
   }
@@ -401,7 +401,7 @@ main#view { padding-inline-start: var(--rail-offset); }
   .nav-profile[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }
   .nav-profile-avatar {
     display: grid; place-items: center; flex: none;
-    width: 34px; height: 34px; border-radius: var(--r-md);
+    width: var(--icon-xl); height: var(--icon-xl); border-radius: var(--r-md);
     background: var(--surface-2); color: var(--brand);
     font-size: var(--text-badge); font-weight: 700; line-height: var(--lh-none);
     font-variant-numeric: tabular-nums;
@@ -446,7 +446,7 @@ main#view { padding-inline-start: var(--rail-offset); }
     min-width: 0; min-height: var(--dock-h);
     display: grid; justify-items: center; align-content: center; gap: var(--s-05);
     padding: var(--s-1) var(--s-05); color: var(--ink-3); text-decoration: none;
-    font-size: var(--dock-label); font-weight: 500; line-height: 1.15;
+    font-size: var(--text-2xs); font-weight: 500; line-height: 1.15;
     letter-spacing: var(--track-head); transition: color var(--fast);
   }
   .dock-ico {
@@ -460,7 +460,7 @@ main#view { padding-inline-start: var(--rail-offset); }
     background: var(--rail-current); color: var(--hero-ink);
   }
   .dock-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
-  .dock-link[aria-current="page"]:focus-visible { outline-color: var(--brand); }
+  .dock-link[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }   /* white on the blue tile (was --brand ≈1:1, 2026-12-15) */
   @media (hover: hover) {
     .dock-link:hover { color: var(--ink-2); }
     .dock-link:hover .dock-ico { background: var(--surface-2); }
@@ -479,8 +479,8 @@ main#view { padding-inline-start: var(--rail-offset); }
     font: 700 var(--text-badge)/1 var(--font-body);
     font-variant-numeric: tabular-nums;
   }
-  body[data-mode="browse"] main#view,
-  body[data-mode="read"] main#view { padding-bottom: var(--dock-clear); }
+  body[data-mode="browse"] main[data-view],
+  body[data-mode="read"] main[data-view] { padding-bottom: var(--dock-clear); }
 }
 
 /* Splash and first run: no chrome, no offset. An activity on a phone
@@ -492,11 +492,52 @@ body.splashing .nav-dock,
 body[data-mode="start"] .nav-rail,
 body[data-mode="start"] .nav-dock,
 body[data-mode="activity"] .nav-dock { display: none; }
-body.splashing main#view,
-body[data-mode="start"] main#view { padding-inline-start: 0; padding-bottom: 0; }
+body.splashing main[data-view],
+body[data-mode="start"] main[data-view] { padding-inline-start: 0; padding-bottom: 0; }
 
 /* ── Icons ─────────────────────────────────────────────────────── */
 .icon { width: var(--icon-md); height: var(--icon-md); flex: none; fill: none; stroke: currentColor;
         stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
 .icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+
+/* ── The practice desk slab (moved from views/activities.css
+   2026-12-15: layout container, beside .activity above). ── */
+/* The practice desk: Recall (incl. 5-minute review), Quiz, Spell, Cards
+   (Meet/Check) and Match share one slab from 1200px — head, answer bar and
+   stage+rail share one outer edge at --content-max, the rail clamped
+   between the --rail-w floor and --practice-rail-w. Below 1200px the
+   incumbent card contract stands (660px head/card/bar, Match 860px) and
+   the rail is absent with nothing task-critical lost. Inside the slab the
+   study face is flat: the slab declares border + shadow once. */
+.pd-layout { display: grid; gap: var(--s-4); min-width: 0; }
+.pd-main { display: grid; gap: var(--s-4); min-width: 0; align-content: start; }
+.pd-side { display: none; }
+@media (min-width: 1200px) {
+  .activity.pd-desk { width: 100%; max-width: var(--content-max); }
+  .activity.pd-desk .activity-head { width: 100%; max-width: none; margin-inline: 0; }
+  .pd-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(var(--rail-w), calc(100% - var(--card-max) - var(--s-4)), var(--practice-rail-w));
+    column-gap: 0; justify-content: stretch;
+    border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  }
+  .pd-main { background: var(--paper-card); border-radius: var(--r-lg) 0 0 var(--r-lg); }
+  .pd-side {
+    display: block; background: var(--surface); border-inline-start: 1px solid var(--line);
+    border-radius: 0 var(--r-lg) var(--r-lg) 0; padding: var(--s-6);
+  }
+  .pd-side-inner { display: grid; gap: var(--s-5); position: sticky; top: calc(env(safe-area-inset-top) + var(--s-4)); max-height: calc(100dvh - env(safe-area-inset-top) - var(--s-6)); overflow-y: auto; }
+  .activity.pd-desk .action-bar {
+    width: 100%; max-width: none; margin-inline: 0; margin-top: var(--s-5);
+    padding: var(--s-4) var(--s-5); background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  }
+  .activity.pd-desk .action-bar .btn-lg { min-height: calc(var(--tap) + var(--s-3)); }
+  /* Slab flattening: elevation declared once by the slab. */
+  .pd-desk .pd-main .study-surface { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
+  .pd-desk .pd-main .feedback-quiz { padding-inline: var(--card-pad); padding-bottom: var(--s-5); }
+  .pd-desk .match-score { display: none; }
+  /* Spell listens from the same start edge as every other desk stage. */
+  .pd-desk .spell { text-align: start; justify-items: start; }
+  .pd-side .met, .pd-side .pd-rail-met { border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); max-width: none; }
+}

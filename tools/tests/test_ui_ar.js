@@ -8,11 +8,15 @@ const root = path.resolve(__dirname, "../..");
 const messages = require("../../app/data/ui-ar.json");
 const window = { VOLISH_AR_MESSAGES: messages };
 vm.runInNewContext(fs.readFileSync(path.join(root, "app/js/core/ui-ar.js"), "utf8"), { window });
-const { t, markup } = window.VOLISH_UI;
+const { t, markup, pageTitle } = window.VOLISH_UI;
 const chunks = (parts) => Array.from(markup(parts));
 assert.equal(t("Backup & move"), "النسخ الاحتياطي والنقل");
 assert.equal(t("a hard word"), "a hard word");
 assert.equal(t("constructor"), "constructor");
+assert.equal(pageTitle({ title: () => "Home" }), "الرئيسية · VOLISH");
+assert.equal(pageTitle({ title: () => "Notes", contentTitle: p => p.title }, { title: "Home" }), "Home · VOLISH");
+assert.equal(pageTitle({ title: () => "Notes", contentTitle: () => "" }), t("Notes") + " · VOLISH");
+assert.equal(t("That file is not a VOLISH backup."), "هذا الملف ليس نسخة احتياطية من ڤولش.");
 assert.deepEqual(chunks(['<button aria-label="Close" data-title="Close">Close</button>']),
   ['<button aria-label="إغلاق" data-title="Close">إغلاق</button>']);
 assert.deepEqual(chunks(['<p lang="en" dir="ltr">', '</p><button>Save</button>']),

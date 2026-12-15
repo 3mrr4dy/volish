@@ -261,7 +261,7 @@
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "copySheet";
-      dlg.className = "sheet copy-sheet";
+      dlg.className = "sheet";
       dlg.setAttribute("aria-labelledby", "copyTitle");
       dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
       document.body.appendChild(dlg);
@@ -346,7 +346,7 @@
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "appShare";
-      dlg.className = "sheet app-share-sheet";
+      dlg.className = "sheet";
       dlg.setAttribute("aria-labelledby", "appShareTitle");
       dlg.addEventListener("click", (e) => {
         if (e.target === dlg) dlg.close();
@@ -1894,7 +1894,7 @@
             const body = unsure && at >= 0
               ? html`${m.slice(0, at)}<del class="pen-wrong">${bad}</del>${m.slice(at + bad.length)}`
               : hit ? html`${hit.before}<mark class="mark">${hit.answer}</mark>${hit.after}` : m;
-            return html`<li class="${unsure ? "is-unsure" : ""}" dir="auto"><span>${body}${unsure
+            return html`<li dir="auto"><span>${body}${unsure
                 ? html`<small class="mine-unsure" dir="${fixed ? "ltr" : trap ? VS.ui.textDir(trap.why) : "ltr"}">${fixed
                     ? html`One thing to fix: <b>${fixed}</b>`
                     : trap ? html`${VS.ui.mixed(trap.why)}` : "May have a mistake — not used in Recall"}</small>

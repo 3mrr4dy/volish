@@ -696,7 +696,8 @@
   /* ── The screen ────────────────────────────────────────────────── */
 
   VS.views.image = {
-    title: () => (s && s.w ? `Card studio: ${VS.cap(s.w.word)}` : "Card studio"),
+    title: () => "Card studio",
+    contentTitle: () => s && s.w ? VS.t("Card studio") + ": " + VS.cap(s.w.word) : "",
     start(params) {
       const id = new URLSearchParams(params.query || "").get("id") || "";
       if (s) s.token++;

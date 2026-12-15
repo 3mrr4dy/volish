@@ -658,7 +658,7 @@
         <div class="print-page">
           ${controls(words)}
           <div class="print-preview">
-            <article class="print-doc size-${opts.size} layout-${opts.layout}">
+            <article class="print-doc${opts.size === "small" || opts.size === "large" ? " size-" + opts.size : ""}${opts.layout === "cards" ? " layout-cards" : ""}">
               <header class="p-head">
                 <span class="p-brand">${VS.brandMark} VOLISH</span>
                 <span><b>${name}</b> · ${sourceLabel()} · ${VS.plural(words.length, "word")}</span>

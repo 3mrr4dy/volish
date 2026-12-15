@@ -38,7 +38,7 @@ h1 {
   border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2);
-  font-family: var(--font-body); font-size: 12px; line-height: 1.35;
+  font-family: var(--font-body); font-size: var(--text-badge); line-height: 1.35;
 }
 @media (min-width: 600px) {
   .app-mini, .preview figcaption { max-width: 360px; }

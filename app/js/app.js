@@ -412,11 +412,9 @@
     if (!entering && page) page.classList.remove("view-enter");
     entering = false;
     renderNav();
-    const title = view.title ? view.title(params) : "";
     // "(12) …" in the tab title: due words stay visible even in a background tab.
     const due = VS.store.totals().due;
-    document.title = (due ? "(" + due + ") " : "") +
-      (title && title !== "VOLISH" ? VS.t(title) + " · VOLISH" : VS.t("VOLISH — vocabulary with spaced recall"));
+    document.title = (due ? "(" + due + ") " : "") + window.VOLISH_UI.pageTitle(view, params);
     if (view.mount) view.mount(viewRoot, params);
     restoreFocus(focused, viewRoot);
     if (pendingSearchFocus && current.name === "library") {

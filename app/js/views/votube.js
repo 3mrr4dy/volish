@@ -456,7 +456,7 @@
     const watched = watchedOf(video);
     const dur = formatDuration(video.duration);
     return html`
-      <article class="votube-card${watched ? " is-watched" : ""}${ch ? " has-channel" : ""}" data-video="${video.id}">
+      <article class="votube-card${watched ? " is-watched" : ""}" data-video="${video.id}">
         <div class="votube-thumb">${thumbImg(video, false)}<span class="votube-play-hint" aria-hidden="true">${icon("play", "icon-sm")}</span>${dur ? html`<span class="votube-duration" aria-hidden="true">${dur}</span>` : ""}</div>
         <div class="votube-card-body">
           ${ch ? channelTile(ch, "votube-tile-sm") : ""}
@@ -1972,9 +1972,10 @@
   }
 
   VS.views.votubeChannel = {
-    title: (p) => {
+    title: () => "Channel",
+    contentTitle: (p) => {
       const ch = channelById(channelIdForView((p && p.id) || currentChannelId));
-      return ch ? displayTitle(ch) : "Channel";
+      return ch && displayTitle(ch);
     },
 
     start(p) {
@@ -2354,9 +2355,10 @@
 
 
   VS.views.votubeWatch = {
-    title: (p) => {
+    title: () => "Watch",
+    contentTitle: (p) => {
       const found = findVideo((p && p.id) || currentVideoId);
-      return found ? found.video.title : "Watch";
+      return found && found.video.title;
     },
 
     start(p) {

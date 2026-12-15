@@ -121,9 +121,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
 /* Phones and tablets both have the fixed dock: a toast sits above it,
    never over the stops. */
 @media (max-width: 1023px) { .toast { bottom: calc(var(--dock-clear) + var(--s-2)); } }
-/* Cold Ctrl+P (before the lazily-loaded print.css ever arrives) must not
-   print the card; print.css keeps its own entry too — belt and braces. */
-@media print { .toast { display: none !important; } }
+/* Toast printing is covered by the shared paper floor in system.css. */
 /* Activity anchoring at the stacked-bar tier: the dock is hidden in
    activities (shell.css) but the ≤374px answer bar stacks ~121px tall
    (measured live), overrunning the dock-clearance offset. Sit above the
@@ -328,7 +326,7 @@ kbd {
   background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer;
 }
 .settings-thumb[aria-pressed="true"] { border-color: var(--brand); }
-.settings-thumb-prev { display: block; height: 56px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.settings-thumb-prev { display: block; height: var(--row-lg); border: 1px solid var(--line-strong); border-radius: var(--r-md); }
 .settings-thumb-prev.is-light { background: var(--thumb-light); }
 .settings-thumb-prev.is-night { background: var(--thumb-night); border-color: var(--thumb-night-line); }
 .settings-thumb-prev.is-auto { background: linear-gradient(115deg, var(--thumb-light) 50%, var(--thumb-night) 50%); }
@@ -420,7 +418,7 @@ kbd {
 /* Sound traps (core/sound-traps.js): what an Arabic speaker should listen for.
    Quiet ink, never a colour of its own — it's advice, not right/wrong. */
 .traps { list-style: none; padding: 0; display: grid; gap: var(--s-1); max-width: 52ch; }
-.traps li { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.45; text-align: start; }
+.traps li { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-145); text-align: start; }
 .traps li .icon { flex: none; color: var(--ink-3); transform: translateY(2px); }
 .traps b { color: var(--ink); font-weight: 600; }
 
@@ -431,3 +429,24 @@ kbd {
   :root[data-theme="night"] .update-bar { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); }
   :root[data-theme="night"] .update-bar .icon-btn { color: var(--ink-2); }
 }
+
+/* ── Study reminder sheet (moved from ai-bits.css 2026-12-15: a sheet,
+   not an AI piece; emitter is views/home.js). ── */
+/* The study reminder sheet: a time, the days of the week, then the calendar. */
+.remind-body { gap: var(--s-4); }
+.remind-time { display: grid; gap: var(--s-15); font-weight: 600; font-size: var(--text-sm); }
+.remind-time input { min-height: 52px; font-size: var(--text-lg); font-weight: 600; padding: 0 var(--s-3); max-width: 220px; }
+.remind-days { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.remind-days legend { padding: 0; margin-bottom: var(--s-2); font-weight: 600; font-size: var(--text-sm); }
+.remind-presets { display: flex; flex-wrap: wrap; gap: var(--s-15); }
+.remind-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-15); }
+.remind-week button { min-width: 0; min-height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+/* Selected = pinned logo blue (the one reversal), as .chip (2026-12-15). */
+.remind-week button[aria-pressed="true"] { background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white); }
+.remind-week button:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
+.remind-sum { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
+  background: var(--brand-soft); color: var(--ink); font-size: var(--text-sm); }
+.remind-sum .icon { color: var(--brand); flex: none; }
+
+

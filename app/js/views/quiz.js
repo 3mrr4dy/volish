@@ -205,7 +205,7 @@
         // Belt-and-braces (restore validates viability): a live edit must never crash the render.
         if (!hit) return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def" dir="ltr" lang="en">${w.definition}</p>`;
         return html`<p class="q-label">Which word completes the sentence?</p>
-          <p class="q-sentence">${hit.before}${s.picked ? html`<mark class="mark">${hit.answer}</mark>` : html`<span class="gap"><span class="sr-only">blank</span></span>`}${hit.after}</p>`;
+          <p class="q-sentence" lang="en" dir="ltr">${hit.before}${s.picked ? html`<mark class="mark">${hit.answer}</mark>` : html`<span class="gap"><span class="sr-only">blank</span></span>`}${hit.after}</p>`;
       }
       default:
         return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def" dir="ltr" lang="en">${w.definition}</p>`;

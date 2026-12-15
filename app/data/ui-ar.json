@@ -738,7 +738,7 @@
   "Saved in this browser only. Back it up, restore it on another device, or export your words.": "تُحفظ البيانات في هذا المتصفح فقط. أنشئ نسخة احتياطية أو استعدها على جهاز آخر أو صدّر كلماتك.",
   "Send everything to another device by QR code.": "انقل بياناتك إلى جهاز آخر برمز QR.",
   "Updates, suggestions and app talk with other learners — one WhatsApp group.": "تحديثات واقتراحات ونقاش مع متعلّمين آخرين في مجموعة واتساب.",
-  "Something you'd add, change or remove — or something that isn't working? Send it on WhatsApp or by email; every message is read.": "عندك اقتراح أو شيء لا يعمل؟ أرسل لنا على واتساب أو بالبريد، بنقرأ كل رسالة.",
+  "Something you'd add, change or remove — or something that isn't working? Send it on WhatsApp or by email; every message is read.": "هل لديك اقتراح أو مشكلة؟ راسلنا على واتساب أو بالبريد الإلكتروني. نقرأ كل رسالة.",
   "What it does and why, in Arabic — a page to share with a friend.": "شرح بالعربية عن ڤولش وفكرته، ويمكنك مشاركته مع صديق.",
   "Flip the card · show the answer": "اقلب البطاقة أو اعرض الإجابة",
   "Choose an answer · grade a card": "اختر إجابة أو قيّم بطاقة",
@@ -1098,5 +1098,11 @@
   "This copy keeps its own separate library. Open": "لهذه النسخة مكتبة منفصلة. افتح",
   "for your main library.": "للوصول إلى مكتبتك الأساسية.",
   "They're waiting for you in Learn.": "تنتظرك في قسم «تعلّم».",
-  "{words} every day · goal {goal}": "{words} كل يوم · الهدف {goal}"
+  "{words} every day · goal {goal}": "{words} كل يوم · الهدف {goal}",
+  "Set up your Arabic and English level": "اضبط لهجتك ومستواك في الإنجليزية",
+  "Card studio": "استوديو البطاقات",
+  "Note": "ملاحظة",
+  "Article": "مقال",
+  "Channel": "قناة",
+  "Watch": "مشاهدة"
 }

@@ -59,7 +59,7 @@ def check_pages(errors: list[str]) -> None:
 # element class in every website/content fragment: both are semantic hooks —
 # the layout rides on element rules and .article-head (website/css/guide.css),
 # so no .guide/.article rule is owed.
-UNSTYLED_OK = {"forecast", "target", "print-preview", "spell-meta", "import-mine", "c-word", "p-backs", "p-empty", "guide", "article"}
+UNSTYLED_OK = {"spell-meta", "p-backs", "p-empty", "guide", "article"}
 
 
 def check_styles(errors: list[str]) -> None:
@@ -70,7 +70,10 @@ def check_styles(errors: list[str]) -> None:
     defined = set(re.findall(r"\.(-?[A-Za-z_][\w-]*)", css))
     sources = (list((ROOT / "app" / "js").rglob("*.js")) + [ROOT / "app" / "page.html"]
                + [ROOT / "website" / "about.html", ROOT / "website" / "guide.html"]
-               + sorted((ROOT / "website" / "content").rglob("*.html")))
+               + sorted((ROOT / "website" / "content").rglob("*.html"))
+               # The guide generator emits the footer chrome: a deleted CSS
+               # class must fail here too (Round-1 .lang-switch lesson).
+               + [ROOT / "tools" / "build_guides.py"])
     for src in sources:
         text = src.read_text(encoding="utf-8")
         for m in re.finditer(r'class="([^"]*)"', text):
@@ -224,6 +227,31 @@ def check_system_pages(errors: list[str]) -> None:
                 elif m.group(1).lower() != want.lower():
                     errors.append(
                         f"{rel}: theme-color ({scheme}) {m.group(1)!r} != tokens.css --paper {want!r}")
+            # Boot critical inline colours (page.html only: the other
+            # heads' first style is the token blocks, checked above) must
+            # be exactly --paper/--ink (light + night): the pre-stylesheet
+            # first paint cannot use var(), so drift is silent without it.
+            boot_style = re.search(r"<style>(.*?)</style>", head, re.S) if rel == "app/page.html" else None
+            boot_allowed = {tokens_light.get("--paper", "").lower(),
+                            tokens_night.get("--paper", "").lower(),
+                            tokens_light.get("--ink", "").lower(),
+                            tokens_night.get("--ink", "").lower()}
+            if rel == "app/page.html" and not boot_style:
+                errors.append(f"{rel}: inline boot style block not found")
+            elif boot_style:
+                for hexv in re.findall(r"#[0-9a-fA-F]{3,8}\b", boot_style.group(1)):
+                    if hexv.lower() not in boot_allowed:
+                        errors.append(
+                            f"{rel}: boot style hex {hexv!r} is not --paper/--ink in tokens.css — first-paint colours drifted")
+                for key, tok in (("sweepMs", "--boot-sweep-dur"), ("discMs", "--boot-disc-dur"),
+                                 ("fadeMs", "--boot-fade-dur")):
+                    if tok not in tokens_light:
+                        continue
+                    want = tokens_light[tok].removesuffix("ms")
+                    got = re.search(rf"{key}:\s*(\d+)", head)
+                    if not got or got.group(1) != want:
+                        errors.append(
+                            f"{rel}: VS_BOOT {key} {got.group(1) if got else None!r} != tokens.css {tok} {want!r}")
             swap = re.search(r'm\.content=night\?"(#[0-9a-fA-F]+)":"(#[0-9a-fA-F]+)"', head)
             if not swap:
                 errors.append(f"{rel}: theme-color swap script not found")
@@ -1068,17 +1096,41 @@ _DESIGN_LAZY_EXCLUDED = {
     "app/css/views/print.css", "app/css/views/word-image.css",
     "app/css/views/share.css", "app/css/views/pairs.css",
 }
-# Explicit allowlist — each entry is tied to its DESIGN.md exception.
+# Explicit allowlist — each entry carries its written reason (Round 2:
+# the confetti z-index wart and the .final radius are tokenised now
+# (--z-rain / --r-xl), so those entries are gone). New entries need a
+# reason a reviewer can falsify, per DESIGN_SYSTEM.md "how to add an
+# exception".
 DESIGN_TOKEN_ALLOWLIST = [
-    # Confetti sits above the dialog layer: the documented inherited wart
-    # ("Two inherited exceptions … fix them together" — DESIGN.md,
-    # Celebrations). Phase 3 removes it with the --good strip fix.
-    {"file": "app/css/motion.css", "kind": "z-index",
-     "value": "calc(var(--z-dialog) + 10)"},
-    # The website final-CTA card's radius steps one spacing token beyond
-    # --r-lg (website/css/site.css .final).
-    {"file": "website/css/site.css", "kind": "radius",
-     "value": "calc(var(--r-lg) + var(--s-1))"},
+    # font-size: the about-page .mini-* mock is a miniature of the phone UI
+    # at specimen scale; its sub-13px sizes are the specimen, not text.
+    *[{"file": "website/css/about.css", "kind": "font-size", "value": v}
+      for v in ("8.5px", "9px", "9.5px", "10px", "10.5px", "11px", "14px", "16px")],
+    # font-size: iOS zoom floor on the profile search input; max() would
+    # compute 17px here (text-sm), a visible change for a 1px floor.
+    {"file": "app/css/profile-sheet.css", "kind": "font-size", "value": "16px"},
+    # font-size: the print sheet's screen base size (print.css .print-*
+    # controls at 16px before the pt sheet sizes take over on paper).
+    {"file": "app/css/views/print.css", "kind": "font-size", "value": "16px"},
+    # font-size: Learn's word-fit clamp is dynamic geometry (scales the
+    # word to fit the card), not a type step.
+    {"file": "app/css/views/learn.css", "kind": "font-size",
+     "value": "clamp(1.25rem, calc((100vw - 5.5rem) * var(--word-fit, .2)), var(--text-word))"},
+    # font-family: the articles reader aliases the font tokens into its
+    # light/dark reader scopes (--read-face defined in articles.css).
+    {"file": "app/css/views/articles.css", "kind": "font-family",
+     "value": "var(--read-face)"},
+    # !important outside the sanctioned media (reduced-motion, forced-
+    # colors, print): warm-boot lockup must beat the boot animations in
+    # the same file; the pointer-modality suppression is the keyboard-only
+    # ring rule (system.css comment); the pdf-render hide runs on screen
+    # during canvas capture, outside @media print by design.
+    {"file": "app/css/motion.css", "kind": "important",
+     "value": "animation: none !important"},
+    {"file": "app/css/system.css", "kind": "important",
+     "value": "outline: none !important"},
+    {"file": "app/css/views/print.css", "kind": "important",
+     "value": "display: none !important"},
 ]
 
 
@@ -1209,9 +1261,35 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                     pass
         return out
 
+    duration_token_values = set()
+    for _dn in ("--fast", "--base", "--slow", "--draw"):
+        _dv = _root_props.get(_dn, "")
+        if _dv.endswith("ms"):
+            try:
+                duration_token_values.add(float(_dv[:-2]))
+            except ValueError:
+                pass
     lh_token_values = _num_values("--lh-", "")
     track_token_values = _num_values("--track-", "em")
     spacing_token_values = _num_values("--s-", "px")
+    defined_text_tokens = {n for n in _root_props if n.startswith("--text-")}
+    defined_font_tokens = {n for n in _root_props if n.startswith("--font-")}
+    # Documented font-size patterns (Round 2): Arabic-scale mechanism,
+    # iOS 16px floor, context-relative em tiers, optical ±1px, hero clamps.
+    # Anything else must be var(--text-*) or an allowlist tuple.
+    FONT_SIZE_PATTERNS = [re.compile(p) for p in (
+        r"calc\(100% \* var\(--text-scale(?:\s*,\s*[^)]+)?\)\)",
+        r"calc\((?:var\(--text-[a-z0-9-]+\)|1em|[\d.]+rem) \* var\(--arabic-scale(?:\s*,\s*[^)]+)?\)\)",
+        r"calc\(var\(--text-[a-z0-9-]+\) [+-] 1px\)",
+        r"calc\(var\(--text-word\) \* [\d.]+\)",
+        r"-?[\d.]+em",
+        r"max\(16px,\s*(?:1em|var\(--text-[a-z0-9-]+\))\)",
+        r"[\d.]+pt",
+        r"clamp\([\d.]+rem,\s*[\d.]+rem \+ [\d.]+vw,\s*[\d.]+rem\)",
+        r"clamp\(var\(--text-[a-z0-9-]+\),\s*calc\(var\(--text-[a-z0-9-]+\) \+ [\d.]+vw\),\s*var\(--text-[a-z0-9-]+\)\)",
+        r"clamp\([\d.]+rem,\s*calc\(var\(--text-[a-z0-9-]+\) \+ [\d.]+vw\),\s*[\d.]+rem\)",
+    )]
+    FONT_SIZE_BOOT = re.compile(r"clamp\(\d+px,\s*[\d.]+cqmin,\s*\d+px\)")
     surfaces = [
         ("app-core", _design_styles_scope(), True, _DESIGN_MEDIA_WIDTHS),
         ("website", _website_surface_files(), True, _DESIGN_WEBSITE_WIDTHS),
@@ -1289,6 +1367,25 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                          f"hex {m.group(0)} — colours live in tokens.css (provider brands: --provider-*)")
                 else:
                     warn(rel, text, m.start(), "hex")
+            # ID selectors for styling: banned (2026-12-15 Round 2). Scans
+            # selector preludes only (text since the last { } ;), strings
+            # blanked, on the comment-stripped but NOT print-blanked text —
+            # hex colours and url(#…) live in bodies, never preludes, so
+            # they cannot false-positive; @media print gets no blind spot.
+            raw_text = _strip_css_comments(path.read_text(encoding="utf-8"))
+            seg_start = 0
+            for pos, ch in enumerate(raw_text):
+                if ch not in "{};":
+                    continue
+                if ch == "{":
+                    prelude = raw_text[seg_start:pos]
+                    if not prelude.lstrip().startswith("@"):
+                        blanked = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'',
+                                         lambda m: " " * len(m.group(0)), prelude)
+                        for m in re.finditer(r"(?<![\w-])#(-?[A-Za-z_][\w-]*)", blanked):
+                            fail(rel, raw_text, seg_start + m.start(), "id-selector",
+                                 f"ID selector #{m.group(1)} — style with classes or data-* hooks")
+                seg_start = pos + 1
             # Letter-spacing: never negative (DESIGN.md Type).
             for m in re.finditer(r"letter-spacing\s*:\s*-\s*[\d.]", text):
                 fail(rel, text, m.start(), "letter-spacing",
@@ -1326,6 +1423,109 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                             fail(rel, text, m.start(), "spacing",
                                  f"spacing {pm.group(0)!r} in {m.group(0).strip()[:60]!r} equals a --s-* token — use var(--s-*)")
                             break
+            # Round 2 gates (2026-12-15): font-size, font-family and
+            # box-shadow must map to tokens; raw durations/easings equal
+            # to motion tokens (or raw easings) fail outside boot scope;
+            # !important only inside reduced-motion / forced-colors /
+            # print, or an allowlist tuple with a written reason.
+            for m in re.finditer(r"font-size\s*:\s*([^;{}]+);", text):
+                value = " ".join(m.group(1).split()).removesuffix("!important").strip()
+                if _design_allowlisted(rel, "font-size", value):
+                    continue
+                vm = re.fullmatch(r"var\((--text-[a-z0-9-]+)\)", value)
+                if vm:
+                    if vm.group(1) not in defined_text_tokens:
+                        fail(rel, text, m.start(), "font-size",
+                             f"font-size uses {vm.group(1)}, which tokens.css does not define")
+                    continue
+                if value in ("inherit", "var(--read-size)"):
+                    continue
+                if rel.endswith("app/css/shell.css") and FONT_SIZE_BOOT.fullmatch(value):
+                    continue
+                if any(p.fullmatch(value) for p in FONT_SIZE_PATTERNS):
+                    continue
+                fail(rel, text, m.start(), "font-size",
+                     f"font-size {value!r} is not a --text-* token or a documented pattern — map it to the type scale")
+            for m in re.finditer(r"font-family\s*:\s*([^;{}]+);", text):
+                if rel.endswith("fonts.css"):
+                    continue  # @font-face declarations ARE the definitions (token source companion)
+                value = " ".join(m.group(1).split()).removesuffix("!important").strip()
+                if _design_allowlisted(rel, "font-family", value) or value == "inherit":
+                    continue
+                vm = re.fullmatch(r"var\((--font-[a-z0-9-]+)\)", value)
+                if vm and vm.group(1) in defined_font_tokens:
+                    continue
+                fail(rel, text, m.start(), "font-family",
+                     f"font-family {value!r} is not a --font-* token — type stacks live in tokens.css")
+            for m in re.finditer(r"box-shadow\s*:\s*([^;{}]+);", text):
+                value = " ".join(m.group(1).split()).removesuffix("!important").strip()
+                if value == "none" or _design_allowlisted(rel, "box-shadow", value):
+                    continue
+                if re.fullmatch(r"var\(--(?:shadow|ring)-[a-z0-9-]+\)", value):
+                    continue
+                if "var(" not in value:
+                    if strict:
+                        fail(rel, text, m.start(), "box-shadow",
+                             f"pure-literal box-shadow {value[:50]!r} — shadows live in tokens.css")
+                    else:
+                        warn(rel, text, m.start(), "box-shadow-pure")
+                else:
+                    warn(rel, text, m.start(), "box-shadow")
+            # Motion + !important stack pass (unblanked text: print rules
+            # are visible here and sanctioned by their @media prelude).
+            stack: list[str] = []
+            seg_start = 0
+            for pos, ch in enumerate(raw_text):
+                if ch not in "{};":
+                    continue
+                if ch == "{":
+                    stack.append(raw_text[seg_start:pos].strip())
+                    seg_start = pos + 1
+                    continue
+                if ch == "}":
+                    if stack:
+                        stack.pop()
+                    seg_start = pos + 1
+                    continue
+                seg = raw_text[seg_start:pos]
+                decl_pos = seg_start
+                seg_start = pos + 1
+                if not stack:
+                    continue
+                dm = re.match(r"\s*([a-z-]+)\s*:\s*(.*)$", seg, re.S)
+                if not dm:
+                    continue
+                prop = dm.group(1)
+                val = " ".join(dm.group(2).split())
+                preludes = " ".join(stack)
+                is_boot = "boot" in preludes or "logo-anim" in preludes
+                is_reduced = "prefers-reduced-motion" in preludes
+                is_print = bool(re.search(r"@media[^{]*\bprint\b", preludes))
+                if "!important" in seg:
+                    sanctioned = (is_reduced or "forced-colors" in preludes or is_print
+                                  or _design_allowlisted(rel, "important", seg.strip()))
+                    if not sanctioned:
+                        fail(rel, raw_text, decl_pos, "important",
+                             f"{seg.strip()[:60]!r} — !important is sanctioned only under reduced-motion, forced-colors or print (or an allowlist tuple with a reason)")
+                if prop not in ("transition", "transition-duration", "transition-delay",
+                                "animation", "animation-duration", "animation-delay",
+                                "animation-timing-function", "transition-timing-function"):
+                    continue
+                if is_boot or is_reduced or is_print:
+                    continue
+                blanked = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", val)
+                blanked = re.sub(r"var\([^)]*\)", " ", blanked)
+                raw_durs = [(float(n) * (1000 if u == "s" else 1), n + u)
+                            for n, u in re.findall(r"(\d+(?:\.\d+)?)(ms|s)\b", blanked)]
+                for ms, tok in raw_durs:
+                    if ms in duration_token_values:
+                        fail(rel, raw_text, decl_pos, "duration",
+                             f"raw duration {tok!r} equals a motion token — use var(--fast/--base/--slow/--draw)")
+                if re.search(r"cubic-bezier\(|\b(linear|ease-in-out|ease-in|ease-out|ease|step-start|step-end)\b", blanked):
+                    fail(rel, raw_text, decl_pos, "easing",
+                         f"raw easing in {seg.strip()[:60]!r} — use the --ease* tokens")
+                elif raw_durs:
+                    warn(rel, raw_text, decl_pos, "duration")
     for (rel, kind), (count, first_line) in sorted(warn_counts.items()):
         warnings.append(
             f"{rel}:{first_line}: design-token {kind} (warn-only ratchet) — "
@@ -1335,6 +1535,31 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
         warnings.extend(findings)
     else:
         errors.extend(findings)
+
+
+def check_unused_tokens(errors: list[str]) -> None:
+    """Every token defined in tokens.css must be consumed outside it
+    (Round 2): a token nothing uses is deleted, not kept. References are
+    var(--name) in app/website CSS+HTML+JS (vendor excluded); a JS string
+    mention of the exact name also counts (getPropertyValue reads)."""
+    tokens_path = ROOT / "app" / "css" / "tokens.css"
+    if not tokens_path.exists():
+        errors.append("app/css/tokens.css: missing — unused-token gate cannot run")
+        return
+    tokens_text = _strip_css_comments(tokens_path.read_text(encoding="utf-8"))
+    defined = list(dict.fromkeys(re.findall(r"(--[a-z0-9-]+)\s*:", tokens_text)))
+    corpus_parts = []
+    for base in ("app", "website"):
+        for path in sorted((ROOT / base).rglob("*")):
+            if path.is_file() and path.suffix in (".css", ".html", ".js") \
+                    and "vendor" not in path.parts and path != tokens_path:
+                corpus_parts.append(path.read_text(encoding="utf-8", errors="ignore"))
+    corpus = "\n".join(corpus_parts)
+    for name in defined:
+        if not re.search(r"var\(\s*" + re.escape(name) + r"\b", corpus) \
+                and f"'{name}'" not in corpus and f'"{name}"' not in corpus:
+            errors.append(
+                f"app/css/tokens.css: token {name} is defined but never used outside tokens.css — delete it or use it")
 
 
 def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> None:
@@ -1483,7 +1708,8 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
                     "report, do not silently retune (docs/design/design-system.md)")
     for theme_name, theme in (("light", light), ("night", night)):
         pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
-        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0)]
+        pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0),
+                  ("--focus-ring", "--surface-2", 3.0), ("--focus-ring", "--brand-soft", 3.0)]
         check_pairs(theme_name, theme, pairs)
     # Every accent (Settings → Look), light and night (2026-12-15): the
     # brand pairs must hold AA in all nine colours, not just the default.
@@ -1540,6 +1766,7 @@ def main(argv: list[str]) -> int:
     design_warnings: list[str] = []
     check_design_tokens(errors, design_warnings)
     check_a11y_floors(errors, design_warnings)
+    check_unused_tokens(errors)
     for w in design_warnings:
         print(f"  WARN     design-tokens: {w}")
     if design_warnings:

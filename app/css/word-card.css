@@ -120,7 +120,7 @@
   gap: var(--s-3); margin-top: var(--s-6);
 }
 .word-hero-actions .word-more { margin-inline-start: auto; }
-.word-ai-btn .icon { width: 15px; height: 15px; }
+.word-ai-btn .icon { width: var(--icon-xs); height: var(--icon-xs); }
 .word-hero .word-check { margin: var(--s-4) 0 0; }
 
 /* ── Menus: Practise and More, native details ───────────────────── */
@@ -208,7 +208,7 @@
 .word-chapter-link {
   position: relative;
   display: inline-flex; align-items: center; flex: none;
-  min-height: 50px; padding: 0 var(--s-4);
+  min-height: var(--s-7); padding: 0 var(--s-4);
   font-size: var(--text-xs); font-weight: 600; color: var(--ink-2);
   text-decoration: none; white-space: nowrap;
 }
@@ -260,10 +260,66 @@
 }
 .word-chapter-body { min-width: 0; }
 
+.word-definition, .word-example { max-width: 68ch; }
+
+.word-other {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0;
+  border: 0; background: none; font: inherit; cursor: pointer;
+  color: var(--brand); font-size: var(--text-xs); font-weight: 600;
+}
+@media (hover: hover) {
+  .word-other:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.word-example { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
+.word-example blockquote {
+  flex: 1; min-width: 0; margin: 0; padding: 1px 0 1px var(--s-3);
+  border-inline-start: 3px solid var(--mark);
+  color: var(--ink-2); font-family: var(--font-ipa); font-size: var(--text-sm); font-style: italic; line-height: var(--lh-relaxed);
+}
+
+.word-hear { flex: none; color: var(--ink-3); }
+@media (hover: hover) {
+  .word-hear:hover { color: var(--brand); }
+}
+
+.word-ex-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); min-width: 0; padding-inline-start: var(--s-4); }
+.word-ex-tools .more-ex { display: contents; }
+.word-ex-tools .more-ex-list { flex: 1 1 100%; min-width: 0; }
+.word-ex-tools .more-ex-list:empty { display: none; }
+.word-ex-tools .more-ex-items { margin-top: var(--s-1); padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
+.word-ex-tools .more-ex .link-btn { padding: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600; }
+@media (hover: hover) {
+  .word-ex-tools .more-ex .link-btn:hover { color: var(--brand); }
+}
+.word-no-ex .link-btn { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+
+.word-other, .word-ex-tools .more-ex .link-btn {
+  min-height: 32px; padding: 0; text-decoration: none;
+  color: var(--brand); font-size: var(--text-xs); font-weight: 600;
+}
+@media (hover: hover) {
+  .word-other:hover, .word-ex-tools .more-ex .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--brand); }
+}
+.word-ex-tools { padding-inline-start: calc(var(--s-3) + 3px); }   /* under the quote's text, not its rule */
+
+/* The example's speaker sits right after the sentence (it floated at the far
+   end of a wide card), and "Other meanings" hugs the definition. */
+.word-example { justify-content: flex-start; align-items: center; }
+.word-example blockquote { flex: 0 1 auto; }
+.word-hear { width: var(--box-36); height: var(--box-36); min-width: var(--box-36); min-height: var(--box-36); border-radius: var(--r-sm); }
+@media (hover: hover) {
+  .word-hear:hover { background: var(--surface-2); }
+}
+.word-hear.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
+@media (pointer: coarse) { .word-hear { width: 44px; height: var(--tap); } }
+
+
 /* ── Meaning and example ────────────────────────────────────────── */
 .word-definition {
   margin: 0; max-width: 64ch;
-  font-size: var(--text-lg); line-height: 1.55; font-weight: 500;
+  font-size: var(--text-lg); line-height: var(--lh-155); font-weight: 500;
   color: var(--ink); text-wrap: pretty;
 }
 .word-other { margin-top: var(--s-2); min-height: var(--tap); font-size: var(--text-sm); }
@@ -271,7 +327,7 @@
 .word-example blockquote {
   margin: 0; max-width: 62ch; padding: 0; border: 0;
   font-family: var(--font-ipa); font-style: italic; font-weight: 400;
-  font-size: calc(var(--text-lg) + 1px); line-height: 1.55; color: var(--ink);
+  font-size: calc(var(--text-lg) + 1px); line-height: var(--lh-155); color: var(--ink);
 }
 .word-ex-tools {
   display: flex; flex-wrap: wrap; align-items: center;
@@ -284,7 +340,7 @@
   border: 0; background: none; color: var(--ink-2);
   font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer;
 }
-.word-hear .icon { width: 15px; height: 15px; }
+.word-hear .icon { width: var(--icon-xs); height: var(--icon-xs); }
 @media (hover: hover) {
   .word-hear:hover { background: none; color: var(--brand); }
 }
@@ -313,7 +369,7 @@
 .word-mistake-right { font-weight: 600; color: var(--ink); }
 .word-mistake-why {
   grid-column: 2; margin: 0;
-  font-size: var(--text-sm); color: var(--ink-2); line-height: 1.55;
+  font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-155);
 }
 
 /* ── Remember: the learner's hook, in their own words ───────────── */
@@ -329,7 +385,7 @@
   column-gap: var(--s-3); align-items: baseline;
 }
 .word-around-row dt { margin: 0; font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3); }
-.word-around-row dd { margin: 0; font-size: var(--text-md); line-height: 1.55; color: var(--ink); }
+.word-around-row dd { margin: 0; font-size: var(--text-md); line-height: var(--lh-155); color: var(--ink); }
 
 /* ── Sounds ──────────────────────────────────────────────────────── */
 .word-sound-line {
@@ -362,7 +418,7 @@
 
 .word-band-note {
   margin: 0 0 var(--s-3);
-  font-size: var(--text-sm); line-height: 1.55; color: var(--ink-2);
+  font-size: var(--text-sm); line-height: var(--lh-155); color: var(--ink-2);
 }
 .word-met-quote {
   margin: 0;
@@ -370,11 +426,11 @@
   font-size: var(--text-md); line-height: 1.65; color: var(--ink);
 }
 .word-met-source { margin: var(--s-2) 0 0; font-size: var(--text-2xs); color: var(--ink-3); }
-.word-write { margin-top: var(--s-3); }
+.word-write { margin-top: var(--s-3); justify-self: start; }
 
 /* Where you met it and your sentences are the learner's own writing: no
    extra card around them, just their words and a quiet action. */
-.word-memory-register .mine li { line-height: 1.55; }
+.word-memory-register .mine li { line-height: var(--lh-155); }
 .word-memory-register .mine li + li { border-top: 1px solid color-mix(in srgb, var(--line) 64%, transparent); padding-top: var(--s-2); }
 
 /* Recall: the path and its six stops. The shared .ruler-mini keeps its
@@ -520,6 +576,40 @@
 }
 @media (pointer: fine) { .word-shortcuts { display: block; } }
 
+.word-edit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.word-edit .is-wide { grid-column: 1 / -1; }
+/* One mistake, kept apart from the facts of the word: it is advice, not data. */
+.word-edit-mistake {
+  margin: 0; padding: var(--s-3); min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2);
+}
+.word-edit-mistake legend {
+  padding: 0 var(--s-15); font-size: var(--text-xs); font-weight: 600; color: var(--ink-2);
+}
+.word-edit-mistake legend .hint { font-weight: 500; }
+.word-edit-mistake-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+@media (max-width: 599px) { .word-edit-mistake-grid { grid-template-columns: 1fr; } }
+
+/* Edit → Other meanings: pick the sense you met */
+.sense-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.sense-list { flex-basis: 100%; }
+.senses { display: grid; gap: var(--s-2); list-style: none; padding: 0; margin: 0; }
+.sense-opt { display: grid; gap: var(--s-1); width: 100%; padding: var(--s-3); }
+.sense-opt b { font-weight: 500; line-height: var(--lh-145); }
+.sense-opt i { color: var(--ink-2); }
+.sense-type { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; }
+
+.word-edit .is-filled { border-color: var(--good); box-shadow: var(--ring-good); }
+
+   then Save / Cancel. Close the panel to see (and change) every field. */
+.word-edit:has(.ai-fill[open]) > .form-field,
+.word-edit:has(.ai-fill[open]) > .sense-pick,
+.word-edit:has(.ai-fill[open]) > .word-edit-mistake { display: none; }
+
+@media (max-width: 599px) {
+  .word-edit { grid-template-columns: 1fr; }
+}
+
 /* ── Edit and AI, on the same page ──────────────────────────────── */
 .word-edit-wrap, .word-ai-wrap { display: grid; gap: var(--s-4); padding: var(--s-6) 0 var(--s-8); }
 .word-edit-head h1, .word-edit-head h2 { font-size: var(--text-xl); }
@@ -610,7 +700,7 @@
   .word-card-title.word-hero-word { font-size: calc(var(--text-word) * 1.32); }
   .word-sense { font-size: var(--text-md); }
   .word-hero-ar { margin-top: var(--s-4); padding-top: var(--s-3); }
-  .word-hero-ar [lang="ar"] { font-size: calc(2.125rem * var(--arabic-scale)); line-height: 1.55; }
+  .word-hero-ar [lang="ar"] { font-size: calc(2.125rem * var(--arabic-scale)); line-height: var(--lh-155); }
   .word-hero-actions { gap: var(--s-2); }
   .word-practise-hero .word-practise-btn { padding-inline: var(--s-3); }
 
@@ -618,7 +708,7 @@
   .word-rail-word { order: 1; min-height: 48px; max-width: 55%; font-size: var(--text-sm); }
   .word-rail-tools { order: 2; position: static; margin-inline-start: auto; padding: 0; background: none; }
   .word-chapter-nav { order: 3; flex-basis: 100%; border-top: 1px solid var(--line); }
-  .word-chapter-link { min-height: 43px; padding-inline: var(--s-3); }
+  .word-chapter-link { min-height: var(--tap); padding-inline: var(--s-3); }
   .word-chapter-link:first-child { padding-inline-start: 0; }
 
   .word-reading { padding: var(--s-6) var(--word-pad) var(--s-7); }
@@ -659,5 +749,5 @@
     background: none; border: 0; border-top: 1px solid var(--line);
   }
   .word-chapter, .word-mem-sec { break-inside: avoid; }
-  .word-memory-register, .word-card-title.word-hero-word .mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* print-color-adjust comes from the system.css paper floor. */
 }

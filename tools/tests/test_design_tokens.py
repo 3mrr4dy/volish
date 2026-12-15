@@ -46,6 +46,8 @@ TOKENS = """:root {
   --mark: #ffe066; --on-mark: #4a3900;
   --note-soft: #eef2f8; --note-ink: #22344f;
   --lh-normal: 1.5; --lh-none: 1;
+  --text-sm: .9375rem; --font-body: sans-serif; --shadow-1: 0 1px 2px #000; --ease: linear;
+  --fast: 140ms; --base: 240ms; --slow: 320ms; --draw: 560ms;
   --track-word: .01em;
   --s-1: 4px; --s-2: 8px; --s-3: 12px;
 }
@@ -222,7 +224,7 @@ def _block(selector, values):
     return f"{selector} {{ {body} }}"
 
 
-def syspage(meta_dark="#15171c", night_theme_paper="#15171c"):
+def syspage(meta_dark="#15171c", night_theme_paper="#15171c", boot_hex="#f3f5f9"):
     night = dict(SYS_VALUES)
     night.update(NIGHT_VALUES)
     night_theme = dict(night)
@@ -232,6 +234,7 @@ def syspage(meta_dark="#15171c", night_theme_paper="#15171c"):
         '<meta name="robots" content="noindex">'
         '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">'
         f'<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{meta_dark}">'
+        f"<style>html{{background:{boot_hex}}}html[data-theme=\"night\"]{{background:#15171c}}</style>"
         "<style>"
         + _block(":root", SYS_VALUES)
         + "@media (prefers-color-scheme: dark) { " + _block(":root", night) + " }"
@@ -256,6 +259,92 @@ expect("(xi2) data-theme night drift fails",
 errors, _ = syspages({"website/about.html": syspage(meta_dark="#000000")})
 expect("(xi3) theme-color meta drift fails",
        any("theme-color (dark)" in e for e in errors), "; ".join(errors))
+errors, _ = syspages({"app/page.html": syspage(boot_hex="#000000")})
+expect("(xi4) boot inline hex drift fails",
+       any("boot style hex" in e for e in errors), "; ".join(errors))
+
+# (xii) ID selectors for styling fail everywhere (Round 2); hex/url/strings don't.
+errors, _ = design({"app/css/components.css": "#x { color: var(--ink); }\n"})
+expect("(xii) ID selector in app-core fails",
+       any("design-token id-selector" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok[href=\"#x\"] { color: var(--ink); }\n"})
+expect("(xii2) href fragment is not an ID selector",
+       not any("id-selector" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": "@media print { #x { color: var(--ink); } }\n"})
+expect("(xii3) ID selector inside @media print still fails",
+       any("design-token id-selector" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/views/print.css": ".ok { color: #888888; content: \"#x\"; }\n"})
+expect("(xii4) hex and content strings are not ID selectors",
+       not any("id-selector" in e for e in errors), "; ".join(errors))
+
+# (xiii) font-size must map to a defined --text-* token or a documented pattern.
+errors, _ = design({"app/css/components.css": ".bad { font-size: 19px; }\n"})
+expect("(xiii) raw font-size fails",
+       any("design-token font-size" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok { font-size: var(--text-sm); }\n"})
+expect("(xiii2) defined --text-* passes",
+       not any("font-size" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".bad { font-size: var(--text-nope); }\n"})
+expect("(xiii3) undefined --text-* fails",
+       any("does not define" in e for e in errors), "; ".join(errors))
+
+# (xiv) font-family must be a defined --font-* token.
+errors, _ = design({"app/css/components.css": ".bad { font-family: Arial, sans-serif; }\n"})
+expect("(xiv) raw font stack fails",
+       any("design-token font-family" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".ok { font-family: var(--font-body); }\n"})
+expect("(xiv2) --font-body passes",
+       not any("font-family" in e for e in errors), "; ".join(errors))
+
+# (xv) box-shadow: pure literals fail in enforced surfaces; composites warn.
+errors, _ = design({"app/css/components.css": ".bad { box-shadow: 0 2px 8px #000; }\n"})
+expect("(xv) pure-literal box-shadow fails",
+       any("design-token box-shadow" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/components.css": ".ok { box-shadow: var(--shadow-1), inset 0 0 0 1px var(--ink); }\n"})
+expect("(xv2) composite shadow warns, does not error",
+       not any("box-shadow" in e for e in errors)
+       and any("box-shadow" in w for w in warnings), f"errors={errors} warnings={warnings}")
+
+# (xvi) durations equal to motion tokens fail; boot scope is exempt.
+errors, _ = design({"app/css/components.css": ".bad { transition: opacity 320ms; }\n"})
+expect("(xvi) raw 320ms duration fails",
+       any("design-token duration" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/components.css": ".boot-x { transition: opacity 320ms; }\n"})
+expect("(xvi2) boot-scoped duration passes silently",
+       not any("duration" in e for e in errors) and not any("duration" in w for w in warnings),
+       f"errors={errors} warnings={warnings}")
+errors, _ = design({"app/css/components.css": ".bad { transition: opacity 1ms cubic-bezier(.2,.8,.2,1); }\n"})
+expect("(xvi3) raw cubic-bezier easing fails",
+       any("design-token easing" in e for e in errors), "; ".join(errors))
+
+# (xvii) !important outside sanctioned media fails.
+errors, _ = design({"app/css/components.css": ".bad { color: var(--ink) !important; }\n"})
+expect("(xvii) unsanctioned !important fails",
+       any("design-token important" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css":
+                    "@media (prefers-reduced-motion: reduce) { .ok { animation: none !important; } }\n"})
+expect("(xvii2) reduced-motion !important passes",
+       not any("important" in e for e in errors), "; ".join(errors))
+
+# (xviii) unused tokens fail; used tokens pass.
+errors, _ = run_fixture({"app/css/tokens.css": TOKENS + "\n:root { --dead-token: 1px; }\n"},
+                        lambda e, w: check.check_unused_tokens(e))
+expect("(xviii) unused token fails",
+       any("--dead-token" in e for e in errors), "; ".join(errors))
+expect("(xviii2) used token --ink not flagged",
+       not any("--ink is defined" in e for e in errors), "; ".join(errors))
+
+# (xix) keyword easings and undefined font tokens also fail (V1 flags).
+errors, _ = design({"app/css/components.css": ".bad { transition: opacity 99ms ease; }\n"})
+expect("(xix) raw ease keyword fails",
+       any("design-token easing" in e for e in errors), "; ".join(errors))
+errors, _ = design({"app/css/components.css": ".bad { font-family: var(--font-nope); }\n"})
+expect("(xix2) undefined --font-* fails",
+       any("design-token font-family" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/views/print.css": ".ok { box-shadow: 0 2px 8px #000; }\n"})
+expect("(xix3) lazy pure shadow warns, does not error",
+       not any("box-shadow" in e for e in errors)
+       and any("box-shadow-pure" in w for w in warnings), f"errors={errors} warnings={warnings}")
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

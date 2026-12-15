@@ -721,7 +721,8 @@
   });
 
   VS.views.wallet = {
-    title: () => (st.folder === "all" ? "Wallet" : folderName(st.folder) + " · Wallet"),
+    title: () => "Wallet",
+    contentTitle: () => st.folder === "all" ? "" : folderName(st.folder) + " · " + VS.t("Wallet"),
 
     start(p) {
       const parsed = parseWalletQ(p.query);

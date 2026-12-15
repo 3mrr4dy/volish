@@ -786,7 +786,8 @@
   };
 
   VS.views.shared = {
-    title: () => (r && r.list && r.list.title) || "Shared with you",
+    title: () => "Shared with you",
+    contentTitle: () => r && r.list && r.list.title,
     start(params) { freshReceive(params); },
     render: () => receiveScreen(),
     mount(root) {

@@ -43,7 +43,8 @@ STYLES = [
     "app/css/profile-sheet.css",     # Your level & Arabic: level scale, tabs, dialect picker
     "app/css/views/home.css",
     "app/css/views/practice.css",   # the Practice page (#/practice)
-    "app/css/views/paths.css",      # Paths + one roadmap + Today (#/paths, #/today)
+    "app/css/views/paths.css",      # Paths + one roadmap (#/paths); shared with Today below
+    "app/css/views/today.css",      # Today (#/today)
     "app/css/views/start.css",   # the first run: country, level, first-word preview
     "app/css/views/library.css",
     "app/css/views/articles.css",  # Articles and the reader
@@ -57,6 +58,7 @@ STYLES = [
     "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/reset.css",
+    "app/css/views/lookup.css",     # the word lookup page (#/lookup)
     "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
     "app/css/motion.css",
     "app/css/celebrate.css",      # celebration overlay (detected wins and milestones)

@@ -50,7 +50,7 @@
      ≥3:1 on paper/surface (AA for focus indicators) but a calm light
      blue instead of the solid accent at ~8:1. Follows the chosen
      accent automatically; Night keeps the pale tint (below). */
-  --focus-ring:   color-mix(in srgb, var(--brand) 66%, white);
+  --focus-ring:   color-mix(in srgb, var(--brand) 72%, white);
 
   /* Logo primitives (brand identity): sampled exact from
      assets/favicon.svg + icon-192.png — blue field, yellow dash, white
@@ -142,6 +142,7 @@
      13 / 15 / 17 / 20 / 24 / 30 / 32–56. */
   --text-2xs: .8125rem;    /* 13px: no readable text is smaller (V3.4) */
   --text-badge: .75rem;    /* 12px: ONLY numerals inside a small circle or chip (counts) */
+  --text-brand: 1.125rem;  /* 18px: the wordmark lockup only (.brand, shell.css) */
   --text-xs:  .8125rem;    /* 13px: meta, hints, chips */
   --text-sm:  .9375rem;    /* 15px: buttons, secondary copy */
   --text-md:  1.0625rem;   /* 17px body: easier on the eyes for long sessions */
@@ -174,6 +175,8 @@
   --lh-display: 1.12;  /* first-run display */
   --lh-arabic:  1.7;   /* Arabic in the app */
   --lh-guide:   1.75;  /* Arabic guide body (website) */
+  --lh-145:     1.45;  /* between-steps leading, tokenised in Round 2 (was literal ×81) */
+  --lh-155:     1.55;
 
   /* Letter-tracking tiers (negative tracking is banned; DESIGN.md → Type) */
   --track-word: .01em;  /* the word being learned */
@@ -207,6 +210,7 @@
   --r-md: 8px;
   --r-lg: 12px;
   --r-hero: 20px;         /* the stage panels only (home + start heroes): the primary surface reads softer than every card inside it */
+  --r-xl: 16px;           /* the website closing card (.final): one step beyond --r-lg */
   --r-1: 1px;             /* micro radii: studio hairline boxes (word-image.css) */
   --r-3: 3px;             /* print tick/box outlines (print.css) */
   --r-5: 5px;             /* share tick outline (share.css) */
@@ -216,15 +220,21 @@
   --shadow-1: 0 1px 2px rgb(20 27 45 / .06), 0 1px 1px rgb(20 27 45 / .04);
   --shadow-2: 0 10px 30px -12px rgb(20 27 45 / .25), 0 2px 6px rgb(20 27 45 / .06);
   --shadow-tray: 0 1px 2px rgb(var(--shadow-rgb) / .03), 0 18px 40px -38px rgb(var(--shadow-rgb) / .4); /* the word tray's soft seat: a named exception to the two-level pair */
+  --shadow-mic: 0 0 0 14px transparent; /* mic-pulse keyframe ring (motion.css) */
   /* Right/wrong answer rings: the repeated 3px soft halo (activities.css
      spell-retype, library word-edit, reset word field). */
   --ring-good: 0 0 0 3px var(--good-soft);
   --ring-bad: 0 0 0 3px var(--bad-soft);
   --ring-brand: 0 0 0 3px var(--brand-soft); /* the chosen/hover halo family */
+  --ring-inset-logo: inset 0 0 0 1px var(--logo-blue); /* selected level card edge (was literal in start.css, now components.css) */
+  --ring-inset-sw: inset 0 0 0 1px var(--sw-blue);     /* its night edge */
   --ring-inset-brand: inset 0 0 0 1px var(--brand); /* selected-card edge (×9 sites) */
 
   /* Motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-spring: cubic-bezier(.2, 1.35, .35, 1); /* the level tile's settle (profile-sheet rail) */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);       /* background-size draws (library word row, boot pop) */
+  --ease-linear: linear;                          /* confetti fall physics (motion.css) */
   /* Motion (V3.14): four durations and one easing. Nothing else. */
   --fast: 140ms;   /* hover, press, colour */
   --base: 240ms;   /* a thing opening, a card leaving, an answer */
@@ -283,6 +293,7 @@
   --channel-whatsapp: #128c4a;  --channel-telegram: #1f8fc4;
   --channel-x: #111;            --channel-facebook: #1877f2;
   --channel-linkedin: #0a66c2;
+  --channel-linkedin-night: #4da3e8;   /* night tile tint: day brand blue is 2.9:1 on the night surface (share.css) */
   --qr-bg: #fff;             /* QR canvas ground: white in both themes or it will not scan */
   /* Card studio stage (views/word-image.css): the dark desk is fixed in
      both themes — a print judged under the lamp. --studio-mark is the
@@ -324,7 +335,6 @@
   --nav-card-edge: transparent;/* night: a hairline so the card reads on black */
   --dock-h: 60px;              /* phones; 64px from 600 (below) */
   --dock-clear: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
-  --dock-label: var(--text-2xs);
   /* Right-rail widths on two-column screens: :root defaults are the
      narrow values; the 1024 overrides below retune them once the labelled
      rail takes its 240px (main columns keep their measure). */
@@ -339,6 +349,12 @@
   --tap: 44px;             /* minimum touch target */
   --btn-lg-h: 52px;        /* .btn-lg height (components.css) */
   --gap-icon: 5px;         /* icon + label optical gap (off the 4px grid by intent) */
+  --row-lg: 56px;          /* two-line row min-heights (Round 2 tokenisation, exact values) */
+  --box-36: 36px;          /* small square controls/discs */
+  --dot: 7px;              /* status dots (stress, mastery, word rows) */
+  --field-lg: 58px;        /* large field/select min-heights (NOT --dock-h: that retunes at breakpoints) */
+  --qr-max: 360px;         /* QR / transfer column cap (data.css) */
+  --reset-step: 36px;      /* reset checkbox-row step: grid column + calc() pair (reset.css) */
   --disabled-opacity: .45; /* the one disabled value: every control's :disabled uses it (2026-12-15) */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
@@ -350,6 +366,7 @@
   --z-sheet: 40;           /* side sheets that are not modal */
   --z-toast: 50;           /* toasts, the Undo — above every bar */
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
+  --z-rain: 70;            /* celebration rain above dialogs (motion.css .confetti; Round 2 tokenisation replaces the +10 wart) */
 }
 
 /* One nav list, two projections: the dock below 1024 and the labelled
@@ -520,6 +537,6 @@
   --print-ink: #111; --print-mid: #444; --print-mid-soft: #555; --print-soft: #666;
   --print-line: #ddd; --print-line-strong: #999;
   /* Print-sheet literals unified from print.css (2026-12-15), exact values. */
-  --print-faint: #888; --print-fainter: #aaa; --print-track: #eee;
+  --print-faint: #767676; --print-fainter: #aaa; --print-track: #eee;
   --print-hairline: #b9b9b9; --print-gold-ink: #5a4a00; --print-box: #777;
 }

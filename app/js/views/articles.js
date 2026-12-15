@@ -813,7 +813,8 @@
   }
 
   VS.views.article = {
-    title: (p) => (find(p.id) || {}).title || "Article",
+    title: () => "Article",
+    contentTitle: (p) => (find(p.id) || {}).title,
 
     /* The shelf travels with the link (decision 11): ?cat= from the list,
        the next-article door or a bookmark, validated exactly as the list

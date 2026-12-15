@@ -329,11 +329,11 @@
     const list = words();
     const box = VS.$("#libResults");
     if (box) box.innerHTML = String(results());
-    const acts = VS.$("#libActions");
+    const acts = VS.$("[data-lib-actions]");
     if (acts) acts.innerHTML = String(actions(list));
     const count = VS.$("#libCount");
     if (count) count.innerHTML = String(countText(list));
-    const chipBox = VS.$("#libChips");
+    const chipBox = VS.$("[data-lib-chips]");
     if (chipBox) chipBox.innerHTML = String(chips());
     const status = VS.$("[data-lib-status]");
     if (status) status.textContent = countLine();
@@ -394,7 +394,7 @@
               <h1 id="libTitle">Library</h1>
             </div>
             <div class="page-head-actions lib-page-actions">
-              <div id="libActions">${actions(words())}</div>
+              <div data-lib-actions>${actions(words())}</div>
               <a class="btn btn-primary lib-add" href="#/add">${icon("plus", "icon-sm")} Add words</a>
             </div>
           </header>
@@ -420,7 +420,7 @@
             </div>
             ${panel()}
 
-            <div id="libChips">${chips()}</div>
+            <div data-lib-chips>${chips()}</div>
             <div class="lib-summary">
               <p class="lib-count" id="libCount">${countText(words())}</p>
               <label class="lib-sort-field"><span>Sort</span>

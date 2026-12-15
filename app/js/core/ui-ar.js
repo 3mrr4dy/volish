@@ -38,5 +38,13 @@
     cache.set(strings, localized);
     return localized;
   }
-  window.VOLISH_UI = Object.freeze({ t, markup });
+  // Treat learner-authored and lesson titles as content, even when they
+  // happen to be equal to a dictionary key such as "Home" or "Settings".
+  function pageTitle(view, params) {
+    const content = view.contentTitle ? view.contentTitle(params) : "";
+    if (content) return content + " · VOLISH";
+    const title = view.title ? view.title(params) : "";
+    return title && title !== "VOLISH" ? t(title) + " · VOLISH" : t("VOLISH — vocabulary with spaced recall");
+  }
+  window.VOLISH_UI = Object.freeze({ t, markup, pageTitle });
 })();
