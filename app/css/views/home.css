@@ -100,7 +100,7 @@
   text-wrap: balance; overflow-wrap: normal;
 }
 .home-stage h1:focus { outline: none; }
-.home-stage h1:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: var(--r-xs); }
+.home-stage h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--r-xs); }
 /* Breaks are authored between phrase segments, never inside one. */
 .home-phrase { white-space: nowrap; }
 .home-stage h1 .mark {
@@ -363,7 +363,7 @@
 .home-tool:visited { color: var(--ink); }
 .home-tool:hover { background: var(--surface-2); border-color: var(--line-strong); }
 .home-tool:active { background: var(--surface-3); }
-.home-tool:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.home-tool:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .home-tool-ico {
   display: grid; place-items: center; flex: none;
   width: 42px; height: 42px; border-radius: var(--r-md);
@@ -487,7 +487,7 @@
   border: 0; background: none; color: inherit;
   font: inherit; text-align: start; cursor: pointer;
 }
-.home-word-open:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+.home-word-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
 .home-word-card-word {
   color: var(--ink); font-size: var(--text-xl); font-weight: 700;
   line-height: 1.2; overflow-wrap: anywhere; hyphens: auto;

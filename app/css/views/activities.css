@@ -48,7 +48,7 @@
 .q-sense { font-size: var(--text-sm); font-weight: 500; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
 .gap {
   display: inline-block; min-width: 4ch; height: 1.1em; vertical-align: -.18em; padding: 0 .2em;
-  border-bottom: 3px solid var(--brand);
+  border-bottom: 2px solid var(--focus-ring);
 }
 /* A highlighted answer keeps readable ink in both themes. Quiz uses a full
    highlighter stroke rather than leaving letters over a transparent half. */

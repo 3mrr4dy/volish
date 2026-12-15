@@ -154,7 +154,7 @@
   border: 0; background: transparent; color: inherit;
   font: inherit; text-align: start; cursor: pointer;
 }
-.lib-row-open:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--r-md); }
+.lib-row-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; border-radius: var(--r-md); }
 @media (hover: hover) {
   .lib-row:hover { background: var(--surface); }
 }
@@ -460,7 +460,7 @@
   width: 100%; padding: 9px 4px 9px var(--s-4);
   font: inherit; color: inherit; text-align: start; cursor: pointer;
 }
-.word-row-open:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--r-md); }
+.word-row-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; border-radius: var(--r-md); }
 @media (hover: hover) {
   /* A slip lifted off the tray — the whole slip, including the delete
      column, so the tint has no cut edge. */

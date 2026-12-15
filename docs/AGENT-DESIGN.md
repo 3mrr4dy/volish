@@ -55,7 +55,8 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 - One action accent at a time; yellow means memory only; green/red mean
   right/wrong only. Never use colour alone to carry state.
 - Touch targets ≥44px everywhere (documented sub-44 exceptions aside);
-  type floor 13px; one 3px focus ring. See the touch-floor and focus rules
+  type floor 13px; one 2px soft focus ring (`--focus-ring`, keyboard
+  focus only — never on mouse click). See the touch-floor and focus rules
   in [design/system.md](design/system.md) → The system.
 - Improvements land token first, round by round, in the owning DESIGN.md
   subfile — never as screen-local values. Night lives in the token layer

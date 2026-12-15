@@ -107,7 +107,7 @@
 .share-pick-label input:checked + .share-tick .share-ink,
 .share-check input:checked + .share-tick .share-ink { opacity: 1; transform: none; }
 .share-pick-label input:focus-visible + .share-tick,
-.share-check input:focus-visible + .share-tick { outline: 3px solid var(--brand); outline-offset: 2px; }
+.share-check input:focus-visible + .share-tick { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .share-tick.is-static { border-color: transparent; background: transparent; color: var(--good); }
 .share-tick.is-static .share-ink { opacity: 1; transform: none; }
 @media (forced-colors: active) {
@@ -160,7 +160,7 @@
   min-height: var(--tap); padding: var(--s-2) 0; cursor: pointer; list-style: none;
 }
 .share-setup summary::-webkit-details-marker { display: none; }
-.share-setup summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+.share-setup summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
 .share-setup-tag { min-width: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
 .share-setup-tag:not(.is-empty)::before { content: "#"; margin-inline-end: 1px; color: var(--brand); font-weight: 700; }
 .share-setup-tag.is-empty { color: var(--ink-3); font-weight: 500; }

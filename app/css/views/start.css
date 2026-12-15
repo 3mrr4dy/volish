@@ -131,7 +131,7 @@ body[data-mode="start"] main {
 @media (hover: hover) {
   .start-back:hover { background: var(--surface-2); color: var(--ink); }
 }
-.start-back:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.start-back:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .start-rail {
   flex: 1; min-width: 40px;
   display: flex; gap: 4px;
@@ -214,7 +214,7 @@ body[data-mode="start"] main {
   cursor: pointer;
 }
 .start-selectwrap select:focus-visible { outline: none; }
-.start-selectwrap:has(select:focus-visible) { outline: 3px solid var(--brand); outline-offset: -1px; }
+.start-selectwrap:has(select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 .start-select-flag {
   position: absolute; inset-inline-start: 18px; top: 50%;
   transform: translateY(-50%);
@@ -319,7 +319,7 @@ body[data-mode="start"] main {
 .start-level-input:checked + .start-level-card .start-level-code { color: var(--logo-blue); }
 .start-level-input:checked + .start-level-card .start-level-check { opacity: 1; transform: scale(1); }
 .start-level-input:focus-visible + .start-level-card {
-  outline: 3px solid var(--brand); outline-offset: 2px;
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
 }
 :root[data-theme="night"] .start-level-input:checked + .start-level-card {
   background: var(--surface-2);

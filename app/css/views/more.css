@@ -61,7 +61,7 @@
 .you-row + .you-row { border-top: 1px solid var(--line); }
 @media (hover: hover) { .you-row:hover { background: var(--surface-hover); } }
 .you-row:active { background: var(--surface-2); }
-.you-row:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.you-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
 .you-tile {
   display: grid; place-items: center; flex: none;
   width: 34px; height: 34px; border-radius: var(--r-md);

@@ -152,7 +152,7 @@
 }
 .votube-strip-item:hover .votube-tile { border-color: var(--line-strong); }
 /* The row scrolls (overflow clips), so the ring sits inside the door. */
-.votube-strip-item:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.votube-strip-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
 .votube-strip-item.is-door { color: var(--ink-2); }
 .votube-strip-item.is-door .votube-tile { background: var(--surface-2); }
 .votube-strip-dot {
@@ -178,7 +178,7 @@
   color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.votube-shelf-title h2:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-shelf-title h2:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .votube-shelf-more {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3);
   margin-top: var(--s-5);
@@ -218,7 +218,10 @@
   border-radius: var(--r-lg);
   scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4));
 }
-.votube-card:focus-within { outline: 3px solid var(--brand); outline-offset: 4px; }
+/* Keyboard-only ring (founder request): mouse focus-within no
+   longer draws the card outline; the link's own ring is suppressed
+   above, so the card carries it when the link is keyboard-focused. */
+.votube-card:has(> .votube-card-link:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .votube-card-link:focus-visible { outline: none; }
 .votube-thumb {
   position: relative; overflow: hidden;
@@ -400,7 +403,7 @@
   font-variant-numeric: tabular-nums;
 }
 .votube-watch-channel:hover .votube-watch-channel-name { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.votube-watch-channel:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-watch-channel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .votube-watch-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .votube-watch-toggle[aria-pressed="true"] { color: var(--ink); background: var(--surface-2); border-color: var(--line); }
 
@@ -432,7 +435,7 @@
 }
 .votube-play-tile .icon { width: 30px; height: 30px; margin-inline-start: 3px; }
 .votube-player:hover .votube-play-tile { color: var(--brand); border-color: var(--brand); }
-.votube-player:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-player:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .votube-player-box {
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
@@ -505,7 +508,7 @@
   .votube-mini:hover .votube-thumb-img { transform: scale(1.02); }
 }
 .votube-mini:active { transform: translateY(1px); }
-.votube-mini:focus-visible { outline: 3px solid var(--brand); outline-offset: 0; }
+.votube-mini:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 0; }
 .votube-mini:focus-visible .votube-thumb-img { transform: scale(1.02); }
 .votube-mini-thumb {
   position: relative; overflow: hidden;
@@ -590,7 +593,7 @@
   position: absolute; inset-block-start: 6px; inset-inline-start: 6px;
   box-shadow: 0 0 0 2px var(--surface);
 }
-.votube-chan-thumb:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.votube-chan-thumb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (hover: hover) {
   .votube-chan-thumb:hover .votube-thumb-img { transform: scale(1.03); }
 }

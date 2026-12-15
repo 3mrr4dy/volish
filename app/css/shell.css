@@ -241,7 +241,7 @@ main#view { padding-inline-start: var(--rail-offset); }
   color: var(--ink); text-decoration: none; white-space: nowrap;
   border-radius: var(--r-md);
 }
-.brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .brand-mark { width: 30px; height: 30px; flex: none; }
 .brand-text { display: inline-flex; align-items: center; line-height: 1; }
 .brand-name { line-height: 1.1; }
@@ -311,7 +311,10 @@ main#view { padding-inline-start: var(--rail-offset); }
   }
   .nav-search-field:focus-within {
     background: var(--surface); border-color: var(--brand);
-    outline: 3px solid var(--brand); outline-offset: 1px;
+  }
+  /* Ring on keyboard focus only (system.css .field rule). */
+  .nav-search-field:has(> input:focus-visible) {
+    outline: 2px solid var(--focus-ring); outline-offset: 1px;
   }
   .nav-search-ico { display: grid; place-items: center; flex: none; }
   .nav-search-field input {
@@ -355,7 +358,7 @@ main#view { padding-inline-start: var(--rail-offset); }
     background: var(--rail-current); color: var(--hero-ink);
     box-shadow: var(--shadow-1), inset 0 0 0 1px var(--nav-card-edge);
   }
-  .nav-link:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+  .nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
   .nav-link[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }
   .nav-ico { display: grid; place-items: center; flex: none; width: 22px; height: 22px; }
   .nav-ico .icon { width: 20px; height: 20px; }
@@ -395,7 +398,7 @@ main#view { padding-inline-start: var(--rail-offset); }
     background: var(--rail-current); color: var(--hero-ink);
     box-shadow: var(--shadow-1), inset 0 0 0 1px var(--nav-card-edge);
   }
-  .nav-profile:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+  .nav-profile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
   .nav-profile[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }
   .nav-profile-avatar {
     display: grid; place-items: center; flex: none;
@@ -457,7 +460,7 @@ main#view { padding-inline-start: var(--rail-offset); }
   .dock-link[aria-current="page"] .dock-ico {
     background: var(--rail-current); color: var(--hero-ink);
   }
-  .dock-link:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+  .dock-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
   .dock-link[aria-current="page"]:focus-visible { outline-color: var(--brand); }
   @media (hover: hover) {
     .dock-link:hover { color: var(--ink-2); }

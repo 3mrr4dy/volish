@@ -83,7 +83,7 @@
 .toast-action-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 .toast-action-secondary { background: transparent; border: 1px solid var(--line-strong); color: var(--brand); }
 .toast-action-secondary:hover { background: var(--surface-2); }
-.toast-action:focus-visible, .toast-dismiss:focus-visible, .toast-close:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.toast-action:focus-visible, .toast-dismiss:focus-visible, .toast-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Stamp: the kind word pressed onto the card (foot row inline-end; compact:
    inline-start prefix). Static -4deg tilt; press-in on promotion. */
 .toast-stamp { margin-inline-start: auto; flex: none; padding: var(--s-1) var(--s-2);
@@ -169,7 +169,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
   background: var(--paper, var(--surface-2)); color: var(--ink);
   font: 400 var(--text-sm)/1.5 var(--font-body); resize: vertical; overflow: auto;
 }
-.copy-text:focus { outline: 3px solid var(--brand); outline-offset: 2px; }
+.copy-text:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (max-width: 599px) {
   .sheet-head { padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
   .sheet-body { padding: var(--s-3) var(--s-4) var(--s-5); gap: var(--s-4); }

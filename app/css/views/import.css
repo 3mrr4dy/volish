@@ -42,7 +42,7 @@
 .add-h2 { font-size: var(--text-lg); line-height: 1.3; }
 .add-h2:focus { outline: none; }
 .add-h2:focus-visible {
-  outline: 3px solid var(--brand); outline-offset: 3px;
+  outline: 2px solid var(--focus-ring); outline-offset: 3px;
   border-radius: var(--r-sm);
 }
 .add-intro {
@@ -258,7 +258,7 @@
   text-decoration: underline dotted;
   text-underline-offset: 4px;
 }
-.tok:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.tok:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .tok-wrap { white-space: nowrap; }
 .text-known {
   margin: 0; color: var(--ink-3);
@@ -379,7 +379,7 @@
 }
 .ai-panel-title:focus { outline: none; }
 .ai-panel-title:focus-visible {
-  outline: 3px solid var(--brand); outline-offset: 3px;
+  outline: 2px solid var(--focus-ring); outline-offset: 3px;
   border-radius: var(--r-sm);
 }
 .ai-panel-desc {

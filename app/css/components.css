@@ -148,7 +148,8 @@
 }
 .note textarea::placeholder { color: var(--ink-3); }
 .note textarea:hover { border-color: var(--line-strong); }
-.note textarea:focus { outline: 3px solid var(--brand); outline-offset: 2px; border-color: var(--brand); background: var(--surface); }
+.note textarea:focus { border-color: var(--brand); background: var(--surface); }
+.note textarea:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* Segmented filter: one row of choices, one selected. Scrolls on phones. */
 .seg {
